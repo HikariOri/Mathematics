@@ -1,6 +1,7 @@
 * text=auto
-*.typ text eol=lf
 *.py text eol=lf
 *.ps1 text eol=crlf
 *.ipynb text eol=lf
 *.pdf binary
+*.otf binary
+*.ttf binary

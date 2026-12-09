@@ -7,7 +7,7 @@
 %%%%%%%%%%%%%%%%%%%%%
 % % !Mode:: "TeX:UTF-8"
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{vividbook}[2023/05/20 v6.0-alpha VividBook doc]
+\ProvidesClass{template/vividbook}[2023/05/20 v6.0-alpha VividBook doc]
 \author{AzureKite}
 
 
@@ -545,7 +545,7 @@
 
 
 
-\graphicspath{{./assets/figures/}{./figure/}{./figures/}{./image/}{./images/}{./graphics/}{./graphic/}{./pictures/}{./picture/}}
+\graphicspath{{./assets/figures/}}
 
 \RequirePackage{tikz} %% load tikz without tikz
 \usetikzlibrary{backgrounds,calc,shadows,positioning,fit}
@@ -3019,4 +3019,39 @@ color(75bp)=(pgftransparent!100); color(100bp)=(pgftransparent!100)}
 \newtcolorbox{ysbox}{enhanced,ys style,breakable,pad at break=2mm,
   ys/frame/not at break,ys/frame/fill opacity=0}
 %% End The Most Beautiful Box
+
+% =========================================================================
+% 数学专著扩展版式：原地浮动排布、习题/解答条目与关键公式框
+% =========================================================================
+\RequirePackage{float}
+\floatplacement{table}{H}
+\floatplacement{figure}{H}
+\raggedbottom
+
+% 规范教材习题与参考答案条目（避免 VividBooK 默认手形图标过于花哨）
+\newcounter{mathex}[chapter]
+\renewcommand{\themathex}{\thechapter.\arabic{mathex}}
+\newenvironment{mathexercise}[1][]{%
+  \refstepcounter{mathex}%
+  \par\medskip\noindent%
+  {\heiti\bfseries\color{structurecolor}习题~\themathex}%
+  \if\relax\detokenize{#1}\relax\else{\heiti\color{black!85}（#1）}\fi%
+  \par\nopagebreak\smallskip\noindent\ignorespaces%
+}{\par\medskip}
+
+\newcommand{\solitem}[2]{%
+  \par\smallskip\noindent%
+  \textbf{\color{structurecolor}\hyperref[#1]{习题~\ref{#1}}.}\enspace #2\par%
+}
+
+% 关键公式简洁突出框（与全书 VividBook 框体圆角、线宽与浅底色保持一致）
+\newtcolorbox{keyeq}{
+  enhanced,
+  colback=structurecolor!4,
+  colframe=structurecolor,
+  boxrule=0.6pt,
+  arc=3pt,
+  top=5pt, bottom=5pt, left=8pt, right=8pt,
+  before skip=8pt, after skip=8pt
+}
 

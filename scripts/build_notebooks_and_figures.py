@@ -1,7 +1,7 @@
 """Build and execute all six mathematical experiment notebooks in the web3 environment.
 
 Each notebook contains interactive numerical/symbolic experiments and generates
-publication-grade academic SVG figures directly into `assets/figures/`.
+publication-grade academic PDF figures directly into `assets/figures/`.
 """
 from __future__ import annotations
 
@@ -27,7 +27,6 @@ plt.rcParams.update({
     "font.serif": ["Noto Serif SC", "SimSun", "DejaVu Serif"],
     "mathtext.fontset": "cm",
     "axes.unicode_minus": False,
-    "svg.fonttype": "path",
     "pdf.fonttype": 42,
     "axes.edgecolor": "#334155",
     "axes.linewidth": 0.8,
@@ -57,7 +56,6 @@ def clean_axes(ax, grid=True):
 
 def save_fig(fig, stem, pad=0.08):
     fig.savefig(FIG_DIR / f"{stem}.pdf", bbox_inches="tight", pad_inches=pad)
-    fig.savefig(FIG_DIR / f"{stem}.svg", bbox_inches="tight", pad_inches=pad)
 '''
 
 
@@ -131,7 +129,7 @@ for ax, title, mask in zip(axes, titles, masks):
 plt.tight_layout(w_pad=0.8)
 save_fig(fig, "sets_operations_venn", pad=0.06)
 plt.close(fig)
-print("Saved sets_operations_venn.svg")
+print("Saved sets_operations_venn.pdf")
 '''),
         ("md", "## 实验 2：康托尔配对函数双射与康托尔三分集"),
         ("code", r'''import math
@@ -196,7 +194,7 @@ ax2.set_title(r"康托尔配对函数 $\pi(m,n)$ 对角遍历", fontsize=10.5, p
 plt.tight_layout(w_pad=2.0)
 save_fig(fig, "sets_cantor_set", pad=0.08)
 plt.close(fig)
-print("Saved sets_cantor_set.svg")
+print("Saved sets_cantor_set.pdf")
 '''),
         ("md", "## 实验 3：集合序列的上极限与下极限可视化"),
         ("code", r'''# A_n = {1,2} (n 奇数), {2,3} (n 偶数)，加元素 4 仅在前 3 项出现
@@ -235,7 +233,7 @@ ax.set_title(r"集合序列的示性函数矩阵：$\mathbf{1}_{A_n}(x)$ 直观�
 plt.tight_layout()
 save_fig(fig, "sets_limsup_liminf", pad=0.08)
 plt.close(fig)
-print("Saved sets_limsup_liminf.svg")
+print("Saved sets_limsup_liminf.pdf")
 '''),
     ],
     "02_linear_algebra.ipynb": [
@@ -325,7 +323,7 @@ ax2.set_title(r"输出空间：$A = U\Sigma V^\top$ 将单位圆映为椭圆", f
 plt.tight_layout(w_pad=2.0)
 save_fig(fig, "la_svd_geometry", pad=0.08)
 plt.close(fig)
-print("Saved la_lp_balls.svg and la_svd_geometry.svg")
+print("Saved la_lp_balls.pdf and la_svd_geometry.pdf")
 '''),
         ("md", "## 实验 2：条件数平方与病态最小二乘稳定性验证"),
         ("code", r'''# 构造条件数为 ~1/eps 的 Läuchli 矩阵，对比正规方程、QR 与 SVD 求解误差
@@ -416,7 +414,7 @@ ax.set_title(r"主成分分析（PCA）：最大方差方向与最小重构残�
 plt.tight_layout()
 save_fig(fig, "la_pca_projection", pad=0.08)
 plt.close(fig)
-print("Saved la_quadratic_forms.svg and la_pca_projection.svg")
+print("Saved la_quadratic_forms.pdf and la_pca_projection.pdf")
 '''),
     ],
     "03_calculus.ipynb": [
@@ -433,7 +431,7 @@ for h in [1e-1, 1e-2, 1e-4, 1e-6]:
     cen = ((1 + h)**2 - (1 - h)**2) / (2 * h)
     print(f"h={h:.0e} | 前向差分={fwd:.10f} (误差={abs(fwd-2):.2e}) | 中心差分={cen:.10f} (误差={abs(cen-2):.2e})")
 
-# 生成升级版 derivative.svg：展示曲线、切线、线性微分 dy 与真实增量 Delta y
+# 生成升级版 derivative.pdf：展示曲线、切线、线性微分 dy 与真实增量 Delta y
 x = np.linspace(-0.2, 2.35, 300)
 y = x**2
 x0, dx = 1.0, 0.7
@@ -462,7 +460,7 @@ ax.set_title(r"导数、切线与一阶微分近似（$f(x)=x^2$ 在 $x_0=1$ 处
 plt.tight_layout()
 save_fig(fig, "derivative", pad=0.08)
 plt.close(fig)
-print("Saved derivative.svg")
+print("Saved derivative.pdf")
 '''),
         ("md", "## 实验 2：泰勒多项式逼近与多元标量场梯度"),
         ("code", r'''import math
@@ -519,7 +517,7 @@ ax.set_title(r"标量场 $f(x,y)=x^2+2.2y^2-0.8xy$ 的等值线与正交梯度�
 plt.tight_layout()
 save_fig(fig, "calc_gradient_field", pad=0.08)
 plt.close(fig)
-print("Saved calc_taylor_approx.svg and calc_gradient_field.svg")
+print("Saved calc_taylor_approx.pdf and calc_gradient_field.pdf")
 '''),
         ("md", "## 实验 3：傅里叶级数吉布斯现象与一维热传导方程数值模拟"),
         ("code", r'''# 1. 方波傅里叶级数与 Gibbs 现象
@@ -565,7 +563,7 @@ ax.set_title(r"一维热传导方程 $u_t = u_{xx}$：高频模态按 $e^{-n^2 t
 plt.tight_layout()
 save_fig(fig, "calc_heat_pde", pad=0.08)
 plt.close(fig)
-print("Saved calc_fourier_gibbs.svg and calc_heat_pde.svg")
+print("Saved calc_fourier_gibbs.pdf and calc_heat_pde.pdf")
 '''),
     ],
     "04_probability_theory.ipynb": [
@@ -624,7 +622,7 @@ ax2.set_title(r"Beta 分布族随形状参数的变化", fontsize=10.5)
 plt.tight_layout(w_pad=1.8)
 save_fig(fig, "prob_continuous_dists", pad=0.08)
 plt.close(fig)
-print("Saved prob_discrete_dists.svg and prob_continuous_dists.svg")
+print("Saved prob_discrete_dists.pdf and prob_continuous_dists.pdf")
 '''),
         ("md", "## 实验 2：中心极限定理（CLT）与二元正态分布等密度椭圆"),
         ("code", r'''rng = np.random.default_rng(2026)
@@ -673,7 +671,7 @@ for ax, rho in zip(axes, [0.0, 0.75, -0.75]):
 plt.tight_layout(w_pad=1.3)
 save_fig(fig, "prob_bivariate_gaussian", pad=0.08)
 plt.close(fig)
-print("Saved prob_clt_convergence.svg and prob_bivariate_gaussian.svg")
+print("Saved prob_clt_convergence.pdf and prob_bivariate_gaussian.pdf")
 '''),
         ("md", "## 实验 3：蒙特卡洛重要采样方差缩减与 MCMC 验证"),
         ("code", r'''# 重要采样计算 I = \int_0^1 x^2 dx = 1/3
@@ -751,7 +749,7 @@ ax.set_title(r"单侧假设检验中的两类错误（$\alpha,\beta$）与统计
 plt.tight_layout()
 save_fig(fig, "stat_hypothesis_power", pad=0.08)
 plt.close(fig)
-print("Saved stat_ci_coverage.svg and stat_hypothesis_power.svg")
+print("Saved stat_ci_coverage.pdf and stat_hypothesis_power.pdf")
 '''),
         ("md", "## 实验 2：KDE 带宽偏差-方差权衡与 Ridge / Lasso 几何稀疏性"),
         ("code", r'''# 1. KDE 核密度估计带宽对比
@@ -832,7 +830,7 @@ ax2.set_title(r"Lasso（$L_1$ 菱形）：顶点切点产生稀疏解", fontsize
 plt.tight_layout(w_pad=1.8)
 save_fig(fig, "stat_ridge_lasso", pad=0.08)
 plt.close(fig)
-print("Saved stat_kde_bandwidth.svg and stat_ridge_lasso.svg")
+print("Saved stat_kde_bandwidth.pdf and stat_ridge_lasso.pdf")
 '''),
         ("md", "## 实验 3：EM 算法求解一维高斯混合模型与多重检验 BH 校正"),
         ("code", r'''# 1. 一维双分量 GMM 的 EM 迭代
@@ -911,7 +909,7 @@ ax2.set_title(r"二次变差数值验证：$[W]_t \to t$ 而 $[t]_t \to 0$", fon
 plt.tight_layout(w_pad=1.8)
 save_fig(fig, "sp_brownian_qv", pad=0.08)
 plt.close(fig)
-print("Saved sp_brownian_qv.svg")
+print("Saved sp_brownian_qv.pdf")
 '''),
         ("md", "## 实验 2：几何布朗运动（GBM）与 Ornstein–Uhlenbeck 均值回归"),
         ("code", r'''rng = np.random.default_rng(101)
@@ -963,7 +961,7 @@ ax2.set_title(rf"Ornstein–Uhlenbeck 均值回归（半衰期 $t_{{1/2}}={np.lo
 plt.tight_layout(w_pad=1.8)
 save_fig(fig, "sp_gbm_ou_paths", pad=0.08)
 plt.close(fig)
-print("Saved sp_gbm_ou_paths.svg")
+print("Saved sp_gbm_ou_paths.pdf")
 '''),
         ("md", "## 实验 3：泊松过程、自激 Hawkes 过程与 SDE 强收敛阶（Euler–Maruyama vs Milstein）"),
         ("code", r'''rng = np.random.default_rng(77)
@@ -1062,7 +1060,7 @@ ax.set_title(r"几何布朗运动 SDE 数值格式的强收敛阶比较", fontsi
 plt.tight_layout()
 save_fig(fig, "sp_euler_milstein", pad=0.08)
 plt.close(fig)
-print("Saved sp_poisson_hawkes.svg and sp_euler_milstein.svg")
+print("Saved sp_poisson_hawkes.pdf and sp_euler_milstein.pdf")
 '''),
     ],
 }
@@ -1083,9 +1081,9 @@ def main() -> None:
             nbformat.write(nb, f)
         print(f"OK: {nb_path}")
 
-    svgs = sorted(p.name for p in FIGURES_DIR.glob("*.svg"))
-    print(f"\nTotal SVG figures in assets/figures/: {len(svgs)}")
-    for name in svgs:
+    pdfs = sorted(p.name for p in FIGURES_DIR.glob("*.pdf"))
+    print(f"\nTotal PDF figures in assets/figures/: {len(pdfs)}")
+    for name in pdfs:
         print(f"  - {name}")
 
 

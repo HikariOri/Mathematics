@@ -5,7 +5,7 @@
 ## 1. 快速开始（Windows 11 / macOS / Linux）
 
 1. 安装 **MiKTeX**（Windows：`winget install --id MiKTeX.MiKTeX -e` 并开启按需自动安装宏包）或 **TeX Live**。
-2. **零系统字体依赖**：项目已在 `assets/fonts/` 中自包含全部 6 个静态 **SIL OFL 1.1** 开源中文字体（思源宋体 Regular/Bold、思源黑体 Regular/Bold、霞鹜文楷 Regular/Medium），`vividbook.cls` 通过 `chinesefont=portable` 直接从 `assets/fonts/` 加载，迁移到任意系统无需另装中文字体。
+2. **零系统字体依赖**：项目已在 `assets/fonts/` 中自包含全部 6 个静态 **SIL OFL 1.1** 开源中文字体（思源宋体 Regular/Bold、思源黑体 Regular/Bold、霞鹜文楷 Regular/Medium），`template/vividbook.cls` 通过 `chinesefont=portable` 直接从 `assets/fonts/` 加载，迁移到任意系统无需另装中文字体。
 3. 在项目根目录执行一键编译：
 
 ```powershell
@@ -25,9 +25,10 @@ python scripts/build.py book
 ```text
 Mathematics/
   main.tex                          全书唯一 LaTeX 入口（XeLaTeX + Biber）
-  vividbook.cls                     定制 VividBooK 文档类（便携字体 + 简洁无图封面 + Part 局部目录）
-  styles/
-    mathmacros.tex                  全书统一数学符号、算子与习题/解答环境宏
+  template/
+    vividbook.cls                   定制 VividBooK 文档类与专著版式/框体/习题环境
+  macros/
+    math.tex                        全书统一纯数学符号、算子与微分宏
   parts/
     01-set-theory/                  第一部分：集合论（6 章正文 + 150 道习题与答案）
     02-linear-algebra/              第二部分：线性代数（8 章正文 + 136 道习题与答案）
@@ -37,13 +38,12 @@ Mathematics/
     06-stochastic-processes/        第六部分：随机过程与随机微积分（7 章正文 + 120 道习题与答案）
   assets/
     fonts/                          自包含静态 SIL OFL 1.1 中文字体（思源宋/黑 + 霞鹜文楷）
-    figures/                        24+ 张原生矢量 PDF / SVG 学术插图
+    figures/                        24 张原生矢量 PDF 学术插图
   notebooks/                        6 份对应各数学部分的 Jupyter 实验（Python web3 内核）
   references/library.bib            全书统一 BibLaTeX 学术参考文献（24 部经典教材）
   scripts/
     build.ps1 / build.py            XeLaTeX -> Biber -> XeLaTeX×2 自动化构建脚本
-    build_notebooks_and_figures.py  批量执行 6 份实验并导出矢量 PDF/SVG 插图
-  output/                           最终编译 PDF
+    build_notebooks_and_figures.py  批量执行 6 份实验并导出矢量 PDF 插图
   .vscode/                          LaTeX Workshop 配置与构建任务
 ```
 

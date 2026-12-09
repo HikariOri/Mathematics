@@ -3,46 +3,46 @@
 
 \section{综合习题}\label{sec:sets:exercises}
 
-本章收录 150 道集合论习题，按专题由浅入深编排，涵盖集合运算、数理逻辑、二元关系与序结构、映射与集合族、$\sigma$-代数与滤子、无穷基数与序数、ZFC 公理化体系及跨学科应用。各题参考答案与证明要点集中附于 第~\ref{sec:sets:solutions}~节。除另有说明外，本章约定 $\NN = \{0, 1, 2, \dots\}$、$\NN^+ = \{1, 2, 3, \dots\}$，补集均相对于题设全集，无穷集合问题在 ZFC 框架下讨论。
+本章收录 150 道集合论习题，按专题由浅入深编排，涵盖集合运算、数理逻辑、二元关系与序结构、映射与集合族、$\sigma$-代数与滤子、无穷基数与序数、ZFC 公理化体系及跨学科应用。各题参考答案与证明要点集中附于 第~\ref{sec:sets:solutions}~节。除另有说明外，本章约定 $\NN = \left\{0, 1, 2, \dots\right\}$、$\NN^+ = \left\{1, 2, 3, \dots\right\}$，补集均相对于题设全集，无穷集合问题在 ZFC 框架下讨论。
 
 \subsection{集合基础、子集与幂集}
 
 \begin{mathexercise}[集合表示]\label{ex:sets:1}
   使用列举法表示下列集合：
 \[
-  A = \left\{x \in \NN \mid x < 10, 2 \mid x\right\}, \quad B = \setof{x \in \ZZ}{x^2 \le 9},
+  A = \left\{x \in \NN \mid x < 10, 2 \mid x\right\}, \quad B = \setof{x \in \ZZ}{x^2 \leq 9},
 \]
 \[
-  C = \setof{x \in \RR}{x^2 - 5x + 6 = 0}, \quad D = \setof{x \in \ZZ}{|x - 2| < 3}.
+  C = \setof{x \in \RR}{x^2 - 5x + 6 = 0}, \quad D = \setof{x \in \ZZ}{\abs{x - 2} < 3}.
 \]
 \end{mathexercise}
 
 \begin{mathexercise}[描述法]\label{ex:sets:2}
   使用集合描述法表示下列集合：
 \[
-  A = \{1, 3, 5, 7, 9, \dots\}, \quad B = \{1, 4, 9, 16, 25, \dots\},
+  A = \left\{1, 3, 5, 7, 9, \dots\right\}, \quad B = \left\{1, 4, 9, 16, 25, \dots\right\},
 \]
 \begin{align*}
-  C = \{-6, -3, 0, 3, 6, \dots\}, \quad D = \left\{1, 1/2, 1/3, 1/4, \dots\right\}.
+  C = \left\{-6, -3, 0, 3, 6, \dots\right\}, \quad D = \left\{1, 1/2, 1/3, 1/4, \dots\right\}.
 \end{align*}
 \end{mathexercise}
 
 \begin{mathexercise}[元素与子集辨析]\label{ex:sets:3}
-  给定 $A = \{1, 2, \{3, 4\}, \emptyset\}$，判断以下命题是否成立并说明理由：
-(1) $1 \in A$；(2) $3 \in A$；(3) $\{3, 4\} \in A$；(4) $\{3, 4\} \subseteq A$；(5) $\emptyset \in A$；
-(6) $\emptyset \subseteq A$；(7) $\{\emptyset\} \subseteq A$；(8) $\{\emptyset\} \in A$；(9) $\{1, 2\} \subseteq A$；(10) $\{1, 2\} \in A$。
+  给定 $A = \left\{1, 2, \left\{3, 4\right\}, \emptyset\right\}$，判断以下命题是否成立并说明理由：
+(1) $1 \in A$；(2) $3 \in A$；(3) $\left\{3, 4\right\} \in A$；(4) $\left\{3, 4\right\} \subseteq A$；(5) $\emptyset \in A$；
+(6) $\emptyset \subseteq A$；(7) $\left\{\emptyset\right\} \subseteq A$；(8) $\left\{\emptyset\right\} \in A$；(9) $\left\{1, 2\right\} \subseteq A$；(10) $\left\{1, 2\right\} \in A$。
 \end{mathexercise}
 
 \begin{mathexercise}[集合相等]\label{ex:sets:4}
-  求参数 $a, b$ 的所有可能值，使得 $\{a + 1, b - 1\} = \{2, 5\}$。
+  求参数 $a, b$ 的所有可能值，使得 $\left\{a + 1, b - 1\right\} = \left\{2, 5\right\}$。
 \end{mathexercise}
 
 \begin{mathexercise}[幂集计算]\label{ex:sets:5}
-  设 $A = \{a, b, c, d\}$，求：(1) $\mathcal{P}(A)$ 的全部元素；(2) 恰好包含两个元素的子集数量；(3) 非空子集数量；(4) 真子集数量；(5) 非空真子集数量。
+  设 $A = \left\{a, b, c, d\right\}$，求：(1) $\mathcal{P}\left(A\right)$ 的全部元素；(2) 恰好包含两个元素的子集数量；(3) 非空子集数量；(4) 真子集数量；(5) 非空真子集数量。
 \end{mathexercise}
 
 \begin{mathexercise}[空集与嵌套幂集]\label{ex:sets:6}
-  分别写出 $\mathcal{P}(\emptyset)$、$\mathcal{P}(\mathcal{P}(\emptyset))$、$\mathcal{P}(\mathcal{P}(\mathcal{P}(\emptyset)))$，并计算它们的基数。
+  分别写出 $\mathcal{P}\left(\emptyset\right)$、$\mathcal{P}\left(\mathcal{P}\left(\emptyset\right)\right)$、$\mathcal{P}\left(\mathcal{P}\left(\mathcal{P}\left(\emptyset\right)\right)\right)$，并计算它们的基数。
 \end{mathexercise}
 
 \begin{mathexercise}[组合计数]\label{ex:sets:7}
@@ -50,61 +50,61 @@
 \end{mathexercise}
 
 \begin{mathexercise}[子集关系证明]\label{ex:sets:8}
-  证明：(1) 若 $A \subseteq B$ 且 $B \subseteq C$，则 $A \subseteq C$；(2) $A \subseteq B \iff \mathcal{P}(A) \subseteq \mathcal{P}(B)$。
+  证明：(1) 若 $A \subseteq B$ 且 $B \subseteq C$，则 $A \subseteq C$；(2) $A \subseteq B \iff \mathcal{P}\left(A\right) \subseteq \mathcal{P}\left(B\right)$。
 \end{mathexercise}
 
 \begin{mathexercise}[幂集恒等式]\label{ex:sets:9}
   判断下列等式是否对任意集合成立（成立则证明，否则举反例）：
-(1) $\mathcal{P}(A \cap B) = \mathcal{P}(A) \cap \mathcal{P}(B)$；
-(2) $\mathcal{P}(A \cup B) = \mathcal{P}(A) \cup \mathcal{P}(B)$；
-(3) $\mathcal{P}(A \setminus B) = \mathcal{P}(A) \setminus \mathcal{P}(B)$。
+(1) $\mathcal{P}\left(A \cap B\right) = \mathcal{P}\left(A\right) \cap \mathcal{P}\left(B\right)$；
+(2) $\mathcal{P}\left(A \cup B\right) = \mathcal{P}\left(A\right) \cup \mathcal{P}\left(B\right)$；
+(3) $\mathcal{P}\left(A \setminus B\right) = \mathcal{P}\left(A\right) \setminus \mathcal{P}\left(B\right)$。
 \end{mathexercise}
 
 \begin{mathexercise}[幂集基数证明]\label{ex:sets:10}
-  设 $|A| = n$，分别使用：(1) 乘法计数原理；(2) 二项式定理；(3) 数学归纳法，证明 $|\mathcal{P}(A)| = 2^n$。
+  设 $\abs{A} = n$，分别使用：(1) 乘法计数原理；(2) 二项式定理；(3) 数学归纳法，证明 $\abs{\mathcal{P}\left(A\right)} = 2^n$。
 \end{mathexercise}
 
 \subsection{集合运算与容斥原理}
 
 \begin{mathexercise}[基础集合运算]\label{ex:sets:11}
-  设 $U = \{1, 2, 3, 4, 5, 6, 7, 8, 9, 10\}$，$A = \{1, 2, 3, 4, 5\}$，$B = \{3, 4, 5, 6, 7\}$，$C = \{2, 4, 6, 8, 10\}$。求：
+  设 $U = \left\{1, 2, 3, 4, 5, 6, 7, 8, 9, 10\right\}$，$A = \left\{1, 2, 3, 4, 5\right\}$，$B = \left\{3, 4, 5, 6, 7\right\}$，$C = \left\{2, 4, 6, 8, 10\right\}$。求：
 (1) $A \cup B$；(2) $A \cap B$；(3) $A \setminus B$；(4) $B \setminus A$；(5) $A^c$；
-(6) $A \triangle B$；(7) $A \cap B \cap C$；(8) $A \cup B \cup C$；(9) $(A \cup B) \cap C$；(10) $(A \cap C)^c$。
+(6) $A \triangle B$；(7) $A \cap B \cap C$；(8) $A \cup B \cup C$；(9) $\left(A \cup B\right) \cap C$；(10) $\left(A \cap C\right)^c$。
 \end{mathexercise}
 
 \begin{mathexercise}[区间运算]\label{ex:sets:12}
-  设 $A = (-3, 4]$，$B = [1, 6)$，$C = (2, +\infty)$，以 $\RR$ 为全集，求：
-(1) $A \cup B$；(2) $A \cap B$；(3) $A \setminus B$；(4) $A^c$；(5) $A \triangle B$；(6) $(A \cup B) \cap C$。
+  设 $A = \left(-3, 4\right]$，$B = \left[1, 6\right)$，$C = \left(2, +\infty\right)$，以 $\RR$ 为全集，求：
+(1) $A \cup B$；(2) $A \cap B$；(3) $A \setminus B$；(4) $A^c$；(5) $A \triangle B$；(6) $\left(A \cup B\right) \cap C$。
 \end{mathexercise}
 
 \begin{mathexercise}[韦恩图区域]\label{ex:sets:13}
   三个集合 $A, B, C$ 将全集划分为 $8$ 个互不相交的区域：
-区域 1 $= A \setminus (B \cup C)$，区域 2 $= B \setminus (A \cup C)$，区域 3 $= C \setminus (A \cup B)$，区域 4 $= (A \cap B) \setminus C$，区域 5 $= (A \cap C) \setminus B$，区域 6 $= (B \cap C) \setminus A$，区域 7 $= A \cap B \cap C$，区域 8 $= (A \cup B \cup C)^c$。
-用区域编号表示：(1) $A \cup B$；(2) $A \cap B \cap C$；(3) $(A \cap B) \setminus C$；(4) $(A \cup B \cup C)^c$；(5) $A \triangle B$；(6) $(A \triangle B) \cap C$。
+区域 1 $= A \setminus \left(B \cup C\right)$，区域 2 $= B \setminus \left(A \cup C\right)$，区域 3 $= C \setminus \left(A \cup B\right)$，区域 4 $= \left(A \cap B\right) \setminus C$，区域 5 $= \left(A \cap C\right) \setminus B$，区域 6 $= \left(B \cap C\right) \setminus A$，区域 7 $= A \cap B \cap C$，区域 8 $= \left(A \cup B \cup C\right)^c$。
+用区域编号表示：(1) $A \cup B$；(2) $A \cap B \cap C$；(3) $\left(A \cap B\right) \setminus C$；(4) $\left(A \cup B \cup C\right)^c$；(5) $A \triangle B$；(6) $\left(A \triangle B\right) \cap C$。
 \end{mathexercise}
 
 \begin{mathexercise}[集合恒等式证明]\label{ex:sets:14}
   使用逐元素证明法证明：
 \[
-  A \setminus (B \cup C) = (A \setminus B) \cap (A \setminus C), \quad A \setminus (B \cap C) = (A \setminus B) \cup (A \setminus C).
+  A \setminus \left(B \cup C\right) = \left(A \setminus B\right) \cap \left(A \setminus C\right), \quad A \setminus \left(B \cap C\right) = \left(A \setminus B\right) \cup \left(A \setminus C\right).
 \]
 \end{mathexercise}
 
 \begin{mathexercise}[德摩根定律]\label{ex:sets:15}
-  证明 $(A \cup B)^c = A^c \cap B^c$，并推广至任意指标集合族 $(\bigcup_{i \in I} A_i)^c = \bigcap_{i \in I} A_i^c$。
+  证明 $\left(A \cup B\right)^c = A^c \cap B^c$，并推广至任意指标集合族 $\left(\bigcup_{i \in I} A_i\right)^c = \bigcap_{i \in I} A_i^c$。
 \end{mathexercise}
 
 \begin{mathexercise}[集合表达式化简]\label{ex:sets:16}
   化简下列集合表达式：
-(1) $A \cup (A \cap B)$；(2) $(A \cap B) \cup (A \cap B^c)$；(3) $(A \cup B) \cap (A \cup B^c)$；(4) $A \setminus (A \setminus B)$；(5) $(A \triangle B) \triangle B$。
+(1) $A \cup \left(A \cap B\right)$；(2) $\left(A \cap B\right) \cup \left(A \cap B^c\right)$；(3) $\left(A \cup B\right) \cap \left(A \cup B^c\right)$；(4) $A \setminus \left(A \setminus B\right)$；(5) $\left(A \triangle B\right) \triangle B$。
 \end{mathexercise}
 
 \begin{mathexercise}[对称差的代数性质]\label{ex:sets:17}
-  证明对称差满足交换律 $A \triangle B = B \triangle A$、结合律 $(A \triangle B) \triangle C = A \triangle (B \triangle C)$、$A \triangle \emptyset = A$ 及 $A \triangle A = \emptyset$，并进一步说明 $(\mathcal{P}(U), \triangle)$ 构成一个阿贝尔群。
+  证明对称差满足交换律 $A \triangle B = B \triangle A$、结合律 $\left(A \triangle B\right) \triangle C = A \triangle \left(B \triangle C\right)$、$A \triangle \emptyset = A$ 及 $A \triangle A = \emptyset$，并进一步说明 $\left(\mathcal{P}\left(U\right), \triangle\right)$ 构成一个阿贝尔群。
 \end{mathexercise}
 
 \begin{mathexercise}[容斥原理计算]\label{ex:sets:18}
-  某班共有 $100$ 名学生，学习数学、物理、计算机的人数分别为 $|A| = 60, |B| = 45, |C| = 35$，且 $|A \cap B| = 25, |A \cap C| = 20, |B \cap C| = 15, |A \cap B \cap C| = 10$。求：(1) 至少学习一门的人数；(2) 三门都不学的人数；(3) 恰好学习一门的人数；(4) 恰好学习两门的人数；(5) 至少学习两门的人数。
+  某班共有 $100$ 名学生，学习数学、物理、计算机的人数分别为 $\abs{A} = 60, \abs{B} = 45, \abs{C} = 35$，且 $\abs{A \cap B} = 25, \abs{A \cap C} = 20, \abs{B \cap C} = 15, \abs{A \cap B \cap C} = 10$。求：(1) 至少学习一门的人数；(2) 三门都不学的人数；(3) 恰好学习一门的人数；(4) 恰好学习两门的人数；(5) 至少学习两门的人数。
 \end{mathexercise}
 
 \begin{mathexercise}[容斥原理应用]\label{ex:sets:19}
@@ -120,7 +120,7 @@
 
 \begin{mathexercise}[逻辑命题判断]\label{ex:sets:21}
   判断以下命题的真假：
-(1) $\forall x \in \RR, x^2 \ge 0$；
+(1) $\forall x \in \RR, x^2 \geq 0$；
 (2) $\exists x \in \RR, x^2 = -1$；
 (3) $\forall x \in \RR, \exists y \in \RR, y > x$；
 (4) $\exists y \in \RR, \forall x \in \RR, y > x$；
@@ -130,20 +130,20 @@
 
 \begin{mathexercise}[量词否定]\label{ex:sets:22}
   写出以下命题的否定形式（将否定符号移入量词内部）：
-(1) $\forall x \in A, P(x)$；
-(2) $\exists x \in A, P(x)$；
-(3) $\forall x \in A, \exists y \in B, P(x, y)$；
-(4) $\exists x \in A, \forall y \in B, P(x, y)$。
+(1) $\forall x \in A, P\left(x\right)$；
+(2) $\exists x \in A, P\left(x\right)$；
+(3) $\forall x \in A, \exists y \in B, P\left(x, y\right)$；
+(4) $\exists x \in A, \forall y \in B, P\left(x, y\right)$。
 \end{mathexercise}
 
 \begin{mathexercise}[极限定义的逻辑]\label{ex:sets:23}
-  实数函数极限的定义为 $\forall \varepsilon > 0, \exists \delta > 0, \forall x \in D, (0 < |x - a| < \delta \Rightarrow |f(x) - L| < \varepsilon)$。写出它的严格否定形式，并思考该练习为何对数学分析至关重要。
+  实数函数极限的定义为 $\forall \varepsilon > 0, \exists \delta > 0, \forall x \in D, \left(0 < \abs{x - a} < \delta \Rightarrow \abs{f\left(x\right) - L} < \varepsilon\right)$。写出它的严格否定形式，并思考该练习为何对数学分析至关重要。
 \end{mathexercise}
 
 \begin{mathexercise}[真值表]\label{ex:sets:24}
   构造真值表验证以下三个逻辑等价式：
 \[
-  (P \Rightarrow Q) \equiv (\neg P \lor Q), \quad \neg (P \land Q) \equiv (\neg P \lor \neg Q), \quad (P \Rightarrow Q) \equiv (\neg Q \Rightarrow \neg P).
+  \left(P \Rightarrow Q\right) \equiv \left(\neg P \lor Q\right), \quad \neg \left(P \land Q\right) \equiv \left(\neg P \lor \neg Q\right), \quad \left(P \Rightarrow Q\right) \equiv \left(\neg Q \Rightarrow \neg P\right).
 \]
 \end{mathexercise}
 
@@ -152,19 +152,19 @@
 (1) $A = B$ 与 $A \subseteq B$；
 (2) $A \cap B = \emptyset$ 与 $A = \emptyset$；
 (3) $A \subseteq B$ 与 $A \cup B = B$；
-(4) $A = B$ 与 $|A| = |B|$。
+(4) $A = B$ 与 $\abs{A} = \abs{B}$。
 \end{mathexercise}
 
 \begin{mathexercise}[反例构造]\label{ex:sets:26}
   为以下错误命题分别构造反例：
-(1) $|A| = |B| \Rightarrow A = B$；
+(1) $\abs{A} = \abs{B} \Rightarrow A = B$；
 (2) $A \cap B = A \cap C \Rightarrow B = C$；
 (3) $A \cup B = A \cup C \Rightarrow B = C$；
 (4) $A \in B, B \in C \Rightarrow A \in C$。
 \end{mathexercise}
 
 \begin{mathexercise}[双向包含法]\label{ex:sets:27}
-  使用双向包含法证明 $(A \cup B) \cap C = (A \cap C) \cup (B \cap C)$。
+  使用双向包含法证明 $\left(A \cup B\right) \cap C = \left(A \cap C\right) \cup \left(B \cap C\right)$。
 \end{mathexercise}
 
 \begin{mathexercise}[逆否证明]\label{ex:sets:28}
@@ -185,39 +185,39 @@
 \subsection{笛卡尔积、二元关系与等价类}
 
 \begin{mathexercise}[笛卡尔积]\label{ex:sets:31}
-  给定 $A = \{1, 2, 3\}$，$B = \{a, b\}$，求 $A \times B$、$B \times A$、$A \times A$、$A \times \emptyset$ 及其基数。
+  给定 $A = \left\{1, 2, 3\right\}$，$B = \left\{a, b\right\}$，求 $A \times B$、$B \times A$、$A \times A$、$A \times \emptyset$ 及其基数。
 \end{mathexercise}
 
 \begin{mathexercise}[笛卡尔积的运算性质]\label{ex:sets:32}
-  证明 $A \times (B \cup C) = (A \times B) \cup (A \times C)$ 与 $(A \times B) \cap (C \times D) = (A \cap C) \times (B \cap D)$，并判断笛卡尔积是否满足交换律。
+  证明 $A \times \left(B \cup C\right) = \left(A \times B\right) \cup \left(A \times C\right)$ 与 $\left(A \times B\right) \cap \left(C \times D\right) = \left(A \cap C\right) \times \left(B \cap D\right)$，并判断笛卡尔积是否满足交换律。
 \end{mathexercise}
 
 \begin{mathexercise}[二元关系的数量]\label{ex:sets:33}
-  设 $|A| = 3, |B| = 4$，求：(1) 从 $A$ 到 $B$ 的所有二元关系数；(2) $A$ 上自反关系数；(3) 对称关系数；(4) 反自反关系数；(5) 反对称关系数。
+  设 $\abs{A} = 3, \abs{B} = 4$，求：(1) 从 $A$ 到 $B$ 的所有二元关系数；(2) $A$ 上自反关系数；(3) 对称关系数；(4) 反自反关系数；(5) 反对称关系数。
 \end{mathexercise}
 
 \begin{mathexercise}[关系性质判断]\label{ex:sets:34}
-  在指定集合上定义关系：$R_1: a = b$（$\RR$）；$R_2: a \le b$（$\RR$）；$R_3: a < b$（$\RR$）；$R_4: a \mid b$（$\NN^+$）；$R_5: |a - b| \le 1$（$\ZZ$）。分别判断它们的自反性、反自反性、对称性、反对称性、传递性，以及是否为等价关系或偏序关系。
+  在指定集合上定义关系：$R_1: a = b$（$\RR$）；$R_2: a \leq b$（$\RR$）；$R_3: a < b$（$\RR$）；$R_4: a \mid b$（$\NN^+$）；$R_5: \abs{a - b} \leq 1$（$\ZZ$）。分别判断它们的自反性、反自反性、对称性、反对称性、传递性，以及是否为等价关系或偏序关系。
 \end{mathexercise}
 
 \begin{mathexercise}[关系矩阵与有向图]\label{ex:sets:35}
-  给定 $A = \{1, 2, 3, 4\}$ 及 $R = \{(1, 2), (2, 3), (3, 4), (1, 4)\}$，写出关系矩阵 $M_R$，描述其有向图，并求 $R^{-1}$ 与 $R \circ R$。
+  给定 $A = \left\{1, 2, 3, 4\right\}$ 及 $R = \left\{\left(1, 2\right), \left(2, 3\right), \left(3, 4\right), \left(1, 4\right)\right\}$，写出关系矩阵 $\mathbf{M}_R$，描述其有向图，并求 $R^{-1}$ 与 $R \circ R$。
 \end{mathexercise}
 
 \begin{mathexercise}[关系闭包]\label{ex:sets:36}
-  设 $A = \{1, 2, 3\}$，$R = \{(1, 2), (2, 3)\}$，求 $R$ 的自反闭包、对称闭包、传递闭包以及包含 $R$ 的最小等价关系。
+  设 $A = \left\{1, 2, 3\right\}$，$R = \left\{\left(1, 2\right), \left(2, 3\right)\right\}$，求 $R$ 的自反闭包、对称闭包、传递闭包以及包含 $R$ 的最小等价关系。
 \end{mathexercise}
 
 \begin{mathexercise}[模运算等价关系]\label{ex:sets:37}
-  在 $\ZZ$ 上定义 $a \sim b \iff a - b \equiv 0  \pmod{5}$，证明它是等价关系，求 $[0], [1], [7], [-3]$，并写出商集 $\ZZ / \sim$。
+  在 $\ZZ$ 上定义 $a \sim b \iff a - b \equiv 0 \pmod{5}$，证明它是等价关系，求 $\left[0\right], \left[1\right], \left[7\right], \left[-3\right]$，并写出商集 $\ZZ / {\sim}$。
 \end{mathexercise}
 
 \begin{mathexercise}[实数上的等价类]\label{ex:sets:38}
-  在 $\RR$ 上定义 $x \sim y \iff x^2 = y^2$。证明它是等价关系，求 $[0], [1], [-3]$，并证明商集 $\RR / \sim$ 与 $[0, +\infty)$ 存在双射。
+  在 $\RR$ 上定义 $x \sim y \iff x^2 = y^2$。证明它是等价关系，求 $\left[0\right], \left[1\right], \left[-3\right]$，并证明商集 $\RR / {\sim}$ 与 $\left[0, +\infty\right)$ 存在双射。
 \end{mathexercise}
 
 \begin{mathexercise}[集合划分计数]\label{ex:sets:39}
-  给定 $A = \{1, 2, 3, 4\}$，求：(1) 划分成两个非空块的方法数；(2) 划分成三个非空块的方法数；(3) 所有不同划分总数；(4) $A$ 上等价关系总数。尝试用第二类斯特林数与贝尔数解释结果。
+  给定 $A = \left\{1, 2, 3, 4\right\}$，求：(1) 划分成两个非空块的方法数；(2) 划分成三个非空块的方法数；(3) 所有不同划分总数；(4) $A$ 上等价关系总数。尝试用第二类斯特林数与贝尔数解释结果。
 \end{mathexercise}
 
 \begin{mathexercise}[等价关系与划分定理]\label{ex:sets:40}
@@ -227,130 +227,130 @@
 \subsection{偏序、全序、良序与格论}
 
 \begin{mathexercise}[包含偏序]\label{ex:sets:41}
-  设 $A = \{a, b, c\}$，证明 $(\mathcal{P}(A), \subseteq)$ 是偏序集，判断是否为全序集，并描述其完整哈斯图结构。
+  设 $A = \left\{a, b, c\right\}$，证明 $\left(\mathcal{P}\left(A\right), \subseteq\right)$ 是偏序集，判断是否为全序集，并描述其完整哈斯图结构。
 \end{mathexercise}
 
 \begin{mathexercise}[整除关系与哈斯图]\label{ex:sets:42}
-  在 $A = \{1, 2, 3, 4, 6, 12\}$ 上定义 $a \preceq b \iff a \mid b$。确定其哈斯图中的直接覆盖边，并找出最小元、最大元、极小元与极大元。
+  在 $A = \left\{1, 2, 3, 4, 6, 12\right\}$ 上定义 $a \preceq b \iff a \mid b$。确定其哈斯图中的直接覆盖边，并找出最小元、最大元、极小元与极大元。
 \end{mathexercise}
 
 \begin{mathexercise}[极大元素与最大元素]\label{ex:sets:43}
-  对偏序集 $(P, \subseteq)$，其中 $P = \{\{1\}, \{2\}, \{1, 2\}, \{3\}\}$，找出所有极大元、极小元，判断最大元与最小元是否存在，并解释最大元与极大元的区别。
+  对偏序集 $\left(P, \subseteq\right)$，其中 $P = \left\{\left\{1\right\}, \left\{2\right\}, \left\{1, 2\right\}, \left\{3\right\}\right\}$，找出所有极大元、极小元，判断最大元与最小元是否存在，并解释最大元与极大元的区别。
 \end{mathexercise}
 
 \begin{mathexercise}[上下界与上下确界]\label{ex:sets:44}
-  在 $(\RR, \le)$ 中，分别求以下集合的上确界、下确界、最大值与最小值（若不存在请说明）：
+  在 $\left(\RR, \leq\right)$ 中，分别求以下集合的上确界、下确界、最大值与最小值（若不存在请说明）：
 \[
-  A = (0, 1), \quad B = \setof{1/n}{n \in \NN^+}, \quad C = \setof{1 - 1/n}{n \in \NN^+}, \quad D = \setof{x \in \RR}{x^2 < 2}.
+  A = \left(0, 1\right), \quad B = \setof{1/n}{n \in \NN^+}, \quad C = \setof{1 - 1/n}{n \in \NN^+}, \quad D = \setof{x \in \RR}{x^2 < 2}.
 \]
 \end{mathexercise}
 
 \begin{mathexercise}[良序判断]\label{ex:sets:45}
-  判断下列有序集是否为良序集：(1) $(\NN, \le)$；(2) $(\ZZ, \le)$；(3) $(\QQ_{\ge 0}, \le)$；(4) $([0, 1], \le)$；(5) $(\{1, 2, 3, 4\}, \le)$。对非良序者构造无最小元的非空子集。
+  判断下列有序集是否为良序集：(1) $\left(\NN, \leq\right)$；(2) $\left(\ZZ, \leq\right)$；(3) $\left(\QQ_{\geq 0}, \leq\right)$；(4) $\left(\left[0, 1\right], \leq\right)$；(5) $\left(\left\{1, 2, 3, 4\right\}, \leq\right)$。对非良序者构造无最小元的非空子集。
 \end{mathexercise}
 
 \begin{mathexercise}[字典序]\label{ex:sets:46}
-  在 $\NN \times \NN$ 上定义字典序 $(a, b) <_\text{lex} (c, d) \iff a < c \lor (a = c \land b < d)$。证明它是严格全序且是良序。
+  在 $\NN \times \NN$ 上定义字典序 $\left(a, b\right) <_\text{lex} \left(c, d\right) \iff a < c \lor \left(a = c \land b < d\right)$。证明它是严格全序且是良序。
 \end{mathexercise}
 
 \begin{mathexercise}[幂集与完备格]\label{ex:sets:47}
-  证明 $(\mathcal{P}(X), \subseteq)$ 是完备格，写出任意集合族 $\mathcal{A} \subseteq \mathcal{P}(X)$ 的 $\sup \mathcal{A}$ 与 $\inf \mathcal{A}$，并特别讨论 $\mathcal{A} = \emptyset$ 的情形。
+  证明 $\left(\mathcal{P}\left(X\right), \subseteq\right)$ 是完备格，写出任意集合族 $\mathcal{A} \subseteq \mathcal{P}\left(X\right)$ 的 $\sup \mathcal{A}$ 与 $\inf \mathcal{A}$，并特别讨论 $\mathcal{A} = \emptyset$ 的情形。
 \end{mathexercise}
 
 \begin{mathexercise}[整除格]\label{ex:sets:48}
-  在 $(\NN^+, \mid)$ 中证明 $a \land b = \gcd(a, b)$、$a \lor b = \operatorname{lcm}(a, b)$，计算 $36 \land 48$ 与 $36 \lor 48$，并判断该偏序集是否为完备格。
+  在 $\left(\NN^+, \mid\right)$ 中证明 $a \land b = \gcd\left(a, b\right)$、$a \lor b = \operatorname{lcm}\left(a, b\right)$，计算 $36 \land 48$ 与 $36 \lor 48$，并判断该偏序集是否为完备格。
 \end{mathexercise}
 
 \begin{mathexercise}[链与反链]\label{ex:sets:49}
-  在 $(\mathcal{P}(A), \subseteq)$（$A = \{1, 2, 3, 4\}$）中，求最长链与最大反链的元素个数，并各构造一个实例（提示：最大反链可用斯珀纳定理）。
+  在 $\left(\mathcal{P}\left(A\right), \subseteq\right)$（$A = \left\{1, 2, 3, 4\right\}$）中，求最长链与最大反链的元素个数，并各构造一个实例（提示：最大反链可用斯珀纳定理）。
 \end{mathexercise}
 
 \begin{mathexercise}[不动点定理]\label{ex:sets:50}
-  设 $f: \mathcal{P}(X) \to \mathcal{P}(X)$ 是单调映射（$A \subseteq B \Rightarrow f(A) \subseteq f(B)$）。证明至少存在一个 $A \subseteq X$ 使 $f(A) = A$（提示：考察 $L = \bigcap \setof{A \subseteq X}{f(A) \subseteq A}$，即克纳斯特－塔斯基不动点定理的特例）。
+  设 $f \colon \mathcal{P}\left(X\right) \to \mathcal{P}\left(X\right)$ 是单调映射（$A \subseteq B \Rightarrow f\left(A\right) \subseteq f\left(B\right)$）。证明至少存在一个 $A \subseteq X$ 使 $f\left(A\right) = A$（提示：考察 $L = \bigcap \setof{A \subseteq X}{f\left(A\right) \subseteq A}$，即克纳斯特－塔斯基不动点定理的特例）。
 \end{mathexercise}
 
 \subsection{函数、映射与函数空间}
 
 \begin{mathexercise}[单射、满射与双射]\label{ex:sets:51}
   判断以下函数是否为单射、满射、双射：
-(1) $f: \RR \to \RR, f(x) = x^2$；
-(2) $f: \RR \to [0, +\infty), f(x) = x^2$；
-(3) $f: [0, +\infty) \to [0, +\infty), f(x) = x^2$；
-(4) $f: \RR \to \RR, f(x) = e^x$；
-(5) $f: \RR \to (0, +\infty), f(x) = e^x$；
-(6) $f: \ZZ \to \ZZ, f(x) = 2x + 1$。
+(1) $f \colon \RR \to \RR, f\left(x\right) = x^2$；
+(2) $f \colon \RR \to \left[0, +\infty\right), f\left(x\right) = x^2$；
+(3) $f \colon \left[0, +\infty\right) \to \left[0, +\infty\right), f\left(x\right) = x^2$；
+(4) $f \colon \RR \to \RR, f\left(x\right) = \mathrm{e}^x$；
+(5) $f \colon \RR \to \left(0, +\infty\right), f\left(x\right) = \mathrm{e}^x$；
+(6) $f \colon \ZZ \to \ZZ, f\left(x\right) = 2x + 1$。
 \end{mathexercise}
 
 \begin{mathexercise}[有限集合上的函数计数]\label{ex:sets:52}
-  设 $|A| = 3, |B| = 5$，求：(1) $A \to B$ 的函数数；(2) $A \to B$ 的单射数；(3) $A \to B$ 的满射数；(4) $B \to A$ 的函数数；(5) $B \to A$ 的满射数。
+  设 $\abs{A} = 3, \abs{B} = 5$，求：(1) $A \to B$ 的函数数；(2) $A \to B$ 的单射数；(3) $A \to B$ 的满射数；(4) $B \to A$ 的函数数；(5) $B \to A$ 的满射数。
 \end{mathexercise}
 
 \begin{mathexercise}[函数复合]\label{ex:sets:53}
-  给定实函数 $f(x) = 2x + 1$ 与 $g(x) = x^2 - 3$，求 $f \circ g$、$g \circ f$、$f \circ f$、$g \circ g$，并说明函数复合是否满足交换律。
+  给定实函数 $f\left(x\right) = 2x + 1$ 与 $g\left(x\right) = x^2 - 3$，求 $f \circ g$、$g \circ f$、$f \circ f$、$g \circ g$，并说明函数复合是否满足交换律。
 \end{mathexercise}
 
 \begin{mathexercise}[逆函数]\label{ex:sets:54}
   求以下双射（在各自值域作为陪域时）的逆函数并注明定义域：
-(1) $f(x) = 3x - 7, x \in \RR$；
-(2) $f(x) = e^{2x}, x \in \RR$；
-(3) $f(x) = x / (1 + x), x \in [0, +\infty)$。
+(1) $f\left(x\right) = 3x - 7, x \in \RR$；
+(2) $f\left(x\right) = \mathrm{e}^{2x}, x \in \RR$；
+(3) $f\left(x\right) = x / \left(1 + x\right), x \in \left[0, +\infty\right)$。
 \end{mathexercise}
 
 \begin{mathexercise}[像与原像计算]\label{ex:sets:55}
-  设 $f: \RR \to \RR, f(x) = x^2$，求 $f([-2, 3])$、$f((-3, -1))$、$f^{-1}([1, 4])$、$f^{-1}((-2, 1))$、$f^{-1}(\{0, 1, 9\})$。
+  设 $f \colon \RR \to \RR, f\left(x\right) = x^2$，求 $f\left(\left[-2, 3\right]\right)$、$f\left(\left(-3, -1\right)\right)$、$f^{-1}\left(\left[1, 4\right]\right)$、$f^{-1}\left(\left(-2, 1\right)\right)$、$f^{-1}\left(\left\{0, 1, 9\right\}\right)$。
 \end{mathexercise}
 
 \begin{mathexercise}[像与原像性质]\label{ex:sets:56}
-  证明 $f(A \cup B) = f(A) \cup f(B)$ 与 $f(A \cap B) \subseteq f(A) \cap f(B)$，构造使后者严格包含的反例，并证明 $f: X \to Y$ 是单射当且仅当对任意 $A, B \subseteq X$ 均有 $f(A \cap B) = f(A) \cap f(B)$。
+  证明 $f\left(A \cup B\right) = f\left(A\right) \cup f\left(B\right)$ 与 $f\left(A \cap B\right) \subseteq f\left(A\right) \cap f\left(B\right)$，构造使后者严格包含的反例，并证明 $f \colon X \to Y$ 是单射当且仅当对任意 $A, B \subseteq X$ 均有 $f\left(A \cap B\right) = f\left(A\right) \cap f\left(B\right)$。
 \end{mathexercise}
 
 \begin{mathexercise}[复合函数的单满射性质]\label{ex:sets:57}
-  设 $f: A \to B, g: B \to C$。证明：(1) $g \circ f$ 单射 $\Rightarrow f$ 单射；(2) $g \circ f$ 满射 $\Rightarrow g$ 满射；(3) 单射的复合为单射，满射的复合为满射。再判断“$g \circ f$ 单射 $\Rightarrow g$ 单射”与“$g \circ f$ 满射 $\Rightarrow f$ 满射”是否成立，并为错误命题构造反例。
+  设 $f \colon A \to B, g \colon B \to C$。证明：(1) $g \circ f$ 单射 $\Rightarrow f$ 单射；(2) $g \circ f$ 满射 $\Rightarrow g$ 满射；(3) 单射的复合为单射，满射的复合为满射。再判断“$g \circ f$ 单射 $\Rightarrow g$ 单射”与“$g \circ f$ 满射 $\Rightarrow f$ 满射”是否成立，并为错误命题构造反例。
 \end{mathexercise}
 
 \begin{mathexercise}[左逆与右逆]\label{ex:sets:58}
-  设 $A, B$ 非空，$f: A \to B$。证明：(1) 存在左逆 $g: B \to A$ 使 $g \circ f = \operatorname{id}_A$ 当且仅当 $f$ 单射；(2) 在 ZFC 下存在右逆 $h: B \to A$ 使 $f \circ h = \operatorname{id}_B$ 当且仅当 $f$ 满射，并说明与选择公理的联系。
+  设 $A, B$ 非空，$f \colon A \to B$。证明：(1) 存在左逆 $g \colon B \to A$ 使 $g \circ f = \operatorname{id}_A$ 当且仅当 $f$ 单射；(2) 在 ZFC 下存在右逆 $h \colon B \to A$ 使 $f \circ h = \operatorname{id}_B$ 当且仅当 $f$ 满射，并说明与选择公理的联系。
 \end{mathexercise}
 
 \begin{mathexercise}[函数诱导的等价关系]\label{ex:sets:59}
-  设 $f: A \to B$，定义 $x \sim y \iff f(x) = f(y)$。证明这是等价关系，证明 $A / \sim \cong f(A)$，并说明它与抽象代数同态基本定理的联系。
+  设 $f \colon A \to B$，定义 $x \sim y \iff f\left(x\right) = f\left(y\right)$。证明这是等价关系，证明 $A / {\sim} \cong f\left(A\right)$，并说明它与抽象代数同态基本定理的联系。
 \end{mathexercise}
 
 \begin{mathexercise}[示性函数与幂集]\label{ex:sets:60}
-  证明 $\ind{A \cap B} = \ind{A} \ind{B}$、$\ind{A \cup B} = \ind{A} + \ind{B} - \ind{A} \ind{B}$ 与 $\ind{A \triangle B} = |\ind{A} - \ind{B}|$，并利用示性函数证明 $\mathcal{P}(X) \cong \{0, 1\}^X$。
+  证明 $\ind{A \cap B} = \ind{A} \ind{B}$、$\ind{A \cup B} = \ind{A} + \ind{B} - \ind{A} \ind{B}$ 与 $\ind{A \triangle B} = \abs{\ind{A} - \ind{B}}$，并利用示性函数证明 $\mathcal{P}\left(X\right) \cong \left\{0, 1\right\}^X$。
 \end{mathexercise}
 
 \subsection{集合族、集合序列与集合极限}
 
 \begin{mathexercise}[无限并集与交集]\label{ex:sets:61}
   对 $n \in \NN^+$，求以下集合族的并集与交集：
-(1) $A_n = [-n, n]$；(2) $B_n = (0, 1/n)$；(3) $C_n = [-1/n, 1/n]$；(4) $D_n = [n, +\infty)$。
+(1) $A_n = \left[-n, n\right]$；(2) $B_n = \left(0, 1/n\right)$；(3) $C_n = \left[-1/n, 1/n\right]$；(4) $D_n = \left[n, +\infty\right)$。
 \end{mathexercise}
 
 \begin{mathexercise}[不可数指标集]\label{ex:sets:62}
-  设 $A_t = [0, t]$（$t \in (0, 1)$），求 $\bigcup_{t \in (0, 1)} A_t$ 与 $\bigcap_{t \in (0, 1)} A_t$；若指标改为 $t \in [0, 1]$，答案如何变化？
+  设 $A_t = \left[0, t\right]$（$t \in \left(0, 1\right)$），求 $\bigcup_{t \in \left(0, 1\right)} A_t$ 与 $\bigcap_{t \in \left(0, 1\right)} A_t$；若指标改为 $t \in \left[0, 1\right]$，答案如何变化？
 \end{mathexercise}
 
 \begin{mathexercise}[无限分配律]\label{ex:sets:63}
   设 $I \neq \emptyset$，所有集合在固定全集中，证明：
 \[
-  A \cap \left(\bigcup_{i \in I} B_i\right) = \bigcup_{i \in I} (A \cap B_i), \quad A \cup \left(\bigcap_{i \in I} B_i\right) = \bigcap_{i \in I} (A \cup B_i), \quad A \setminus \left(\bigcup_{i \in I} B_i\right) = \bigcap_{i \in I} (A \setminus B_i).
+  A \cap \left(\bigcup_{i \in I} B_i\right) = \bigcup_{i \in I} \left(A \cap B_i\right), \quad A \cup \left(\bigcap_{i \in I} B_i\right) = \bigcap_{i \in I} \left(A \cup B_i\right), \quad A \setminus \left(\bigcup_{i \in I} B_i\right) = \bigcap_{i \in I} \left(A \setminus B_i\right).
 \]
 \end{mathexercise}
 
 \begin{mathexercise}[单调集合序列]\label{ex:sets:64}
   判断下列集合序列（$n \in \NN^+$）的单调性并求集合极限：
 \[
-  A_n = [0, 1 - 1/n], \quad B_n = (0, 1 + 1/n), \quad C_n = \setof{k \in \NN}{k \le n}, \quad D_n = \setof{k \in \NN}{k \ge n}.
+  A_n = \left[0, 1 - 1/n\right], \quad B_n = \left(0, 1 + 1/n\right), \quad C_n = \setof{k \in \NN}{k \leq n}, \quad D_n = \setof{k \in \NN}{k \geq n}.
 \]
 \end{mathexercise}
 
 \begin{mathexercise}[集合上极限与下极限]\label{ex:sets:65}
-  设 $A_n = \{1, 2, 3\}$（$n$ 奇）与 $A_n = \{2, 3, 4\}$（$n$ 偶），求 $\limsup_{n \to \infty} A_n$ 与 $\liminf_{n \to \infty} A_n$，并判断是否存在逐点极限。
+  设 $A_n = \left\{1, 2, 3\right\}$（$n$ 奇）与 $A_n = \left\{2, 3, 4\right\}$（$n$ 偶），求 $\limsup_{n \to \infty} A_n$ 与 $\liminf_{n \to \infty} A_n$，并判断是否存在逐点极限。
 \end{mathexercise}
 
 \begin{mathexercise}[区间集合极限]\label{ex:sets:66}
-  设 $A_n = [-1, 1/n]$（$n$ 奇）与 $A_n = [-1/n, 1]$（$n$ 偶），求 $\limsup A_n$ 与 $\liminf A_n$。
+  设 $A_n = \left[-1, 1/n\right]$（$n$ 奇）与 $A_n = \left[-1/n, 1\right]$（$n$ 偶），求 $\limsup A_n$ 与 $\liminf A_n$。
 \end{mathexercise}
 
 \begin{mathexercise}[倍数集合的极限]\label{ex:sets:67}
@@ -358,33 +358,33 @@
 \end{mathexercise}
 
 \begin{mathexercise}[集合极限与补集]\label{ex:sets:68}
-  证明 $(\limsup A_n)^c = \liminf A_n^c$、$(\liminf A_n)^c = \limsup A_n^c$，并证明 $\liminf A_n \subseteq \limsup A_n$。
+  证明 $\left(\limsup A_n\right)^c = \liminf A_n^c$、$\left(\liminf A_n\right)^c = \limsup A_n^c$，并证明 $\liminf A_n \subseteq \limsup A_n$。
 \end{mathexercise}
 
 \begin{mathexercise}[集合极限与示性函数]\label{ex:sets:69}
-  证明 $\ind{\limsup A_n}(x) = \limsup_{n \to \infty} \ind{A_n}(x)$ 与 $\ind{\liminf A_n}(x) = \liminf_{n \to \infty} \ind{A_n}(x)$，从而证明 $A_n$ 存在逐点极限 $A$ 当且仅当对全集中所有 $x$ 有 $\ind{A_n}(x) \to \ind{A}(x)$。
+  证明 $\ind{\limsup A_n}\left(x\right) = \limsup_{n \to \infty} \ind{A_n}\left(x\right)$ 与 $\ind{\liminf A_n}\left(x\right) = \liminf_{n \to \infty} \ind{A_n}\left(x\right)$，从而证明 $A_n$ 存在逐点极限 $A$ 当且仅当对全集中所有 $x$ 有 $\ind{A_n}\left(x\right) \to \ind{A}\left(x\right)$。
 \end{mathexercise}
 
 \begin{mathexercise}[覆盖与有限交性质]\label{ex:sets:70}
-  证明集合族 $A_n = [n, +\infty)$ 具有有限交性质但 $\bigcap_{n=1}^\infty A_n = \emptyset$；再证明开覆盖 $\mathcal{U} = \setof{(1/n, 1)}{n \ge 2}$ 覆盖 $(0, 1)$ 但无有限子覆盖。
+  证明集合族 $A_n = \left[n, +\infty\right)$ 具有有限交性质但 $\bigcap_{n=1}^\infty A_n = \emptyset$；再证明开覆盖 $\mathcal{U} = \setof{\left(1/n, 1\right)}{n \geq 2}$ 覆盖 $\left(0, 1\right)$ 但无有限子覆盖。
 \end{mathexercise}
 
 \subsection{集合代数、\texorpdfstring{$\sigma$}{σ}-代数、滤子与理想}
 
 \begin{mathexercise}[集合代数判断]\label{ex:sets:71}
-  设 $\Omega = \{1, 2, 3, 4\}$，判断 $\mathcal{A}_1 = \{\emptyset, \Omega\}$、$\mathcal{A}_2 = \{\emptyset, \{1\}, \Omega\}$、$\mathcal{A}_3 = \{\emptyset, \{1, 2\}, \{3, 4\}, \Omega\}$、$\mathcal{A}_4 = \mathcal{P}(\Omega)$ 是否为集合代数、是否为 $\sigma$-代数。
+  设 $\Omega = \left\{1, 2, 3, 4\right\}$，判断 $\mathcal{A}_1 = \left\{\emptyset, \Omega\right\}$、$\mathcal{A}_2 = \left\{\emptyset, \left\{1\right\}, \Omega\right\}$、$\mathcal{A}_3 = \left\{\emptyset, \left\{1, 2\right\}, \left\{3, 4\right\}, \Omega\right\}$、$\mathcal{A}_4 = \mathcal{P}\left(\Omega\right)$ 是否为集合代数、是否为 $\sigma$-代数。
 \end{mathexercise}
 
 \begin{mathexercise}[生成 $\sigma$-代数]\label{ex:sets:72}
-  设 $\Omega = \{1, 2, 3, 4, 5, 6\}$，$A = \{1, 2, 3\}$，$B = \{3, 4, 5\}$。求 $\sigma(\{A\})$ 与 $\sigma(\{A, B\})$，写出全部非空原子并计算生成 $\sigma$-代数的元素个数。
+  设 $\Omega = \left\{1, 2, 3, 4, 5, 6\right\}$，$A = \left\{1, 2, 3\right\}$，$B = \left\{3, 4, 5\right\}$。求 $\sigma\left(\left\{A\right\}\right)$ 与 $\sigma\left(\left\{A, B\right\}\right)$，写出全部非空原子并计算生成 $\sigma$-代数的元素个数。
 \end{mathexercise}
 
 \begin{mathexercise}[有限 $\sigma$-代数计数]\label{ex:sets:73}
-  设 $|\Omega| = 4$，求 $\Omega$ 上不同 $\sigma$-代数的总数、可能的集合数量以及每种大小对应的 $\sigma$-代数个数（提示：有限集上的 $\sigma$-代数与集合划分一一对应）。
+  设 $\abs{\Omega} = 4$，求 $\Omega$ 上不同 $\sigma$-代数的总数、可能的集合数量以及每种大小对应的 $\sigma$-代数个数（提示：有限集上的 $\sigma$-代数与集合划分一一对应）。
 \end{mathexercise}
 
 \begin{mathexercise}[集合代数与 $\sigma$-代数的区别]\label{ex:sets:74}
-  在 $\NN$ 上定义 $\mathcal{A} = \setof{A \subseteq \NN}{A \text{有限或} A^c \text{有限}}$。证明：(1) $\mathcal{A}$ 是集合代数；(2) $\mathcal{A}$ 不是 $\sigma$-代数；(3) $\sigma(\mathcal{A}) = \mathcal{P}(\NN)$。
+  在 $\NN$ 上定义 $\mathcal{A} = \setof{A \subseteq \NN}{A \text{有限或} A^c \text{有限}}$。证明：(1) $\mathcal{A}$ 是集合代数；(2) $\mathcal{A}$ 不是 $\sigma$-代数；(3) $\sigma\left(\mathcal{A}\right) = \mathcal{P}\left(\NN\right)$。
 \end{mathexercise}
 
 \begin{mathexercise}[可数－余可数 $\sigma$-代数]\label{ex:sets:75}
@@ -396,11 +396,11 @@
 \end{mathexercise}
 
 \begin{mathexercise}[博雷尔集]\label{ex:sets:77}
-  证明 $\{a\}, [a, b), \ZZ, \QQ, \RR \setminus \QQ$ 均为实数上的博雷尔集，并证明 $\mathcal{B}(\RR) = \sigma(\{(-\infty, a] \mid a \in \QQ\})$。
+  证明 $\left\{a\right\}, \left[a, b\right), \ZZ, \QQ, \RR \setminus \QQ$ 均为实数上的博雷尔集，并证明 $\mathcal{B}\left(\RR\right) = \sigma\left(\left\{\left(-\infty, a\right] \mid a \in \QQ\right\}\right)$。
 \end{mathexercise}
 
 \begin{mathexercise}[$\pi$-系统与 $\lambda$-系统]\label{ex:sets:78}
-  证明 $\mathcal{C} = \left\{(-\infty, a] \mid a \in \RR\right\}$ 是 $\pi$-系统。若 $\mathcal{B}(\RR)$ 上的两个概率测度 $\mu, \nu$ 对所有 $a \in \RR$ 满足 $\mu((-\infty, a]) = \nu((-\infty, a])$，利用 $\pi$-$\lambda$ 定理证明 $\mu = \nu$。
+  证明 $\mathcal{C} = \left\{\left(-\infty, a\right] \mid a \in \RR\right\}$ 是 $\pi$-系统。若 $\mathcal{B}\left(\RR\right)$ 上的两个概率测度 $\mu, \nu$ 对所有 $a \in \RR$ 满足 $\mu\left(\left(-\infty, a\right]\right) = \nu\left(\left(-\infty, a\right]\right)$，利用 $\pi$-$\lambda$ 定理证明 $\mu = \nu$。
 \end{mathexercise}
 
 \begin{mathexercise}[滤子与超滤子]\label{ex:sets:79}
@@ -408,7 +408,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[理想与布尔代数]\label{ex:sets:80}
-  对 $\mathcal{I} = \setof{A \subseteq \NN}{A \text{有限}}$，证明它是集合理想但不是 $\sigma$-理想，且对偶族 $\mathcal{F}_\mathcal{I} = \setof{\NN \setminus A}{A \in \mathcal{I}}$ 是真滤子；再证对任意 $X$，$(\mathcal{P}(X), \triangle, \cap)$ 构成布尔环。
+  对 $\mathcal{I} = \setof{A \subseteq \NN}{A \text{有限}}$，证明它是集合理想但不是 $\sigma$-理想，且对偶族 $\mathcal{F}_\mathcal{I} = \setof{\NN \setminus A}{A \in \mathcal{I}}$ 是真滤子；再证对任意 $X$，$\left(\mathcal{P}\left(X\right), \triangle, \cap\right)$ 构成布尔环。
 \end{mathexercise}
 
 \subsection{无穷集合与可数性}
@@ -418,11 +418,11 @@
 (1) $\NN \cong \setof{2n}{n \in \NN}$；
 (2) $\NN \cong \setof{2n + 1}{n \in \NN}$；
 (3) $\NN \cong \ZZ$；
-(4) $(0, 1) \cong \RR$。
+(4) $\left(0, 1\right) \cong \RR$。
 \end{mathexercise}
 
 \begin{mathexercise}[康托尔配对函数]\label{ex:sets:82}
-  已知 $\pi(m, n) = ((m + n)(m + n + 1)) / 2 + n$，计算 $\pi(2, 3)$、$\pi(5, 4)$、$\pi(10, 0)$，并求 $\pi^{-1}(20)$ 与 $\pi^{-1}(100)$（提示：按 $m + n$ 相同的对角线分组）。
+  已知 $\pi\left(m, n\right) = \left(\left(m + n\right)\left(m + n + 1\right)\right) / 2 + n$，计算 $\pi\left(2, 3\right)$、$\pi\left(5, 4\right)$、$\pi\left(10, 0\right)$，并求 $\pi^{-1}\left(20\right)$ 与 $\pi^{-1}\left(100\right)$（提示：按 $m + n$ 相同的对角线分组）。
 \end{mathexercise}
 
 \begin{mathexercise}[可数性证明]\label{ex:sets:83}
@@ -430,15 +430,15 @@
 \end{mathexercise}
 
 \begin{mathexercise}[有理数的可数性]\label{ex:sets:84}
-  严格证明 $|\QQ| = \aleph_0$，要求说明：(1) 正有理数为何至多可数；(2) 如何处理重复分数；(3) 如何推广至全部有理数；(4) 为何有理数集不是有限集。
+  严格证明 $\abs{\QQ} = \aleph_0$，要求说明：(1) 正有理数为何至多可数；(2) 如何处理重复分数；(3) 如何推广至全部有理数；(4) 为何有理数集不是有限集。
 \end{mathexercise}
 
 \begin{mathexercise}[可数集合的并]\label{ex:sets:85}
-  证明可数多个至多可数集合的并仍至多可数（$|A_n| \le \aleph_0 \Rightarrow |\bigcup_{n=1}^\infty A_n| \le \aleph_0$），并说明证明中涉及的选择原则。
+  证明可数多个至多可数集合的并仍至多可数（$\abs{A_n} \leq \aleph_0 \Rightarrow \abs{\bigcup_{n=1}^\infty A_n} \leq \aleph_0$），并说明证明中涉及的选择原则。
 \end{mathexercise}
 
 \begin{mathexercise}[有限字符串与无限序列]\label{ex:sets:86}
-  设 $S = \bigcup_{n=0}^\infty \{0, 1\}^n$ 与 $T = \{0, 1\}^\NN$。证明 $S$ 可数、$T$ 不可数，并解释二者为何并不矛盾。
+  设 $S = \bigcup_{n=0}^\infty \left\{0, 1\right\}^n$ 与 $T = \left\{0, 1\right\}^\NN$。证明 $S$ 可数、$T$ 不可数，并解释二者为何并不矛盾。
 \end{mathexercise}
 
 \begin{mathexercise}[康托尔对角线法]\label{ex:sets:87}
@@ -454,11 +454,11 @@
 \end{mathexercise}
 
 \begin{mathexercise}[康托尔定理]\label{ex:sets:89}
-  对任意集合 $A$，利用 $D = \setof{a \in A}{a \notin f(a)}$ 严格证明 $|A| < |\mathcal{P}(A)|$，并解释该证明与罗素悖论在逻辑构造上的相似之处。
+  对任意集合 $A$，利用 $D = \setof{a \in A}{a \notin f\left(a\right)}$ 严格证明 $\abs{A} < \abs{\mathcal{P}\left(A\right)}$，并解释该证明与罗素悖论在逻辑构造上的相似之处。
 \end{mathexercise}
 
 \begin{mathexercise}[康托尔－施罗德－伯恩斯坦定理]\label{ex:sets:90}
-  设存在单射 $f: A \to B$ 与 $g: B \to A$，证明存在双射 $h: A \to B$（提示：令 $A_0 = A \setminus g(B)$，$A_{n+1} = g(f(A_n))$，$A_* = \bigcup_{n=0}^\infty A_n$，分段构造 $h(x) = f(x)$ 当 $x \in A_*$，否则 $h(x) = g^{-1}(x)$）。
+  设存在单射 $f \colon A \to B$ 与 $g \colon B \to A$，证明存在双射 $h \colon A \to B$（提示：令 $A_0 = A \setminus g\left(B\right)$，$A_{n+1} = g\left(f\left(A_n\right)\right)$，$A_* = \bigcup_{n=0}^\infty A_n$，分段构造 $h\left(x\right) = f\left(x\right)$ 当 $x \in A_*$，否则 $h\left(x\right) = g^{-1}\left(x\right)$）。
 \end{mathexercise}
 
 \subsection{基数理论}
@@ -466,7 +466,7 @@
 \begin{mathexercise}[集合基数分类]\label{ex:sets:91}
   判断以下集合是有限、可数无限还是不可数，并写出各自基数：
 \[
-  \NN, \ZZ, \QQ, \RR, \CC, \RR^5, \NN^{10}, \mathcal{P}(\NN), \mathcal{P}(\RR), \{0, 1\}^\NN.
+  \NN, \ZZ, \QQ, \RR, \CC, \RR^5, \NN^{10}, \mathcal{P}\left(\NN\right), \mathcal{P}\left(\RR\right), \left\{0, 1\right\}^\NN.
 \]
 \end{mathexercise}
 
@@ -478,32 +478,32 @@
 \end{mathexercise}
 
 \begin{mathexercise}[连续统的基数]\label{ex:sets:93}
-  证明 $|\mathcal{P}(\NN)| = |\{0, 1\}^\NN| = |\RR|$（提示：分别用示性函数、三进制展开单射与有理数下截集单射结合 CSB 定理）。
+  证明 $\abs{\mathcal{P}\left(\NN\right)} = \abs{\left\{0, 1\right\}^\NN} = \abs{\RR}$（提示：分别用示性函数、三进制展开单射与有理数下截集单射结合 CSB 定理）。
 \end{mathexercise}
 
 \begin{mathexercise}[实数空间的基数]\label{ex:sets:94}
-  证明 $|\RR| = |\RR^2|$ 并推广至任意正整数 $n$（$|\RR| = |\RR^n|$），并解释为何这不意味着它们具有相同的拓扑维度。
+  证明 $\abs{\RR} = \abs{\RR^2}$ 并推广至任意正整数 $n$（$\abs{\RR} = \abs{\RR^n}$），并解释为何这不意味着它们具有相同的拓扑维度。
 \end{mathexercise}
 
 \begin{mathexercise}[实数序列与函数空间的基数]\label{ex:sets:95}
-  证明 $|\NN^\NN| = \mathfrak{c}$ 与 $|\RR^\NN| = \mathfrak{c}$，但 $|\RR^\RR| = 2^{\mathfrak{c}}$。
+  证明 $\abs{\NN^\NN} = \mathfrak{c}$ 与 $\abs{\RR^\NN} = \mathfrak{c}$，但 $\abs{\RR^\RR} = 2^{\mathfrak{c}}$。
 \end{mathexercise}
 
 \begin{mathexercise}[连续函数空间的基数]\label{ex:sets:96}
-  设 $C([0, 1]) = \left\{f: [0, 1] \to \RR \mid f \text{连续}\right\}$，证明 $|C([0, 1])| = \mathfrak{c}$（提示：连续函数由其在稠密子集 $\QQ \cap [0, 1]$ 上的取值唯一决定）。
+  设 $C\left(\left[0, 1\right]\right) = \left\{f \colon \left[0, 1\right] \to \RR \mid f \text{连续}\right\}$，证明 $\abs{C\left(\left[0, 1\right]\right)} = \mathfrak{c}$（提示：连续函数由其在稠密子集 $\QQ \cap \left[0, 1\right]$ 上的取值唯一决定）。
 \end{mathexercise}
 
 \begin{mathexercise}[不可数集删去可数子集]\label{ex:sets:97}
-  设 $|A| = \mathfrak{c}$，$B \subseteq A$ 且 $|B| \le \aleph_0$。证明 $|A \setminus B| = \mathfrak{c}$，并据此求无理数集与实超越数集的基数。
+  设 $\abs{A} = \mathfrak{c}$，$B \subseteq A$ 且 $\abs{B} \leq \aleph_0$。证明 $\abs{A \setminus B} = \mathfrak{c}$，并据此求无理数集与实超越数集的基数。
 \end{mathexercise}
 
 \begin{mathexercise}[Aleph 数与 Beth 数]\label{ex:sets:98}
   设 $\beth_0 = \aleph_0, \beth_{n+1} = 2^{\beth_n}$。判断以下命题哪些可在 ZFC 中证明，哪些不能无条件确定：
-(1) $\beth_1 > \beth_0$；(2) $\beth_1 = \aleph_1$；(3) $\beth_1 \ge \aleph_1$；(4) $\beth_2 > \beth_1$；(5) $\beth_2 = \aleph_2$。
+(1) $\beth_1 > \beth_0$；(2) $\beth_1 = \aleph_1$；(3) $\beth_1 \geq \aleph_1$；(4) $\beth_2 > \beth_1$；(5) $\beth_2 = \aleph_2$。
 \end{mathexercise}
 
 \begin{mathexercise}[基数指数运算]\label{ex:sets:99}
-  利用函数空间的双射证明 $(\kappa^\lambda)^\mu = \kappa^{\lambda \mu}$ 与 $\kappa^{\lambda + \mu} = \kappa^\lambda \kappa^\mu$，并推导出 $(2^{\aleph_0})^{\aleph_0} = 2^{\aleph_0}$。
+  利用函数空间的双射证明 $\left(\kappa^\lambda\right)^\mu = \kappa^{\lambda \mu}$ 与 $\kappa^{\lambda + \mu} = \kappa^\lambda \kappa^\mu$，并推导出 $\left(2^{\aleph_0}\right)^{\aleph_0} = 2^{\aleph_0}$。
 \end{mathexercise}
 
 \begin{mathexercise}[希尔伯特旅馆综合问题]\label{ex:sets:100}
@@ -513,12 +513,12 @@
 \subsection{序数与超限数学}
 
 \begin{mathexercise}[冯·诺依曼自然数]\label{ex:sets:101}
-  用空集构造冯·诺依曼自然数 $0, 1, 2, 3, 4$，并验证 $m < n \iff m \in n$ 与 $m \le n \iff m \subseteq n$。
+  用空集构造冯·诺依曼自然数 $0, 1, 2, 3, 4$，并验证 $m < n \iff m \in n$ 与 $m \leq n \iff m \subseteq n$。
 \end{mathexercise}
 
 \begin{mathexercise}[传递集判断]\label{ex:sets:102}
   根据冯·诺依曼自然数构造，判断以下集合是否为传递集、是否为序数：
-(1) $\{0, 1, 2\}$；(2) $\{0, 2\}$；(3) $\{1, 2, 3\}$；(4) $\{0, 1, \{1\}\}$；(5) $\omega \cup \{\omega\}$。
+(1) $\left\{0, 1, 2\right\}$；(2) $\left\{0, 2\right\}$；(3) $\left\{1, 2, 3\right\}$；(4) $\left\{0, 1, \left\{1\right\}\right\}$；(5) $\omega \cup \left\{\omega\right\}$。
 \end{mathexercise}
 
 \begin{mathexercise}[序型与基数]\label{ex:sets:103}
@@ -533,17 +533,17 @@
 \end{mathexercise}
 
 \begin{mathexercise}[序数运算]\label{ex:sets:105}
-  计算：$1 + \omega$、$\omega + 1$、$5 + \omega + 3$、$(\omega + 2) + \omega$、$2 \cdot \omega$、$\omega \cdot 2$、$(\omega + 1) \cdot 2$、$(\omega + 1) \cdot \omega$。
+  计算：$1 + \omega$、$\omega + 1$、$5 + \omega + 3$、$\left(\omega + 2\right) + \omega$、$2 \cdot \omega$、$\omega \cdot 2$、$\left(\omega + 1\right) \cdot 2$、$\left(\omega + 1\right) \cdot \omega$。
 \end{mathexercise}
 
 \begin{mathexercise}[基数与序数比较]\label{ex:sets:106}
   判断下列命题真假：
-(1) $\omega + 1 = \omega$；(2) $|\omega + 1| = |\omega|$；(3) $1 + \omega = \omega$；
-(4) $\omega + \omega = \omega$；(5) $|\omega + \omega| = \aleph_0$；(6) $\omega^2 = \omega \cdot \omega$。
+(1) $\omega + 1 = \omega$；(2) $\abs{\omega + 1} = \abs{\omega}$；(3) $1 + \omega = \omega$；
+(4) $\omega + \omega = \omega$；(5) $\abs{\omega + \omega} = \aleph_0$；(6) $\omega^2 = \omega \cdot \omega$。
 \end{mathexercise}
 
 \begin{mathexercise}[序数的基本性质]\label{ex:sets:107}
-  证明对任意序数 $\alpha, \beta$，三者 $\alpha \in \beta, \alpha = \beta, \beta \in \alpha$ 恰有一成立，并证明 $\alpha \subseteq \beta \iff \alpha \le \beta$。
+  证明对任意序数 $\alpha, \beta$，三者 $\alpha \in \beta, \alpha = \beta, \beta \in \alpha$ 恰有一成立，并证明 $\alpha \subseteq \beta \iff \alpha \leq \beta$。
 \end{mathexercise}
 
 \begin{mathexercise}[超限归纳法]\label{ex:sets:108}
@@ -551,15 +551,15 @@
 \end{mathexercise}
 
 \begin{mathexercise}[共尾性]\label{ex:sets:109}
-  计算 $\operatorname{cf}(0)$、$\operatorname{cf}(5)$、$\operatorname{cf}(\omega)$、$\operatorname{cf}(\omega + 1)$、$\operatorname{cf}(\omega^2)$、$\operatorname{cf}(\omega_1)$ 与 $\operatorname{cf}(\aleph_\omega)$，并判断 $\aleph_\omega$ 是正则基数还是奇异基数。
+  计算 $\operatorname{cf}\left(0\right)$、$\operatorname{cf}\left(5\right)$、$\operatorname{cf}\left(\omega\right)$、$\operatorname{cf}\left(\omega + 1\right)$、$\operatorname{cf}\left(\omega^2\right)$、$\operatorname{cf}\left(\omega_1\right)$ 与 $\operatorname{cf}\left(\aleph_\omega\right)$，并判断 $\aleph_\omega$ 是正则基数还是奇异基数。
 \end{mathexercise}
 
 \begin{mathexercise}[康托尔标准形]\label{ex:sets:110}
   将以下序数化简为康托尔标准形（注意序数乘法一般不可交换）：
-(1) $(\omega^2 + \omega \cdot 3 + 4) + \omega$；
-(2) $(\omega^2 + \omega \cdot 2 + 5) + \omega^2$；
-(3) $(\omega + 3) \cdot \omega$；
-(4) $(\omega^2 + \omega + 1) \cdot 2$。
+(1) $\left(\omega^2 + \omega \cdot 3 + 4\right) + \omega$；
+(2) $\left(\omega^2 + \omega \cdot 2 + 5\right) + \omega^2$；
+(3) $\left(\omega + 3\right) \cdot \omega$；
+(4) $\left(\omega^2 + \omega + 1\right) \cdot 2$。
 \end{mathexercise}
 
 \subsection{公理化集合论与选择公理}
@@ -569,15 +569,15 @@
 \end{mathexercise}
 
 \begin{mathexercise}[公理与集合构造]\label{ex:sets:112}
-  说明以下构造分别主要由哪些 ZF 公理保证：$\{a, b\}$、$\bigcup A$、$\mathcal{P}(A)$、$\setof{x \in A}{x \notin x}$、$\setof{F(x)}{x \in A}$ 以及 $\NN$。
+  说明以下构造分别主要由哪些 ZF 公理保证：$\left\{a, b\right\}$、$\bigcup A$、$\mathcal{P}\left(A\right)$、$\setof{x \in A}{x \notin x}$、$\setof{F\left(x\right)}{x \in A}$ 以及 $\NN$。
 \end{mathexercise}
 
 \begin{mathexercise}[外延公理与空集]\label{ex:sets:113}
-  利用外延公理证明：(1) 空集唯一；(2) $\{a\} = \{b\} \Rightarrow a = b$；(3) $(A \subseteq B \land B \subseteq A) \iff A = B$。
+  利用外延公理证明：(1) 空集唯一；(2) $\left\{a\right\} = \left\{b\right\} \Rightarrow a = b$；(3) $\left(A \subseteq B \land B \subseteq A\right) \iff A = B$。
 \end{mathexercise}
 
 \begin{mathexercise}[有序对的集合论构造]\label{ex:sets:114}
-  采用库拉托夫斯基定义 $(a, b) = \{\{a\}, \{a, b\}\}$，严格证明 $(a, b) = (c, d) \iff a = c \land b = d$（特别注意 $a = b$ 或 $c = d$ 的情形）。
+  采用库拉托夫斯基定义 $\left(a, b\right) = \left\{\left\{a\right\}, \left\{a, b\right\}\right\}$，严格证明 $\left(a, b\right) = \left(c, d\right) \iff a = c \land b = d$（特别注意 $a = b$ 或 $c = d$ 的情形）。
 \end{mathexercise}
 
 \begin{mathexercise}[不存在包含所有集合的集合]\label{ex:sets:115}
@@ -585,7 +585,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[选择函数]\label{ex:sets:116}
-  对 $A_n = \{n, n + 1, n + 2\}$（$n \in \NN$），构造至少三种不同的选择函数，解释为何此处无须完整选择公理，并说明一般无限集合族与此例的区别。
+  对 $A_n = \left\{n, n + 1, n + 2\right\}$（$n \in \NN$），构造至少三种不同的选择函数，解释为何此处无须完整选择公理，并说明一般无限集合族与此例的区别。
 \end{mathexercise}
 
 \begin{mathexercise}[选择公理与满射]\label{ex:sets:117}
@@ -597,11 +597,11 @@
 \end{mathexercise}
 
 \begin{mathexercise}[累积层级]\label{ex:sets:119}
-  已知 $V_0 = \emptyset, V_{n+1} = \mathcal{P}(V_n)$，写出 $V_0, V_1, V_2, V_3$，计算 $|V_4|, |V_5|, |V_6|$ 并说明累积层级的增长速度。
+  已知 $V_0 = \emptyset, V_{n+1} = \mathcal{P}\left(V_n\right)$，写出 $V_0, V_1, V_2, V_3$，计算 $\abs{V_4}, \abs{V_5}, \abs{V_6}$ 并说明累积层级的增长速度。
 \end{mathexercise}
 
 \begin{mathexercise}[集合的秩]\label{ex:sets:120}
-  计算 $\operatorname{rank}(\emptyset)$、$\operatorname{rank}(\{\emptyset\})$、$\operatorname{rank}(\{\{\emptyset\}\})$、$\operatorname{rank}(5)$、$\operatorname{rank}(\omega)$、$\operatorname{rank}(\{\omega\})$，并证明 $\operatorname{rank}(\mathcal{P}(A)) = \operatorname{rank}(A) + 1$。
+  计算 $\operatorname{rank}\left(\emptyset\right)$、$\operatorname{rank}\left(\left\{\emptyset\right\}\right)$、$\operatorname{rank}\left(\left\{\left\{\emptyset\right\}\right\}\right)$、$\operatorname{rank}\left(5\right)$、$\operatorname{rank}\left(\omega\right)$、$\operatorname{rank}\left(\left\{\omega\right\}\right)$，并证明 $\operatorname{rank}\left(\mathcal{P}\left(A\right)\right) = \operatorname{rank}\left(A\right) + 1$。
 \end{mathexercise}
 
 \subsection{高等集合论}
@@ -621,15 +621,15 @@
 \end{mathexercise}
 
 \begin{mathexercise}[可构造宇宙]\label{ex:sets:123}
-  比较 $V_{\alpha+1} = \mathcal{P}(V_\alpha)$ 与 $L_{\alpha+1} = \operatorname{Def}(L_\alpha)$。证明对所有有限自然数 $n$ 有 $L_n = V_n$，并解释为何不能直接推广到任意无限序数。
+  比较 $V_{\alpha+1} = \mathcal{P}\left(V_\alpha\right)$ 与 $L_{\alpha+1} = \operatorname{Def}\left(L_\alpha\right)$。证明对所有有限自然数 $n$ 有 $L_n = V_n$，并解释为何不能直接推广到任意无限序数。
 \end{mathexercise}
 
 \begin{mathexercise}[迫使法的初步构造]\label{ex:sets:124}
-  考虑偏序集 $\PP = \left\{p: F \to \{0, 1\} \mid F \subseteq \NN \text{有限}\right\}$，序关系定义为 $p \le q \iff p \supseteq q$。证明：
-(1) $(\PP, \le)$ 是偏序集；
+  考虑偏序集 $\PP = \left\{p \colon F \to \left\{0, 1\right\} \mid F \subseteq \NN \text{有限}\right\}$，序关系定义为 $p \leq q \iff p \supseteq q$。证明：
+(1) $\left(\PP, \leq\right)$ 是偏序集；
 (2) $\PP$ 可数；
-(3) 对每个 $n \in \NN$，$D_n = \setof{p \in \PP}{n \in \operatorname{dom}(p)}$ 是稠密集；
-(4) 若泛型滤子 $G$ 与所有 $D_n$ 相交，则 $\bigcup G: \NN \to \{0, 1\}$ 是完整的无限二进制序列；
+(3) 对每个 $n \in \NN$，$D_n = \setof{p \in \PP}{n \in \operatorname{dom}\left(p\right)}$ 是稠密集；
+(4) 若泛型滤子 $G$ 与所有 $D_n$ 相交，则 $\bigcup G \colon \NN \to \left\{0, 1\right\}$ 是完整的无限二进制序列；
 (5) 对原模型中任意二进制序列 $r$，构造稠密集使泛型序列必不同于 $r$。
 \end{mathexercise}
 
@@ -646,15 +646,15 @@
 \end{mathexercise}
 
 \begin{mathexercise}[无限 Ramsey 定理]\label{ex:sets:128}
-  将 $\NN$ 的所有二元子集染成红、蓝两色，证明存在无限子集 $H \subseteq \NN$ 使 $H$ 的所有二元子集同色（即 $\omega \to (\omega)_2^2$）。
+  将 $\NN$ 的所有二元子集染成红、蓝两色，证明存在无限子集 $H \subseteq \NN$ 使 $H$ 的所有二元子集同色（即 $\omega \to \left(\omega\right)_2^2$）。
 \end{mathexercise}
 
 \begin{mathexercise}[博雷尔层级]\label{ex:sets:129}
-  证明 $\QQ \in \mathbf{\Sigma}_2^0 = F_\sigma$ 与 $\RR \setminus \QQ \in \mathbf{\Pi}_2^0 = G_\delta$，并利用贝尔纲定理证明 $\QQ$ 不是 $G_\delta$ 集。
+  证明 $\QQ \in \boldsymbol{\Sigma}_2^0 = F_\sigma$ 与 $\RR \setminus \QQ \in \boldsymbol{\Pi}_2^0 = G_\delta$，并利用贝尔纲定理证明 $\QQ$ 不是 $G_\delta$ 集。
 \end{mathexercise}
 
 \begin{mathexercise}[无限博弈与决定性]\label{ex:sets:130}
-  两名玩家交替选择自然数形成 $x = (x_0, x_1, x_2, \dots)$（玩家 I 选偶数下标，玩家 II 选奇数下标），$x \in A_i$ 时玩家 I 胜。分别确定下列目标集下哪方有必胜策略：
+  两名玩家交替选择自然数形成 $x = \left(x_0, x_1, x_2, \dots\right)$（玩家 I 选偶数下标，玩家 II 选奇数下标），$x \in A_i$ 时玩家 I 胜。分别确定下列目标集下哪方有必胜策略：
 (1) $A_1 = \setof{x}{x_0 = 0}$；
 (2) $A_2 = \setof{x}{x_1 = 0}$；
 (3) $A_3 = \setof{x}{x_n = 0 \text{对无穷多个} n \text{成立}}$；
@@ -664,51 +664,51 @@
 \subsection{特殊集合、拓扑、凸集与模糊集合}
 
 \begin{mathexercise}[康托尔集构造]\label{ex:sets:131}
-  从 $C_0 = [0, 1]$ 出发，每次删除各剩余区间中间的开三分之一。写出 $C_1, C_2, C_3$，并求第 $n$ 步后：(1) 剩余区间数；(2) 单个区间长；(3) 剩余总长；(4) 已删除总长。
+  从 $C_0 = \left[0, 1\right]$ 出发，每次删除各剩余区间中间的开三分之一。写出 $C_1, C_2, C_3$，并求第 $n$ 步后：(1) 剩余区间数；(2) 单个区间长；(3) 剩余总长；(4) 已删除总长。
 \end{mathexercise}
 
 \begin{mathexercise}[康托尔集的基数与测度]\label{ex:sets:132}
-  对康托尔集 $C = \bigcap_{n=0}^\infty C_n$，证明 $\mu(C) = 0$ 且 $|C| = \mathfrak{c}$，并利用自相似关系求其豪斯多夫维数。
+  对康托尔集 $C = \bigcap_{n=0}^\infty C_n$，证明 $\mu\left(C\right) = 0$ 且 $\abs{C} = \mathfrak{c}$，并利用自相似关系求其豪斯多夫维数。
 \end{mathexercise}
 
 \begin{mathexercise}[维塔利不可测集]\label{ex:sets:133}
-  在 $[0, 1]$ 上定义 $x \sim y \iff x - y \in \QQ$，用选择公理每类取一代表得集合 $V$。证明平移族 $\setof{V + q}{q \in \QQ \cap [-1, 1]}$ 两两不相交，满足 $[0, 1] \subseteq \bigcup_{q \in \QQ \cap [-1, 1]} (V + q) \subseteq [-1, 2]$，并据此证明 $V$ 不可测。
+  在 $\left[0, 1\right]$ 上定义 $x \sim y \iff x - y \in \QQ$，用选择公理每类取一代表得集合 $V$。证明平移族 $\setof{V + q}{q \in \QQ \cap \left[-1, 1\right]}$ 两两不相交，满足 $\left[0, 1\right] \subseteq \bigcup_{q \in \QQ \cap \left[-1, 1\right]} \left(V + q\right) \subseteq \left[-1, 2\right]$，并据此证明 $V$ 不可测。
 \end{mathexercise}
 
 \begin{mathexercise}[内部、闭包与边界]\label{ex:sets:134}
-  在 $\RR$ 的通常拓扑中，分别求 $A = (0, 1]$、$B = \QQ$、$C = \setof{1/n}{n \in \NN^+}$ 与 $D = \ZZ$ 的内部、闭包、边界和聚点集合。
+  在 $\RR$ 的通常拓扑中，分别求 $A = \left(0, 1\right]$、$B = \QQ$、$C = \setof{1/n}{n \in \NN^+}$ 与 $D = \ZZ$ 的内部、闭包、边界和聚点集合。
 \end{mathexercise}
 
 \begin{mathexercise}[拓扑空间判断]\label{ex:sets:135}
-  设 $X = \{a, b, c\}$，判断 $\mathcal{T}_1 = \{\emptyset, X\}$、$\mathcal{T}_2 = \mathcal{P}(X)$、$\mathcal{T}_3 = \{\emptyset, \{a\}, \{a, b\}, X\}$、$\mathcal{T}_4 = \{\emptyset, \{a\}, \{b\}, X\}$ 是否为拓扑，对错误者指出违反的公理。
+  设 $X = \left\{a, b, c\right\}$，判断 $\mathcal{T}_1 = \left\{\emptyset, X\right\}$、$\mathcal{T}_2 = \mathcal{P}\left(X\right)$、$\mathcal{T}_3 = \left\{\emptyset, \left\{a\right\}, \left\{a, b\right\}, X\right\}$、$\mathcal{T}_4 = \left\{\emptyset, \left\{a\right\}, \left\{b\right\}, X\right\}$ 是否为拓扑，对错误者指出违反的公理。
 \end{mathexercise}
 
 \begin{mathexercise}[凸集判断]\label{ex:sets:136}
   判断以下集合是否为凸集并证明或举反例：
 \[
-  C_1 = \setof{(x, y) \in \RR^2}{x + y \le 1}, \quad C_2 = \setof{(x, y) \in \RR^2}{x^2 + y^2 \le 1},
+  C_1 = \setof{\left(x, y\right) \in \RR^2}{x + y \leq 1}, \quad C_2 = \setof{\left(x, y\right) \in \RR^2}{x^2 + y^2 \leq 1},
 \]
 \[
-  C_3 = \setof{(x, y) \in \RR^2}{x^2 + y^2 = 1}, \quad C_4 = \setof{(x, y) \in \RR^2}{x y \ge 0}, \quad C_5 = \setof{x \in \RR}{|x| \ge 1}.
+  C_3 = \setof{\left(x, y\right) \in \RR^2}{x^2 + y^2 = 1}, \quad C_4 = \setof{\left(x, y\right) \in \RR^2}{x y \geq 0}, \quad C_5 = \setof{x \in \RR}{\abs{x} \geq 1}.
 \]
 \end{mathexercise}
 
 \begin{mathexercise}[凸包与仿射包]\label{ex:sets:137}
-  给定点集 $A = \{(0, 0), (2, 0), (0, 2)\}$，求 $\operatorname{conv}(A)$ 与 $\operatorname{aff}(A)$，并判断 $(0.5, 0.5)$、$(1, 1)$、$(2, 2)$、$(-1, 0)$ 是否属于 $\operatorname{conv}(A)$。
+  给定点集 $A = \left\{\left(0, 0\right), \left(2, 0\right), \left(0, 2\right)\right\}$，求 $\operatorname{conv}\left(A\right)$ 与 $\operatorname{aff}\left(A\right)$，并判断 $\left(0.5, 0.5\right)$、$\left(1, 1\right)$、$\left(2, 2\right)$、$\left(-1, 0\right)$ 是否属于 $\operatorname{conv}\left(A\right)$。
 \end{mathexercise}
 
 \begin{mathexercise}[闵可夫斯基和]\label{ex:sets:138}
-  设 $A = [-1, 2], B = [3, 5]$，求 $A + B$、$A + (-B)$、$2A$、$-3B$；再设 $C = [0, 1]^2, D = [0, 2]^2$，求 $C + D$，并证明两个凸集的闵可夫斯基和仍是凸集。
+  设 $A = \left[-1, 2\right], B = \left[3, 5\right]$，求 $A + B$、$A + \left(-B\right)$、$2A$、$-3B$；再设 $C = \left[0, 1\right]^2, D = \left[0, 2\right]^2$，求 $C + D$，并证明两个凸集的闵可夫斯基和仍是凸集。
 \end{mathexercise}
 
 \begin{mathexercise}[模糊集合]\label{ex:sets:139}
-  在 $X = \{x_1, x_2, x_3, x_4\}$ 上，两个模糊集合的隶属度为：
-$\mu_A = (0.2, 0.5, 0.8, 1.0)$，$\mu_B = (0.7, 0.4, 0.6, 0.1)$。
-采用 min-max 运算求 $A \cap B$、$A \cup B$、$A^c$ 及 $A$ 的 $0.6$-截集 $A_{0.6} = \setof{x \in X}{\mu_A(x) \ge 0.6}$。
+  在 $X = \left\{x_1, x_2, x_3, x_4\right\}$ 上，两个模糊集合的隶属度为：
+$\mu_A = \left(0.2, 0.5, 0.8, 1.0\right)$，$\mu_B = \left(0.7, 0.4, 0.6, 0.1\right)$。
+采用 min-max 运算求 $A \cap B$、$A \cup B$、$A^c$ 及 $A$ 的 $0.6$-截集 $A_{0.6} = \setof{x \in X}{\mu_A\left(x\right) \geq 0.6}$。
 \end{mathexercise}
 
 \begin{mathexercise}[粗糙集]\label{ex:sets:140}
-  设 $U = \{1, 2, 3, 4, 5, 6, 7, 8\}$，划分为 $U / R = \{\{1, 2\}, \{3, 4, 5\}, \{6\}, \{7, 8\}\}$，目标集 $A = \{1, 2, 3, 4, 6, 7\}$。求下近似 $\underline{R}(A)$、上近似 $\overline{R}(A)$、边界区域 $\operatorname{BN}_R(A)$ 与近似精度 $\alpha_R(A) = \abs{\underline{R}(A)} / \abs{\overline{R}(A)}$。
+  设 $U = \left\{1, 2, 3, 4, 5, 6, 7, 8\right\}$，划分为 $U / R = \left\{\left\{1, 2\right\}, \left\{3, 4, 5\right\}, \left\{6\right\}, \left\{7, 8\right\}\right\}$，目标集 $A = \left\{1, 2, 3, 4, 6, 7\right\}$。求下近似 $\underline{R}\left(A\right)$、上近似 $\overline{R}\left(A\right)$、边界区域 $\operatorname{BN}_R\left(A\right)$ 与近似精度 $\alpha_R\left(A\right) = \abs{\underline{R}\left(A\right)} / \abs{\overline{R}\left(A\right)}$。
 \end{mathexercise}
 
 \subsection{跨学科综合应用}
@@ -718,31 +718,31 @@ $\mu_A = (0.2, 0.5, 0.8, 1.0)$，$\mu_B = (0.7, 0.4, 0.6, 0.1)$。
 \end{mathexercise}
 
 \begin{mathexercise}[测度论中的单调连续性]\label{ex:sets:142}
-  设 $(X, \mathcal{F}, \mu)$ 为测度空间。证明：(1) 若 $A_n \uparrow A$，则 $\mu(A_n) \uparrow \mu(A)$；(2) 若 $B_n \downarrow B$ 且 $\mu(B_1) < +\infty$，则 $\mu(B_n) \downarrow \mu(B)$；并构造反例说明有限测度条件的必要性。
+  设 $\left(X, \mathcal{F}, \mu\right)$ 为测度空间。证明：(1) 若 $A_n \uparrow A$，则 $\mu\left(A_n\right) \uparrow \mu\left(A\right)$；(2) 若 $B_n \downarrow B$ 且 $\mu\left(B_1\right) < +\infty$，则 $\mu\left(B_n\right) \downarrow \mu\left(B\right)$；并构造反例说明有限测度条件的必要性。
 \end{mathexercise}
 
 \begin{mathexercise}[博雷尔－坎泰利引理]\label{ex:sets:143}
-  设 $\{A_n\}$ 为概率空间中的事件列，且 $\sum_{n=1}^\infty \prob{A_n} < +\infty$。证明 $\prob{\limsup A_n} = 0$，并解释其在随机事件发生次数与随机变量收敛中的意义。
+  设 $\left\{A_n\right\}$ 为概率空间中的事件列，且 $\sum_{n=1}^\infty \prob{A_n} < +\infty$。证明 $\prob{\limsup A_n} = 0$，并解释其在随机事件发生次数与随机变量收敛中的意义。
 \end{mathexercise}
 
 \begin{mathexercise}[随机变量与可测函数]\label{ex:sets:144}
-  设 $\Omega = \{1, 2, 3, 4, 5, 6\}$，$\mathcal{F} = \{\emptyset, \{1, 2, 3\}, \{4, 5, 6\}, \Omega\}$。定义 $X(\omega) = 0$（$\omega \in \{1, 2, 3\}$），$X(\omega) = 1$（$\omega \in \{4, 5, 6\}$），以及 $Y(\omega) = \omega$。判断 $X, Y$ 是否 $\mathcal{F}$-可测，并说明可测性与信息粒度的关系。
+  设 $\Omega = \left\{1, 2, 3, 4, 5, 6\right\}$，$\mathcal{F} = \left\{\emptyset, \left\{1, 2, 3\right\}, \left\{4, 5, 6\right\}, \Omega\right\}$。定义 $X\left(\omega\right) = 0$（$\omega \in \left\{1, 2, 3\right\}$），$X\left(\omega\right) = 1$（$\omega \in \left\{4, 5, 6\right\}$），以及 $Y\left(\omega\right) = \omega$。判断 $X, Y$ 是否 $\mathcal{F}$-可测，并说明可测性与信息粒度的关系。
 \end{mathexercise}
 
 \begin{mathexercise}[随机过程中的 Filtration]\label{ex:sets:145}
-  连续抛掷两次硬币，$\Omega = \{\text{HH}, \text{HT}, \text{TH}, \text{TT}\}$，$X_1, X_2$ 分别为第一、二次正面的示性函数。写出 $\mathcal{F}_0 = \{\emptyset, \Omega\}$、$\mathcal{F}_1 = \sigma(X_1)$、$\mathcal{F}_2 = \sigma(X_1, X_2)$，验证 $\mathcal{F}_0 \subseteq \mathcal{F}_1 \subseteq \mathcal{F}_2$，并解释其在金融信息积累中的意义。
+  连续抛掷两次硬币，$\Omega = \left\{\text{HH}, \text{HT}, \text{TH}, \text{TT}\right\}$，$X_1, X_2$ 分别为第一、二次正面的示性函数。写出 $\mathcal{F}_0 = \left\{\emptyset, \Omega\right\}$、$\mathcal{F}_1 = \sigma\left(X_1\right)$、$\mathcal{F}_2 = \sigma\left(X_1, X_2\right)$，验证 $\mathcal{F}_0 \subseteq \mathcal{F}_1 \subseteq \mathcal{F}_2$，并解释其在金融信息积累中的意义。
 \end{mathexercise}
 
 \begin{mathexercise}[抽象代数中的商集]\label{ex:sets:146}
-  在 $\ZZ / 5 \ZZ$ 中写出全部等价类，计算 $[3] + [4]$、$[2] \cdot [4]$、$[3]^2$ 及乘法逆元 $[2]^{-1}, [3]^{-1}$，并说明运算结果不依赖代表元选择。
+  在 $\ZZ / 5\ZZ$ 中写出全部等价类，计算 $\left[3\right] + \left[4\right]$、$\left[2\right] \cdot \left[4\right]$、$\left[3\right]^2$ 及乘法逆元 $\left[2\right]^{-1}, \left[3\right]^{-1}$，并说明运算结果不依赖代表元选择。
 \end{mathexercise}
 
 \begin{mathexercise}[线性代数中的子空间]\label{ex:sets:147}
-  设 $U = \setof{(x, y, z) \in \RR^3}{x + y + z = 0}$，$V = \setof{(x, y, z) \in \RR^3}{z = 0}$。求 $U \cap V$ 与 $U + V$，计算 $\dim U, \dim V, \dim(U \cap V), \dim(U + V)$，并判断 $U \cup V$ 是否为子空间。
+  设 $U = \bigl\{\left(x, y, z\right) \in \RR^3 \mid x + y + z = 0\bigr\}$，$V = \bigl\{\left(x, y, z\right) \in \RR^3 \mid z = 0\bigr\}$。求 $U \cap V$ 与 $U + V$，计算 $\dim U, \dim V, \dim\left(U \cap V\right), \dim\left(U + V\right)$，并判断 $U \cup V$ 是否为子空间。
 \end{mathexercise}
 
 \begin{mathexercise}[优化理论中的可行域]\label{ex:sets:148}
-  考虑线性规划 $\max_{x, y} (3x + 2y)$，约束为 $x \ge 0, y \ge 0, x + y \le 4, x \le 3, y \le 2$。用集合交集表示可行域 $C$，证明 $C$ 为凸集，求出全部顶点、最优解及最优值。
+  考虑线性规划 $\max_{x, y} \left(3x + 2y\right)$，约束为 $x \geq 0, y \geq 0, x + y \leq 4, x \leq 3, y \leq 2$。用集合交集表示可行域 $C$，证明 $C$ 为凸集，求出全部顶点、最优解及最优值。
 \end{mathexercise}
 
 \begin{mathexercise}[金融风险事件与集合运算]\label{ex:sets:149}
@@ -750,7 +750,7 @@ $\mu_A = (0.2, 0.5, 0.8, 1.0)$，$\mu_B = (0.7, 0.4, 0.6, 0.1)$。
 \end{mathexercise}
 
 \begin{mathexercise}[计算机科学中的 Jaccard 相似度]\label{ex:sets:150}
-  设两用户兴趣标签集为 $A = \{\text{数学}, \text{物理}, \text{编程}, \text{金融}\}$、$B = \{\text{数学}, \text{编程}, \text{统计}, \text{经济学}\}$，定义 $J(A, B) = \abs{A \cap B} / \abs{A \cup B}$ 与 $d_J(A, B) = 1 - J(A, B)$。求 $J(A, B)$ 与 $d_J(A, B)$；证明对有限集有 $d_J(A, B) = \abs{A \triangle B} / \abs{A \cup B}$；并在约定 $d_J(\emptyset, \emptyset) = 0$ 时证明 $d_J$ 是度量（提示：三角不等式可用随机排列与 MinHash 思想证明）。
+  设两用户兴趣标签集为 $A = \left\{\text{数学}, \text{物理}, \text{编程}, \text{金融}\right\}$、$B = \left\{\text{数学}, \text{编程}, \text{统计}, \text{经济学}\right\}$，定义 $J\left(A, B\right) = \abs{A \cap B} / \abs{A \cup B}$ 与 $d_J\left(A, B\right) = 1 - J\left(A, B\right)$。求 $J\left(A, B\right)$ 与 $d_J\left(A, B\right)$；证明对有限集有 $d_J\left(A, B\right) = \abs{A \triangle B} / \abs{A \cup B}$；并在约定 $d_J\left(\emptyset, \emptyset\right) = 0$ 时证明 $d_J$ 是度量（提示：三角不等式可用随机排列与 MinHash 思想证明）。
 \end{mathexercise}
 
 \section{习题参考答案与提示}\label{sec:sets:solutions}
@@ -759,209 +759,209 @@ $\mu_A = (0.2, 0.5, 0.8, 1.0)$，$\mu_B = (0.7, 0.4, 0.6, 0.1)$。
 
 \subsection{集合基础、子集与幂集解答}
 
-\solitem{ex:sets:1}{$A = \{0, 2, 4, 6, 8\}$，$B = \{-3, -2, -1, 0, 1, 2, 3\}$，$C = \{2, 3\}$，$D = \{0, 1, 2, 3, 4\}$。}
+\solitem{ex:sets:1}{$A = \left\{0, 2, 4, 6, 8\right\}$，$B = \left\{-3, -2, -1, 0, 1, 2, 3\right\}$，$C = \left\{2, 3\right\}$，$D = \left\{0, 1, 2, 3, 4\right\}$。}
 \solitem{ex:sets:2}{$A = \setof{2n + 1}{n \in \NN}$，$B = \setof{n^2}{n \in \NN^+}$，$C = \setof{3n}{n \in \ZZ}$，$D = \setof{1/n}{n \in \NN^+}$。}
 \solitem{ex:sets:3}{关键是区分 $\in$ 与 $\subseteq$，不可把嵌套集合的元素当成外层集合的直接元素。
 (1) 正确；(2) 错误；(3) 正确；(4) 错误；(5) 正确；(6) 正确；(7) 正确；(8) 错误；(9) 正确；(10) 错误。}
-\solitem{ex:sets:4}{$(a, b) = (1, 6)$ 或 $(4, 3)$（集合无序）。}
+\solitem{ex:sets:4}{$\left(a, b\right) = \left(1, 6\right)$ 或 $\left(4, 3\right)$（集合无序）。}
 \solitem{ex:sets:5}{幂集为
 \begin{align*}
-  \mathcal{P}(A) &= \{\emptyset, \{a\}, \{b\}, \{c\}, \{d\}, \{a, b\}, \{a, c\}, \{a, d\}, \{b, c\}, \\
-  &\quad\ \{b, d\}, \{c, d\}, \{a, b, c\}, \{a, b, d\}, \{a, c, d\}, \{b, c, d\}, A\},
+  \mathcal{P}\left(A\right) &= \Bigl\{\emptyset, \left\{a\right\}, \left\{b\right\}, \left\{c\right\}, \left\{d\right\}, \left\{a, b\right\}, \left\{a, c\right\}, \left\{a, d\right\}, \left\{b, c\right\}, \\
+  &\quad\ \left\{b, d\right\}, \left\{c, d\right\}, \left\{a, b, c\right\}, \left\{a, b, d\right\}, \left\{a, c, d\right\}, \left\{b, c, d\right\}, A\Bigr\},
 \end{align*}
 其余各问依次为 $6, 15, 15, 14$。}
-\solitem{ex:sets:6}{$\mathcal{P}(\emptyset) = \{\emptyset\}$（基数 $1$）；$\mathcal{P}^2(\emptyset) = \{\emptyset, \{\emptyset\}\}$（基数 $2$）；$\mathcal{P}^3(\emptyset) = \{\emptyset, \{\emptyset\}, \{\{\emptyset\}\}, \{\emptyset, \{\emptyset\}\}\}$（基数 $4$）。}
+\solitem{ex:sets:6}{$\mathcal{P}\left(\emptyset\right) = \left\{\emptyset\right\}$（基数 $1$）；$\mathcal{P}^2\left(\emptyset\right) = \left\{\emptyset, \left\{\emptyset\right\}\right\}$（基数 $2$）；$\mathcal{P}^3\left(\emptyset\right) = \left\{\emptyset, \left\{\emptyset\right\}, \left\{\left\{\emptyset\right\}\right\}, \left\{\emptyset, \left\{\emptyset\right\}\right\}\right\}$（基数 $4$）。}
 \solitem{ex:sets:7}{(1) $2^{12} = 4096$；(2) $\binom{12}{3} = 220$；(3) $\binom{12}{10} + \binom{12}{11} + \binom{12}{12} = 79$；(4) $2^{11} = 2048$；(5) $2^{10} = 1024$。}
-\solitem{ex:sets:8}{若 $x \in A$，由 $A \subseteq B$ 得 $x \in B$，再由 $B \subseteq C$ 得 $x \in C$。对第二式，若 $A \subseteq B$ 则 $A$ 的任一子集皆为 $B$ 的子集；反之因 $A \in \mathcal{P}(A) \subseteq \mathcal{P}(B)$ 故 $A \subseteq B$。}
-\solitem{ex:sets:9}{(1) 成立，因 $X \subseteq A \cap B \Leftrightarrow X \subseteq A \land X \subseteq B$；(2) 不成立，反例 $A = \{1\}, B = \{2\}$，则 $\{1, 2\} \in \mathcal{P}(A \cup B)$ 但不在右边；(3) 不成立，因 $\emptyset$ 恒属左边而不属右边。}
-\solitem{ex:sets:10}{乘法原理：每元素有选与不选 $2$ 种可能，共 $2^n$。二项式定理：$\sum_{k=0}^n \binom{n}{k} = (1 + 1)^n = 2^n$。归纳法：$n = 0$ 时 $|\mathcal{P}(\emptyset)| = 1 = 2^0$；加入一个新元素后每个旧子集分化为含与不含新元素的两个子集，总数变为 $2^n \cdot 2 = 2^{n+1}$。}
+\solitem{ex:sets:8}{若 $x \in A$，由 $A \subseteq B$ 得 $x \in B$，再由 $B \subseteq C$ 得 $x \in C$。对第二式，若 $A \subseteq B$ 则 $A$ 的任一子集皆为 $B$ 的子集；反之因 $A \in \mathcal{P}\left(A\right) \subseteq \mathcal{P}\left(B\right)$ 故 $A \subseteq B$。}
+\solitem{ex:sets:9}{(1) 成立，因 $X \subseteq A \cap B \Leftrightarrow X \subseteq A \land X \subseteq B$；(2) 不成立，反例 $A = \left\{1\right\}, B = \left\{2\right\}$，则 $\left\{1, 2\right\} \in \mathcal{P}\left(A \cup B\right)$ 但不在右边；(3) 不成立，因 $\emptyset$ 恒属左边而不属右边。}
+\solitem{ex:sets:10}{乘法原理：每元素有选与不选 $2$ 种可能，共 $2^n$。二项式定理：$\sum_{k=0}^n \binom{n}{k} = \left(1 + 1\right)^n = 2^n$。归纳法：$n = 0$ 时 $\abs{\mathcal{P}\left(\emptyset\right)} = 1 = 2^0$；加入一个新元素后每个旧子集分化为含与不含新元素的两个子集，总数变为 $2^n \cdot 2 = 2^{n+1}$。}
 
 \subsection{集合运算与容斥原理解答}
 
-\solitem{ex:sets:11}{(1) $\{1, 2, 3, 4, 5, 6, 7\}$；(2) $\{3, 4, 5\}$；(3) $\{1, 2\}$；(4) $\{6, 7\}$；(5) $\{6, 7, 8, 9, 10\}$；(6) $\{1, 2, 6, 7\}$；(7) $\{4\}$；(8) $\{1, 2, 3, 4, 5, 6, 7, 8, 10\}$；(9) $\{2, 4, 6\}$；(10) $\{1, 3, 5, 6, 7, 8, 9, 10\}$。}
-\solitem{ex:sets:12}{(1) $(-3, 6)$；(2) $[1, 4]$；(3) $(-3, 1)$；(4) $(-\infty, -3] \cup (4, +\infty)$；(5) $(-3, 1) \cup (4, 6)$；(6) $(2, 6)$。}
+\solitem{ex:sets:11}{(1) $\left\{1, 2, 3, 4, 5, 6, 7\right\}$；(2) $\left\{3, 4, 5\right\}$；(3) $\left\{1, 2\right\}$；(4) $\left\{6, 7\right\}$；(5) $\left\{6, 7, 8, 9, 10\right\}$；(6) $\left\{1, 2, 6, 7\right\}$；(7) $\left\{4\right\}$；(8) $\left\{1, 2, 3, 4, 5, 6, 7, 8, 10\right\}$；(9) $\left\{2, 4, 6\right\}$；(10) $\left\{1, 3, 5, 6, 7, 8, 9, 10\right\}$。}
+\solitem{ex:sets:12}{(1) $\left(-3, 6\right)$；(2) $\left[1, 4\right]$；(3) $\left(-3, 1\right)$；(4) $\left(-\infty, -3\right] \cup \left(4, +\infty\right)$；(5) $\left(-3, 1\right) \cup \left(4, 6\right)$；(6) $\left(2, 6\right)$。}
 \solitem{ex:sets:13}{(1) 1、2、4、5、6、7；(2) 7；(3) 4；(4) 8；(5) 1、2、5、6；(6) 5、6。}
-\solitem{ex:sets:14}{第一式：$x \in A \setminus (B \cup C) \Leftrightarrow x \in A \land x \notin B \land x \notin C \Leftrightarrow x \in (A \setminus B) \cap (A \setminus C)$。第二式将条件化为 $x \in A \land (x \notin B \lor x \notin C)$ 后用逻辑分配律即得。}
-\solitem{ex:sets:15}{$x \in (\bigcup_{i \in I} A_i)^c \Leftrightarrow \neg \exists i \in I, x \in A_i \Leftrightarrow \forall i \in I, x \notin A_i \Leftrightarrow x \in \bigcap_{i \in I} A_i^c$；二集合情形为其特例。}
+\solitem{ex:sets:14}{第一式：$x \in A \setminus \left(B \cup C\right) \Leftrightarrow x \in A \land x \notin B \land x \notin C \Leftrightarrow x \in \left(A \setminus B\right) \cap \left(A \setminus C\right)$。第二式将条件化为 $x \in A \land \left(x \notin B \lor x \notin C\right)$ 后用逻辑分配律即得。}
+\solitem{ex:sets:15}{$x \in \left(\bigcup_{i \in I} A_i\right)^c \Leftrightarrow \neg \exists i \in I, x \in A_i \Leftrightarrow \forall i \in I, x \notin A_i \Leftrightarrow x \in \bigcap_{i \in I} A_i^c$；二集合情形为其特例。}
 \solitem{ex:sets:16}{依次化简为 $A, A, A, A \cap B, A$。}
-\solitem{ex:sets:17}{用示性函数得 $\ind{A \triangle B} \equiv \ind{A} + \ind{B}  \pmod{2}$，故交换律与结合律继承自模 $2$ 加法；$\emptyset$ 为单位元，每个集合是自身逆元且封闭，因此 $(\mathcal{P}(U), \triangle)$ 为阿贝尔群。}
-\solitem{ex:sets:18}{至少一门 $|A \cup B \cup C| = 60 + 45 + 35 - 25 - 20 - 15 + 10 = 90$；三门都不学 $100 - 90 = 10$；恰好两门 $25 + 20 + 15 - 3 \times 10 = 30$；恰好一门 $90 - 30 - 10 = 50$；至少两门 $30 + 10 = 40$。}
+\solitem{ex:sets:17}{用示性函数得 $\ind{A \triangle B} \equiv \ind{A} + \ind{B} \pmod{2}$，故交换律与结合律继承自模 $2$ 加法；$\emptyset$ 为单位元，每个集合是自身逆元且封闭，因此 $\left(\mathcal{P}\left(U\right), \triangle\right)$ 为阿贝尔群。}
+\solitem{ex:sets:18}{至少一门 $\abs{A \cup B \cup C} = 60 + 45 + 35 - 25 - 20 - 15 + 10 = 90$；三门都不学 $100 - 90 = 10$；恰好两门 $25 + 20 + 15 - 3 \times 10 = 30$；恰好一门 $90 - 30 - 10 = 50$；至少两门 $30 + 10 = 40$。}
 \solitem{ex:sets:19}{至少被 $2, 3, 5$ 之一整除的有 $500 + 333 + 200 - 166 - 100 - 66 + 33 = 734$ 个；均不能整除 $266$ 个；同时被三者整除 $33$ 个；恰好被两个整除 $166 + 100 + 66 - 3 \times 33 = 233$ 个；恰好被一个整除 $734 - 233 - 33 = 468$ 个。}
 \solitem{ex:sets:20}{(1) 有解充要条件 $A \subseteq B$，全部解为 $B \setminus A \subseteq X \subseteq B$；(2) 有解充要条件 $B \subseteq A$，全部解为 $B \subseteq X \subseteq B \cup A^c$；(3) 恒有唯一解 $X = A \triangle B$。}
 
 \subsection{数理逻辑与数学证明解答}
 
 \solitem{ex:sets:21}{依次为：真、假、真、假、假、真。末项由空真原则（Vacuous Truth）成立。}
-\solitem{ex:sets:22}{(1) $\exists x \in A, \neg P(x)$；(2) $\forall x \in A, \neg P(x)$；(3) $\exists x \in A, \forall y \in B, \neg P(x, y)$；(4) $\forall x \in A, \exists y \in B, \neg P(x, y)$。}
-\solitem{ex:sets:23}{严格否定为 $\exists \varepsilon > 0, \forall \delta > 0, \exists x \in D, (0 < |x - a| < \delta \land |f(x) - L| \ge \varepsilon)$。这是严格证明函数极限不存在或不等于 $L$ 的逻辑基础。}
-\solitem{ex:sets:24}{列出 $(P, Q) \in \{(T, T), (T, F), (F, T), (F, F)\}$ 的真值：
+\solitem{ex:sets:22}{(1) $\exists x \in A, \neg P\left(x\right)$；(2) $\forall x \in A, \neg P\left(x\right)$；(3) $\exists x \in A, \forall y \in B, \neg P\left(x, y\right)$；(4) $\forall x \in A, \exists y \in B, \neg P\left(x, y\right)$。}
+\solitem{ex:sets:23}{严格否定为 $\exists \varepsilon > 0, \forall \delta > 0, \exists x \in D, \left(0 < \abs{x - a} < \delta \land \abs{f\left(x\right) - L} \geq \varepsilon\right)$。这是严格证明函数极限不存在或不等于 $L$ 的逻辑基础。}
+\solitem{ex:sets:24}{列出 $\left(P, Q\right) \in \left\{\left(T, T\right), \left(T, F\right), \left(F, T\right), \left(F, F\right)\right\}$ 的真值：
 \begin{itemize}
-  \item $P \Rightarrow Q$、$\neg P \lor Q$、$\neg Q \Rightarrow \neg P$ 三列真值均为 $(T, F, T, T)$，完全相同；
-  \item $\neg (P \land Q)$ 与 $\neg P \lor \neg Q$ 两列真值均为 $(F, T, T, T)$，完全相同。
+  \item $P \Rightarrow Q$、$\neg P \lor Q$、$\neg Q \Rightarrow \neg P$ 三列真值均为 $\left(T, F, T, T\right)$，完全相同；
+  \item $\neg \left(P \land Q\right)$ 与 $\neg P \lor \neg Q$ 两列真值均为 $\left(F, T, T, T\right)$，完全相同。
 \end{itemize}}
 \solitem{ex:sets:25}{(1) 充分不必要；(2) 必要不充分；(3) 充要条件；(4) 充分不必要。}
-\solitem{ex:sets:26}{反例可取：(1) $A = \{1\}, B = \{2\}$；(2) $A = \emptyset, B = \{1\}, C = \{2\}$；(3) $A = \{1, 2\}, B = \{1\}, C = \{2\}$；(4) $A = \emptyset, B = \{\emptyset\}, C = \{\{\emptyset\}\}$。}
-\solitem{ex:sets:27}{若 $x \in (A \cup B) \cap C$，则 $x \in C$ 且（$x \in A$ 或 $x \in B$），故 $x \in (A \cap C) \cup (B \cap C)$；反之若 $x$ 属右边，则 $x \in C$ 且 $x \in A \cup B$，故属左边。双向包含得证。}
+\solitem{ex:sets:26}{反例可取：(1) $A = \left\{1\right\}, B = \left\{2\right\}$；(2) $A = \emptyset, B = \left\{1\right\}, C = \left\{2\right\}$；(3) $A = \left\{1, 2\right\}, B = \left\{1\right\}, C = \left\{2\right\}$；(4) $A = \emptyset, B = \left\{\emptyset\right\}, C = \left\{\left\{\emptyset\right\}\right\}$。}
+\solitem{ex:sets:27}{若 $x \in \left(A \cup B\right) \cap C$，则 $x \in C$ 且（$x \in A$ 或 $x \in B$），故 $x \in \left(A \cap C\right) \cup \left(B \cap C\right)$；反之若 $x$ 属右边，则 $x \in C$ 且 $x \in A \cup B$，故属左边。双向包含得证。}
 \solitem{ex:sets:28}{$x \in A \Rightarrow x \in B$ 的逆否命题即 $x \notin B \Rightarrow x \notin A$，即 $x \in B^c \Rightarrow x \in A^c$，从而 $B^c \subseteq A^c$；反方向再取一次补集即可。}
-\solitem{ex:sets:29}{$n = 1$ 显然成立。假设 $n = k$ 成立，则 $(\bigcup_{i=1}^{k+1} A_i)^c = (\bigcup_{i=1}^k A_i)^c \cap A_{k+1}^c = (\bigcap_{i=1}^k A_i^c) \cap A_{k+1}^c = \bigcap_{i=1}^{k+1} A_i^c$，归纳完成。}
+\solitem{ex:sets:29}{$n = 1$ 显然成立。假设 $n = k$ 成立，则 $\left(\bigcup_{i=1}^{k+1} A_i\right)^c = \left(\bigcup_{i=1}^k A_i\right)^c \cap A_{k+1}^c = \left(\bigcap_{i=1}^k A_i^c\right) \cap A_{k+1}^c = \bigcap_{i=1}^{k+1} A_i^c$，归纳完成。}
 \solitem{ex:sets:30}{若最大自然数为 $n$，则 $n + 1 > n$ 矛盾；若最小正有理数为 $q$，则 $q / 2 \in \QQ^+$ 且 $q / 2 < q$ 矛盾；若 $x > y$ 对所有 $y \in \RR$ 成立，取 $y = x + 1$ 矛盾。}
 
 \subsection{笛卡尔积、二元关系与等价类解答}
 
-\solitem{ex:sets:31}{$A \times B = \{(1, a), (1, b), (2, a), (2, b), (3, a), (3, b)\}$；$B \times A = \{(a, 1), (a, 2), (a, 3), (b, 1), (b, 2), (b, 3)\}$；$A \times A = \left\{(i, j) \mid i, j \in \{1, 2, 3\}\right\}$；$A \times \emptyset = \emptyset$。基数依次为 $6, 6, 9, 0$。}
-\solitem{ex:sets:32}{$(x, y) \in A \times (B \cup C) \Leftrightarrow x \in A \land (y \in B \lor y \in C)$，由逻辑分配律得第一式；$(x, y) \in (A \times B) \cap (C \times D) \Leftrightarrow x \in A \cap C \land y \in B \cap D$ 得第二式。笛卡尔积一般不满足交换律。}
+\solitem{ex:sets:31}{$A \times B = \left\{\left(1, a\right), \left(1, b\right), \left(2, a\right), \left(2, b\right), \left(3, a\right), \left(3, b\right)\right\}$；$B \times A = \left\{\left(a, 1\right), \left(a, 2\right), \left(a, 3\right), \left(b, 1\right), \left(b, 2\right), \left(b, 3\right)\right\}$；$A \times A = \left\{\left(i, j\right) \mid i, j \in \left\{1, 2, 3\right\}\right\}$；$A \times \emptyset = \emptyset$。基数依次为 $6, 6, 9, 0$。}
+\solitem{ex:sets:32}{$\left(x, y\right) \in A \times \left(B \cup C\right) \Leftrightarrow x \in A \land \left(y \in B \lor y \in C\right)$，由逻辑分配律得第一式；$\left(x, y\right) \in \left(A \times B\right) \cap \left(C \times D\right) \Leftrightarrow x \in A \cap C \land y \in B \cap D$ 得第二式。笛卡尔积一般不满足交换律。}
 \solitem{ex:sets:33}{(1) $2^{3 \cdot 4} = 4096$；(2) $2^{3^2 - 3} = 64$；(3) $2^{3 + \binom{3}{2}} = 64$；(4) $2^{3^2 - 3} = 64$；(5) $2^3 \cdot 3^{\binom{3}{2}} = 216$（每对不同元素有单向两种或均不选共 $3$ 种可能）。}
 \solitem{ex:sets:34}{$R_1$ 自反、对称、反对称、传递（既是等价关系也是偏序）；$R_2, R_4$ 自反、反对称、传递（偏序）；$R_3$ 反自反、反对称、传递（严格全序）；$R_5$ 自反、对称但不传递。}
 \solitem{ex:sets:35}{关系矩阵为
 \begin{align*}
-  M_R = \begin{pmatrix}0 & 1 & 0 & 1 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 0 & 0\end{pmatrix},
+  \mathbf{M}_R = \begin{bmatrix}0 & 1 & 0 & 1 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 0 & 0\end{bmatrix},
 \end{align*}
-有向图有边 $1 \to 2, 2 \to 3, 3 \to 4, 1 \to 4$；$R^{-1} = \{(2, 1), (3, 2), (4, 3), (4, 1)\}$；$R \circ R = \{(1, 3), (2, 4)\}$。}
-\solitem{ex:sets:36}{自反闭包 $R \cup \{(1, 1), (2, 2), (3, 3)\}$；对称闭包 $R \cup \{(2, 1), (3, 2)\}$；传递闭包 $R \cup \{(1, 3)\}$；最小等价关系 $A \times A$。}
-\solitem{ex:sets:37}{整除性质保证自反、对称与传递性。$[0] = 5 \ZZ$，$[1] = 5 \ZZ + 1$，$[7] = [-3] = [2] = 5 \ZZ + 2$，商集 $\ZZ / \sim = \{[0], [1], [2], [3], [4]\}$。}
-\solitem{ex:sets:38}{平方相等显然满足自反、对称与传递性。$[0] = \{0\}$，$[1] = \{-1, 1\}$，$[-3] = \{-3, 3\}$。映射 $\varphi([x]) = |x|$ 良定义且为 $\RR / \sim \to [0, +\infty)$ 的双射。}
-\solitem{ex:sets:39}{第二类斯特林数 $S(4, 2) = 7$，$S(4, 3) = 6$；贝尔数 $B_4 = 1 + 7 + 6 + 1 = 15$；等价关系总数亦为 $15$。}
-\solitem{ex:sets:40}{由等价关系出发，所有等价类覆盖原集，且若 $[a] \cap [b] \neq \emptyset$ 则由对称传递性得 $[a] = [b]$，故构成划分。反之对给定划分定义 $x \sim y \Leftrightarrow x, y$ 同属一块，易验证为等价关系且其等价类恰好还原原划分。}
+有向图有边 $1 \to 2, 2 \to 3, 3 \to 4, 1 \to 4$；$R^{-1} = \left\{\left(2, 1\right), \left(3, 2\right), \left(4, 3\right), \left(4, 1\right)\right\}$；$R \circ R = \left\{\left(1, 3\right), \left(2, 4\right)\right\}$。}
+\solitem{ex:sets:36}{自反闭包 $R \cup \left\{\left(1, 1\right), \left(2, 2\right), \left(3, 3\right)\right\}$；对称闭包 $R \cup \left\{\left(2, 1\right), \left(3, 2\right)\right\}$；传递闭包 $R \cup \left\{\left(1, 3\right)\right\}$；最小等价关系 $A \times A$。}
+\solitem{ex:sets:37}{整除性质保证自反、对称与传递性。$\left[0\right] = 5\ZZ$，$\left[1\right] = 5\ZZ + 1$，$\left[7\right] = \left[-3\right] = \left[2\right] = 5\ZZ + 2$，商集 $\ZZ / {\sim} = \left\{\left[0\right], \left[1\right], \left[2\right], \left[3\right], \left[4\right]\right\}$。}
+\solitem{ex:sets:38}{平方相等显然满足自反、对称与传递性。$\left[0\right] = \left\{0\right\}$，$\left[1\right] = \left\{-1, 1\right\}$，$\left[-3\right] = \left\{-3, 3\right\}$。映射 $\varphi\left(\left[x\right]\right) = \abs{x}$ 良定义且为 $\RR / {\sim} \to \left[0, +\infty\right)$ 的双射。}
+\solitem{ex:sets:39}{第二类斯特林数 $S\left(4, 2\right) = 7$，$S\left(4, 3\right) = 6$；贝尔数 $B_4 = 1 + 7 + 6 + 1 = 15$；等价关系总数亦为 $15$。}
+\solitem{ex:sets:40}{由等价关系出发，所有等价类覆盖原集，且若 $\left[a\right] \cap \left[b\right] \neq \emptyset$ 则由对称传递性得 $\left[a\right] = \left[b\right]$，故构成划分。反之对给定划分定义 $x \sim y \Leftrightarrow x, y$ 同属一块，易验证为等价关系且其等价类恰好还原原划分。}
 
 \subsection{偏序、全序、良序与格论解答}
 
-\solitem{ex:sets:41}{包含关系满足自反、反对称、传递性，但 $\{a\}$ 与 $\{b\}$ 不可比，故非全序；哈斯图是 $3$ 维立方体（布尔格），按基数 $0, 1, 2, 3$ 分四层连线。}
+\solitem{ex:sets:41}{包含关系满足自反、反对称、传递性，但 $\left\{a\right\}$ 与 $\left\{b\right\}$ 不可比，故非全序；哈斯图是 $3$ 维立方体（布尔格），按基数 $0, 1, 2, 3$ 分四层连线。}
 \solitem{ex:sets:42}{直接覆盖边为 $1 \to 2, 1 \to 3, 2 \to 4, 2 \to 6, 3 \to 6, 4 \to 12, 6 \to 12$。最小元与唯一极小元为 $1$，最大元与唯一极大元为 $12$。}
-\solitem{ex:sets:43}{极大元 $\{1, 2\}, \{3\}$；极小元 $\{1\}, \{2\}, \{3\}$；最大元与最小元均不存在。最大元须大于等于全部元素，极大元只需无严格更大者。}
+\solitem{ex:sets:43}{极大元 $\left\{1, 2\right\}, \left\{3\right\}$；极小元 $\left\{1\right\}, \left\{2\right\}, \left\{3\right\}$；最大元与最小元均不存在。最大元须大于等于全部元素，极大元只需无严格更大者。}
 \solitem{ex:sets:44}{$A$: $\inf = 0, \sup = 1$，无最值；$B$: $\inf = 0, \sup = 1$，无最小，最大 $1$；$C$: $\inf = 0, \sup = 1$，最小 $0$，无最大；$D$: $\inf = -\sqrt{2}, \sup = \sqrt{2}$，无最值。}
-\solitem{ex:sets:45}{依次为：是、否、否、否、是。反例非空子集依次可取 $\ZZ$ 本身、$\QQ^+$、$(0, 1]$。}
-\solitem{ex:sets:46}{严格全序性由 $\NN$ 的序直接验证。对任意非空 $S \subseteq \NN^2$，先取第一坐标最小值 $a_0$，再在第一坐标为 $a_0$ 的元素中取第二坐标最小值 $b_0$，则 $(a_0, b_0)$ 即 $S$ 的最小元，故良序。}
+\solitem{ex:sets:45}{依次为：是、否、否、否、是。反例非空子集依次可取 $\ZZ$ 本身、$\QQ^+$、$\left(0, 1\right]$。}
+\solitem{ex:sets:46}{严格全序性由 $\NN$ 的序直接验证。对任意非空 $S \subseteq \NN^2$，先取第一坐标最小值 $a_0$，再在第一坐标为 $a_0$ 的元素中取第二坐标最小值 $b_0$，则 $\left(a_0, b_0\right)$ 即 $S$ 的最小元，故良序。}
 \solitem{ex:sets:47}{$\sup \mathcal{A} = \bigcup_{A \in \mathcal{A}} A$，$\inf \mathcal{A} = \bigcap_{A \in \mathcal{A}} A$。当 $\mathcal{A} = \emptyset$ 时，$\sup \emptyset = \emptyset$，$\inf \emptyset = X$。故为完备格。}
-\solitem{ex:sets:48}{共同下界是公因数，共同上界是公倍数，故 $a \land b = \gcd(a, b)$、$a \lor b = \operatorname{lcm}(a, b)$。$36 \land 48 = 12$，$36 \lor 48 = 144$。因 $\NN^+$ 无公共上界，不是完备格。}
-\solitem{ex:sets:49}{最长链长 $5$，如 $\emptyset \subsetneq \{1\} \subsetneq \{1, 2\} \subsetneq \{1, 2, 3\} \subsetneq A$；由斯珀纳定理，最大反链大小为 $\binom{4}{2} = 6$，即全体二元子集。}
-\solitem{ex:sets:50}{令 $\mathcal{S} = \setof{A \subseteq X}{f(A) \subseteq A}$，因 $X \in \mathcal{S}$ 故非空。设 $L = \bigcap \mathcal{S}$。对每个 $A \in \mathcal{S}$，由单调性 $f(L) \subseteq f(A) \subseteq A$，故 $f(L) \subseteq L$。再由单调性 $f(f(L)) \subseteq f(L)$，得 $f(L) \in \mathcal{S}$，故 $L \subseteq f(L)$，从而 $f(L) = L$（实际上是最小不动点）。}
+\solitem{ex:sets:48}{共同下界是公因数，共同上界是公倍数，故 $a \land b = \gcd\left(a, b\right)$、$a \lor b = \operatorname{lcm}\left(a, b\right)$。$36 \land 48 = 12$，$36 \lor 48 = 144$。因 $\NN^+$ 无公共上界，不是完备格。}
+\solitem{ex:sets:49}{最长链长 $5$，如 $\emptyset \subsetneq \left\{1\right\} \subsetneq \left\{1, 2\right\} \subsetneq \left\{1, 2, 3\right\} \subsetneq A$；由斯珀纳定理，最大反链大小为 $\binom{4}{2} = 6$，即全体二元子集。}
+\solitem{ex:sets:50}{令 $\mathcal{S} = \setof{A \subseteq X}{f\left(A\right) \subseteq A}$，因 $X \in \mathcal{S}$ 故非空。设 $L = \bigcap \mathcal{S}$。对每个 $A \in \mathcal{S}$，由单调性 $f\left(L\right) \subseteq f\left(A\right) \subseteq A$，故 $f\left(L\right) \subseteq L$。再由单调性 $f\left(f\left(L\right)\right) \subseteq f\left(L\right)$，得 $f\left(L\right) \in \mathcal{S}$，故 $L \subseteq f\left(L\right)$，从而 $f\left(L\right) = L$（实际上是最小不动点）。}
 
 \subsection{函数、映射与函数空间解答}
 
 \solitem{ex:sets:51}{(1) 非单、非满、非双；(2) 非单、满、非双；(3) 单、满、双；(4) 单、非满、非双；(5) 单、满、双；(6) 单、非满、非双。判断满射必须结合陪域。}
 \solitem{ex:sets:52}{(1) $5^3 = 125$；(2) $5 \times 4 \times 3 = 60$；(3) $0$；(4) $3^5 = 243$；(5) 由容斥原理 $3^5 - 3 \cdot 2^5 + 3 \cdot 1^5 = 150$。}
-\solitem{ex:sets:53}{$(f \circ g)(x) = 2x^2 - 5$；$(g \circ f)(x) = 4x^2 + 4x - 2$；$(f \circ f)(x) = 4x + 3$；$(g \circ g)(x) = x^4 - 6x^2 + 6$。一般不交换。}
-\solitem{ex:sets:54}{(1) $f^{-1}(y) = (y + 7) / 3$（$y \in \RR$）；(2) $f^{-1}(y) = (\ln y) / 2$（$y > 0$）；(3) $f^{-1}(y) = y / (1 - y)$（$y \in [0, 1)$）。}
-\solitem{ex:sets:55}{依次为 $[0, 9]$、$(1, 9)$、$[-2, -1] \cup [1, 2]$、$(-1, 1)$、$\{-3, -1, 0, 1, 3\}$。}
-\solitem{ex:sets:56}{并集等式由存在量词对析取的分配得出；交集包含关系显然。反例：$f(x) = x^2, A = \{-1\}, B = \{1\}$，则 $f(A \cap B) = \emptyset \subsetneq \{1\} = f(A) \cap f(B)$。若 $f$ 单射，则 $y \in f(A) \cap f(B)$ 对应唯一原像必属 $A \cap B$；反之若 $a \neq b$ 且 $f(a) = f(b)$，取 $\{a\}, \{b\}$ 即违背等式。}
-\solitem{ex:sets:57}{若 $f(a) = f(b)$，则 $g(f(a)) = g(f(b)) \Rightarrow a = b$；若 $g \circ f$ 满射，则每个 $c = g(f(a))$ 都在 $g$ 像中。单射/满射复合直接按定义验。统一反例：$A = C = \{0\}, B = \{0, 1\}, f(0) = 0, g(0) = g(1) = 0$，此时 $g \circ f$ 为双射但 $f$ 非满且 $g$ 非单。}
-\solitem{ex:sets:58}{左逆存在 $\Rightarrow$ 单射显然；反之若 $f$ 单射，在 $f(A)$ 上令 $g = f^{-1}$、在 $B \setminus f(A)$ 上取定常元 $a_0 \in A$ 即得左逆。对右逆，若 $f$ 满射则每个纤维 $f^{-1}(\{b\})$ 非空，选择公理保证可从中各选一元 $h(b)$ 使 $f(h(b)) = b$；反之直接得满射。}
-\solitem{ex:sets:59}{等价关系性质由相等关系继承。定义 $\varphi: A / \sim \to f(A)$ 为 $\varphi([x]) = f(x)$，易验其良定义且为双射。这正是抽象代数第一同态定理 $G / ker f \cong im f$ 的集合论内核。}
-\solitem{ex:sets:60}{逐点检验 $(\ind{A}, \ind{B}) \in \{(0, 0), (0, 1), (1, 0), (1, 1)\}$ 四种取值即证三式。映射 $A \mapsto \ind{A}$ 为 $\mathcal{P}(X) \to \{0, 1\}^X$ 的双射，逆映射为 $f \mapsto \setof{x \in X}{f(x) = 1}$。}
+\solitem{ex:sets:53}{$\left(f \circ g\right)\left(x\right) = 2x^2 - 5$；$\left(g \circ f\right)\left(x\right) = 4x^2 + 4x - 2$；$\left(f \circ f\right)\left(x\right) = 4x + 3$；$\left(g \circ g\right)\left(x\right) = x^4 - 6x^2 + 6$。一般不交换。}
+\solitem{ex:sets:54}{(1) $f^{-1}\left(y\right) = \left(y + 7\right) / 3$（$y \in \RR$）；(2) $f^{-1}\left(y\right) = \left(\ln y\right) / 2$（$y > 0$）；(3) $f^{-1}\left(y\right) = y / \left(1 - y\right)$（$y \in \left[0, 1\right)$）。}
+\solitem{ex:sets:55}{依次为 $\left[0, 9\right]$、$\left(1, 9\right)$、$\left[-2, -1\right] \cup \left[1, 2\right]$、$\left(-1, 1\right)$、$\left\{-3, -1, 0, 1, 3\right\}$。}
+\solitem{ex:sets:56}{并集等式由存在量词对析取的分配得出；交集包含关系显然。反例：$f\left(x\right) = x^2, A = \left\{-1\right\}, B = \left\{1\right\}$，则 $f\left(A \cap B\right) = \emptyset \subsetneq \left\{1\right\} = f\left(A\right) \cap f\left(B\right)$。若 $f$ 单射，则 $y \in f\left(A\right) \cap f\left(B\right)$ 对应唯一原像必属 $A \cap B$；反之若 $a \neq b$ 且 $f\left(a\right) = f\left(b\right)$，取 $\left\{a\right\}, \left\{b\right\}$ 即违背等式。}
+\solitem{ex:sets:57}{若 $f\left(a\right) = f\left(b\right)$，则 $g\left(f\left(a\right)\right) = g\left(f\left(b\right)\right) \Rightarrow a = b$；若 $g \circ f$ 满射，则每个 $c = g\left(f\left(a\right)\right)$ 都在 $g$ 像中。单射/满射复合直接按定义验。统一反例：$A = C = \left\{0\right\}, B = \left\{0, 1\right\}, f\left(0\right) = 0, g\left(0\right) = g\left(1\right) = 0$，此时 $g \circ f$ 为双射但 $f$ 非满且 $g$ 非单。}
+\solitem{ex:sets:58}{左逆存在 $\Rightarrow$ 单射显然；反之若 $f$ 单射，在 $f\left(A\right)$ 上令 $g = f^{-1}$、在 $B \setminus f\left(A\right)$ 上取定常元 $a_0 \in A$ 即得左逆。对右逆，若 $f$ 满射则每个纤维 $f^{-1}\left(\left\{b\right\}\right)$ 非空，选择公理保证可从中各选一元 $h\left(b\right)$ 使 $f\left(h\left(b\right)\right) = b$；反之直接得满射。}
+\solitem{ex:sets:59}{等价关系性质由相等关系继承。定义 $\varphi \colon A / {\sim} \to f\left(A\right)$ 为 $\varphi\left(\left[x\right]\right) = f\left(x\right)$，易验其良定义且为双射。这正是抽象代数第一同态定理 $G / \ker f \cong \im f$ 的集合论内核。}
+\solitem{ex:sets:60}{逐点检验 $\left(\ind{A}, \ind{B}\right) \in \left\{\left(0, 0\right), \left(0, 1\right), \left(1, 0\right), \left(1, 1\right)\right\}$ 四种取值即证三式。映射 $A \mapsto \ind{A}$ 为 $\mathcal{P}\left(X\right) \to \left\{0, 1\right\}^X$ 的双射，逆映射为 $f \mapsto \setof{x \in X}{f\left(x\right) = 1}$。}
 
 \subsection{集合族、集合序列与集合极限解答}
 
-\solitem{ex:sets:61}{$A_n$: 并 $\RR$、交 $[-1, 1]$；$B_n$: 并 $(0, 1)$、交 $\emptyset$；$C_n$: 并 $[-1, 1]$、交 $\{0\}$；$D_n$: 并 $[1, +\infty)$、交 $\emptyset$。}
-\solitem{ex:sets:62}{$t \in (0, 1)$ 时并 $[0, 1)$、交 $\{0\}$；$t \in [0, 1]$ 时并 $[0, 1]$、交 $\{0\}$。}
-\solitem{ex:sets:63}{第一式利用 $x \in A \land (\exists i, x \in B_i) \Leftrightarrow \exists i, (x \in A \land x \in B_i)$；第二式用全称量词与析取；第三式用 $x \in A \land (\forall i, x \notin B_i)$。}
-\solitem{ex:sets:64}{$A_n$ 递增，极限 $[0, 1)$；$B_n$ 递减，极限 $(0, 1]$（注意 $1$ 恒在每个 $B_n$ 中）；$C_n$ 递增，极限 $\NN$；$D_n$ 递减，极限 $\emptyset$。}
-\solitem{ex:sets:65}{$\limsup A_n = \{1, 2, 3, 4\}$，$\liminf A_n = \{2, 3\}$，二者不等，无逐点极限。}
-\solitem{ex:sets:66}{$\limsup A_n = [-1, 1]$，$\liminf A_n = \{0\}$（负数在奇数项反复出现，正数在偶数项反复出现，仅 $0$ 恒在所有项中）。}
+\solitem{ex:sets:61}{$A_n$: 并 $\RR$、交 $\left[-1, 1\right]$；$B_n$: 并 $\left(0, 1\right)$、交 $\emptyset$；$C_n$: 并 $\left[-1, 1\right]$、交 $\left\{0\right\}$；$D_n$: 并 $\left[1, +\infty\right)$、交 $\emptyset$。}
+\solitem{ex:sets:62}{$t \in \left(0, 1\right)$ 时并 $\left[0, 1\right)$、交 $\left\{0\right\}$；$t \in \left[0, 1\right]$ 时并 $\left[0, 1\right]$、交 $\left\{0\right\}$。}
+\solitem{ex:sets:63}{第一式利用 $x \in A \land \left(\exists i, x \in B_i\right) \Leftrightarrow \exists i, \left(x \in A \land x \in B_i\right)$；第二式用全称量词与析取；第三式用 $x \in A \land \left(\forall i, x \notin B_i\right)$。}
+\solitem{ex:sets:64}{$A_n$ 递增，极限 $\left[0, 1\right)$；$B_n$ 递减，极限 $\left(0, 1\right]$（注意 $1$ 恒在每个 $B_n$ 中）；$C_n$ 递增，极限 $\NN$；$D_n$ 递减，极限 $\emptyset$。}
+\solitem{ex:sets:65}{$\limsup A_n = \left\{1, 2, 3, 4\right\}$，$\liminf A_n = \left\{2, 3\right\}$，二者不等，无逐点极限。}
+\solitem{ex:sets:66}{$\limsup A_n = \left[-1, 1\right]$，$\liminf A_n = \left\{0\right\}$（负数在奇数项反复出现，正数在偶数项反复出现，仅 $0$ 恒在所有项中）。}
 \solitem{ex:sets:67}{正整数 $m$ 仅当 $n \mid m$ 时属 $A_n$，因数有限，故 $\limsup A_n = \liminf A_n = \emptyset$。}
-\solitem{ex:sets:68}{由德摩根定律 $(\limsup A_n)^c = (\bigcap_n \bigcup_{k \ge n} A_k)^c = \bigcup_n \bigcap_{k \ge n} A_k^c = \liminf A_n^c$，另一式同理。从某项起恒属于必属于无穷多项，故 $\liminf A_n \subseteq \limsup A_n$。}
-\solitem{ex:sets:69}{对固定 $x$，序列 $\ind{A_n}(x) \in \{0, 1\}$：上极限为 $1$ 当且仅当 $1$ 出现无穷多次，下极限为 $1$ 当且仅当从某项起恒为 $1$，恰对应 $\limsup A_n$ 与 $\liminf A_n$，从而推出逐点极限等价性。}
-\solitem{ex:sets:70}{任意有限交 $\bigcap_{i=1}^k [n_i, +\infty) = [\max_i n_i, +\infty) \neq \emptyset$，但全体交为空；开覆盖中任意有限子族之并形如 $(1/N, 1)$，无法覆盖 $(0, 1/N]$。}
+\solitem{ex:sets:68}{由德摩根定律 $\left(\limsup A_n\right)^c = \left(\bigcap_n \bigcup_{k \geq n} A_k\right)^c = \bigcup_n \bigcap_{k \geq n} A_k^c = \liminf A_n^c$，另一式同理。从某项起恒属于必属于无穷多项，故 $\liminf A_n \subseteq \limsup A_n$。}
+\solitem{ex:sets:69}{对固定 $x$，序列 $\ind{A_n}\left(x\right) \in \left\{0, 1\right\}$：上极限为 $1$ 当且仅当 $1$ 出现无穷多次，下极限为 $1$ 当且仅当从某项起恒为 $1$，恰对应 $\limsup A_n$ 与 $\liminf A_n$，从而推出逐点极限等价性。}
+\solitem{ex:sets:70}{任意有限交 $\bigcap_{i=1}^k \left[n_i, +\infty\right) = \left[\max_i n_i, +\infty\right) \neq \emptyset$，但全体交为空；开覆盖中任意有限子族之并形如 $\left(1/N, 1\right)$，无法覆盖 $\left(0, 1/N\right]$。}
 
 \subsection{集合代数、\texorpdfstring{$\sigma$}{σ}-代数、滤子与理想解答}
 
 \solitem{ex:sets:71}{$\mathcal{A}_1, \mathcal{A}_3, \mathcal{A}_4$ 既是集合代数也是 $\sigma$-代数；$\mathcal{A}_2$ 二者皆非（不对补集封闭）。}
-\solitem{ex:sets:72}{$\sigma(\{A\}) = \{\emptyset, A, A^c, \Omega\}$。$\sigma(\{A, B\})$ 的 $4$ 个非空原子为 $A \cap B = \{3\}$、$A \cap B^c = \{1, 2\}$、$A^c \cap B = \{4, 5\}$、$A^c \cap B^c = \{6\}$，所有原子不交并共 $2^4 = 16$ 个集合。}
+\solitem{ex:sets:72}{$\sigma\left(\left\{A\right\}\right) = \left\{\emptyset, A, A^c, \Omega\right\}$。$\sigma\left(\left\{A, B\right\}\right)$ 的 $4$ 个非空原子为 $A \cap B = \left\{3\right\}$、$A \cap B^c = \left\{1, 2\right\}$、$A^c \cap B = \left\{4, 5\right\}$、$A^c \cap B^c = \left\{6\right\}$，所有原子不交并共 $2^4 = 16$ 个集合。}
 \solitem{ex:sets:73}{有限 $\sigma$-代数与集合划分一一对应（原子即划分块），总数 $B_4 = 15$：1 原子（大小 2）有 1 个；2 原子（大小 4）有 7 个；3 原子（大小 8）有 6 个；4 原子（大小 16）有 1 个。}
-\solitem{ex:sets:74}{有限/余有限族对补与有限并封闭，故为集合代数；但 $\bigcup_{n=0}^\infty \{2n\}$ 既非有限又非余有限，故非 $\sigma$-代数；因含所有单点集且任意 $\NN$ 子集皆为至多可数个单点之并，故 $\sigma(\mathcal{A}) = \mathcal{P}(\NN)$。}
-\solitem{ex:sets:75}{$X \in \mathcal{F}$ 且补集封闭显然；对可数族 $\{A_n\}$，若全至多可数则其并至多可数，若某 $A_k$ 余可数则 $(\bigcup_n A_n)^c \subseteq A_k^c$ 亦至多可数，故为 $\sigma$-代数。当 $X = \RR$ 时，$[0, 1] \notin \mathcal{F}$。}
-\solitem{ex:sets:76}{公共成员经补与可数并仍同时属两族，故交集为 $\sigma$-代数。反例：$\Omega = \{1, 2, 3\}$，$\mathcal{F}_1 = \{\emptyset, \{1\}, \{2, 3\}, \Omega\}$，$\mathcal{F}_2 = \{\emptyset, \{2\}, \{1, 3\}, \Omega\}$，并集不含 $\{1, 2\}$。}
-\solitem{ex:sets:77}{单点集为闭集，$[a, b) = [a, +\infty) \cap (-\infty, b)$，$\ZZ, \QQ$ 为可数单点并，$\RR \setminus \QQ = \QQ^c$。利用有理数稠密性，任意 $(-\infty, x]$ 与开区间均可由有理端点射线经可数交并得到，而任意实开集为可数个有理端点开区间之并，故生成完整 $\mathcal{B}(\RR)$。}
-\solitem{ex:sets:78}{$(-\infty, a] \cap (-\infty, b] = (-\infty, \min(a, b)]$，故 $\mathcal{C}$ 为 $\pi$-系统。令 $\mathcal{D} = \setof{A \in \mathcal{B}(\RR)}{\mu(A) = \nu(A)}$，由概率测度归一性与可数可加性易验 $\mathcal{D}$ 为 $\lambda$-系统，由 $\pi$-$\lambda$ 定理得 $\mathcal{B}(\RR) = \sigma(\mathcal{C}) \subseteq \mathcal{D}$，即 $\mu = \nu$。}
+\solitem{ex:sets:74}{有限/余有限族对补与有限并封闭，故为集合代数；但 $\bigcup_{n=0}^\infty \left\{2n\right\}$ 既非有限又非余有限，故非 $\sigma$-代数；因含所有单点集且任意 $\NN$ 子集皆为至多可数个单点之并，故 $\sigma\left(\mathcal{A}\right) = \mathcal{P}\left(\NN\right)$。}
+\solitem{ex:sets:75}{$X \in \mathcal{F}$ 且补集封闭显然；对可数族 $\left\{A_n\right\}$，若全至多可数则其并至多可数，若某 $A_k$ 余可数则 $\left(\bigcup_n A_n\right)^c \subseteq A_k^c$ 亦至多可数，故为 $\sigma$-代数。当 $X = \RR$ 时，$\left[0, 1\right] \notin \mathcal{F}$。}
+\solitem{ex:sets:76}{公共成员经补与可数并仍同时属两族，故交集为 $\sigma$-代数。反例：$\Omega = \left\{1, 2, 3\right\}$，$\mathcal{F}_1 = \left\{\emptyset, \left\{1\right\}, \left\{2, 3\right\}, \Omega\right\}$，$\mathcal{F}_2 = \left\{\emptyset, \left\{2\right\}, \left\{1, 3\right\}, \Omega\right\}$，并集不含 $\left\{1, 2\right\}$。}
+\solitem{ex:sets:77}{单点集为闭集，$\left[a, b\right) = \left[a, +\infty\right) \cap \left(-\infty, b\right)$，$\ZZ, \QQ$ 为可数单点并，$\RR \setminus \QQ = \QQ^c$。利用有理数稠密性，任意 $\left(-\infty, x\right]$ 与开区间均可由有理端点射线经可数交并得到，而任意实开集为可数个有理端点开区间之并，故生成完整 $\mathcal{B}\left(\RR\right)$。}
+\solitem{ex:sets:78}{$\left(-\infty, a\right] \cap \left(-\infty, b\right] = \left(-\infty, \min\left(a, b\right)\right]$，故 $\mathcal{C}$ 为 $\pi$-系统。令 $\mathcal{D} = \setof{A \in \mathcal{B}\left(\RR\right)}{\mu\left(A\right) = \nu\left(A\right)}$，由概率测度归一性与可数可加性易验 $\mathcal{D}$ 为 $\lambda$-系统，由 $\pi$-$\lambda$ 定理得 $\mathcal{B}\left(\RR\right) = \sigma\left(\mathcal{C}\right) \subseteq \mathcal{D}$，即 $\mu = \nu$。}
 \solitem{ex:sets:79}{余有限族满足真滤子三条公理，但偶数集与奇数集均不在其中，故非超滤子。对 $\mathcal{U}_a$，任给 $A \subseteq X$ 必有 $a \in A$ 或 $a \in A^c$ 恰有一成立，故为主超滤子。}
-\solitem{ex:sets:80}{有限子集族对子集与有限并封闭，但 $\bigcup_{n=0}^\infty \{n\} = \NN$ 非有限，故非 $\sigma$-理想；对偶族即余有限滤子。通过 $A \mapsto \ind{A}$ 将 $(\mathcal{P}(X), \triangle, \cap)$ 同构于 $\FF_2^X$ 上的逐点加法与乘法，且 $A \cap A = A$，故构成布尔环。}
+\solitem{ex:sets:80}{有限子集族对子集与有限并封闭，但 $\bigcup_{n=0}^\infty \left\{n\right\} = \NN$ 非有限，故非 $\sigma$-理想；对偶族即余有限滤子。通过 $A \mapsto \ind{A}$ 将 $\left(\mathcal{P}\left(X\right), \triangle, \cap\right)$ 同构于 $\FF_2^X$ 上的逐点加法与乘法，且 $A \cap A = A$，故构成布尔环。}
 
 \subsection{无穷集合与可数性解答}
 
-\solitem{ex:sets:81}{$f(n) = 2n$；$g(n) = 2n + 1$；$h(n) = -n / 2$（$n$ 偶），$(n + 1) / 2$（$n$ 奇）；$\varphi(x) = \ln(x / (1 - x))$。}
-\solitem{ex:sets:82}{$\pi(2, 3) = 18$，$\pi(5, 4) = 49$，$\pi(10, 0) = 55$。逆配对公式：$w = floor((\sqrt{8z + 1} - 1) / 2)$，$n = z - w(w + 1) / 2$，$m = w - n$，得 $\pi^{-1}(20) = (0, 5)$，$\pi^{-1}(100) = (4, 9)$。}
-\solitem{ex:sets:83}{康托尔配对函数 $\pi$ 将每条对角线 $m + n = k$ 的 $k + 1$ 个点依次无缝编号，为 $\NN \times \NN \to \NN$ 的双射。高维情形递归定义 $\pi_k(x_1, \dots, x_k) = \pi(\pi_{k-1}(x_1, \dots, x_{k-1}), x_k)$，归纳即得 $\NN^k$ 可数无限。}
-\solitem{ex:sets:84}{$(m, n) \mapsto m / n$ 是 $\NN^+ \times \NN^+ \to \QQ^+$ 的满射（重复分数不影响满射性，亦可仅保留 $\gcd(m, n) = 1$ 的既约分数），故 $\QQ^+$ 至多可数；并入 $0$ 与 $\QQ^-$ 仍至多可数；又 $\NN \subseteq \QQ$ 故无限，因此 $|\QQ| = \aleph_0$。}
-\solitem{ex:sets:85}{对每个非空 $A_n$ 选取枚举 $k \mapsto a_{n, k}$（有限集允许重复），则 $(n, k) \mapsto a_{n, k}$ 给出从 $\NN^+ \times \NN$ 子集到并集的满射，故并集至多可数。同时选取无穷多个枚举一般需要可数选择公理 $\operatorname{AC}_\omega$（若已给定枚举则无须选择）。}
-\solitem{ex:sets:86}{$|\{0, 1\}^n| = 2^n$ 有限，可数个有限集之并至多可数且长度无界，故 $S$ 可数无限；$T$ 不可数由对角线法证。二者并不矛盾，因为“可数个有限集的并”与“可数个有限集的积”本质不同。}
-\solitem{ex:sets:87}{取 $t_n = 1 - s_n(n)$。按题设前五位对角线 $1, 1, 0, 0, 0$ 取反，新序列开头为 $00111\dots$。对每个 $n$，新序列第 $n$ 位与 $s_n$ 不同，故无论列表如何延续均不可能包含 $t$。}
+\solitem{ex:sets:81}{$f\left(n\right) = 2n$；$g\left(n\right) = 2n + 1$；$h\left(n\right) = -n / 2$（$n$ 偶），$\left(n + 1\right) / 2$（$n$ 奇）；$\varphi\left(x\right) = \ln\left(x / \left(1 - x\right)\right)$。}
+\solitem{ex:sets:82}{$\pi\left(2, 3\right) = 18$，$\pi\left(5, 4\right) = 49$，$\pi\left(10, 0\right) = 55$。逆配对公式：$w = \left\lfloor \left(\sqrt{8z + 1} - 1\right) / 2 \right\rfloor$，$n = z - w\left(w + 1\right) / 2$，$m = w - n$，得 $\pi^{-1}\left(20\right) = \left(0, 5\right)$，$\pi^{-1}\left(100\right) = \left(4, 9\right)$。}
+\solitem{ex:sets:83}{康托尔配对函数 $\pi$ 将每条对角线 $m + n = k$ 的 $k + 1$ 个点依次无缝编号，为 $\NN \times \NN \to \NN$ 的双射。高维情形递归定义 $\pi_k\left(x_1, \dots, x_k\right) = \pi\left(\pi_{k-1}\left(x_1, \dots, x_{k-1}\right), x_k\right)$，归纳即得 $\NN^k$ 可数无限。}
+\solitem{ex:sets:84}{$\left(m, n\right) \mapsto m / n$ 是 $\NN^+ \times \NN^+ \to \QQ^+$ 的满射（重复分数不影响满射性，亦可仅保留 $\gcd\left(m, n\right) = 1$ 的既约分数），故 $\QQ^+$ 至多可数；并入 $0$ 与 $\QQ^-$ 仍至多可数；又 $\NN \subseteq \QQ$ 故无限，因此 $\abs{\QQ} = \aleph_0$。}
+\solitem{ex:sets:85}{对每个非空 $A_n$ 选取枚举 $k \mapsto a_{n, k}$（有限集允许重复），则 $\left(n, k\right) \mapsto a_{n, k}$ 给出从 $\NN^+ \times \NN$ 子集到并集的满射，故并集至多可数。同时选取无穷多个枚举一般需要可数选择公理 $\operatorname{AC}_\omega$（若已给定枚举则无须选择）。}
+\solitem{ex:sets:86}{$\abs{\left\{0, 1\right\}^n} = 2^n$ 有限，可数个有限集之并至多可数且长度无界，故 $S$ 可数无限；$T$ 不可数由对角线法证。二者并不矛盾，因为“可数个有限集的并”与“可数个有限集的积”本质不同。}
+\solitem{ex:sets:87}{取 $t_n = 1 - s_n\left(n\right)$。按题设前五位对角线 $1, 1, 0, 0, 0$ 取反，新序列开头为 $00111\dots$。对每个 $n$，新序列第 $n$ 位与 $s_n$ 不同，故无论列表如何延续均不可能包含 $t$。}
 \solitem{ex:sets:88}{固定次数 $d$ 的整系数多项式集合可嵌入 $\ZZ^{d+1}$ 而可数，对 $d \in \NN$ 取可数并仍可数；每个非零 $d$ 次多项式至多有 $d$ 个实根，故实代数数集是可数个有限集之并，至多可数且含 $\QQ$，从而可数无限。若实超越数也可数，则 $\RR$ 将可数，矛盾。}
-\solitem{ex:sets:89}{$a \mapsto \{a\}$ 为单射。假设存在满射 $f: A \to \mathcal{P}(A)$，令 $D = \setof{a \in A}{a \notin f(a)}$，则存在 $d \in A$ 使 $f(d) = D$，推出 $d \in D \Leftrightarrow d \notin D$ 矛盾。与罗素悖论共享自指对角否定构造，但此处 $D$ 通过分离公理从既有集合 $A$ 合法构造。}
-\solitem{ex:sets:90}{由定义 $A_* = A_0 \cup g(f(A_*))$ 且 $A \setminus A_* \subseteq g(B)$，故补集上 $g^{-1}$ 有定义。分段映射 $h$ 在两块上各自单射；又 $g(f(A_*)) = A_* \setminus A_0 \Rightarrow f(A_*) = g^{-1}(A_* \setminus A_0)$，故两段像互不相交且覆盖 $B$，从而 $h$ 是双射。}
+\solitem{ex:sets:89}{$a \mapsto \left\{a\right\}$ 为单射。假设存在满射 $f \colon A \to \mathcal{P}\left(A\right)$，令 $D = \setof{a \in A}{a \notin f\left(a\right)}$，则存在 $d \in A$ 使 $f\left(d\right) = D$，推出 $d \in D \Leftrightarrow d \notin D$ 矛盾。与罗素悖论共享自指对角否定构造，但此处 $D$ 通过分离公理从既有集合 $A$ 合法构造。}
+\solitem{ex:sets:90}{由定义 $A_* = A_0 \cup g\left(f\left(A_*\right)\right)$ 且 $A \setminus A_* \subseteq g\left(B\right)$，故补集上 $g^{-1}$ 有定义。分段映射 $h$ 在两块上各自单射；又 $g\left(f\left(A_*\right)\right) = A_* \setminus A_0 \Rightarrow f\left(A_*\right) = g^{-1}\left(A_* \setminus A_0\right)$，故两段像互不相交且覆盖 $B$，从而 $h$ 是双射。}
 
 \subsection{基数理论解答}
 
-\solitem{ex:sets:91}{可数无限（$\aleph_0$）：$\NN, \ZZ, \QQ, \NN^{10}$；不可数（$\mathfrak{c}$）：$\RR, \CC, \RR^5, \mathcal{P}(\NN), \{0, 1\}^\NN$；不可数（$2^{\mathfrak{c}}$）：$\mathcal{P}(\RR)$。}
+\solitem{ex:sets:91}{可数无限（$\aleph_0$）：$\NN, \ZZ, \QQ, \NN^{10}$；不可数（$\mathfrak{c}$）：$\RR, \CC, \RR^5, \mathcal{P}\left(\NN\right), \left\{0, 1\right\}^\NN$；不可数（$2^{\mathfrak{c}}$）：$\mathcal{P}\left(\RR\right)$。}
 \solitem{ex:sets:92}{$\aleph_0 + 100 = \aleph_0 + \aleph_0 = \aleph_0 \cdot \aleph_0 = \aleph_0^2 = \aleph_0$；$2^{\aleph_0} = \aleph_0^{\aleph_0} = \mathfrak{c}^{\aleph_0} = \mathfrak{c}$；$2^{\mathfrak{c}} > \mathfrak{c}$（ZFC 中无法无条件确定其对应的具体阿列夫数）。}
-\solitem{ex:sets:93}{示性函数得 $|\mathcal{P}(\NN)| = |\{0, 1\}^\NN|$。映射 $f((a_n)_{n \ge 0}) = \sum_{n=0}^\infty (2 a_n) / 3^{n+1}$ 是 $\{0, 1\}^\NN \to \RR$ 的单射；反方向 $x \mapsto \setof{q \in \QQ}{q < x}$ 是 $\RR \to \mathcal{P}(\QQ) \cong \mathcal{P}(\NN)$ 的单射。由 CSB 定理三者等势。}
-\solitem{ex:sets:94}{$|\RR^2| = 2^{\aleph_0} \cdot 2^{\aleph_0} = 2^{\aleph_0 + \aleph_0} = \mathfrak{c}$，归纳得 $|\RR^n| = \mathfrak{c}^n = \mathfrak{c}$。双射仅保持基数，不必连续或保持拓扑同胚，故不意味维数相同。}
-\solitem{ex:sets:95}{$2^{\aleph_0} \le \aleph_0^{\aleph_0} \le (2^{\aleph_0})^{\aleph_0} = 2^{\aleph_0}$ 得 $|\NN^\NN| = \mathfrak{c}$；$|\RR^\NN| = \mathfrak{c}^{\aleph_0} = \mathfrak{c}$；$|\RR^\RR| = (2^{\aleph_0})^{\mathfrak{c}} = 2^{\aleph_0 \mathfrak{c}} = 2^{\mathfrak{c}}$。}
-\solitem{ex:sets:96}{令 $D = \QQ \cap [0, 1]$，限制映射 $f \mapsto f|_D$ 为单射（连续函数由稠密集取值唯一确定），故 $|C([0, 1])| \le |\RR^D| = \mathfrak{c}$；常数函数给出 $|C([0, 1])| \ge \mathfrak{c}$，由 CSB 定理得 $|C([0, 1])| = \mathfrak{c}$。}
-\solitem{ex:sets:97}{由 $A = (A \setminus B) \sqcup B$ 得 $\mathfrak{c} = |A \setminus B| + |B|$；因 $|B| \le \aleph_0 < \mathfrak{c}$，在 ZFC 下必有 $|A \setminus B| = \mathfrak{c}$。由此无理数集与实超越数集的基数均为 $\mathfrak{c}$。}
+\solitem{ex:sets:93}{示性函数得 $\abs{\mathcal{P}\left(\NN\right)} = \abs{\left\{0, 1\right\}^\NN}$。映射 $f\left(\left(a_n\right)_{n \geq 0}\right) = \sum_{n=0}^\infty \left(2 a_n\right) / 3^{n+1}$ 是 $\left\{0, 1\right\}^\NN \to \RR$ 的单射；反方向 $x \mapsto \setof{q \in \QQ}{q < x}$ 是 $\RR \to \mathcal{P}\left(\QQ\right) \cong \mathcal{P}\left(\NN\right)$ 的单射。由 CSB 定理三者等势。}
+\solitem{ex:sets:94}{$\abs{\RR^2} = 2^{\aleph_0} \cdot 2^{\aleph_0} = 2^{\aleph_0 + \aleph_0} = \mathfrak{c}$，归纳得 $\abs{\RR^n} = \mathfrak{c}^n = \mathfrak{c}$。双射仅保持基数，不必连续或保持拓扑同胚，故不意味维数相同。}
+\solitem{ex:sets:95}{$2^{\aleph_0} \leq \aleph_0^{\aleph_0} \leq \left(2^{\aleph_0}\right)^{\aleph_0} = 2^{\aleph_0}$ 得 $\abs{\NN^\NN} = \mathfrak{c}$；$\abs{\RR^\NN} = \mathfrak{c}^{\aleph_0} = \mathfrak{c}$；$\abs{\RR^\RR} = \left(2^{\aleph_0}\right)^{\mathfrak{c}} = 2^{\aleph_0 \mathfrak{c}} = 2^{\mathfrak{c}}$。}
+\solitem{ex:sets:96}{令 $D = \QQ \cap \left[0, 1\right]$，限制映射 $f \mapsto f|_D$ 为单射（连续函数由稠密集取值唯一确定），故 $\abs{C\left(\left[0, 1\right]\right)} \leq \abs{\RR^D} = \mathfrak{c}$；常数函数给出 $\abs{C\left(\left[0, 1\right]\right)} \geq \mathfrak{c}$，由 CSB 定理得 $\abs{C\left(\left[0, 1\right]\right)} = \mathfrak{c}$。}
+\solitem{ex:sets:97}{由 $A = \left(A \setminus B\right) \sqcup B$ 得 $\mathfrak{c} = \abs{A \setminus B} + \abs{B}$；因 $\abs{B} \leq \aleph_0 < \mathfrak{c}$，在 ZFC 下必有 $\abs{A \setminus B} = \mathfrak{c}$。由此无理数集与实超越数集的基数均为 $\mathfrak{c}$。}
 \solitem{ex:sets:98}{(1)(3)(4) 可在 ZFC 中证明；(2) 即 CH，独立于 ZFC；(5) 不能由 ZFC 无条件确定（GCH 下成立，CH 失败时不成立）。（以 ZFC 相容为前提。）}
-\solitem{ex:sets:99}{取 $|A| = \kappa, |B| = \lambda, |C| = \mu$。柯里化给出双射 $(A^B)^C \cong A^{B \times C}$，不交并限制给出双射 $A^{B \sqcup C} \cong A^B \times A^C$，即证两式。特别地 $(2^{\aleph_0})^{\aleph_0} = 2^{\aleph_0 \cdot \aleph_0} = 2^{\aleph_0}$。}
-\solitem{ex:sets:100}{将原住客 $n \ge 1$ 移至偶数房 $r(n) = 2n$；将第 $i$ 辆巴士第 $j$ 位乘客（$i, j \in \NN$）安排至奇数房 $s(i, j) = 2 \pi(i, j) + 1$。因 $\pi$ 为双射，所有新旧客人无冲突且恰好填满全部房间。}
+\solitem{ex:sets:99}{取 $\abs{A} = \kappa, \abs{B} = \lambda, \abs{C} = \mu$。柯里化给出双射 $\left(A^B\right)^C \cong A^{B \times C}$，不交并限制给出双射 $A^{B \sqcup C} \cong A^B \times A^C$，即证两式。特别地 $\left(2^{\aleph_0}\right)^{\aleph_0} = 2^{\aleph_0 \cdot \aleph_0} = 2^{\aleph_0}$。}
+\solitem{ex:sets:100}{将原住客 $n \geq 1$ 移至偶数房 $r\left(n\right) = 2n$；将第 $i$ 辆巴士第 $j$ 位乘客（$i, j \in \NN$）安排至奇数房 $s\left(i, j\right) = 2 \pi\left(i, j\right) + 1$。因 $\pi$ 为双射，所有新旧客人无冲突且恰好填满全部房间。}
 
 \subsection{序数与超限数学解答}
 
-\solitem{ex:sets:101}{$0 = \emptyset$，$1 = \{\emptyset\}$，$2 = \{\emptyset, \{\emptyset\}\}$，$3 = \{0, 1, 2\}$，$4 = \{0, 1, 2, 3\}$。因 $n = \{0, 1, \dots, n - 1\}$，故 $m < n \Leftrightarrow m \in n$ 与 $m \le n \Leftrightarrow m \subseteq n$ 成立。}
-\solitem{ex:sets:102}{(1) 传递、序数；(2) 非传递、非序数；(3) 非传递、非序数；(4) 传递、非序数（$0$ 与 $\{1\}$ 在 $\in$ 下不可比）；(5) 传递、序数（即 $\omega + 1$）。}
+\solitem{ex:sets:101}{$0 = \emptyset$，$1 = \left\{\emptyset\right\}$，$2 = \left\{\emptyset, \left\{\emptyset\right\}\right\}$，$3 = \left\{0, 1, 2\right\}$，$4 = \left\{0, 1, 2, 3\right\}$。因 $n = \left\{0, 1, \dots, n - 1\right\}$，故 $m < n \Leftrightarrow m \in n$ 与 $m \leq n \Leftrightarrow m \subseteq n$ 成立。}
+\solitem{ex:sets:102}{(1) 传递、序数；(2) 非传递、非序数；(3) 非传递、非序数；(4) 传递、非序数（$0$ 与 $\left\{1\right\}$ 在 $\in$ 下不可比）；(5) 传递、序数（即 $\omega + 1$）。}
 \solitem{ex:sets:103}{序型依次为 $\omega, \omega, \omega + 1, \omega \cdot 2, \omega^2$；它们的基数全部为 $\aleph_0$。}
 \solitem{ex:sets:104}{零序数：$0$；后继序数：$1, 10, \omega + 1, \omega + 10$；非零极限序数：$\omega, \omega \cdot 2, \omega^2, \omega^\omega$。}
-\solitem{ex:sets:105}{$1 + \omega = \omega$；$\omega + 1 = \omega + 1$；$5 + \omega + 3 = \omega + 3$；$(\omega + 2) + \omega = \omega \cdot 2$；$2 \cdot \omega = \omega$；$\omega \cdot 2 = \omega + \omega$；$(\omega + 1) \cdot 2 = \omega \cdot 2 + 1$；$(\omega + 1) \cdot \omega = \omega^2$。}
+\solitem{ex:sets:105}{$1 + \omega = \omega$；$\omega + 1 = \omega + 1$；$5 + \omega + 3 = \omega + 3$；$\left(\omega + 2\right) + \omega = \omega \cdot 2$；$2 \cdot \omega = \omega$；$\omega \cdot 2 = \omega + \omega$；$\left(\omega + 1\right) \cdot 2 = \omega \cdot 2 + 1$；$\left(\omega + 1\right) \cdot \omega = \omega^2$。}
 \solitem{ex:sets:106}{依次为：假、真、真、假、真、真。}
-\solitem{ex:sets:107}{令 $\delta = \alpha \cap \beta$，它仍是序数且是二者的共同初始段。若 $\delta$ 同时为两者的真初始段，则 $\delta \in \alpha$ 且 $\delta \in \beta \Rightarrow \delta \in \delta$ 矛盾，故 $\delta = \alpha$ 或 $\delta = \beta$，由此推出三歧性与 $\alpha \subseteq \beta \Leftrightarrow \alpha \le \beta$。}
-\solitem{ex:sets:108}{对 $\gamma$ 做超限归纳：后继情形 $\gamma = \delta + 1$，若 $\beta = \delta$ 则 $\alpha + \gamma = (\alpha + \delta) + 1 > \alpha + \beta$，若 $\beta < \delta$ 由归纳假设得证；极限情形由 $\beta < \beta + 1 < \gamma$ 得 $\alpha + \beta < \alpha + (\beta + 1) \le \sup_{eta < \gamma} (\alpha + eta) = \alpha + \gamma$。左参数反例：$1 < 2$ 但 $1 + \omega = 2 + \omega = \omega$。}
-\solitem{ex:sets:109}{$\operatorname{cf}(0) = 0$，$\operatorname{cf}(5) = 1$，$\operatorname{cf}(\omega) = \omega$，$\operatorname{cf}(\omega + 1) = 1$，$\operatorname{cf}(\omega^2) = \omega$，$\operatorname{cf}(\omega_1) = \omega_1$，$\operatorname{cf}(\aleph_\omega) = \aleph_0 < \aleph_\omega$，故 $\aleph_\omega$ 为奇异基数。}
+\solitem{ex:sets:107}{令 $\delta = \alpha \cap \beta$，它仍是序数且是二者的共同初始段。若 $\delta$ 同时为两者的真初始段，则 $\delta \in \alpha$ 且 $\delta \in \beta \Rightarrow \delta \in \delta$ 矛盾，故 $\delta = \alpha$ 或 $\delta = \beta$，由此推出三歧性与 $\alpha \subseteq \beta \Leftrightarrow \alpha \leq \beta$。}
+\solitem{ex:sets:108}{对 $\gamma$ 做超限归纳：后继情形 $\gamma = \delta + 1$，若 $\beta = \delta$ 则 $\alpha + \gamma = \left(\alpha + \delta\right) + 1 > \alpha + \beta$，若 $\beta < \delta$ 由归纳假设得证；极限情形由 $\beta < \beta + 1 < \gamma$ 得 $\alpha + \beta < \alpha + \left(\beta + 1\right) \leq \sup_{\eta < \gamma} \left(\alpha + \eta\right) = \alpha + \gamma$。左参数反例：$1 < 2$ 但 $1 + \omega = 2 + \omega = \omega$。}
+\solitem{ex:sets:109}{$\operatorname{cf}\left(0\right) = 0$，$\operatorname{cf}\left(5\right) = 1$，$\operatorname{cf}\left(\omega\right) = \omega$，$\operatorname{cf}\left(\omega + 1\right) = 1$，$\operatorname{cf}\left(\omega^2\right) = \omega$，$\operatorname{cf}\left(\omega_1\right) = \omega_1$，$\operatorname{cf}\left(\aleph_\omega\right) = \aleph_0 < \aleph_\omega$，故 $\aleph_\omega$ 为奇异基数。}
 \solitem{ex:sets:110}{(1) $\omega^2 + \omega \cdot 4$；(2) $\omega^2 \cdot 2$；(3) $\omega^2$；(4) $\omega^2 \cdot 2 + \omega + 1$。（加上更高次 $\omega$ 幂时，左侧低次项会被吸收。）}
 
 \subsection{公理化集合论与选择公理解答}
 
 \solitem{ex:sets:111}{由定义立得 $R \in R \Leftrightarrow R \notin R$ 矛盾，故 $R$ 不是集合。分离公理仅允许在已有集合 $A$ 上构造 $R_A = \setof{x \in A}{x \notin x}$，此时 $R_A \in R_A \Leftrightarrow R_A \in A \land R_A \notin R_A$ 仅推出 $R_A \notin A$，不生矛盾。}
-\solitem{ex:sets:112}{$\{a, b\}$：配对公理；$\bigcup A$：并集公理；$\mathcal{P}(A)$：幂集公理；$\setof{x \in A}{x \notin x}$：分离公理模式；$\setof{F(x)}{x \in A}$：替换公理模式；$\NN$：无穷公理（结合分离等公理）。}
-\solitem{ex:sets:113}{任意两空集皆无元素，由外延公理相等；若 $\{a\} = \{b\}$，则 $a \in \{b\} \Rightarrow a = b$；双向包含即元素完全相同，由外延公理得 $A = B$。}
-\solitem{ex:sets:114}{恒有 $\bigcap (a, b) = \{a\}$（即使 $a = b$ 亦成立）且 $\bigcup (a, b) = \{a, b\}$。若 $(a, b) = (c, d)$，取交得 $\{a\} = \{c\} \Rightarrow a = c$，取并得 $\{a, b\} = \{a, d\}$：若 $b = a$ 则右边亦为单元素集故 $d = a = b$；若 $b \neq a$ 则必 $b = d$。反方向显然。}
-\solitem{ex:sets:115}{(1) 若存在全集 $U$，由分离公理构造 $R = \setof{x \in U}{x \notin x}$，因 $R \in U$ 重现罗素悖论；(2) 若 $U$ 含一切集合则 $\mathcal{P}(U) \subseteq U \Rightarrow |\mathcal{P}(U)| \le |U|$，与康托尔定理矛盾。}
-\solitem{ex:sets:116}{可取 $f_1(n) = n, f_2(n) = n + 1, f_3(n) = n + 2$。此处能给出显式统一规则，无须完整选择公理；而一般任意非空集合族未必存在可定义规则，AC 断言的是存在性。}
-\solitem{ex:sets:117}{AC $\Rightarrow$ 满射有右逆见第 58 题。反之设 $\{A_i\}_{i \in I}$ 为非空族，作不交并 $D = \bigsqcup_{i \in I} A_i$ 与满射投影 $p(i, a) = i$。由题设存在右逆 $h: I \to D$ 使 $p \circ h = \operatorname{id}_I$，于是 $h(i) = (i, a_i)$（$a_i \in A_i$），令 $f(i) = a_i$ 即得选择函数。}
-\solitem{ex:sets:118}{令 $\mathcal{L} = \setof{S \subseteq V}{S \text{线性无关}}$ 按包含成偏序。任意链 $\mathcal{C} \subseteq \mathcal{L}$ 之并 $S_* = \bigcup \mathcal{C}$ 仍线性无关（任意有限向量皆落于链中某一成员），故有上界。由佐恩引理存在极大元 $B$；若 $span(B) \neq V$，取 $v \notin span(B)$ 得更大线性无关集 $B \cup \{v\}$，矛盾，故 $B$ 为基。}
-\solitem{ex:sets:119}{$V_0 = \emptyset, V_1 = \{\emptyset\}, V_2 = \{\emptyset, \{\emptyset\}\}, V_3 = \mathcal{P}(V_2)$（见第 6 题）。基数按 $|V_{n+1}| = 2^{|V_n|}$ 超指数（迭代指数塔）增长：$|V_0| = 0, |V_1| = 1, |V_2| = 2, |V_3| = 4, |V_4| = 16, |V_5| = 2^{16} = 65536, |V_6| = 2^{65536}$。}
-\solitem{ex:sets:120}{依次为 $0, 1, 2, 5, \omega, \omega + 1$。对任意 $B \subseteq A$ 有 $\operatorname{rank}(B) \le \operatorname{rank}(A)$，又 $A \in \mathcal{P}(A)$，故 $\operatorname{rank}(\mathcal{P}(A)) = \sup_{B \subseteq A} (\operatorname{rank}(B) + 1) = \operatorname{rank}(A) + 1$。}
+\solitem{ex:sets:112}{$\left\{a, b\right\}$：配对公理；$\bigcup A$：并集公理；$\mathcal{P}\left(A\right)$：幂集公理；$\setof{x \in A}{x \notin x}$：分离公理模式；$\setof{F\left(x\right)}{x \in A}$：替换公理模式；$\NN$：无穷公理（结合分离等公理）。}
+\solitem{ex:sets:113}{任意两空集皆无元素，由外延公理相等；若 $\left\{a\right\} = \left\{b\right\}$，则 $a \in \left\{b\right\} \Rightarrow a = b$；双向包含即元素完全相同，由外延公理得 $A = B$。}
+\solitem{ex:sets:114}{恒有 $\bigcap \left(a, b\right) = \left\{a\right\}$（即使 $a = b$ 亦成立）且 $\bigcup \left(a, b\right) = \left\{a, b\right\}$。若 $\left(a, b\right) = \left(c, d\right)$，取交得 $\left\{a\right\} = \left\{c\right\} \Rightarrow a = c$，取并得 $\left\{a, b\right\} = \left\{a, d\right\}$：若 $b = a$ 则右边亦为单元素集故 $d = a = b$；若 $b \neq a$ 则必 $b = d$。反方向显然。}
+\solitem{ex:sets:115}{(1) 若存在全集 $U$，由分离公理构造 $R = \setof{x \in U}{x \notin x}$，因 $R \in U$ 重现罗素悖论；(2) 若 $U$ 含一切集合则 $\mathcal{P}\left(U\right) \subseteq U \Rightarrow \abs{\mathcal{P}\left(U\right)} \leq \abs{U}$，与康托尔定理矛盾。}
+\solitem{ex:sets:116}{可取 $f_1\left(n\right) = n, f_2\left(n\right) = n + 1, f_3\left(n\right) = n + 2$。此处能给出显式统一规则，无须完整选择公理；而一般任意非空集合族未必存在可定义规则，AC 断言的是存在性。}
+\solitem{ex:sets:117}{AC $\Rightarrow$ 满射有右逆见第 58 题。反之设 $\left\{A_i\right\}_{i \in I}$ 为非空族，作不交并 $D = \bigsqcup_{i \in I} A_i$ 与满射投影 $p\left(i, a\right) = i$。由题设存在右逆 $h \colon I \to D$ 使 $p \circ h = \operatorname{id}_I$，于是 $h\left(i\right) = \left(i, a_i\right)$（$a_i \in A_i$），令 $f\left(i\right) = a_i$ 即得选择函数。}
+\solitem{ex:sets:118}{令 $\mathcal{L} = \setof{S \subseteq V}{S \text{线性无关}}$ 按包含成偏序。任意链 $\mathcal{C} \subseteq \mathcal{L}$ 之并 $S_* = \bigcup \mathcal{C}$ 仍线性无关（任意有限向量皆落于链中某一成员），故有上界。由佐恩引理存在极大元 $B$；若 $\Span\left(B\right) \neq V$，取 $v \notin \Span\left(B\right)$ 得更大线性无关集 $B \cup \left\{v\right\}$，矛盾，故 $B$ 为基。}
+\solitem{ex:sets:119}{$V_0 = \emptyset, V_1 = \left\{\emptyset\right\}, V_2 = \left\{\emptyset, \left\{\emptyset\right\}\right\}, V_3 = \mathcal{P}\left(V_2\right)$（见第 6 题）。基数按 $\abs{V_{n+1}} = 2^{\abs{V_n}}$ 超指数（迭代指数塔）增长：$\abs{V_0} = 0, \abs{V_1} = 1, \abs{V_2} = 2, \abs{V_3} = 4, \abs{V_4} = 16, \abs{V_5} = 2^{16} = 65536, \abs{V_6} = 2^{65536}$。}
+\solitem{ex:sets:120}{依次为 $0, 1, 2, 5, \omega, \omega + 1$。对任意 $B \subseteq A$ 有 $\operatorname{rank}\left(B\right) \leq \operatorname{rank}\left(A\right)$，又 $A \in \mathcal{P}\left(A\right)$，故 $\operatorname{rank}\left(\mathcal{P}\left(A\right)\right) = \sup_{B \subseteq A} \left(\operatorname{rank}\left(B\right) + 1\right) = \operatorname{rank}\left(A\right) + 1$。}
 
 \subsection{高等集合论解答}
 
-\solitem{ex:sets:121}{等价表述：(1) $2^{\aleph_0} = \aleph_1$；(2) $|\mathcal{P}(\NN)| = \aleph_1$；(3) 任意不可数实数子集 $A \subseteq \RR$ 均满足 $|A| = |\RR|$。CH 不成立意味着 $\aleph_0 < \aleph_1 < \mathfrak{c}$，即 $\NN$ 与 $\RR$ 之间存在中间势。}
+\solitem{ex:sets:121}{等价表述：(1) $2^{\aleph_0} = \aleph_1$；(2) $\abs{\mathcal{P}\left(\NN\right)} = \aleph_1$；(3) 任意不可数实数子集 $A \subseteq \RR$ 均满足 $\abs{A} = \abs{\RR}$。CH 不成立意味着 $\aleph_0 < \aleph_1 < \mathfrak{c}$，即 $\NN$ 与 $\RR$ 之间存在中间势。}
 \solitem{ex:sets:122}{(1) 错；(2) 错（独立性指公理体系无法决定，而非无真值）；(3) 对；(4) 对；(5) 错（违背哥德尔第二不完备定理）；(6) 错（完备性定理刻画一阶逻辑语法与语义一致，不完备定理刻画特定算术理论句子的可判定性，主题不同）。}
-\solitem{ex:sets:123}{归纳证 $L_n = V_n$：$n = 0$ 显然；若 $L_n = V_n$，因 $V_n$ 有限，其任一子集 $\{a_1, \dots, a_k\}$ 均可由带参数的有限析取公式 $x = a_1 \lor \dots \lor x = a_k$ 定义，故 $\operatorname{Def}(L_n) = \mathcal{P}(V_n) = V_{n+1}$。无限层级上子集未必能由单个有限长一阶公式及有限参数定义，故不能直接推广。}
-\solitem{ex:sets:124}{(1) 偏序来自函数图像的反向包含；(2) 有限子集可数且每定义域仅有限个二元函数，故 $\PP$ 可数；(3) 若 $n \notin \operatorname{dom}(p)$，令 $q = p \cup \{(n, 0)\} \le p$ 则 $q \in D_n$，故 $D_n$ 稠密；(4) 滤子相容性保证单值性，与所有 $D_n$ 相交保证定义域为整个 $\NN$；(5) 令 $D_r = \setof{p \in \PP}{\exists n \in \operatorname{dom}(p)\, p(n) \neq r(n)}$，易验稠密且 $G \cap D_r \neq \emptyset \Rightarrow \bigcup G \neq r$（科恩迫使法加入新实数的核心机制）。}
-\solitem{ex:sets:125}{强不可达基数要求 $\kappa > \aleph_0$、$\operatorname{cf}(\kappa) = \kappa$ 且 $\forall \lambda < \kappa, 2^\lambda < \kappa$。由康托尔定理 $\lambda^+ \le 2^\lambda < \kappa$，故 $\kappa$ 非后继基数。因 $2^{\aleph_0} \ge \aleph_1$，$\aleph_1$ 不满足强极限条件。大基数之“大”在于结构反射与闭合强度，而非单纯序号更大。}
+\solitem{ex:sets:123}{归纳证 $L_n = V_n$：$n = 0$ 显然；若 $L_n = V_n$，因 $V_n$ 有限，其任一子集 $\left\{a_1, \dots, a_k\right\}$ 均可由带参数的有限析取公式 $x = a_1 \lor \dots \lor x = a_k$ 定义，故 $\operatorname{Def}\left(L_n\right) = \mathcal{P}\left(V_n\right) = V_{n+1}$。无限层级上子集未必能由单个有限长一阶公式及有限参数定义，故不能直接推广。}
+\solitem{ex:sets:124}{(1) 偏序来自函数图像的反向包含；(2) 有限子集可数且每定义域仅有限个二元函数，故 $\PP$ 可数；(3) 若 $n \notin \operatorname{dom}\left(p\right)$，令 $q = p \cup \left\{\left(n, 0\right)\right\} \leq p$ 则 $q \in D_n$，故 $D_n$ 稠密；(4) 滤子相容性保证单值性，与所有 $D_n$ 相交保证定义域为整个 $\NN$；(5) 令 $D_r = \setof{p \in \PP}{\exists n \in \operatorname{dom}\left(p\right)\, p\left(n\right) \neq r\left(n\right)}$，易验稠密且 $G \cap D_r \neq \emptyset \Rightarrow \bigcup G \neq r$（科恩迫使法加入新实数的核心机制）。}
+\solitem{ex:sets:125}{强不可达基数要求 $\kappa > \aleph_0$、$\operatorname{cf}\left(\kappa\right) = \kappa$ 且 $\forall \lambda < \kappa, 2^\lambda < \kappa$。由康托尔定理 $\lambda^+ \leq 2^\lambda < \kappa$，故 $\kappa$ 非后继基数。因 $2^{\aleph_0} \geq \aleph_1$，$\aleph_1$ 不满足强极限条件。大基数之“大”在于结构反射与闭合强度，而非单纯序号更大。}
 \solitem{ex:sets:126}{对任意 $\beta < \omega_1$，取 $\alpha = \beta + \omega < \omega_1$ 为大于 $\beta$ 的非零极限序数，故无界；任何非零极限点皆非后继序数，故 $C$ 包含其在 $\omega_1$ 下的所有非零极限点，从而闭。}
-\solitem{ex:sets:127}{若 $S$ 有界于 $\beta$，则尾区间 $[\beta + 1, \omega_1)$ 是与 $S$ 不交的闭无界集，矛盾；又 $\operatorname{cf}(\omega_1) = \omega_1$，任何可数集必有界，故 $S$ 不可数。对任意两闭无界集 $C, D$，交替递增选取可数序列取上确界可证 $C \cap D$ 仍闭无界，故 $S \cap (C \cap D) \neq \emptyset$，即 $S \cap C$ 仍驻定。}
+\solitem{ex:sets:127}{若 $S$ 有界于 $\beta$，则尾区间 $\left[\beta + 1, \omega_1\right)$ 是与 $S$ 不交的闭无界集，矛盾；又 $\operatorname{cf}\left(\omega_1\right) = \omega_1$，任何可数集必有界，故 $S$ 不可数。对任意两闭无界集 $C, D$，交替递增选取可数序列取上确界可证 $C \cap D$ 仍闭无界，故 $S \cap \left(C \cap D\right) \neq \emptyset$，即 $S \cap C$ 仍驻定。}
 \solitem{ex:sets:128}{任取 $a_0 \in \NN$，由无限鸽巢原理存在无限集 $M_0$ 使 $a_0$ 与 $M_0$ 中所有元素连边同色 $c_0$；递归在 $M_k$ 中取 $a_{k+1}$ 及同色无限子集 $M_{k+1}$，得递增列 $a_0 < a_1 < \dots$ 与颜色列 $c_0, c_1, \dots$。两色中必有一色出现无穷多次，保留对应 $a_i$ 即得无限单色集 $H$。}
-\solitem{ex:sets:129}{$\QQ = \bigcup_{q \in \QQ} \{q\}$ 为可数闭集之并（$F_\sigma$）；取补得 $\RR \setminus \QQ = \bigcap_{q \in \QQ} (\RR \setminus \{q\})$ 为可数开集之交（$G_\delta$）。若 $\QQ$ 亦为 $G_\delta$，则与 $\RR \setminus \QQ$ 的表示合并得到可数个稠密开集之交为 $\emptyset$，与贝尔纲定理矛盾。}
+\solitem{ex:sets:129}{$\QQ = \bigcup_{q \in \QQ} \left\{q\right\}$ 为可数闭集之并（$F_\sigma$）；取补得 $\RR \setminus \QQ = \bigcap_{q \in \QQ} \left(\RR \setminus \left\{q\right\}\right)$ 为可数开集之交（$G_\delta$）。若 $\QQ$ 亦为 $G_\delta$，则与 $\RR \setminus \QQ$ 的表示合并得到可数个稠密开集之交为 $\emptyset$，与贝尔纲定理矛盾。}
 \solitem{ex:sets:130}{$A_1$：玩家 I（首步选 $0$）；$A_2$：玩家 II（第二步选非零）；$A_3$：玩家 I（每步选 $0$）；$A_4$：玩家 II（每步选非零）。四者皆有显式策略，无须完整 AD。}
 
 \subsection{特殊集合、拓扑、凸集与模糊集合解答}
 
-\solitem{ex:sets:131}{$C_1 = [0, 1/3] \cup [2/3, 1]$；$C_2 = [0, 1/9] \cup [2/9, 3/9] \cup [6/9, 7/9] \cup [8/9, 1]$；$C_3$ 为 $8$ 个长为 $1/27$ 的闭区间之并：$[0, 1/27] \cup [2/27, 3/27] \cup [6/27, 7/27] \cup [8/27, 9/27] \cup [18/27, 19/27] \cup [20/27, 21/27] \cup [24/27, 25/27] \cup [26/27, 1]$。第 $n$ 步：剩余区间数 $2^n$、单长 $3^{-n}$、总长 $(2/3)^n$、已删总长 $1 - (2/3)^n$。}
-\solitem{ex:sets:132}{由 $0 \le \mu(C) \le \mu(C_n) = (2/3)^n \to 0$ 得 $\mu(C) = 0$。三进制表示 $C = \setof{\sum_{n=1}^\infty (2 a_n) / 3^n}{a_n \in \{0, 1\}}$ 给出 $\{0, 1\}^\NN \to C$ 的双射，故 $|C| = \mathfrak{c}$。由自相似方程 $2 (1/3)^d = 1$ 得 $d = (\ln 2) / (\ln 3) \approx 0.63093$。}
-\solitem{ex:sets:133}{有理数加减封闭保证等价关系。若 $v_1 + q_1 = v_2 + q_2$，则 $v_1 - v_2 \in \QQ \Rightarrow v_1 = v_2$ 且 $q_1 = q_2$，故平移族两两不交。每个 $x \in [0, 1]$ 与其类代表 $v \in [0, 1]$ 相差某 $q \in \QQ \cap [-1, 1]$，故 $[0, 1] \subseteq \bigcup_q (V + q) \subseteq [-1, 2]$。若 $V$ 可测且 $\mu(V) = m$，则 $\mu(\bigcup_q (V + q)) = \sum_q m$ 为 $0$（$m = 0$）或 $+\infty$（$m > 0$），均与测度介于 $1$ 和 $3$ 之间矛盾。}
-\solitem{ex:sets:134}{$A$: 内部 $(0, 1)$、闭包 $[0, 1]$、边界 $\{0, 1\}$、聚点 $[0, 1]$；$B$: 内部 $\emptyset$、闭包 $\RR$、边界 $\RR$、聚点 $\RR$；$C$: 内部 $\emptyset$、闭包 $C \cup \{0\}$、边界 $C \cup \{0\}$、聚点 $\{0\}$；$D$: 内部 $\emptyset$、闭包 $\ZZ$、边界 $\ZZ$、聚点 $\emptyset$。}
-\solitem{ex:sets:135}{$\mathcal{T}_1$（平凡拓扑）、$\mathcal{T}_2$（离散拓扑）、$\mathcal{T}_3$ 均为拓扑；$\mathcal{T}_4$ 不是拓扑，因 $\{a\} \cup \{b\} = \{a, b\} \notin \mathcal{T}_4$。}
-\solitem{ex:sets:136}{$C_1$（线性不等式保持凸组合）与 $C_2$（三角不等式 $\norm{\lambda x + (1 - \lambda) y} \le 1$）是凸集。$C_3, C_4, C_5$ 非凸，反例中点依次为：$(1, 0)$ 与 $(-1, 0)$ 的中点 $(0, 0)$；$(2, 1)$ 与 $(-1, -2)$ 的中点 $(0.5, -0.5)$；$-1$ 与 $1$ 的中点 $0$。}
-\solitem{ex:sets:137}{$\operatorname{conv}(A) = \left\{(x, y) \mid x \ge 0, y \ge 0, x + y \le 2\right\}$；因三点不共线，$\operatorname{aff}(A) = \RR^2$。$(0.5, 0.5)$ 与 $(1, 1)$ 属于凸包，$(2, 2)$ 与 $(-1, 0)$ 不属于。}
-\solitem{ex:sets:138}{$A + B = [2, 7]$，$A + (-B) = [-6, -1]$，$2A = [-2, 4]$，$-3B = [-15, -9]$，$C + D = [0, 3]^2$。若 $x = a_1 + b_1, y = a_2 + b_2 \in A + B$，则 $\lambda x + (1 - \lambda) y = (\lambda a_1 + (1 - \lambda) a_2) + (\lambda b_1 + (1 - \lambda) b_2) \in A + B$，故两凸集之闵可夫斯基和仍为凸集。}
-\solitem{ex:sets:139}{$\mu_{A \cap B} = (0.2, 0.4, 0.6, 0.1)$；$\mu_{A \cup B} = (0.7, 0.5, 0.8, 1.0)$；$\mu_{A^c} = (0.8, 0.5, 0.2, 0.0)$；$A_{0.6} = \{x_3, x_4\}$。}
-\solitem{ex:sets:140}{$\underline{R}(A) = \{1, 2, 6\}$，$\overline{R}(A) = U$，$\operatorname{BN}_R(A) = \{3, 4, 5, 7, 8\}$，$\alpha_R(A) = 3 / 8 = 0.375$。}
+\solitem{ex:sets:131}{$C_1 = \left[0, 1/3\right] \cup \left[2/3, 1\right]$；$C_2 = \left[0, 1/9\right] \cup \left[2/9, 3/9\right] \cup \left[6/9, 7/9\right] \cup \left[8/9, 1\right]$；$C_3$ 为 $8$ 个长为 $1/27$ 的闭区间之并：$\left[0, 1/27\right] \cup \left[2/27, 3/27\right] \cup \left[6/27, 7/27\right] \cup \left[8/27, 9/27\right] \cup \left[18/27, 19/27\right] \cup \left[20/27, 21/27\right] \cup \left[24/27, 25/27\right] \cup \left[26/27, 1\right]$。第 $n$ 步：剩余区间数 $2^n$、单长 $3^{-n}$、总长 $\left(2/3\right)^n$、已删总长 $1 - \left(2/3\right)^n$。}
+\solitem{ex:sets:132}{由 $0 \leq \mu\left(C\right) \leq \mu\left(C_n\right) = \left(2/3\right)^n \to 0$ 得 $\mu\left(C\right) = 0$。三进制表示 $C = \setof{\sum_{n=1}^\infty \left(2 a_n\right) / 3^n}{a_n \in \left\{0, 1\right\}}$ 给出 $\left\{0, 1\right\}^\NN \to C$ 的双射，故 $\abs{C} = \mathfrak{c}$。由自相似方程 $2 \left(1/3\right)^d = 1$ 得 $d = \left(\ln 2\right) / \left(\ln 3\right) \approx 0.63093$。}
+\solitem{ex:sets:133}{有理数加减封闭保证等价关系。若 $v_1 + q_1 = v_2 + q_2$，则 $v_1 - v_2 \in \QQ \Rightarrow v_1 = v_2$ 且 $q_1 = q_2$，故平移族两两不交。每个 $x \in \left[0, 1\right]$ 与其类代表 $v \in \left[0, 1\right]$ 相差某 $q \in \QQ \cap \left[-1, 1\right]$，故 $\left[0, 1\right] \subseteq \bigcup_q \left(V + q\right) \subseteq \left[-1, 2\right]$。若 $V$ 可测且 $\mu\left(V\right) = m$，则 $\mu\left(\bigcup_q \left(V + q\right)\right) = \sum_q m$ 为 $0$（$m = 0$）或 $+\infty$（$m > 0$），均与测度介于 $1$ 和 $3$ 之间矛盾。}
+\solitem{ex:sets:134}{$A$: 内部 $\left(0, 1\right)$、闭包 $\left[0, 1\right]$、边界 $\left\{0, 1\right\}$、聚点 $\left[0, 1\right]$；$B$: 内部 $\emptyset$、闭包 $\RR$、边界 $\RR$、聚点 $\RR$；$C$: 内部 $\emptyset$、闭包 $C \cup \left\{0\right\}$、边界 $C \cup \left\{0\right\}$、聚点 $\left\{0\right\}$；$D$: 内部 $\emptyset$、闭包 $\ZZ$、边界 $\ZZ$、聚点 $\emptyset$。}
+\solitem{ex:sets:135}{$\mathcal{T}_1$（平凡拓扑）、$\mathcal{T}_2$（离散拓扑）、$\mathcal{T}_3$ 均为拓扑；$\mathcal{T}_4$ 不是拓扑，因 $\left\{a\right\} \cup \left\{b\right\} = \left\{a, b\right\} \notin \mathcal{T}_4$。}
+\solitem{ex:sets:136}{$C_1$（线性不等式保持凸组合）与 $C_2$（三角不等式 $\norm{\lambda x + \left(1 - \lambda\right) y} \leq 1$）是凸集。$C_3, C_4, C_5$ 非凸，反例中点依次为：$\left(1, 0\right)$ 与 $\left(-1, 0\right)$ 的中点 $\left(0, 0\right)$；$\left(2, 1\right)$ 与 $\left(-1, -2\right)$ 的中点 $\left(0.5, -0.5\right)$；$-1$ 与 $1$ 的中点 $0$。}
+\solitem{ex:sets:137}{$\operatorname{conv}\left(A\right) = \left\{\left(x, y\right) \mid x \geq 0, y \geq 0, x + y \leq 2\right\}$；因三点不共线，$\operatorname{aff}\left(A\right) = \RR^2$。$\left(0.5, 0.5\right)$ 与 $\left(1, 1\right)$ 属于凸包，$\left(2, 2\right)$ 与 $\left(-1, 0\right)$ 不属于。}
+\solitem{ex:sets:138}{$A + B = \left[2, 7\right]$，$A + \left(-B\right) = \left[-6, -1\right]$，$2A = \left[-2, 4\right]$，$-3B = \left[-15, -9\right]$，$C + D = \left[0, 3\right]^2$。若 $x = a_1 + b_1, y = a_2 + b_2 \in A + B$，则 $\lambda x + \left(1 - \lambda\right) y = \left(\lambda a_1 + \left(1 - \lambda\right) a_2\right) + \left(\lambda b_1 + \left(1 - \lambda\right) b_2\right) \in A + B$，故两凸集之闵可夫斯基和仍为凸集。}
+\solitem{ex:sets:139}{$\mu_{A \cap B} = \left(0.2, 0.4, 0.6, 0.1\right)$；$\mu_{A \cup B} = \left(0.7, 0.5, 0.8, 1.0\right)$；$\mu_{A^c} = \left(0.8, 0.5, 0.2, 0.0\right)$；$A_{0.6} = \left\{x_3, x_4\right\}$。}
+\solitem{ex:sets:140}{$\underline{R}\left(A\right) = \left\{1, 2, 6\right\}$，$\overline{R}\left(A\right) = U$，$\operatorname{BN}_R\left(A\right) = \left\{3, 4, 5, 7, 8\right\}$，$\alpha_R\left(A\right) = 3 / 8 = 0.375$。}
 
 \subsection{跨学科综合应用解答}
 
-\solitem{ex:sets:141}{$\Omega = \{\text{HHH}, \text{HHT}, \text{HTH}, \text{HTT}, \text{THH}, \text{THT}, \text{TTH}, \text{TTT}\}$，$A = \{\text{HHT}, \text{HTH}, \text{THH}\}$，$B = \{\text{HHH}, \text{HHT}, \text{HTH}, \text{HTT}\}$，$C = \Omega \setminus \{\text{HHH}\}$。结果与概率：$A \cap B = \{\text{HHT}, \text{HTH}\}$（$2/8$）；$A \cup B = \{\text{HHH}, \text{HHT}, \text{HTH}, \text{HTT}, \text{THH}\}$（$5/8$）；$A \triangle B = \{\text{HHH}, \text{HTT}, \text{THH}\}$（$3/8$）；$A^c = \{\text{HHH}, \text{HTT}, \text{THT}, \text{TTH}, \text{TTT}\}$（$5/8$）；$B \cap C = \{\text{HHT}, \text{HTH}, \text{HTT}\}$（$3/8$）。}
-\solitem{ex:sets:142}{令 $D_1 = A_1, D_n = A_n \setminus A_{n-1}$（$n \ge 2$），则 $D_n$ 两两不交且 $A_n = \bigsqcup_{k=1}^n D_k, A = \bigsqcup_{k=1}^\infty D_k$，由可数可加性得 $\lim_{n \to \infty} \mu(A_n) = \sum_{k=1}^\infty \mu(D_k) = \mu(A)$。对递减列令 $C_n = B_1 \setminus B_n \uparrow B_1 \setminus B$，结合 $\mu(B_1) < +\infty$ 得 $\mu(B_n) = \mu(B_1) - \mu(C_n) \to \mu(B)$。反例：勒贝格测度下 $B_n = [n, +\infty)$ 测度恒为 $+\infty$，但交集为空（测度 $0$）。}
-\solitem{ex:sets:143}{对任意 $n$ 有 $\limsup A_n \subseteq \bigcup_{k=n}^\infty A_k$，故 $0 \le \prob{\limsup A_n} \le \sum_{k=n}^\infty \prob{A_k} \to 0$，即 $\prob{\limsup A_n} = 0$。含义：当事件概率之和收敛时，几乎必然只有有限多个事件发生（无须独立性假设）。}
-\solitem{ex:sets:144}{$X$ 是 $\mathcal{F}$-可测的（任意博雷尔集原像只可能是 $\emptyset, \{1, 2, 3\}, \{4, 5, 6\}, \Omega \in \mathcal{F}$）；$Y$ 不可测，因 $Y^{-1}(\{1\}) = \{1\} \notin \mathcal{F}$。$\mathcal{F}$ 的原子划分决定了可分辨的信息粒度。}
-\solitem{ex:sets:145}{$\mathcal{F}_0 = \{\emptyset, \Omega\}$（1 原子、2 事件）；$\mathcal{F}_1 = \{\emptyset, \{\text{HH}, \text{HT}\}, \{\text{TH}, \text{TT}\}, \Omega\}$（2 原子、4 事件）；$\mathcal{F}_2 = \mathcal{P}(\Omega)$（4 原子、16 事件），满足 $\mathcal{F}_0 \subsetneq \mathcal{F}_1 \subsetneq \mathcal{F}_2$。随时间推进原子不断细分，刻画市场信息逐步揭示的过程。}
-\solitem{ex:sets:146}{$\ZZ / 5 \ZZ = \{[0], [1], [2], [3], [4]\}$；$[3] + [4] = [2]$，$[2] \cdot [4] = [3]$，$[3]^2 = [4]$，$[2]^{-1} = [3]$，$[3]^{-1} = [2]$（因 $2 \cdot 3 \equiv 1  \pmod{5}$）。若 $a \equiv a', b \equiv b'  \pmod{5}$，则 $a + b \equiv a' + b'$ 且 $a b \equiv a' b'  \pmod{5}$，故商运算良定义。}
-\solitem{ex:sets:147}{$U \cap V = \setof{(t, -t, 0)}{t \in \RR}$，$\dim U = 2, \dim V = 2, \dim(U \cap V) = 1$，$\dim(U + V) = 2 + 2 - 1 = 3$，故 $U + V = \RR^3$。$U \cup V$ 不是子空间，如 $(1, 0, -1) \in U$ 与 $(1, 0, 0) \in V$ 之和 $(2, 0, -1) \notin U \cup V$。}
-\solitem{ex:sets:148}{$C = \setof{(x, y)}{x \ge 0} \cap \setof{(x, y)}{y \ge 0} \cap \setof{(x, y)}{x + y \le 4} \cap \setof{(x, y)}{x \le 3} \cap \setof{(x, y)}{y \le 2}$。每个约束为凸半空间，任意凸集之交仍为凸集。全部顶点为 $(0, 0), (3, 0), (3, 1), (2, 2), (0, 2)$，最优解为 $x^* = 3, y^* = 1$，最优值 $f^* = 11$。}
-\solitem{ex:sets:149}{(1) 至少一种：$0.20 + 0.15 + 0.10 - 0.06 - 0.04 - 0.03 + 0.02 = 0.34$；(2) 三种都不发生：$1 - 0.34 = 0.66$；(3) 恰好两种为 $0.06 + 0.04 + 0.03 - 3(0.02) = 0.07$，故恰好一种为 $0.34 - 0.07 - 0.02 = 0.25$；(4) 至少两种：$0.07 + 0.02 = 0.09$；(5) $\prob{B \mid A} = 0.06 / 0.20 = 0.3$；(6) $\prob{A} \prob{B} = 0.03 \neq 0.06 = \prob{A \cap B}$，故 $A, B$ 不独立。}
-\solitem{ex:sets:150}{$|A \cap B| = 2, |A \cup B| = 6$，故 $J(A, B) = 1/3, d_J(A, B) = 2/3$。对非空并集 $1 - \abs{A \cap B} / \abs{A \cup B} = \abs{A \triangle B} / \abs{A \cup B}$，由此立得非负性、同一性与对称性。三角不等式：令 $U = A \cup B \cup C$，在 $U$ 上均匀随机取一个排列，记 $h(S)$ 为 $S$ 在该排列中首个出现的元素（空集赋特殊符号），则 $\prob{h(A) = h(B)} = J(A, B)$，故 $d_J(A, B) = \prob{h(A) \neq h(B)}$。由事件包含 $\{h(A) \neq h(C)\} \subseteq \{h(A) \neq h(B)\} \cup \{h(B) \neq h(C)\}$ 及概率次可加性立得 $d_J(A, C) \le d_J(A, B) + d_J(B, C)$。}
+\solitem{ex:sets:141}{$\Omega = \left\{\text{HHH}, \text{HHT}, \text{HTH}, \text{HTT}, \text{THH}, \text{THT}, \text{TTH}, \text{TTT}\right\}$，$A = \left\{\text{HHT}, \text{HTH}, \text{THH}\right\}$，$B = \left\{\text{HHH}, \text{HHT}, \text{HTH}, \text{HTT}\right\}$，$C = \Omega \setminus \left\{\text{HHH}\right\}$。结果与概率：$A \cap B = \left\{\text{HHT}, \text{HTH}\right\}$（$2/8$）；$A \cup B = \left\{\text{HHH}, \text{HHT}, \text{HTH}, \text{HTT}, \text{THH}\right\}$（$5/8$）；$A \triangle B = \left\{\text{HHH}, \text{HTT}, \text{THH}\right\}$（$3/8$）；$A^c = \left\{\text{HHH}, \text{HTT}, \text{THT}, \text{TTH}, \text{TTT}\right\}$（$5/8$）；$B \cap C = \left\{\text{HHT}, \text{HTH}, \text{HTT}\right\}$（$3/8$）。}
+\solitem{ex:sets:142}{令 $D_1 = A_1, D_n = A_n \setminus A_{n-1}$（$n \geq 2$），则 $D_n$ 两两不交且 $A_n = \bigsqcup_{k=1}^n D_k, A = \bigsqcup_{k=1}^\infty D_k$，由可数可加性得 $\lim_{n \to \infty} \mu\left(A_n\right) = \sum_{k=1}^\infty \mu\left(D_k\right) = \mu\left(A\right)$。对递减列令 $C_n = B_1 \setminus B_n \uparrow B_1 \setminus B$，结合 $\mu\left(B_1\right) < +\infty$ 得 $\mu\left(B_n\right) = \mu\left(B_1\right) - \mu\left(C_n\right) \to \mu\left(B\right)$。反例：勒贝格测度下 $B_n = \left[n, +\infty\right)$ 测度恒为 $+\infty$，但交集为空（测度 $0$）。}
+\solitem{ex:sets:143}{对任意 $n$ 有 $\limsup A_n \subseteq \bigcup_{k=n}^\infty A_k$，故 $0 \leq \prob{\limsup A_n} \leq \sum_{k=n}^\infty \prob{A_k} \to 0$，即 $\prob{\limsup A_n} = 0$。含义：当事件概率之和收敛时，几乎必然只有有限多个事件发生（无须独立性假设）。}
+\solitem{ex:sets:144}{$X$ 是 $\mathcal{F}$-可测的（任意博雷尔集原像只可能是 $\emptyset, \left\{1, 2, 3\right\}, \left\{4, 5, 6\right\}, \Omega \in \mathcal{F}$）；$Y$ 不可测，因 $Y^{-1}\left(\left\{1\right\}\right) = \left\{1\right\} \notin \mathcal{F}$。$\mathcal{F}$ 的原子划分决定了可分辨的信息粒度。}
+\solitem{ex:sets:145}{$\mathcal{F}_0 = \left\{\emptyset, \Omega\right\}$（1 原子、2 事件）；$\mathcal{F}_1 = \left\{\emptyset, \left\{\text{HH}, \text{HT}\right\}, \left\{\text{TH}, \text{TT}\right\}, \Omega\right\}$（2 原子、4 事件）；$\mathcal{F}_2 = \mathcal{P}\left(\Omega\right)$（4 原子、16 事件），满足 $\mathcal{F}_0 \subsetneq \mathcal{F}_1 \subsetneq \mathcal{F}_2$。随时间推进原子不断细分，刻画市场信息逐步揭示的过程。}
+\solitem{ex:sets:146}{$\ZZ / 5\ZZ = \left\{\left[0\right], \left[1\right], \left[2\right], \left[3\right], \left[4\right]\right\}$；$\left[3\right] + \left[4\right] = \left[2\right]$，$\left[2\right] \cdot \left[4\right] = \left[3\right]$，$\left[3\right]^2 = \left[4\right]$，$\left[2\right]^{-1} = \left[3\right]$，$\left[3\right]^{-1} = \left[2\right]$（因 $2 \cdot 3 \equiv 1 \pmod{5}$）。若 $a \equiv a', b \equiv b' \pmod{5}$，则 $a + b \equiv a' + b'$ 且 $a b \equiv a' b' \pmod{5}$，故商运算良定义。}
+\solitem{ex:sets:147}{$U \cap V = \setof{\left(t, -t, 0\right)}{t \in \RR}$，$\dim U = 2, \dim V = 2, \dim\left(U \cap V\right) = 1$，$\dim\left(U + V\right) = 2 + 2 - 1 = 3$，故 $U + V = \RR^3$。$U \cup V$ 不是子空间，如 $\left(1, 0, -1\right) \in U$ 与 $\left(1, 0, 0\right) \in V$ 之和 $\left(2, 0, -1\right) \notin U \cup V$。}
+\solitem{ex:sets:148}{$C = \setof{\left(x, y\right)}{x \geq 0} \cap \setof{\left(x, y\right)}{y \geq 0} \cap \setof{\left(x, y\right)}{x + y \leq 4} \cap \setof{\left(x, y\right)}{x \leq 3} \cap \setof{\left(x, y\right)}{y \leq 2}$。每个约束为凸半空间，任意凸集之交仍为凸集。全部顶点为 $\left(0, 0\right), \left(3, 0\right), \left(3, 1\right), \left(2, 2\right), \left(0, 2\right)$，最优解为 $x^* = 3, y^* = 1$，最优值 $f^* = 11$。}
+\solitem{ex:sets:149}{(1) 至少一种：$0.20 + 0.15 + 0.10 - 0.06 - 0.04 - 0.03 + 0.02 = 0.34$；(2) 三种都不发生：$1 - 0.34 = 0.66$；(3) 恰好两种为 $0.06 + 0.04 + 0.03 - 3\left(0.02\right) = 0.07$，故恰好一种为 $0.34 - 0.07 - 0.02 = 0.25$；(4) 至少两种：$0.07 + 0.02 = 0.09$；(5) $\prob{B \mid A} = 0.06 / 0.20 = 0.3$；(6) $\prob{A} \prob{B} = 0.03 \neq 0.06 = \prob{A \cap B}$，故 $A, B$ 不独立。}
+\solitem{ex:sets:150}{$\abs{A \cap B} = 2, \abs{A \cup B} = 6$，故 $J\left(A, B\right) = 1/3, d_J\left(A, B\right) = 2/3$。对非空并集 $1 - \abs{A \cap B} / \abs{A \cup B} = \abs{A \triangle B} / \abs{A \cup B}$，由此立得非负性、同一性与对称性。三角不等式：令 $U = A \cup B \cup C$，在 $U$ 上均匀随机取一个排列，记 $h\left(S\right)$ 为 $S$ 在该排列中首个出现的元素（空集赋特殊符号），则 $\prob{h\left(A\right) = h\left(B\right)} = J\left(A, B\right)$，故 $d_J\left(A, B\right) = \prob{h\left(A\right) \neq h\left(B\right)}$。由事件包含 $\left\{h\left(A\right) \neq h\left(C\right)\right\} \subseteq \left\{h\left(A\right) \neq h\left(B\right)\right\} \cup \left\{h\left(B\right) \neq h\left(C\right)\right\}$ 及概率次可加性立得 $d_J\left(A, C\right) \leq d_J\left(A, B\right) + d_J\left(B, C\right)$。}

@@ -8,9 +8,9 @@
 
 对足够光滑的函数 $f \in C^3$，在点 $x$ 处作泰勒展开~\eqref{eq:calc:taylor}：
 \[
-  f(x \pm h) = f(x) \pm h f'(x) + \frac{h^2}{2} f''(x) \pm \frac{h^3}{6} f'''(x) + O(h^4).
+  f\left(x \pm h\right) = f\left(x\right) \pm h f'\left(x\right) + \frac{h^2}{2} f''\left(x\right) \pm \frac{h^3}{6} f'''\left(x\right) + O\left(h^4\right).
 \]
-由此可直接导出常用有限差分格式及其截断误差阶，汇总于~\tabref{tab:calc:finite-diff}。值得注意的是，将 $f(x + h)$ 与 $f(x - h)$ 相减使二阶项抵消，因而中心差分仅需两次函数求值即可达到二阶精度 $O(h^2)$；但实际浮点计算中步长 $h$ 不可过小，否则分子相消会放大舍入误差，需在截断误差与舍入误差间权衡。
+由此可直接导出常用有限差分格式及其截断误差阶，汇总于~\tabref{tab:calc:finite-diff}。值得注意的是，将 $f\left(x + h\right)$ 与 $f\left(x - h\right)$ 相减使二阶项抵消，因而中心差分仅需两次函数求值即可达到二阶精度 $O\left(h^2\right)$；但实际浮点计算中步长 $h$ 不可过小，否则分子相消会放大舍入误差，需在截断误差与舍入误差间权衡。
 
 \begin{table}[H]
   \centering
@@ -19,10 +19,10 @@
     \toprule
     \textbf{差分格式} & \textbf{离散近似公式} & \textbf{截断误差阶} \\
     \midrule
-    前向差分（Forward Difference） & $\dfrac{f(x + h) - f(x)}{h}$ & $O(h)$ \\[6pt]
-    后向差分（Backward Difference） & $\dfrac{f(x) - f(x - h)}{h}$ & $O(h)$ \\[6pt]
-    中心差分（Central Difference） & $\dfrac{f(x + h) - f(x - h)}{2h}$ & $O(h^2)$ \\[6pt]
-    二阶中心差分（Second-order Central） & $\dfrac{f(x + h) - 2 f(x) + f(x - h)}{h^2}$ & $O(h^2)$ \\
+    前向差分（Forward Difference） & $\dfrac{f\left(x + h\right) - f\left(x\right)}{h}$ & $O\left(h\right)$ \\[6pt]
+    后向差分（Backward Difference） & $\dfrac{f\left(x\right) - f\left(x - h\right)}{h}$ & $O\left(h\right)$ \\[6pt]
+    中心差分（Central Difference） & $\dfrac{f\left(x + h\right) - f\left(x - h\right)}{2h}$ & $O\left(h^2\right)$ \\[6pt]
+    二阶中心差分（Second-order Central） & $\dfrac{f\left(x + h\right) - 2 f\left(x\right) + f\left(x - h\right)}{h^2}$ & $O\left(h^2\right)$ \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -34,44 +34,44 @@
 
 与会遭遇表达式膨胀的符号微分（Symbolic Differentiation）以及带有截断与舍入误差的数值微分不同，自动微分（Automatic Differentiation, AD）将复杂程序分解为基本初等运算构成的计算图，在浮点数值层面精确应用多元链式法则~\eqref{eq:calc:multi-chain}：
 \begin{itemize}
-  \item 前向模式自动微分（Forward-mode AD）：沿计算图从输入到输出传播切向量，单次前向遍历计算雅可比向量积 $\operatorname{JVP} = J_{\vb{f}}(\vb{x})\vb{v}$，适用于低维输入、高维输出（$n \ll m$）；
-  \item 反向模式自动微分（Reverse-mode AD）：先完成前向求值，再从输出向输入逆向传播伴随变量，单次反向遍历计算向量雅可比积 $\operatorname{VJP} = \vb{v}^T J_{\vb{f}}(\vb{x})$。当输入维数 $n$ 极大而输出为标量损失（$m = 1$）时，仅需一次反向传播即可同时求得全部 $n$ 个偏导数，这正是深度学习反向传播算法的核心机制。
+  \item 前向模式自动微分（Forward-mode AD）：沿计算图从输入到输出传播切向量，单次前向遍历计算雅可比向量积 $\operatorname{JVP} = \mathbf{J}_{\mathbf{f}}\left(\mathbf{x}\right)\mathbf{v}$，适用于低维输入、高维输出（$n \ll m$）；
+  \item 反向模式自动微分（Reverse-mode AD）：先完成前向求值，再从输出向输入逆向传播伴随变量，单次反向遍历计算向量雅可比积 $\operatorname{VJP} = \mathbf{v}^{\mathsf{T}} \mathbf{J}_{\mathbf{f}}\left(\mathbf{x}\right)$。当输入维数 $n$ 极大而输出为标量损失（$m = 1$）时，仅需一次反向传播即可同时求得全部 $n$ 个偏导数，这正是深度学习反向传播算法的核心机制。
 \end{itemize}
 
 \subsection{确定性数值积分与蒙特卡洛积分}
 
-在一维区间 $[a, b]$ 上以等距步长 $h = (b - a) / n$ 划分节点 $x_k = a + k h$，常用牛顿–科茨复化求积公式包括：中点法与梯形法（全局误差 $O(h^2)$，对线性多项式精确）以及辛普森法（对偶数 $n$，全局误差 $O(h^4)$，对三次及以下多项式精确）。通过最优选取非均匀节点与权重，高斯求积（Gaussian Quadrature）用 $m$ 个节点即可精确积分最高 $2m - 1$ 次多项式；结合外推加速与局部加密则构成龙贝格积分与自适应求积。
+在一维区间 $\left[a, b\right]$ 上以等距步长 $h = \left(b - a\right) / n$ 划分节点 $x_k = a + k h$，常用牛顿–科茨复化求积公式包括：中点法与梯形法（全局误差 $O\left(h^2\right)$，对线性多项式精确）以及辛普森法（对偶数 $n$，全局误差 $O\left(h^4\right)$，对三次及以下多项式精确）。通过最优选取非均匀节点与权重，高斯求积（Gaussian Quadrature）用 $m$ 个节点即可精确积分最高 $2m - 1$ 次多项式；结合外推加速与局部加密则构成龙贝格积分与自适应求积。
 
-然而，确定性网格求积在 $d$ 维空间需要 $O(n^d)$ 个采样点，遭遇严重的维数灾难（Curse of Dimensionality）。蒙特卡洛积分（Monte Carlo Integration）转而利用随机抽样突破维度瓶颈：若从覆盖被积函数支撑集的概率密度 $p(\vb{x})$ 中独立同分布采样 $\vb{X}_1, \dots, \vb{X}_N$，构造重要性采样（Importance Sampling）估计量
+然而，确定性网格求积在 $d$ 维空间需要 $O\left(n^d\right)$ 个采样点，遭遇严重的维数灾难（Curse of Dimensionality）。蒙特卡洛积分（Monte Carlo Integration）转而利用随机抽样突破维度瓶颈：若从覆盖被积函数支撑集的概率密度 $p\left(\mathbf{x}\right)$ 中独立同分布采样 $\mathbf{X}_1, \dots, \mathbf{X}_N$，构造重要性采样（Importance Sampling）估计量
 \begin{equation}\label{eq:calc:is}
-  \hat{I}_N = \frac{1}{N}\sum_{i=1}^N \frac{f(\vb{X}_i)}{p(\vb{X}_i)} \approx \int_\Omega f(\vb{x})\dif\vb{x}
+  \hat{I}_N = \frac{1}{N}\sum_{i=1}^N \frac{f\left(\mathbf{X}_i\right)}{p\left(\mathbf{X}_i\right)} \approx \int_\Omega f\left(\mathbf{x}\right)\dif\mathbf{x}
 \end{equation}
-（当在 $[a, b]$ 上均匀采样 $p(x) = 1 / (b - a)$ 时退化为基本蒙特卡洛估计 $\frac{b - a}{N}\sum_{i=1}^N f(X_i)$）。令 $Y_i = f(\vb{X}_i) / p(\vb{X}_i)$，则 $\expect{\hat{I}_N} = I$（无偏估计），且当 $\sigma^2 = \variance{Y_1} < \infty$ 时，由独立性有 $\variance{\hat{I}_N} = \sigma^2 / N$，故均方根误差为
+（当在 $\left[a, b\right]$ 上均匀采样 $p\left(x\right) = 1 / \left(b - a\right)$ 时退化为基本蒙特卡洛估计 $\frac{b - a}{N}\sum_{i=1}^N f\left(X_i\right)$）。令 $Y_i = f\left(\mathbf{X}_i\right) / p\left(\mathbf{X}_i\right)$，则 $\expect{\hat{I}_N} = I$（无偏估计），且当 $\sigma^2 = \variance{Y_1} < \infty$ 时，由独立性有 $\variance{\hat{I}_N} = \sigma^2 / N$，故均方根误差为
 \[
-  \sqrt{\expect{(\hat{I}_N - I)^2}} = \frac{\sigma}{\sqrt{N}} = O\!\left(\frac{1}{\sqrt{N}}\right).
+  \sqrt{\expect{\left(\hat{I}_N - I\right)^2}} = \frac{\sigma}{\sqrt{N}} = O\!\left(\frac{1}{\sqrt{N}}\right).
 \]
-该收敛阶与积分维数 $d$ 完全无关！尽管将误差缩小至 $1 / 10$ 需将样本量增至 $100$ 倍，但借助合理选取贴近 $\abs{f}$ 形状的提议分布 $p(\vb{x})$（方差缩减）或低差异序列的拟蒙特卡洛方法（Quasi-Monte Carlo），蒙特卡洛积分已成为物理路径追踪渲染（Path Tracing）与贝叶斯高维推断的标准计算工具。
+该收敛阶与积分维数 $d$ 完全无关！尽管将误差缩小至 $1 / 10$ 需将样本量增至 $100$ 倍，但借助合理选取贴近 $\abs{f}$ 形状的提议分布 $p\left(\mathbf{x}\right)$（方差缩减）或低差异序列的拟蒙特卡洛方法（Quasi-Monte Carlo），蒙特卡洛积分已成为物理路径追踪渲染（Path Tracing）与贝叶斯高维推断的标准计算工具。
 
 \subsection{微分方程的数值求解与稳定性分析}
 
-对初值问题 $\dv{\vb{y}}{t} = \vb{f}(t, \vb{y})$、$\vb{y}(t_0) = \vb{y}_0$，按时间步长 $h$ 推进离散近似 $\vb{y}_n \approx \vb{y}(t_n)$。最基础的显式欧拉法（Explicit Euler）为 $\vb{y}_{n+1} = \vb{y}_n + h\vb{f}(t_n, \vb{y}_n)$，全局误差为 $O(h)$；隐式欧拉法（Implicit Euler）写作 $\vb{y}_{n+1} = \vb{y}_n + h\vb{f}(t_{n+1}, \vb{y}_{n+1})$，需在每步解代数方程，却具有卓越的绝对稳定性，特别适合刚性方程（Stiff Equations）。
+对初值问题 $\dv{\mathbf{y}}{t} = \mathbf{f}\left(t, \mathbf{y}\right)$、$\mathbf{y}\left(t_0\right) = \mathbf{y}_0$，按时间步长 $h$ 推进离散近似 $\mathbf{y}_n \approx \mathbf{y}\left(t_n\right)$。最基础的显式欧拉法（Explicit Euler）为 $\mathbf{y}_{n+1} = \mathbf{y}_n + h\mathbf{f}\left(t_n, \mathbf{y}_n\right)$，全局误差为 $O\left(h\right)$；隐式欧拉法（Implicit Euler）写作 $\mathbf{y}_{n+1} = \mathbf{y}_n + h\mathbf{f}\left(t_{n+1}, \mathbf{y}_{n+1}\right)$，需在每步解代数方程，却具有卓越的绝对稳定性，特别适合刚性方程（Stiff Equations）。
 
-为兼顾高精度与计算效率，工程中广泛采用四阶龙格–库塔法（RK4，全局误差 $O(h^4)$）以及多步法（如亚当斯–巴什福思与后向差分公式 BDF）；在哈密顿力学与刚体/布料物理仿真中，则偏爱半隐式欧拉、韦尔莱（Verlet）与蛙跳（Leapfrog）等辛积分器（Symplectic Integrator），它们在长时间步进下严格保持相空间体积与近似能量守恒。
+为兼顾高精度与计算效率，工程中广泛采用四阶龙格–库塔法（RK4，全局误差 $O\left(h^4\right)$）以及多步法（如亚当斯–巴什福思与后向差分公式 BDF）；在哈密顿力学与刚体/布料物理仿真中，则偏爱半隐式欧拉、韦尔莱（Verlet）与蛙跳（Leapfrog）等辛积分器（Symplectic Integrator），它们在长时间步进下严格保持相空间体积与近似能量守恒。
 
-考察线性测试方程 $y' = \lambda y$（$\operatorname{Re}(\lambda) < 0$）：显式欧拉给出 $y_{n+1} = (1 + h\lambda) y_n$，保持衰减稳定要求 $\abs{1 + h\lambda} < 1$（实负 $\lambda$ 时要求 $0 < h < 2 / \abs{\lambda}$），而隐式欧拉给出 $y_{n+1} = (1 - h\lambda)^{-1} y_n$，对一切 $h > 0$ 无条件稳定。在偏微分方程有限差分求解中（例如一维热传导方程的显式前向时间中心空间格式 $u_i^{n+1} = u_i^n + r(u_{i-1}^n - 2 u_i^n + u_{i+1}^n)$，其中 $r = \alpha\Delta t / (\Delta x)^2$），同样存在严格的稳定步长上限（如 $r \le 1 / 2$，或双曲方程中的 CFL 稳定性条件）。拉克斯等价定理（Lax Equivalence Theorem）指出：对适定线性初值问题，相容的离散格式收敛当且仅当它是数值稳定的。
+考察线性测试方程 $y' = \lambda y$（$\operatorname{Re}\left(\lambda\right) < 0$）：显式欧拉给出 $y_{n+1} = \left(1 + h\lambda\right) y_n$，保持衰减稳定要求 $\abs{1 + h\lambda} < 1$（实负 $\lambda$ 时要求 $0 < h < 2 / \abs{\lambda}$），而隐式欧拉给出 $y_{n+1} = \left(1 - h\lambda\right)^{-1} y_n$，对一切 $h > 0$ 无条件稳定。在偏微分方程有限差分求解中（例如一维热传导方程的显式前向时间中心空间格式 $u_i^{n+1} = u_i^n + r\left(u_{i-1}^n - 2 u_i^n + u_{i+1}^n\right)$，其中 $r = \alpha\Delta t / \left(\Delta x\right)^2$），同样存在严格的稳定步长上限（如 $r \leq 1 / 2$，或双曲方程中的 CFL 稳定性条件）。拉克斯等价定理（Lax Equivalence Theorem）指出：对适定线性初值问题，相容的离散格式收敛当且仅当它是数值稳定的。
 
 \section{变分法与现代分析高阶方向}\label{sec:calc:advanced}
 
 \subsection{变分法与欧拉–拉格朗日方程}
 
-传统优化在有限维空间 $\RR^n$ 中搜寻最优向量 $\vb{x}^*$；变分法（Calculus of Variations）则跃升至无穷维函数空间，寻找使积分泛函
+传统优化在有限维空间 $\RR^n$ 中搜寻最优向量 $\mathbf{x}^*$；变分法（Calculus of Variations）则跃升至无穷维函数空间，寻找使积分泛函
 \begin{equation}\label{eq:calc:functional}
-  J[y] = \int_a^b L\bigl(x, y(x), y'(x)\bigr)\dif x
+  J\left[y\right] = \int_a^b L\left(x, y\left(x\right), y'\left(x\right)\right)\dif x
 \end{equation}
-在固定边界条件 $y(a) = y_a, y(b) = y_b$ 下取得极值的最优函数 $y(x)$。从几何中最短测地线、最速降线问题，到经典力学中的哈密顿最小作用量原理，其核心必要条件均归结为欧拉–拉格朗日方程。
+在固定边界条件 $y\left(a\right) = y_a, y\left(b\right) = y_b$ 下取得极值的最优函数 $y\left(x\right)$。从几何中最短测地线、最速降线问题，到经典力学中的哈密顿最小作用量原理，其核心必要条件均归结为欧拉–拉格朗日方程。
 
 \begin{theorem}{欧拉–拉格朗日方程（Euler--Lagrange Equation）}\label{thm:calc:euler-lagrange}
-  设拉格朗日量 $L(x, y, p)$ 具有连续二阶偏导数。若 $y \in C^2([a, b])$ 是泛函~\eqref{eq:calc:functional}~在满足边界条件 $y(a) = y_a, y(b) = y_b$ 的所有 $C^2$ 函数中的极值函数，则 $y(x)$ 必在 $[a, b]$ 上处处满足二阶常微分方程：
+  设拉格朗日量 $L\left(x, y, p\right)$ 具有连续二阶偏导数。若 $y \in C^2\left(\left[a, b\right]\right)$ 是泛函~\eqref{eq:calc:functional}~在满足边界条件 $y\left(a\right) = y_a, y\left(b\right) = y_b$ 的所有 $C^2$ 函数中的极值函数，则 $y\left(x\right)$ 必在 $\left[a, b\right]$ 上处处满足二阶常微分方程：
   \begin{keyeq}
     \begin{equation}\label{eq:calc:euler-lagrange}
       \pdv{L}{y} - \dv{}{x}\!\left(\pdv{L}{y'}\right) = 0.
@@ -79,21 +79,21 @@
   \end{keyeq}
 \end{theorem}
 \begin{proof}
-  任取测试扰动函数 $\eta \in C^2([a, b])$ 满足边界归零条件 $\eta(a) = \eta(b) = 0$，构造单参数函数族 $y_\varepsilon(x) = y(x) + \varepsilon\eta(x)$（$\varepsilon \in \RR$），并定义一元函数 $\Phi(\varepsilon) = J[y + \varepsilon\eta]$。因 $y$ 为极值函数，$\varepsilon = 0$ 是 $\Phi$ 的极值点，由费马引理~\ref{lem:calc:fermat}~与莱布尼茨积分法则~\ref{thm:calc:leibniz-rule}~得一阶变分为零：
+  任取测试扰动函数 $\eta \in C^2\left(\left[a, b\right]\right)$ 满足边界归零条件 $\eta\left(a\right) = \eta\left(b\right) = 0$，构造单参数函数族 $y_\varepsilon\left(x\right) = y\left(x\right) + \varepsilon\eta\left(x\right)$（$\varepsilon \in \RR$），并定义一元函数 $\Phi\left(\varepsilon\right) = J\left[y + \varepsilon\eta\right]$。因 $y$ 为极值函数，$\varepsilon = 0$ 是 $\Phi$ 的极值点，由费马引理~\ref{lem:calc:fermat}~与莱布尼茨积分法则~\ref{thm:calc:leibniz-rule}~得一阶变分为零：
   \[
-    0 = \Phi'(0) = \left.\dv{}{\varepsilon}\int_a^b L\bigl(x, y + \varepsilon\eta, y' + \varepsilon\eta'\bigr)\dif x\right|_{\varepsilon=0}
-    = \int_a^b \left(\pdv{L}{y}\eta(x) + \pdv{L}{y'}\eta'(x)\right)\dif x.
+    0 = \Phi'\left(0\right) = \left.\dv{}{\varepsilon}\int_a^b L\left(x, y + \varepsilon\eta, y' + \varepsilon\eta'\right)\dif x\right\rvert_{\varepsilon = 0}
+    = \int_a^b \left(\pdv{L}{y}\eta\left(x\right) + \pdv{L}{y'}\eta'\left(x\right)\right)\dif x.
   \]
-  对第二项施用分部积分~\eqref{eq:calc:ibp}~并代入边界条件 $\eta(a) = \eta(b) = 0$：
+  对第二项施用分部积分~\eqref{eq:calc:ibp}~并代入边界条件 $\eta\left(a\right) = \eta\left(b\right) = 0$：
   \[
-    \int_a^b \pdv{L}{y'}\eta'(x)\dif x = \left[\pdv{L}{y'}\eta(x)\right]_a^b - \int_a^b \dv{}{x}\!\left(\pdv{L}{y'}\right)\eta(x)\dif x
-    = -\int_a^b \dv{}{x}\!\left(\pdv{L}{y'}\right)\eta(x)\dif x.
+    \int_a^b \pdv{L}{y'}\eta'\left(x\right)\dif x = \left[\pdv{L}{y'}\eta\left(x\right)\right]_a^b - \int_a^b \dv{}{x}\!\left(\pdv{L}{y'}\right)\eta\left(x\right)\dif x
+    = -\int_a^b \dv{}{x}\!\left(\pdv{L}{y'}\right)\eta\left(x\right)\dif x.
   \]
-  回代即得对一切满足 $\eta(a) = \eta(b) = 0$ 的 $\eta \in C^2([a, b])$ 恒成立
+  回代即得对一切满足 $\eta\left(a\right) = \eta\left(b\right) = 0$ 的 $\eta \in C^2\left(\left[a, b\right]\right)$ 恒成立
   \[
-    \int_a^b \left[\pdv{L}{y} - \dv{}{x}\!\left(\pdv{L}{y'}\right)\right]\eta(x)\dif x = 0.
+    \int_a^b \left[\pdv{L}{y} - \dv{}{x}\!\left(\pdv{L}{y'}\right)\right]\eta\left(x\right)\dif x = 0.
   \]
-  最后应用变分法基本引理：记方括号内连续函数为 $M(x)$，若存在某点 $x_0 \in (a, b)$ 使 $M(x_0) > 0$（小于零同理），则由连续性存在子区间 $[c, d] \subseteq (a, b)$ 上 $M(x) > 0$；构造在 $(c, d)$ 上取正值 $(x - c)^3(d - x)^3$、在外部恒为零的 $C^2$ 测试函数 $\eta$，将导出 $\int_a^b M(x)\eta(x)\dif x > 0$，矛盾。故 $M(x) \equiv 0$，式~\eqref{eq:calc:euler-lagrange}~得证。
+  最后应用变分法基本引理：记方括号内连续函数为 $M\left(x\right)$，若存在某点 $x_0 \in \left(a, b\right)$ 使 $M\left(x_0\right) > 0$（小于零同理），则由连续性存在子区间 $\left[c, d\right] \subseteq \left(a, b\right)$ 上 $M\left(x\right) > 0$；构造在 $\left(c, d\right)$ 上取正值 $\left(x - c\right)^3\left(d - x\right)^3$、在外部恒为零的 $C^2$ 测试函数 $\eta$，将导出 $\int_a^b M\left(x\right)\eta\left(x\right)\dif x > 0$，矛盾。故 $M\left(x\right) \equiv 0$，式~\eqref{eq:calc:euler-lagrange}~得证。
 \end{proof}
 
 \subsection{走向现代高阶数学分析}
@@ -119,7 +119,7 @@
 
 其中，在第六部分随机过程与随机微积分中，我们将把确定性常微分方程推广为受布朗运动 $W_t$ 驱动的随机微分方程（SDE），例如金融数学中刻画资产价格演化的几何布朗运动（GBM）：
 \begin{equation}\label{eq:calc:gbm}
-  \dif X_t = \mu X_t\dif t + \sigma X_t\dif W_t,
+  \mathrm{d}X_t = \mu X_t\dif t + \sigma X_t\dif W_t,
 \end{equation}
 其中 $\mu$ 为漂移率、$\sigma$ 为波动率。由于布朗运动轨道处处连续却几乎处处不可微，古典黎曼–斯蒂尔切斯积分失效，必须依托均方极限与适应性结构建立全新的伊藤微积分体系。
 
@@ -142,19 +142,19 @@
 \end{table}
 
 \begin{table}[H]
-  \centering
+  \centering\small
   \caption{微积分与数学分析核心公式速查}\label{tab:calc:formula-cheat}
   \begin{tabular}{ll}
     \toprule
     \textbf{核心主题} & \textbf{代表公式} \\
     \midrule
-    极限、连续与导数 & $\lim_{x \to a} f(x) = f(a)$,\quad $f'(x) = \lim_{h \to 0}\dfrac{f(x + h) - f(x)}{h}$,\quad $\dv{y}{x} = \dv{y}{u}\dv{u}{x}$ \\[6pt]
-    基本定理与分部积分 & $\int_a^b f(x)\dif x = F(b) - F(a)$,\quad $\int u\dif v = u v - \int v\dif u$ \\[6pt]
-    多元微商与链式法则 & $\dif f = \inner{\nabla f}{\dif\vb{x}}$,\quad $D_{\vb{u}} f = \inner{\nabla f}{\vb{u}}$,\quad $J_{\vb{f} \circ \vb{g}} = J_{\vb{f}} J_{\vb{g}}$,\quad $H_f = J_{\nabla f}$ \\[6pt]
-    向量分析与广义斯托克斯 & $\nabla \cdot \vb{F},\;\nabla \times \vb{F},\;\Delta f = \tr(H_f)$,\quad $\int_M \dif\omega = \int_{\partial M}\omega$ \\[6pt]
-    泰勒展开（一元与多元） & $f(x) = \sum_{k=0}^n \dfrac{f^{(k)}(a)}{k!}(x - a)^k + R_n(x)$,\quad $f(\vb{x} + \vb{h}) = f(\vb{x}) + \nabla f^T\vb{h} + \frac{1}{2}\vb{h}^T H_f \vb{h} + o(\norm{\vb{h}}^2)$ \\[6pt]
-    傅里叶与拉普拉斯变换 & $\hat{f}(\omega) = \int_{-\infty}^\infty f(t) e^{-i\omega t}\dif t$,\quad $\mathcal{F}\{f * g\} = \hat{f}\hat{g}$,\quad $\mathcal{L}\{f'\} = s F(s) - f(0)$ \\[6pt]
-    约束优化与变分法 & $\nabla f + \sum \lambda_i\nabla g_i + \sum \mu_j\nabla h_j = \vb{0}$ ($\lambda_i \ge 0,\; \lambda_i g_i = 0$),\quad $\pdv{L}{y} - \dv{}{x}\!\left(\pdv{L}{y'}\right) = 0$ \\
+    极限、连续与导数 & $\lim_{x \to a} f\left(x\right) = f\left(a\right)$,\quad $f'\left(x\right) = \lim_{h \to 0}\dfrac{f\left(x + h\right) - f\left(x\right)}{h}$,\quad $\dv{y}{x} = \dv{y}{u}\dv{u}{x}$ \\[6pt]
+    基本定理与分部积分 & $\int_a^b f\left(x\right)\dif x = F\left(b\right) - F\left(a\right)$,\quad $\int u\dif v = u v - \int v\dif u$ \\[6pt]
+    多元微商与链式法则 & $\mathrm{d}f = \inner{\nabla f}{\mathrm{d}\mathbf{x}}$,\quad $D_{\mathbf{u}} f = \inner{\nabla f}{\mathbf{u}}$,\quad $\mathbf{J}_{\mathbf{f} \circ \mathbf{g}} = \mathbf{J}_{\mathbf{f}} \mathbf{J}_{\mathbf{g}}$,\quad $\mathbf{H}_f = \mathbf{J}_{\nabla f}$ \\[6pt]
+    向量分析与广义斯托克斯 & $\nabla \cdot \mathbf{F},\;\nabla \times \mathbf{F},\;\Delta f = \tr\left(\mathbf{H}_f\right)$,\quad $\int_M \mathrm{d}\omega = \int_{\partial M}\omega$ \\[6pt]
+    泰勒展开（一元与多元） & $f\left(x\right) = \sum_{k=0}^n \dfrac{f^{(k)}\left(a\right)}{k!}\left(x - a\right)^k + R_n\left(x\right)$,\quad $f\left(\mathbf{x} + \mathbf{h}\right) = f\left(\mathbf{x}\right) + \nabla f^{\mathsf{T}}\mathbf{h} + \frac{1}{2}\mathbf{h}^{\mathsf{T}} \mathbf{H}_f \mathbf{h} + o\left(\norm{\mathbf{h}}^2\right)$ \\[6pt]
+    傅里叶与拉普拉斯变换 & $\hat{f}\left(\omega\right) = \int_{-\infty}^\infty f\left(t\right) \mathrm{e}^{-\mathrm{i}\omega t}\dif t$,\quad $\mathcal{F}\left\{f * g\right\} = \hat{f}\hat{g}$,\quad $\mathcal{L}\left\{f'\right\} = s F\left(s\right) - f\left(0\right)$ \\[6pt]
+    约束优化与变分法 & $\nabla f + \sum \lambda_i\nabla g_i + \sum \mu_j\nabla h_j = \mathbf{0}$ ($\lambda_i \geq 0,\; \lambda_i g_i = 0$),\quad $\pdv{L}{y} - \dv{}{x}\!\left(\pdv{L}{y'}\right) = 0$ \\
     \bottomrule
   \end{tabular}
 \end{table}

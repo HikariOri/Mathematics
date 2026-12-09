@@ -11,11 +11,11 @@
 \begin{definition}{导数（Derivative）}\label{def:calc:derivative}
   设函数 $f$ 在点 $x$ 的某邻域内有定义。若差商极限
   \begin{equation}\label{eq:calc:derivative}
-    f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}
+    f'\left(x\right) = \lim_{h \to 0} \frac{f\left(x + h\right) - f\left(x\right)}{h}
   \end{equation}
   有限存在，则称 $f$ 在点 $x$ 处可导（Differentiable），并将该极限称为 $f$ 在 $x$ 处的导数。常用莱布尼茨与拉格朗日记号记作
   \[
-    f'(x) = y' = \dv{y}{x} = \dv{}{x} f(x).
+    f'\left(x\right) = y' = \dv{y}{x} = \dv{}{x} f\left(x\right).
   \]
 \end{definition}
 
@@ -26,21 +26,21 @@
 \end{figure}
 
 \begin{example}[平方函数的导数与物理语义]\label{ex:calc:derivative-square}
-  令 $f(x) = x^2$，由定义~\ref{def:calc:derivative}~计算得
+  令 $f\left(x\right) = x^2$，由定义~\ref{def:calc:derivative}~计算得
   \[
-    f'(x) = \lim_{h \to 0} \frac{(x + h)^2 - x^2}{h} = \lim_{h \to 0} (2x + h) = 2x.
+    f'\left(x\right) = \lim_{h \to 0} \frac{\left(x + h\right)^2 - x^2}{h} = \lim_{h \to 0} \left(2x + h\right) = 2x.
   \]
-  在 $x = 1$ 处切线斜率为 $2$（见~\figref{fig:calc:derivative}），在 $x = 3$ 处瞬时变化率为 $6$。在不同科学领域中，一阶导数承载着统一的变化率语义：位移 $s(t)$ 的导数为速度 $v(t)$，速度的导数为加速度 $a(t)$，能量 $E(t)$ 的导数为功率 $P(t)$，地形高度 $h(x)$ 的导数为坡度，连续理想模型中资产价格 $P(t)$ 的导数为瞬时价格变化率。
+  在 $x = 1$ 处切线斜率为 $2$（见~\figref{fig:calc:derivative}），在 $x = 3$ 处瞬时变化率为 $6$。在不同科学领域中，一阶导数承载着统一的变化率语义：位移 $s\left(t\right)$ 的导数为速度 $v\left(t\right)$，速度的导数为加速度 $a\left(t\right)$，能量 $E\left(t\right)$ 的导数为功率 $P\left(t\right)$，地形高度 $h\left(x\right)$ 的导数为坡度，连续理想模型中资产价格 $P\left(t\right)$ 的导数为瞬时价格变化率。
 \end{example}
 
-与导数紧密伴随的概念是微分（Differential）：导数是瞬时变化率，而微分则是函数增量 $\Delta y = f(x + \Delta x) - f(x)$ 的主线性部分。
+与导数紧密伴随的概念是微分（Differential）：导数是瞬时变化率，而微分则是函数增量 $\Delta y = f\left(x + \Delta x\right) - f\left(x\right)$ 的主线性部分。
 
 \begin{definition}{微分（Differential）}\label{def:calc:differential}
   若存在与 $\Delta x$ 无关的常数 $A$，使得当 $\Delta x \to 0$ 时函数增量满足
   \begin{equation}\label{eq:calc:diff-expansion}
-    \Delta y = f(x + \Delta x) - f(x) = A \Delta x + o(\abs{\Delta x}),
+    \Delta y = f\left(x + \Delta x\right) - f\left(x\right) = A \Delta x + o\left(\abs{\Delta x}\right),
   \end{equation}
-  则称 $f$ 在 $x$ 处可微，并称线性主部 $\dif y = A \dif x$ 为 $f$ 在 $x$ 处的微分。在一元情形下，$f$ 在 $x$ 处可微当且仅当 $f$ 在 $x$ 处可导，且必有 $A = f'(x)$，即 $\dif y = f'(x)\dif x$。
+  则称 $f$ 在 $x$ 处可微，并称线性主部 $\mathrm{d}y = A \dif x$ 为 $f$ 在 $x$ 处的微分。在一元情形下，$f$ 在 $x$ 处可微当且仅当 $f$ 在 $x$ 处可导，且必有 $A = f'\left(x\right)$，即 $\mathrm{d}y = f'\left(x\right)\dif x$。
 \end{definition}
 
 \begin{proposition}{可微必连续}\label{prop:calc:diff-cont}
@@ -49,9 +49,9 @@
 \begin{proof}
   由定义~\ref{def:calc:derivative}~知当 $h \to 0$ 时，
   \[
-    \lim_{h \to 0} \bigl(f(x_0 + h) - f(x_0)\bigr) = \lim_{h \to 0} \left(\frac{f(x_0 + h) - f(x_0)}{h} \cdot h\right) = f'(x_0) \cdot 0 = 0,
+    \lim_{h \to 0} \left(f\left(x_0 + h\right) - f\left(x_0\right)\right) = \lim_{h \to 0} \left(\frac{f\left(x_0 + h\right) - f\left(x_0\right)}{h} \cdot h\right) = f'\left(x_0\right) \cdot 0 = 0,
   \]
-  故 $\lim_{x \to x_0} f(x) = f(x_0)$，即 $f$ 在 $x_0$ 连续。反例取 $f(x) = \abs{x}$，它在 $x = 0$ 处连续，但左导数为 $-1$、右导数为 $+1$，因而在原点不可导。
+  故 $\lim_{x \to x_0} f\left(x\right) = f\left(x_0\right)$，即 $f$ 在 $x_0$ 连续。反例取 $f\left(x\right) = \abs{x}$，它在 $x = 0$ 处连续，但左导数为 $-1$、右导数为 $+1$，因而在原点不可导。
 \end{proof}
 
 \subsection{基本求导公式、求导法则与高阶导数}
@@ -63,118 +63,118 @@
   \caption{基本初等函数求导公式}\label{tab:calc:basic-derivs}
   \begin{tabular}{llll}
     \toprule
-    \textbf{函数 $f(x)$} & \textbf{导数 $f'(x)$} & \textbf{函数 $f(x)$} & \textbf{导数 $f'(x)$} \\
+    \textbf{函数 $f\left(x\right)$} & \textbf{导数 $f'\left(x\right)$} & \textbf{函数 $f\left(x\right)$} & \textbf{导数 $f'\left(x\right)$} \\
     \midrule
     $C$（常数） & $0$ & $\sin x$ & $\cos x$ \\
     $x^\alpha$（$\alpha \in \RR$） & $\alpha x^{\alpha - 1}$ & $\cos x$ & $-\sin x$ \\
-    $e^x$ & $e^x$ & $\tan x$ & $\sec^2 x$ \\
+    $\mathrm{e}^x$ & $\mathrm{e}^x$ & $\tan x$ & $\sec^2 x$ \\
     $a^x$（$a > 0$） & $a^x \ln a$ & $\arcsin x$ & $1 / \sqrt{1 - x^2}$ \\
     $\ln x$ & $1 / x$ & $\arccos x$ & $-1 / \sqrt{1 - x^2}$ \\
-    $\log_a x$ & $1 / (x \ln a)$ & $\arctan x$ & $1 / (1 + x^2)$ \\
+    $\log_a x$ & $1 / \left(x \ln a\right)$ & $\arctan x$ & $1 / \left(1 + x^2\right)$ \\
     $\sinh x$ & $\cosh x$ & $\cosh x$ & $\sinh x$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-若 $f, g$ 在点 $x$ 均可导，则其线性组合、乘积与商（$g(x) \neq 0$）亦在 $x$ 处可导，满足
+若 $f, g$ 在点 $x$ 均可导，则其线性组合、乘积与商（$g\left(x\right) \neq 0$）亦在 $x$ 处可导，满足
 \[
-  (\alpha f + \beta g)' = \alpha f' + \beta g', \quad
-  (f g)' = f' g + f g', \quad
+  \left(\alpha f + \beta g\right)' = \alpha f' + \beta g', \quad
+  \left(f g\right)' = f' g + f g', \quad
   \left(\frac{f}{g}\right)' = \frac{f' g - f g'}{g^2}.
 \]
-若严格单调连续函数 $f$ 在 $x_0$ 可导且 $f'(x_0) \neq 0$，则其反函数 $f^{-1}$ 在 $y_0 = f(x_0)$ 处可导，且 $(f^{-1})'(y_0) = 1 / f'(x_0)$。复合函数的求导由链式法则给出，它同时也是高维微分与深度神经网络反向传播的理论源头。
+若严格单调连续函数 $f$ 在 $x_0$ 可导且 $f'\left(x_0\right) \neq 0$，则其反函数 $f^{-1}$ 在 $y_0 = f\left(x_0\right)$ 处可导，且 $\left(f^{-1}\right)'\left(y_0\right) = 1 / f'\left(x_0\right)$。复合函数的求导由链式法则给出，它同时也是高维微分与深度神经网络反向传播的理论源头。
 
 \begin{theorem}{一元链式法则（Chain Rule）}\label{thm:calc:chain-rule}
-  若 $u = g(x)$ 在 $x_0$ 处可导，$y = f(u)$ 在 $u_0 = g(x_0)$ 处可导，则复合函数 $h(x) = f(g(x))$ 在 $x_0$ 处可导，且
+  若 $u = g\left(x\right)$ 在 $x_0$ 处可导，$y = f\left(u\right)$ 在 $u_0 = g\left(x_0\right)$ 处可导，则复合函数 $h\left(x\right) = f\left(g\left(x\right)\right)$ 在 $x_0$ 处可导，且
   \begin{equation}\label{eq:calc:chain-rule}
-    h'(x_0) = f'\bigl(g(x_0)\bigr) g'(x_0), \qquad \text{即 } \dv{y}{x} = \dv{y}{u}\dv{u}{x}.
+    h'\left(x_0\right) = f'\left(g\left(x_0\right)\right) g'\left(x_0\right), \qquad \text{即 } \dv{y}{x} = \dv{y}{u}\dv{u}{x}.
   \end{equation}
 \end{theorem}
 \begin{proof}
   直接写成 $\frac{\Delta y}{\Delta u} \cdot \frac{\Delta u}{\Delta x}$ 在 $\Delta u = 0$ 时会出现除零漏洞，故引入卡拉西奥多里（Carathéodory）辅助函数：
   \[
-    \varphi(u) =
+    \varphi\left(u\right) =
     \begin{cases}
-      \dfrac{f(u) - f(u_0)}{u - u_0}, & u \neq u_0, \\[6pt]
-      f'(u_0), & u = u_0.
+      \dfrac{f\left(u\right) - f\left(u_0\right)}{u - u_0}, & u \neq u_0, \\[6pt]
+      f'\left(u_0\right), & u = u_0.
     \end{cases}
   \]
-  因 $f$ 在 $u_0$ 可导，$\varphi$ 在 $u_0$ 处连续，且对定义域内一切 $u$（含 $u = u_0$）恒有 $f(u) - f(u_0) = \varphi(u)(u - u_0)$。代入 $u = g(x)$ 并在 $x \neq x_0$ 时同除以 $x - x_0$，得
+  因 $f$ 在 $u_0$ 可导，$\varphi$ 在 $u_0$ 处连续，且对定义域内一切 $u$（含 $u = u_0$）恒有 $f\left(u\right) - f\left(u_0\right) = \varphi\left(u\right)\left(u - u_0\right)$。代入 $u = g\left(x\right)$ 并在 $x \neq x_0$ 时同除以 $x - x_0$，得
   \[
-    \frac{f(g(x)) - f(g(x_0))}{x - x_0} = \varphi\bigl(g(x)\bigr)\frac{g(x) - g(x_0)}{x - x_0}.
+    \frac{f\left(g\left(x\right)\right) - f\left(g\left(x_0\right)\right)}{x - x_0} = \varphi\left(g\left(x\right)\right)\frac{g\left(x\right) - g\left(x_0\right)}{x - x_0}.
   \]
-  当 $x \to x_0$ 时，由命题~\ref{prop:calc:diff-cont}~知 $g(x) \to g(x_0) = u_0$，进而由 $\varphi$ 的连续性得 $\varphi(g(x)) \to \varphi(u_0) = f'(u_0)$。两边取极限即证 $h'(x_0) = f'(g(x_0)) g'(x_0)$。
+  当 $x \to x_0$ 时，由命题~\ref{prop:calc:diff-cont}~知 $g\left(x\right) \to g\left(x_0\right) = u_0$，进而由 $\varphi$ 的连续性得 $\varphi\left(g\left(x\right)\right) \to \varphi\left(u_0\right) = f'\left(u_0\right)$。两边取极限即证 $h'\left(x_0\right) = f'\left(g\left(x_0\right)\right) g'\left(x_0\right)$。
 \end{proof}
 
-对导函数逐次求导即得高阶导数 $f''(x) = \dv[2]{f}{x}, \dots, f^{(n)}(x) = \dv[n]{f}{x}$。例如对 $f(x) = x^4$ 有 $f' = 4x^3, f'' = 12x^2, f''' = 24x, f^{(4)} = 24$ 且 $f^{(5)} = 0$。在经典运动学中，位移 $s(t)$ 的一至三阶时间导数依次对应速度（Velocity）、加速度（Acceleration）与加加速度（Jerk），四至六阶导数亦偶称 Snap、Crackle 与 Pop。对于隐式方程 $F(x, y) = 0$ 或幂指函数 $y = u(x)^{v(x)}$，结合链式法则可分别施以隐函数求导法与对数求导法；对于参数曲线 $x = x(t), y = y(t)$（$x'(t) \neq 0$），则有 $\dv{y}{x} = \frac{y'(t)}{x'(t)}$ 与 $\dv[2]{y}{x} = \frac{y'' x' - y' x''}{(x')^3}$。
+对导函数逐次求导即得高阶导数 $f''\left(x\right) = \dv[2]{f}{x}, \dots, f^{(n)}\left(x\right) = \dv[n]{f}{x}$。例如对 $f\left(x\right) = x^4$ 有 $f' = 4x^3, f'' = 12x^2, f''' = 24x, f^{(4)} = 24$ 且 $f^{(5)} = 0$。在经典运动学中，位移 $s\left(t\right)$ 的一至三阶时间导数依次对应速度（Velocity）、加速度（Acceleration）与加加速度（Jerk），四至六阶导数亦偶称 Snap、Crackle 与 Pop。对于隐式方程 $F\left(x, y\right) = 0$ 或幂指函数 $y = u\left(x\right)^{v\left(x\right)}$，结合链式法则可分别施以隐函数求导法与对数求导法；对于参数曲线 $x = x\left(t\right), y = y\left(t\right)$（$x'\left(t\right) \neq 0$），则有 $\dv{y}{x} = \frac{y'\left(t\right)}{x'\left(t\right)}$ 与 $\dv[2]{y}{x} = \frac{y'' x' - y' x''}{\left(x'\right)^3}$。
 
 \subsection{微分中值定理与函数性态分析}
 
 微分中值定理建立起“局部导数符号”与“区间整体增量”之间的桥梁，是一元微分学最核心的理论支柱~\cite{rudin-pma}。
 
 \begin{lemma}{费马引理（Fermat's Theorem）}\label{lem:calc:fermat}
-  设函数 $f$ 在开区间 $(a, b)$ 内可导，且在内部一点 $c \in (a, b)$ 处取得局部极值（极大值或极小值），则必有 $f'(c) = 0$。
+  设函数 $f$ 在开区间 $\left(a, b\right)$ 内可导，且在内部一点 $c \in \left(a, b\right)$ 处取得局部极值（极大值或极小值），则必有 $f'\left(c\right) = 0$。
 \end{lemma}
 \begin{proof}
-  不妨设 $c$ 为局部极大值点（极小值考察 $-f$）。则存在 $\delta > 0$ 使当 $\abs{h} < \delta$ 时有 $f(c + h) \le f(c)$。当 $h \in (0, \delta)$ 时差商 $\frac{f(c + h) - f(c)}{h} \le 0$，令 $h \to 0^+$ 得 $f'(c) \le 0$；当 $h \in (-\delta, 0)$ 时差商 $\frac{f(c + h) - f(c)}{h} \ge 0$，令 $h \to 0^-$ 得 $f'(c) \ge 0$。两式联立必有 $f'(c) = 0$。
+  不妨设 $c$ 为局部极大值点（极小值考察 $-f$）。则存在 $\delta > 0$ 使当 $\abs{h} < \delta$ 时有 $f\left(c + h\right) \leq f\left(c\right)$。当 $h \in \left(0, \delta\right)$ 时差商 $\frac{f\left(c + h\right) - f\left(c\right)}{h} \leq 0$，令 $h \to 0^+$ 得 $f'\left(c\right) \leq 0$；当 $h \in \left(-\delta, 0\right)$ 时差商 $\frac{f\left(c + h\right) - f\left(c\right)}{h} \geq 0$，令 $h \to 0^-$ 得 $f'\left(c\right) \geq 0$。两式联立必有 $f'\left(c\right) = 0$。
 \end{proof}
 
 \begin{theorem}{罗尔定理（Rolle's Theorem）}\label{thm:calc:rolle}
-  若函数 $f$ 在闭区间 $[a, b]$ 上连续，在开区间 $(a, b)$ 内可导，且满足 $f(a) = f(b)$，则至少存在一点 $c \in (a, b)$ 使得 $f'(c) = 0$。
+  若函数 $f$ 在闭区间 $\left[a, b\right]$ 上连续，在开区间 $\left(a, b\right)$ 内可导，且满足 $f\left(a\right) = f\left(b\right)$，则至少存在一点 $c \in \left(a, b\right)$ 使得 $f'\left(c\right) = 0$。
 \end{theorem}
 \begin{proof}
-  由最值定理~\ref{thm:calc:evt}，$f$ 在 $[a, b]$ 上取得最大值 $M$ 与最小值 $m$。若 $M = m$，则 $f$ 为常函数，区间内任意点均满足 $f'(c) = 0$。若 $M > m$，由于 $f(a) = f(b)$，最值 $M$ 与 $m$ 中至少有一个在开区间 $(a, b)$ 的某内部点 $c$ 处取到；由费马引理~\ref{lem:calc:fermat}~立得 $f'(c) = 0$。
+  由最值定理~\ref{thm:calc:evt}，$f$ 在 $\left[a, b\right]$ 上取得最大值 $M$ 与最小值 $m$。若 $M = m$，则 $f$ 为常函数，区间内任意点均满足 $f'\left(c\right) = 0$。若 $M > m$，由于 $f\left(a\right) = f\left(b\right)$，最值 $M$ 与 $m$ 中至少有一个在开区间 $\left(a, b\right)$ 的某内部点 $c$ 处取到；由费马引理~\ref{lem:calc:fermat}~立得 $f'\left(c\right) = 0$。
 \end{proof}
 
 \begin{theorem}{拉格朗日中值定理（Mean Value Theorem）}\label{thm:calc:mvt}
-  若函数 $f$ 在闭区间 $[a, b]$ 上连续，在开区间 $(a, b)$ 内可导，则至少存在一点 $c \in (a, b)$，使得
+  若函数 $f$ 在闭区间 $\left[a, b\right]$ 上连续，在开区间 $\left(a, b\right)$ 内可导，则至少存在一点 $c \in \left(a, b\right)$，使得
   \begin{equation}\label{eq:calc:mvt}
-    f'(c) = \frac{f(b) - f(a)}{b - a}.
+    f'\left(c\right) = \frac{f\left(b\right) - f\left(a\right)}{b - a}.
   \end{equation}
 \end{theorem}
 \begin{proof}
   构造减去割线方程的辅助函数
   \[
-    \varphi(x) = f(x) - f(a) - \frac{f(b) - f(a)}{b - a}(x - a).
+    \varphi\left(x\right) = f\left(x\right) - f\left(a\right) - \frac{f\left(b\right) - f\left(a\right)}{b - a}\left(x - a\right).
   \]
-  显然 $\varphi$ 在 $[a, b]$ 上连续、在 $(a, b)$ 内可导，且 $\varphi(a) = \varphi(b) = 0$。对其应用罗尔定理~\ref{thm:calc:rolle}，存在 $c \in (a, b)$ 使 $\varphi'(c) = 0$，展开即得式~\eqref{eq:calc:mvt}。
+  显然 $\varphi$ 在 $\left[a, b\right]$ 上连续、在 $\left(a, b\right)$ 内可导，且 $\varphi\left(a\right) = \varphi\left(b\right) = 0$。对其应用罗尔定理~\ref{thm:calc:rolle}，存在 $c \in \left(a, b\right)$ 使 $\varphi'\left(c\right) = 0$，展开即得式~\eqref{eq:calc:mvt}。
 \end{proof}
 
 \begin{theorem}{柯西中值定理（Cauchy's Mean Value Theorem）}\label{thm:calc:cauchy-mvt}
-  设函数 $f, g$ 在 $[a, b]$ 上连续，在 $(a, b)$ 内可导，且对一切 $x \in (a, b)$ 有 $g'(x) \neq 0$，则存在 $c \in (a, b)$ 使得
+  设函数 $f, g$ 在 $\left[a, b\right]$ 上连续，在 $\left(a, b\right)$ 内可导，且对一切 $x \in \left(a, b\right)$ 有 $g'\left(x\right) \neq 0$，则存在 $c \in \left(a, b\right)$ 使得
   \begin{equation}\label{eq:calc:cauchy-mvt}
-    \frac{f'(c)}{g'(c)} = \frac{f(b) - f(a)}{g(b) - g(a)}.
+    \frac{f'\left(c\right)}{g'\left(c\right)} = \frac{f\left(b\right) - f\left(a\right)}{g\left(b\right) - g\left(a\right)}.
   \end{equation}
 \end{theorem}
 \begin{proof}
-  首先 $g(b) \neq g(a)$（否则由罗尔定理存在 $g'(\xi) = 0$，矛盾）。令 $\psi(x) = [f(b) - f(a)] g(x) - [g(b) - g(a)] f(x)$，则 $\psi(a) = \psi(b) = f(b) g(a) - f(a) g(b)$。对 $\psi$ 应用罗尔定理~\ref{thm:calc:rolle}~并除以 $[g(b) - g(a)] g'(c) \neq 0$ 即证。
+  首先 $g\left(b\right) \neq g\left(a\right)$（否则由罗尔定理存在 $g'\left(\xi\right) = 0$，矛盾）。令 $\psi\left(x\right) = \left[f\left(b\right) - f\left(a\right)\right] g\left(x\right) - \left[g\left(b\right) - g\left(a\right)\right] f\left(x\right)$，则 $\psi\left(a\right) = \psi\left(b\right) = f\left(b\right) g\left(a\right) - f\left(a\right) g\left(b\right)$。对 $\psi$ 应用罗尔定理~\ref{thm:calc:rolle}~并除以 $\left[g\left(b\right) - g\left(a\right)\right] g'\left(c\right) \neq 0$ 即证。
 \end{proof}
 
 柯西中值定理直接导出了计算 $0/0$ 与 $\infty/\infty$ 型未定式极限的强有力工具——洛必达法则。
 
 \begin{theorem}{洛必达法则（L'Hôpital's Rule）}\label{thm:calc:lhopital}
-  设 $f, g$ 在 $a$ 的某去心邻域内可导且 $g'(x) \neq 0$，满足 $\lim_{x \to a} f(x) = \lim_{x \to a} g(x) = 0$（或 $\lim_{x \to a} \abs{g(x)} = +\infty$）。若导数比极限 $\lim_{x \to a} \frac{f'(x)}{g'(x)} = L$（有限或 $\pm\infty$）存在，则
+  设 $f, g$ 在 $a$ 的某去心邻域内可导且 $g'\left(x\right) \neq 0$，满足 $\lim_{x \to a} f\left(x\right) = \lim_{x \to a} g\left(x\right) = 0$（或 $\lim_{x \to a} \abs{g\left(x\right)} = +\infty$）。若导数比极限 $\lim_{x \to a} \frac{f'\left(x\right)}{g'\left(x\right)} = L$（有限或 $\pm\infty$）存在，则
   \[
-    \lim_{x \to a} \frac{f(x)}{g(x)} = L.
+    \lim_{x \to a} \frac{f\left(x\right)}{g\left(x\right)} = L.
   \]
 \end{theorem}
 
-借助拉格朗日中值定理~\ref{thm:calc:mvt}，可系统判定函数的单调性、极值与凹凸性：在区间 $I$ 内，若 $f' \ge 0$（$f' > 0$）则 $f$ 单调递增（严格递增）；若 $f' \le 0$（$f' < 0$）则单调递减（严格递减）。定义域内导数为零（驻点，Stationary Point）或导数不存在的点统称为临界点（Critical Point）。在二阶可导函数的驻点 $f'(x_0) = 0$ 处，若 $f''(x_0) > 0$ 则 $x_0$ 为严格局部极小值点，若 $f''(x_0) < 0$ 则为严格局部极大值点，若 $f''(x_0) = 0$ 则需借助高阶导数进一步判别。
+借助拉格朗日中值定理~\ref{thm:calc:mvt}，可系统判定函数的单调性、极值与凹凸性：在区间 $I$ 内，若 $f' \geq 0$（$f' > 0$）则 $f$ 单调递增（严格递增）；若 $f' \leq 0$（$f' < 0$）则单调递减（严格递减）。定义域内导数为零（驻点，Stationary Point）或导数不存在的点统称为临界点（Critical Point）。在二阶可导函数的驻点 $f'\left(x_0\right) = 0$ 处，若 $f''\left(x_0\right) > 0$ 则 $x_0$ 为严格局部极小值点，若 $f''\left(x_0\right) < 0$ 则为严格局部极大值点，若 $f''\left(x_0\right) = 0$ 则需借助高阶导数进一步判别。
 
-当 $f''(x) \ge 0$ 时曲线向上弯曲，称为凸函数（Convex Function）；当 $f''(x) \le 0$ 时称为凹函数（Concave Function）；凹凸性发生改变的分界点称为拐点（Inflection Point）。刻画平面曲线 $y = f(x)$ 弯曲剧烈程度的几何不变量是曲率（Curvature）：
+当 $f''\left(x\right) \geq 0$ 时曲线向上弯曲，称为凸函数（Convex Function）；当 $f''\left(x\right) \leq 0$ 时称为凹函数（Concave Function）；凹凸性发生改变的分界点称为拐点（Inflection Point）。刻画平面曲线 $y = f\left(x\right)$ 弯曲剧烈程度的几何不变量是曲率（Curvature）：
 \begin{equation}\label{eq:calc:curvature}
-  \kappa(x) = \frac{\abs{f''(x)}}{\bigl(1 + f'(x)^2\bigr)^{3/2}}.
+  \kappa\left(x\right) = \frac{\abs{f''\left(x\right)}}{\left(1 + f'\left(x\right)^2\right)^{3/2}}.
 \end{equation}
-此外，在数值求根问题中，利用切线线性化 $f(x_k) + f'(x_k)(x - x_k) = 0$ 导出牛顿迭代法 $x_{k+1} = x_k - f(x_k) / f'(x_k)$，在单根附近具有局部二次收敛速度。
+此外，在数值求根问题中，利用切线线性化 $f\left(x_k\right) + f'\left(x_k\right)\left(x - x_k\right) = 0$ 导出牛顿迭代法 $x_{k+1} = x_k - f\left(x_k\right) / f'\left(x_k\right)$，在单根附近具有局部二次收敛速度。
 
 \section{一元积分学}\label{sec:calc:int1}
 
 \subsection{原函数、不定积分与黎曼定积分}
 
 \begin{definition}{原函数与不定积分}\label{def:calc:antiderivative}
-  若函数 $F$ 在区间 $I$ 上可导且满足 $F'(x) = f(x)$，则称 $F$ 是 $f$ 在 $I$ 上的一个原函数（Antiderivative）。由中值定理推论，同一区间上任意两个原函数仅相差一个常数；$f$ 的全体原函数称为其不定积分（Indefinite Integral），记作
+  若函数 $F$ 在区间 $I$ 上可导且满足 $F'\left(x\right) = f\left(x\right)$，则称 $F$ 是 $f$ 在 $I$ 上的一个原函数（Antiderivative）。由中值定理推论，同一区间上任意两个原函数仅相差一个常数；$f$ 的全体原函数称为其不定积分（Indefinite Integral），记作
   \begin{equation}\label{eq:calc:indef-integral}
-    \int f(x)\dif x = F(x) + C.
+    \int f\left(x\right)\dif x = F\left(x\right) + C.
   \end{equation}
 \end{definition}
 
@@ -187,11 +187,11 @@
     \toprule
     \textbf{被积函数} & \textbf{不定积分} & \textbf{被积函数} & \textbf{不定积分} \\
     \midrule
-    $x^\alpha\;(\alpha \neq -1)$ & $\dfrac{x^{\alpha+1}}{\alpha + 1} + C$ & $\sin x$ & $-\cos x + C$ \\[6pt]
+    $x^\alpha\;\left(\alpha \neq -1\right)$ & $\dfrac{x^{\alpha+1}}{\alpha + 1} + C$ & $\sin x$ & $-\cos x + C$ \\[6pt]
     $\dfrac{1}{x}$ & $\ln\abs{x} + C$ & $\cos x$ & $\sin x + C$ \\[6pt]
-    $e^x$ & $e^x + C$ & $\sec^2 x$ & $\tan x + C$ \\[6pt]
-    $a^x\;(a > 0, a \neq 1)$ & $\dfrac{a^x}{\ln a} + C$ & $\dfrac{1}{1 + x^2}$ & $\arctan x + C$ \\[6pt]
-    $\dfrac{1}{\sqrt{1 - x^2}}$ & $\arcsin x + C$ & $\dfrac{1}{\sqrt{x^2 + a^2}}$ & $\ln\bigl(x + \sqrt{x^2 + a^2}\bigr) + C$ \\
+    $\mathrm{e}^x$ & $\mathrm{e}^x + C$ & $\sec^2 x$ & $\tan x + C$ \\[6pt]
+    $a^x\;\left(a > 0, a \neq 1\right)$ & $\dfrac{a^x}{\ln a} + C$ & $\dfrac{1}{1 + x^2}$ & $\arctan x + C$ \\[6pt]
+    $\dfrac{1}{\sqrt{1 - x^2}}$ & $\arcsin x + C$ & $\dfrac{1}{\sqrt{x^2 + a^2}}$ & $\ln\left(x + \sqrt{x^2 + a^2}\right) + C$ \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -199,68 +199,68 @@
 与作为微分逆运算的不定积分不同，定积分是从几何面积与物理累积直接构造的分析对象。
 
 \begin{definition}{黎曼和与黎曼定积分}\label{def:calc:riemann-integral}
-  设 $f$ 在闭区间 $[a, b]$ 上有界。对 $[a, b]$ 的任意划分 $P : a = x_0 < x_1 < \dots < x_n = b$，记 $\Delta x_i = x_i - x_{i-1}$、细度 $\norm{P} = \max_{1 \le i \le n} \Delta x_i$，并在每个子区间 $[x_{i-1}, x_i]$ 上任取采样点 $\xi_i$，构造黎曼和 $S(f, P, \xi) = \sum_{i=1}^n f(\xi_i)\Delta x_i$。若存在常数 $I \in \RR$，使得对任意 $\varepsilon > 0$ 存在 $\delta > 0$，当 $\norm{P} < \delta$ 时无论样本点 $\xi_i$ 如何选取均有 $\abs{S(f, P, \xi) - I} < \varepsilon$，则称 $f$ 在 $[a, b]$ 上黎曼可积（记作 $f \in \mathcal{R}([a, b])$），称 $I$ 为 $f$ 在 $[a, b]$ 上的定积分：
+  设 $f$ 在闭区间 $\left[a, b\right]$ 上有界。对 $\left[a, b\right]$ 的任意划分 $P \colon a = x_0 < x_1 < \dots < x_n = b$，记 $\Delta x_i = x_i - x_{i-1}$、细度 $\norm{P} = \max_{1 \leq i \leq n} \Delta x_i$，并在每个子区间 $\left[x_{i-1}, x_i\right]$ 上任取采样点 $\xi_i$，构造黎曼和 $S\left(f, P, \xi\right) = \sum_{i=1}^n f\left(\xi_i\right)\Delta x_i$。若存在常数 $I \in \RR$，使得对任意 $\varepsilon > 0$ 存在 $\delta > 0$，当 $\norm{P} < \delta$ 时无论样本点 $\xi_i$ 如何选取均有 $\abs{S\left(f, P, \xi\right) - I} < \varepsilon$，则称 $f$ 在 $\left[a, b\right]$ 上黎曼可积（记作 $f \in \mathcal{R}\left(\left[a, b\right]\right)$），称 $I$ 为 $f$ 在 $\left[a, b\right]$ 上的定积分：
   \begin{equation}\label{eq:calc:riemann-sum}
-    \int_a^b f(x)\dif x = \lim_{\norm{P} \to 0} \sum_{i=1}^n f(\xi_i)\Delta x_i.
+    \int_a^b f\left(x\right)\dif x = \lim_{\norm{P} \to 0} \sum_{i=1}^n f\left(\xi_i\right)\Delta x_i.
   \end{equation}
 \end{definition}
 
-借助达布上下和与海涅–康托尔一致连续性定理~\ref{thm:calc:heine-cantor}，易证任意闭区间上的连续函数（乃至仅有有限个间断点的有界函数或单调函数）皆黎曼可积。黎曼积分满足线性性、区间可加性 $\int_a^b = \int_a^c + \int_c^b$ 以及单调保序性（$f \le g \Rightarrow \int_a^b f \le \int_a^b g$）。
+借助达布上下和与海涅–康托尔一致连续性定理~\ref{thm:calc:heine-cantor}，易证任意闭区间上的连续函数（乃至仅有有限个间断点的有界函数或单调函数）皆黎曼可积。黎曼积分满足线性性、区间可加性 $\int_a^b = \int_a^c + \int_c^b$ 以及单调保序性（$f \leq g \Rightarrow \int_a^b f \leq \int_a^b g$）。
 
 \subsection{微积分基本定理与积分计算方法}
 
 直接用黎曼和定义计算定积分往往极为繁琐；微积分基本定理以惊人的简洁将求面积问题归结为求原函数，完成了微分与积分的大统一~\cite{apostol-calculus}。
 
 \begin{theorem}{微积分基本定理（Fundamental Theorem of Calculus）}\label{thm:calc:ftc}
-  设函数 $f$ 在闭区间 $[a, b]$ 上连续，则：
+  设函数 $f$ 在闭区间 $\left[a, b\right]$ 上连续，则：
   \begin{enumerate}
     \item 第一基本定理：变上限积分函数
     \[
-      F(x) = \int_a^x f(t)\dif t \qquad (x \in [a, b])
+      F\left(x\right) = \int_a^x f\left(t\right)\dif t \qquad \left(x \in \left[a, b\right]\right)
     \]
-    在 $[a, b]$ 上处处可导，且满足 $F'(x) = f(x)$。
-    \item 第二基本定理（牛顿–莱布尼茨公式）：若 $G$ 是 $f$ 在 $[a, b]$ 上的任意一个原函数，则
+    在 $\left[a, b\right]$ 上处处可导，且满足 $F'\left(x\right) = f\left(x\right)$。
+    \item 第二基本定理（牛顿–莱布尼茨公式）：若 $G$ 是 $f$ 在 $\left[a, b\right]$ 上的任意一个原函数，则
     \begin{keyeq}
       \begin{equation}\label{eq:calc:ftc}
-        \int_a^b f(x)\dif x = G(b) - G(a).
+        \int_a^b f\left(x\right)\dif x = G\left(b\right) - G\left(a\right).
       \end{equation}
     \end{keyeq}
   \end{enumerate}
 \end{theorem}
 \begin{proof}
-  第一基本定理：任取 $x \in [a, b]$ 与非零增量 $h$（使 $x + h \in [a, b]$）。由积分区间可加性，
+  第一基本定理：任取 $x \in \left[a, b\right]$ 与非零增量 $h$（使 $x + h \in \left[a, b\right]$）。由积分区间可加性，
   \[
-    \frac{F(x + h) - F(x)}{h} - f(x) = \frac{1}{h} \int_x^{x+h} \bigl(f(t) - f(x)\bigr)\dif t.
+    \frac{F\left(x + h\right) - F\left(x\right)}{h} - f\left(x\right) = \frac{1}{h} \int_x^{x+h} \left(f\left(t\right) - f\left(x\right)\right)\dif t.
   \]
-  任给 $\varepsilon > 0$，因 $f$ 在 $x$ 连续，存在 $\delta > 0$ 使当 $\abs{t - x} < \delta$ 时有 $\abs{f(t) - f(x)} < \varepsilon$。故当 $0 < \abs{h} < \delta$ 时，
+  任给 $\varepsilon > 0$，因 $f$ 在 $x$ 连续，存在 $\delta > 0$ 使当 $\abs{t - x} < \delta$ 时有 $\abs{f\left(t\right) - f\left(x\right)} < \varepsilon$。故当 $0 < \abs{h} < \delta$ 时，
   \[
-    \abs{\frac{F(x + h) - F(x)}{h} - f(x)} \le \frac{1}{\abs{h}} \abs{\int_x^{x+h} \varepsilon \dif t} = \varepsilon,
+    \abs{\frac{F\left(x + h\right) - F\left(x\right)}{h} - f\left(x\right)} \leq \frac{1}{\abs{h}} \abs{\int_x^{x+h} \varepsilon \dif t} = \varepsilon,
   \]
-  这说明 $F'(x) = f(x)$（端点处对应单侧导数）。
+  这说明 $F'\left(x\right) = f\left(x\right)$（端点处对应单侧导数）。
 
-  第二基本定理：因 $F$ 与 $G$ 均为 $f$ 在 $[a, b]$ 上的原函数，$(G - F)'(x) = 0$ 对一切 $x \in (a, b)$ 成立。由拉格朗日中值定理~\ref{thm:calc:mvt}，存在常数 $C$ 使 $G(x) - F(x) \equiv C$。取 $x = a$ 得 $C = G(a) - F(a) = G(a)$；再取 $x = b$ 得
+  第二基本定理：因 $F$ 与 $G$ 均为 $f$ 在 $\left[a, b\right]$ 上的原函数，$\left(G - F\right)'\left(x\right) = 0$ 对一切 $x \in \left(a, b\right)$ 成立。由拉格朗日中值定理~\ref{thm:calc:mvt}，存在常数 $C$ 使 $G\left(x\right) - F\left(x\right) \equiv C$。取 $x = a$ 得 $C = G\left(a\right) - F\left(a\right) = G\left(a\right)$；再取 $x = b$ 得
   \[
-    \int_a^b f(x)\dif x = F(b) = G(b) - C = G(b) - G(a).
+    \int_a^b f\left(x\right)\dif x = F\left(b\right) = G\left(b\right) - C = G\left(b\right) - G\left(a\right).
   \]
 \end{proof}
 
 将链式法则与乘积求导法则反向代入定理~\ref{thm:calc:ftc}，即得解析计算积分的两大核心公式：
 \begin{itemize}
-  \item 换元积分法（Substitution）：若 $u = g(x)$ 在 $[a, b]$ 上连续可导且 $f$ 连续，则
+  \item 换元积分法（Substitution）：若 $u = g\left(x\right)$ 在 $\left[a, b\right]$ 上连续可导且 $f$ 连续，则
   \begin{equation}\label{eq:calc:sub}
-    \int_a^b f\bigl(g(x)\bigr) g'(x)\dif x = \int_{g(a)}^{g(b)} f(u)\dif u.
+    \int_a^b f\left(g\left(x\right)\right) g'\left(x\right)\dif x = \int_{g\left(a\right)}^{g\left(b\right)} f\left(u\right)\dif u.
   \end{equation}
-  \item 分部积分法（Integration by Parts）：若 $u, v \in C^1([a, b])$，则
+  \item 分部积分法（Integration by Parts）：若 $u, v \in C^1\left(\left[a, b\right]\right)$，则
   \begin{equation}\label{eq:calc:ibp}
-    \int_a^b u(x) v'(x)\dif x = \bigl[u(x) v(x)\bigr]_a^b - \int_a^b u'(x) v(x)\dif x.
+    \int_a^b u\left(x\right) v'\left(x\right)\dif x = \left[u\left(x\right) v\left(x\right)\right]_a^b - \int_a^b u'\left(x\right) v\left(x\right)\dif x.
   \end{equation}
 \end{itemize}
 在此基础上，结合有理函数的部分分式分解（Partial Fraction Decomposition）、根式问题的三角换元（如 $x = a\sin\theta, a\tan\theta, a\sec\theta$）以及高次三角与幂乘积的递推公式，便可处理绝大多数可解析表达的初等积分。
 
 \begin{example}[牛顿–莱布尼茨公式与分部积分]\label{ex:calc:ftc}
-  直接应用式~\eqref{eq:calc:ftc}~得 $\int_0^2 x^2 \dif x = [x^3 / 3]_0^2 = 8 / 3$。对于 $\int_1^e \ln x \dif x$，取 $u = \ln x, \dif v = \dif x$，由分部积分~\eqref{eq:calc:ibp}~得
+  直接应用式~\eqref{eq:calc:ftc}~得 $\int_0^2 x^2 \dif x = \left[x^3 / 3\right]_0^2 = 8 / 3$。对于 $\int_1^{\mathrm{e}} \ln x \dif x$，取 $u = \ln x, \mathrm{d}v = \mathrm{d}x$，由分部积分~\eqref{eq:calc:ibp}~得
   \[
-    \int_1^e \ln x \dif x = \bigl[x \ln x\bigr]_1^e - \int_1^e x \cdot \frac{1}{x}\dif x = e - (e - 1) = 1.
+    \int_1^{\mathrm{e}} \ln x \dif x = \left[x \ln x\right]_1^{\mathrm{e}} - \int_1^{\mathrm{e}} x \cdot \frac{1}{x}\dif x = \mathrm{e} - \left(\mathrm{e} - 1\right) = 1.
   \]
 \end{example}
 
@@ -270,21 +270,21 @@
 
 \begin{definition}{两类反常积分}\label{def:calc:improper-integral}
   \begin{enumerate}
-    \item 无穷区间反常积分：若 $f$ 在任意有限闭区间 $[a, b]$（$b > a$）上可积，定义
+    \item 无穷区间反常积分：若 $f$ 在任意有限闭区间 $\left[a, b\right]$（$b > a$）上可积，定义
     \begin{equation}\label{eq:calc:improper-int}
-      \int_a^{+\infty} f(x)\dif x = \lim_{b \to +\infty} \int_a^b f(x)\dif x.
+      \int_a^{+\infty} f\left(x\right)\dif x = \lim_{b \to +\infty} \int_a^b f\left(x\right)\dif x.
     \end{equation}
-    当右侧极限有限存在时称积分收敛，否则称发散。双侧无穷积分 $\int_{-\infty}^{+\infty} f(x)\dif x$ 收敛要求拆分为 $\int_{-\infty}^c + \int_c^{+\infty}$ 后两者各自独立收敛。
-    \item 无界函数反常积分（瑕积分）：若 $f$ 在 $x = a$ 的右邻域无界而在任意 $[a + \varepsilon, b]$ 上可积，定义 $\int_a^b f(x)\dif x = \lim_{\varepsilon \to 0^+} \int_{a+\varepsilon}^b f(x)\dif x$。
+    当右侧极限有限存在时称积分收敛，否则称发散。双侧无穷积分 $\int_{-\infty}^{+\infty} f\left(x\right)\dif x$ 收敛要求拆分为 $\int_{-\infty}^c + \int_c^{+\infty}$ 后两者各自独立收敛。
+    \item 无界函数反常积分（瑕积分）：若 $f$ 在 $x = a$ 的右邻域无界而在任意 $\left[a + \varepsilon, b\right]$ 上可积，定义 $\int_a^b f\left(x\right)\dif x = \lim_{\varepsilon \to 0^+} \int_{a+\varepsilon}^b f\left(x\right)\dif x$。
   \end{enumerate}
 \end{definition}
 
 两类基准 $p$-积分提供了比较判别法最常用的标尺：
 \[
-  \int_1^{+\infty} \frac{\dif x}{x^p} \text{ 收敛} \iff p > 1, \qquad
-  \int_0^1 \frac{\dif x}{x^p} \text{ 收敛} \iff p < 1.
+  \int_1^{+\infty} \frac{\mathrm{d}x}{x^p} \text{ 收敛} \iff p > 1, \qquad
+  \int_0^1 \frac{\mathrm{d}x}{x^p} \text{ 收敛} \iff p < 1.
 \]
-若 $\int_a^{+\infty} \abs{f(x)}\dif x$ 收敛，称原积分绝对收敛（绝对收敛必蕴含收敛）；若原积分收敛但绝对值积分发散（如狄利克雷积分 $\int_0^{+\infty} \frac{\sin x}{x}\dif x = \frac{\pi}{2}$），则称条件收敛。当奇点位于区间内部且普通反常积分发散时，有时采用对称挖去奇点邻域的极限 $\lim_{\varepsilon \to 0^+} \left(\int_a^{c-\varepsilon} + \int_{c+\varepsilon}^b\right) f(x)\dif x$，称为柯西主值（Cauchy Principal Value）。
+若 $\int_a^{+\infty} \abs{f\left(x\right)}\dif x$ 收敛，称原积分绝对收敛（绝对收敛必蕴含收敛）；若原积分收敛但绝对值积分发散（如狄利克雷积分 $\int_0^{+\infty} \frac{\sin x}{x}\dif x = \frac{\pi}{2}$），则称条件收敛。当奇点位于区间内部且普通反常积分发散时，有时采用对称挖去奇点邻域的极限 $\lim_{\varepsilon \to 0^+} \left(\int_a^{c-\varepsilon} + \int_{c+\varepsilon}^b\right) f\left(x\right)\dif x$，称为柯西主值（Cauchy Principal Value）。
 
 最后，将微元思想（把整体分割为无穷小局部后积分求和）应用于几何与物理问题，立得~\tabref{tab:calc:int-apps}~中的经典公式。
 
@@ -295,12 +295,12 @@
     \toprule
     \textbf{应用问题} & \textbf{积分计算公式} \\
     \midrule
-    两曲线 $f, g$ 围成的平面面积 & $A = \int_a^b \abs{f(x) - g(x)}\dif x$ \\[4pt]
-    绕 $x$ 轴旋转体体积（圆盘法） & $V = \pi \int_a^b f(x)^2 \dif x$ \\[4pt]
-    绕 $y$ 轴旋转体体积（圆柱壳法，$a \ge 0$） & $V = 2\pi \int_a^b x \abs{f(x)}\dif x$ \\[4pt]
-    光滑曲线 $y = f(x)$ 的弧长 & $L = \int_a^b \sqrt{1 + f'(x)^2}\dif x$ \\[4pt]
-    绕 $x$ 轴旋转曲面的侧面积 & $S = 2\pi \int_a^b \abs{f(x)}\sqrt{1 + f'(x)^2}\dif x$ \\[4pt]
-    区间平均值、变力做功与连续概率 & $\bar{f} = \frac{1}{b-a}\int_a^b f(x)\dif x,\; W = \int_a^b F(x)\dif x,\; \prob{a \le X \le b} = \int_a^b p(x)\dif x$ \\
+    两曲线 $f, g$ 围成的平面面积 & $A = \int_a^b \abs{f\left(x\right) - g\left(x\right)}\dif x$ \\[4pt]
+    绕 $x$ 轴旋转体体积（圆盘法） & $V = \pi \int_a^b f\left(x\right)^2 \dif x$ \\[4pt]
+    绕 $y$ 轴旋转体体积（圆柱壳法，$a \geq 0$） & $V = 2\pi \int_a^b x \abs{f\left(x\right)}\dif x$ \\[4pt]
+    光滑曲线 $y = f\left(x\right)$ 的弧长 & $L = \int_a^b \sqrt{1 + f'\left(x\right)^2}\dif x$ \\[4pt]
+    绕 $x$ 轴旋转曲面的侧面积 & $S = 2\pi \int_a^b \abs{f\left(x\right)}\sqrt{1 + f'\left(x\right)^2}\dif x$ \\[4pt]
+    区间平均值、变力做功与连续概率 & $\bar{f} = \frac{1}{b - a}\int_a^b f\left(x\right)\dif x,\; W = \int_a^b F\left(x\right)\dif x,\; \prob{a \leq X \leq b} = \int_a^b p\left(x\right)\dif x$ \\
     \bottomrule
   \end{tabular}
 \end{table}

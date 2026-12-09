@@ -4,7 +4,7 @@
 
 \section{假设检验的理论基础}\label{sec:stat:hypothesis}
 
-设样本 $\vb{X} = (X_1, \dots, X_n)$ 来自参数族 $\{f(\vb{x}; \theta) : \theta \in \Theta\}$，将参数空间划分为两个互不相交的子集 $\Theta_0$ 与 $\Theta_1$，从而提出一对对立假设：
+设样本 $\mathbf{X} = \left(X_1, \dots, X_n\right)$ 来自参数族 $\left\{f\left(\mathbf{x}; \theta\right) : \theta \in \Theta\right\}$，将参数空间划分为两个互不相交的子集 $\Theta_0$ 与 $\Theta_1$，从而提出一对对立假设：
 \[
   H_0 : \theta \in \Theta_0 \qquad \text{对} \qquad H_1 : \theta \in \Theta_1.
 \]
@@ -12,13 +12,13 @@
 
 \subsection{两类错误、统计功效与 \texorpdfstring{$p$}{p} 值}
 
-一个非随机化检验规则等价于在样本空间 $\mathcal{X}$ 中指定一个拒绝域（Rejection Region）$R \subseteq \mathcal{X}$：若观测样本 $\vb{x} \in R$ 则拒绝 $H_0$，否则不拒绝 $H_0$。更一般地，随机化检验由检验函数（Test Function）$\phi : \mathcal{X} \to [0, 1]$ 刻画，表示观测到 $\vb{x}$ 时拒绝 $H_0$ 的概率（非随机化检验即 $\phi(\vb{x}) = \ind{R}(\vb{x})$）。
+一个非随机化检验规则等价于在样本空间 $\mathcal{X}$ 中指定一个拒绝域（Rejection Region）$R \subseteq \mathcal{X}$：若观测样本 $\mathbf{x} \in R$ 则拒绝 $H_0$，否则不拒绝 $H_0$。更一般地，随机化检验由检验函数（Test Function）$\phi \colon \mathcal{X} \to \left[0, 1\right]$ 刻画，表示观测到 $\mathbf{x}$ 时拒绝 $H_0$ 的概率（非随机化检验即 $\phi\left(\mathbf{x}\right) = \ind{R}\left(\mathbf{x}\right)$）。
 
 检验决策的正确性与两类错误结构如~\tabref{tab:stat:error-types}~所示：当 $H_0$ 为真却错误拒绝 $H_0$ 称为第一类错误（Type I Error，假阳性）；当 $H_0$ 为假却未能拒绝 $H_0$ 称为第二类错误（Type II Error，假阴性）。检验函数 $\phi$ 的功效函数（Power Function）定义为在参数 $\theta$ 下拒绝 $H_0$ 的概率：
 \begin{equation}\label{eq:stat:power-func}
-  \pi_\phi(\theta) = \EE_\theta[\phi(\vb{X})] = \PP_\theta(\text{拒绝 } H_0).
+  \pi_\phi\left(\theta\right) = \EE_\theta\left[\phi\left(\mathbf{X}\right)\right] = \PP_\theta\left(\text{拒绝 } H_0\right).
 \end{equation}
-给定显著性水平（Significance Level）$\alpha \in (0, 1)$，称检验 $\phi$ 为水平 $\alpha$ 的检验（Level-$\alpha$ Test），若 $\sup_{\theta \in \Theta_0} \pi_\phi(\theta) \le \alpha$（当上确界恰为 $\alpha$ 时称其大小或检验水准为 $\alpha$）。对备择参数 $\theta \in \Theta_1$，第二类错误概率为 $\beta(\theta) = 1 - \pi_\phi(\theta)$，而 $\pi_\phi(\theta) = 1 - \beta(\theta)$ 即为该点处的统计功效（Statistical Power）。
+给定显著性水平（Significance Level）$\alpha \in \left(0, 1\right)$，称检验 $\phi$ 为水平 $\alpha$ 的检验（Level-$\alpha$ Test），若 $\sup_{\theta \in \Theta_0} \pi_\phi\left(\theta\right) \leq \alpha$（当上确界恰为 $\alpha$ 时称其大小或检验水准为 $\alpha$）。对备择参数 $\theta \in \Theta_1$，第二类错误概率为 $\beta\left(\theta\right) = 1 - \pi_\phi\left(\theta\right)$，而 $\pi_\phi\left(\theta\right) = 1 - \beta\left(\theta\right)$ 即为该点处的统计功效（Statistical Power）。
 
 \begin{table}[H]
   \centering
@@ -27,8 +27,8 @@
     \toprule
     \textbf{真实状态} & \textbf{不拒绝 $H_0$} & \textbf{拒绝 $H_0$} \\
     \midrule
-    $H_0$ 为真（$\theta \in \Theta_0$） & 正确决策（概率 $\ge 1 - \alpha$） & 第一类错误 / 假阳性（概率 $\le \alpha$） \\
-    $H_0$ 为假（$\theta \in \Theta_1$） & 第二类错误 / 假阴性（概率 $\beta(\theta)$） & 正确决策 / 功效 $1 - \beta(\theta)$ \\
+    $H_0$ 为真（$\theta \in \Theta_0$） & 正确决策（概率 $\geq 1 - \alpha$） & 第一类错误 / 假阳性（概率 $\leq \alpha$） \\
+    $H_0$ 为假（$\theta \in \Theta_1$） & 第二类错误 / 假阴性（概率 $\beta\left(\theta\right)$） & 正确决策 / 功效 $1 - \beta\left(\theta\right)$ \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -44,13 +44,13 @@
 实践中常不局限于固定的 $\alpha$ 阈值作二元裁决，而是报告衡量数据与原假设偏离程度的 $p$ 值。
 
 \begin{definition}{\texorpdfstring{$p$}{p} 值（\texorpdfstring{$p$}{p}-value）}\label{def:stat:pvalue}
-  设 $\{R_\alpha\}_{\alpha \in (0, 1)}$ 是一族随 $\alpha$ 单调递增的水平 $\alpha$ 嵌套拒绝域。观测样本 $\vb{x}$ 对应的 $p$ 值定义为能够拒绝 $H_0$ 的最小显著性水平：
+  设 $\left\{R_\alpha\right\}_{\alpha \in \left(0, 1\right)}$ 是一族随 $\alpha$ 单调递增的水平 $\alpha$ 嵌套拒绝域。观测样本 $\mathbf{x}$ 对应的 $p$ 值定义为能够拒绝 $H_0$ 的最小显著性水平：
   \begin{equation}\label{eq:stat:pvalue-def}
-    p(\vb{x}) = \inf\setof{\alpha \in (0, 1)}{\vb{x} \in R_\alpha}.
+    p\left(\mathbf{x}\right) = \inf\setof{\alpha \in \left(0, 1\right)}{\mathbf{x} \in R_\alpha}.
   \end{equation}
-  等价地，在由检验统计量 $T(\vb{X})$ 定义的检验中，$p$ 值是在 $H_0$ 成立条件下观测到当前统计量或更加极端结果的尾部概率。例如对标准正态双侧检验，
+  等价地，在由检验统计量 $T\left(\mathbf{X}\right)$ 定义的检验中，$p$ 值是在 $H_0$ 成立条件下观测到当前统计量或更加极端结果的尾部概率。例如对标准正态双侧检验，
   \begin{equation}\label{eq:stat:pvalue}
-    p = 2\bigl[1 - \Phi(|z_{\mathrm{obs}}|)\bigr].
+    p = 2\left[1 - \Phi\left(\abs{z_{\mathrm{obs}}}\right)\right].
   \end{equation}
 \end{definition}
 
@@ -65,73 +65,73 @@
 在所有满足第一类错误概率不超过 $\alpha$ 的检验中，如何构造功效最高的“最优检验”？对于简单原假设对简单备择假设的情形，Neyman–Pearson 基本引理给出了完全而精确的解答~\cite{casella-berger}。
 
 \begin{theorem}{Neyman–Pearson 基本引理（Neyman–Pearson Fundamental Lemma）}\label{thm:stat:neyman-pearson}
-  考虑简单假设检验 $H_0: \theta = \theta_0$ 对 $H_1: \theta = \theta_1$，对应联合密度（或概率质量函数）为 $f_0(\vb{x})$ 与 $f_1(\vb{x})$。设检验函数 $\phi^*(\vb{x})$ 满足 $\EE_{\theta_0}[\phi^*(\vb{X})] = \alpha$，且存在常数 $k \ge 0$ 使得
+  考虑简单假设检验 $H_0: \theta = \theta_0$ 对 $H_1: \theta = \theta_1$，对应联合密度（或概率质量函数）为 $f_0\left(\mathbf{x}\right)$ 与 $f_1\left(\mathbf{x}\right)$。设检验函数 $\phi^*\left(\mathbf{x}\right)$ 满足 $\EE_{\theta_0}\left[\phi^*\left(\mathbf{X}\right)\right] = \alpha$，且存在常数 $k \geq 0$ 使得
   \begin{equation}\label{eq:stat:np-rule}
-    \phi^*(\vb{x}) =
+    \phi^*\left(\mathbf{x}\right) =
     \begin{cases}
-      1, & f_1(\vb{x}) > k f_0(\vb{x}), \\
-      0, & f_1(\vb{x}) < k f_0(\vb{x}),
+      1, & f_1\left(\mathbf{x}\right) > k f_0\left(\mathbf{x}\right), \\
+      0, & f_1\left(\mathbf{x}\right) < k f_0\left(\mathbf{x}\right),
     \end{cases}
   \end{equation}
-  （在边界 $f_1(\vb{x}) = k f_0(\vb{x})$ 上可取任意 $[0, 1]$ 中的值以精确达到水平 $\alpha$）。则 $\phi^*$ 是所有水平 $\alpha$ 检验中的最强力检验（Most Powerful Test），即对任意满足 $\EE_{\theta_0}[\phi(\vb{X})] \le \alpha$ 的检验 $\phi$，均有
+  （在边界 $f_1\left(\mathbf{x}\right) = k f_0\left(\mathbf{x}\right)$ 上可取任意 $\left[0, 1\right]$ 中的值以精确达到水平 $\alpha$）。则 $\phi^*$ 是所有水平 $\alpha$ 检验中的最强力检验（Most Powerful Test），即对任意满足 $\EE_{\theta_0}\left[\phi\left(\mathbf{X}\right)\right] \leq \alpha$ 的检验 $\phi$，均有
   \begin{keyeq}
     \begin{equation}\label{eq:stat:np-power}
-      \EE_{\theta_1}[\phi^*(\vb{X})] \ge \EE_{\theta_1}[\phi(\vb{X})].
+      \EE_{\theta_1}\left[\phi^*\left(\mathbf{X}\right)\right] \geq \EE_{\theta_1}\left[\phi\left(\mathbf{X}\right)\right].
     \end{equation}
   \end{keyeq}
 \end{theorem}
 \begin{proof}
-  任取满足 $\EE_{\theta_0}[\phi(\vb{X})] \le \alpha$ 的检验函数 $\phi : \mathcal{X} \to [0, 1]$。对样本空间中的任意点 $\vb{x}$，考察乘积
+  任取满足 $\EE_{\theta_0}\left[\phi\left(\mathbf{X}\right)\right] \leq \alpha$ 的检验函数 $\phi \colon \mathcal{X} \to \left[0, 1\right]$。对样本空间中的任意点 $\mathbf{x}$，考察乘积
   \[
-    D(\vb{x}) = \bigl(\phi^*(\vb{x}) - \phi(\vb{x})\bigr)\bigl(f_1(\vb{x}) - k f_0(\vb{x})\bigr).
+    D\left(\mathbf{x}\right) = \left(\phi^*\left(\mathbf{x}\right) - \phi\left(\mathbf{x}\right)\right)\left(f_1\left(\mathbf{x}\right) - k f_0\left(\mathbf{x}\right)\right).
   \]
-  按 $f_1(\vb{x})$ 与 $k f_0(\vb{x})$ 的大小关系分三种情形检验其符号：
+  按 $f_1\left(\mathbf{x}\right)$ 与 $k f_0\left(\mathbf{x}\right)$ 的大小关系分三种情形检验其符号：
   \begin{enumerate}
-    \item 若 $f_1(\vb{x}) > k f_0(\vb{x})$，由式~\eqref{eq:stat:np-rule}~知 $\phi^*(\vb{x}) = 1 \ge \phi(\vb{x})$，两因子均非负，故 $D(\vb{x}) \ge 0$；
-    \item 若 $f_1(\vb{x}) < k f_0(\vb{x})$，由式~\eqref{eq:stat:np-rule}~知 $\phi^*(\vb{x}) = 0 \le \phi(\vb{x})$，两因子均非正，故 $D(\vb{x}) \ge 0$；
-    \item 若 $f_1(\vb{x}) = k f_0(\vb{x})$，第二因子为零，故 $D(\vb{x}) = 0$。
+    \item 若 $f_1\left(\mathbf{x}\right) > k f_0\left(\mathbf{x}\right)$，由式~\eqref{eq:stat:np-rule}~知 $\phi^*\left(\mathbf{x}\right) = 1 \geq \phi\left(\mathbf{x}\right)$，两因子均非负，故 $D\left(\mathbf{x}\right) \geq 0$；
+    \item 若 $f_1\left(\mathbf{x}\right) < k f_0\left(\mathbf{x}\right)$，由式~\eqref{eq:stat:np-rule}~知 $\phi^*\left(\mathbf{x}\right) = 0 \leq \phi\left(\mathbf{x}\right)$，两因子均非正，故 $D\left(\mathbf{x}\right) \geq 0$；
+    \item 若 $f_1\left(\mathbf{x}\right) = k f_0\left(\mathbf{x}\right)$，第二因子为零，故 $D\left(\mathbf{x}\right) = 0$。
   \end{enumerate}
-  因此 $D(\vb{x}) \ge 0$ 对一切 $\vb{x} \in \mathcal{X}$ 恒成立。对其关于支配测度（连续型为积分，离散型为求和）积分，得
+  因此 $D\left(\mathbf{x}\right) \geq 0$ 对一切 $\mathbf{x} \in \mathcal{X}$ 恒成立。对其关于支配测度（连续型为积分，离散型为求和）积分，得
   \begin{align*}
-    0 &\le \int_{\mathcal{X}} \bigl(\phi^*(\vb{x}) - \phi(\vb{x})\bigr)\bigl(f_1(\vb{x}) - k f_0(\vb{x})\bigr)\dif\vb{x} \\
-      &= \bigl(\EE_{\theta_1}[\phi^*(\vb{X})] - \EE_{\theta_1}[\phi(\vb{X})]\bigr) - k\bigl(\EE_{\theta_0}[\phi^*(\vb{X})] - \EE_{\theta_0}[\phi(\vb{X})]\bigr).
+    0 &\leq \int_{\mathcal{X}} \left(\phi^*\left(\mathbf{x}\right) - \phi\left(\mathbf{x}\right)\right)\left(f_1\left(\mathbf{x}\right) - k f_0\left(\mathbf{x}\right)\right)\dif\mathbf{x} \\
+      &= \left(\EE_{\theta_1}\left[\phi^*\left(\mathbf{X}\right)\right] - \EE_{\theta_1}\left[\phi\left(\mathbf{X}\right)\right]\right) - k\left(\EE_{\theta_0}\left[\phi^*\left(\mathbf{X}\right)\right] - \EE_{\theta_0}\left[\phi\left(\mathbf{X}\right)\right]\right).
   \end{align*}
-  移项并利用 $k \ge 0$、$\EE_{\theta_0}[\phi^*(\vb{X})] = \alpha$ 与 $\EE_{\theta_0}[\phi(\vb{X})] \le \alpha$，立得
+  移项并利用 $k \geq 0$、$\EE_{\theta_0}\left[\phi^*\left(\mathbf{X}\right)\right] = \alpha$ 与 $\EE_{\theta_0}\left[\phi\left(\mathbf{X}\right)\right] \leq \alpha$，立得
   \[
-    \EE_{\theta_1}[\phi^*(\vb{X})] - \EE_{\theta_1}[\phi(\vb{X})] \ge k\bigl(\alpha - \EE_{\theta_0}[\phi(\vb{X})]\bigr) \ge 0,
+    \EE_{\theta_1}\left[\phi^*\left(\mathbf{X}\right)\right] - \EE_{\theta_1}\left[\phi\left(\mathbf{X}\right)\right] \geq k\left(\alpha - \EE_{\theta_0}\left[\phi\left(\mathbf{X}\right)\right]\right) \geq 0,
   \]
   从而式~\eqref{eq:stat:np-power}~得证。
 \end{proof}
 
-直觉上，Neyman–Pearson 引理表明最优拒绝域应当优先囊括似然比 $f_1(\vb{x})/f_0(\vb{x})$ 最大的样本点，正如在固定“预算” $\alpha = \int_R f_0$ 下挑选“性价比” $f_1/f_0$ 最高的区域以最大化收益 $\int_R f_1$。
+直觉上，Neyman–Pearson 引理表明最优拒绝域应当优先囊括似然比 $f_1\left(\mathbf{x}\right)/f_0\left(\mathbf{x}\right)$ 最大的样本点，正如在固定“预算” $\alpha = \int_R f_0$ 下挑选“性价比” $f_1/f_0$ 最高的区域以最大化收益 $\int_R f_1$。
 
 当备择假设为复合假设 $\Theta_1$ 时，若某个水平 $\alpha$ 检验 $\phi^*$ 对每一个 $\theta_1 \in \Theta_1$ 同时达到最大功效，则称之为一致最强力检验（Uniformly Most Powerful Test，UMP）。由 Karlin–Rubin 定理可知，对于单参数指数族等具有单调似然比（Monotone Likelihood Ratio）的分布族，单侧检验存在 UMP 检验，且其拒绝域直接基于充分统计量的单侧尾部；但对双侧检验，一般不存在 UMP 检验，需进一步施加无偏性或不变性限制。
 
 \subsection{似然比检验、Wald 检验与得分检验}
 
-面对一般高维复合假设 $H_0: \vb{\theta} \in \Theta_0$ 对 $H_1: \vb{\theta} \in \Theta \setminus \Theta_0$，最普适的构造方法是将 Neyman–Pearson 似然比思想推广至广义似然比检验（Likelihood Ratio Test，LRT）。定义似然比统计量
+面对一般高维复合假设 $H_0: \boldsymbol{\theta} \in \Theta_0$ 对 $H_1: \boldsymbol{\theta} \in \Theta \setminus \Theta_0$，最普适的构造方法是将 Neyman–Pearson 似然比思想推广至广义似然比检验（Likelihood Ratio Test，LRT）。定义似然比统计量
 \begin{equation}\label{eq:stat:lrt-def}
-  \Lambda(\vb{X}) = \frac{\sup_{\vb{\theta} \in \Theta_0} L(\vb{\theta})}{\sup_{\vb{\theta} \in \Theta} L(\vb{\theta})} = \frac{L(\hat{\vb{\theta}}_0)}{L(\hat{\vb{\theta}})} \in [0, 1],
+  \Lambda\left(\mathbf{X}\right) = \frac{\sup_{\boldsymbol{\theta} \in \Theta_0} L\left(\boldsymbol{\theta}\right)}{\sup_{\boldsymbol{\theta} \in \Theta} L\left(\boldsymbol{\theta}\right)} = \frac{L\left(\hat{\boldsymbol{\theta}}_0\right)}{L\left(\hat{\boldsymbol{\theta}}\right)} \in \left[0, 1\right],
 \end{equation}
-其中 $\hat{\vb{\theta}}$ 与 $\hat{\vb{\theta}}_0$ 分别为无约束与受限于 $\Theta_0$ 的最大似然估计。$\Lambda$ 越小说明数据越不支持原假设。
+其中 $\hat{\boldsymbol{\theta}}$ 与 $\hat{\boldsymbol{\theta}}_0$ 分别为无约束与受限于 $\Theta_0$ 的最大似然估计。$\Lambda$ 越小说明数据越不支持原假设。
 
 \begin{theorem}{Wilks 定理（Wilks' Theorem）}\label{thm:stat:wilks}
-  设样本独立同分布，参数空间 $\Theta \subseteq \RR^p$，原假设 $\Theta_0$ 对参数施加 $q$ 个光滑独立约束（即 $\dim\Theta - \dim\Theta_0 = q$），且真值 $\vb{\theta}_0$ 位于 $\Theta_0$ 的内点。在标准正则条件与 $H_0$ 成立下，对数似然比统计量满足
+  设样本独立同分布，参数空间 $\Theta \subseteq \RR^p$，原假设 $\Theta_0$ 对参数施加 $q$ 个光滑独立约束（即 $\dim\Theta - \dim\Theta_0 = q$），且真值 $\boldsymbol{\theta}_0$ 位于 $\Theta_0$ 的内点。在标准正则条件与 $H_0$ 成立下，对数似然比统计量满足
   \begin{equation}\label{eq:stat:lrt}
-    -2\ln\Lambda(\vb{X}) = 2\bigl[\ell(\hat{\vb{\theta}}) - \ell(\hat{\vb{\theta}}_0)\bigr] \xrightarrow{d} \chi_q^2.
+    -2\ln\Lambda\left(\mathbf{X}\right) = 2\left[\ell\left(\hat{\boldsymbol{\theta}}\right) - \ell\left(\hat{\boldsymbol{\theta}}_0\right)\right] \xrightarrow{d} \chi_q^2.
   \end{equation}
 \end{theorem}
 
-Wilks 定理的证明核心与定理~\ref{thm:stat:mle-asymptotics}~一脉相承：将 $\ell(\hat{\vb{\theta}}_0)$ 在无约束极大值点 $\hat{\vb{\theta}}$ 处作二阶泰勒展开（一阶项因 $\nabla\ell(\hat{\vb{\theta}}) = \vb{0}$ 消失），得到
+Wilks 定理的证明核心与定理~\ref{thm:stat:mle-asymptotics}~一脉相承：将 $\ell\left(\hat{\boldsymbol{\theta}}_0\right)$ 在无约束极大值点 $\hat{\boldsymbol{\theta}}$ 处作二阶泰勒展开（一阶项因 $\nabla\ell\left(\hat{\boldsymbol{\theta}}\right) = \mathbf{0}$ 消失），得到
 \[
-  2\bigl[\ell(\hat{\vb{\theta}}) - \ell(\hat{\vb{\theta}}_0)\bigr] \approx (\hat{\vb{\theta}} - \hat{\vb{\theta}}_0)^\top \bigl[-\nabla^2\ell(\hat{\vb{\theta}})\bigr] (\hat{\vb{\theta}} - \hat{\vb{\theta}}_0),
+  2\left[\ell\left(\hat{\boldsymbol{\theta}}\right) - \ell\left(\hat{\boldsymbol{\theta}}_0\right)\right] \approx \left(\hat{\boldsymbol{\theta}} - \hat{\boldsymbol{\theta}}_0\right)^{\mathsf{T}} \left[-\nabla^2\ell\left(\hat{\boldsymbol{\theta}}\right)\right] \left(\hat{\boldsymbol{\theta}} - \hat{\boldsymbol{\theta}}_0\right),
 \]
 在 $H_0$ 下该二次型渐近等价于 $q$ 个独立标准正态变量的平方和，故依分布收敛至 $\chi_q^2$。
 
 与似然比检验并称“大样本检验三巨头”的还有两种渐近等价的构造（以标量假设 $H_0: \theta = \theta_0$ 为例）：
 \begin{enumerate}
-  \item Wald 检验仅需计算无约束估计 $\hat{\theta}$，检验统计量为 $W = (\hat{\theta} - \theta_0)^2 I(\hat{\theta}) \xrightarrow{d} \chi_1^2$，衡量估计值与假设值的标准化水平距离；
-  \item 得分检验（Score Test / Lagrange Multiplier Test）仅需在原假设 $\theta_0$ 处求值，检验统计量为 $S = [U(\theta_0)]^2 / I(\theta_0) \xrightarrow{d} \chi_1^2$，衡量对数似然曲线在 $\theta_0$ 处的斜率偏离零的程度。
+  \item Wald 检验仅需计算无约束估计 $\hat{\theta}$，检验统计量为 $W = \left(\hat{\theta} - \theta_0\right)^2 I\left(\hat{\theta}\right) \xrightarrow{d} \chi_1^2$，衡量估计值与假设值的标准化水平距离；
+  \item 得分检验（Score Test / Lagrange Multiplier Test）仅需在原假设 $\theta_0$ 处求值，检验统计量为 $S = \left[U\left(\theta_0\right)\right]^2 / I\left(\theta_0\right) \xrightarrow{d} \chi_1^2$，衡量对数似然曲线在 $\theta_0$ 处的斜率偏离零的程度。
 \end{enumerate}
 在局部备择假设下，LRT、Wald 与 Score 检验具有相同的渐近 $\chi_q^2$ 分布与渐近局部功效，但在有限样本下 LRT 与 Score 检验通常具备参数化不变性，表现往往优于 Wald 检验。
 
@@ -147,16 +147,16 @@ Wilks 定理的证明核心与定理~\ref{thm:stat:mle-asymptotics}~一脉相承
 \end{equation}
 实际应用中总体方差往往未知，此时采用基于 Student's $t$ 分布的各类 $t$ 检验：
 \begin{enumerate}
-  \item 单样本 $t$ 检验：检验单个正态总体均值 $H_0: \mu = \mu_0$，统计量为 $T = (\overline{X} - \mu_0)/(S/\sqrt{n}) \sim t_{n-1}$。
-  \item 配对样本 $t$ 检验：对同一组对象施加前后处理或成对匹配观测 $(X_i, Y_i)$，先计算配对差值 $D_i = X_i - Y_i$，再对 $D_i$ 执行单样本 $t$ 检验。配对设计消除了个体间基线差异，能显著降低误差方差。
-  \item 独立样本 $t$ 检验（等方差假定）：设两独立正态总体方差相等，以合并方差 $S_p^2 = \frac{(n_1 - 1)S_1^2 + (n_2 - 1)S_2^2}{n_1 + n_2 - 2}$ 构造统计量 $T = (\overline{X}_1 - \overline{X}_2) / \bigl(S_p\sqrt{1/n_1 + 1/n_2}\bigr) \sim t_{n_1 + n_2 - 2}$。
+  \item 单样本 $t$ 检验：检验单个正态总体均值 $H_0: \mu = \mu_0$，统计量为 $T = \left(\overline{X} - \mu_0\right)/\left(S/\sqrt{n}\right) \sim t_{n-1}$。
+  \item 配对样本 $t$ 检验：对同一组对象施加前后处理或成对匹配观测 $\left(X_i, Y_i\right)$，先计算配对差值 $D_i = X_i - Y_i$，再对 $D_i$ 执行单样本 $t$ 检验。配对设计消除了个体间基线差异，能显著降低误差方差。
+  \item 独立样本 $t$ 检验（等方差假定）：设两独立正态总体方差相等，以合并方差 $S_p^2 = \frac{\left(n_1 - 1\right)S_1^2 + \left(n_2 - 1\right)S_2^2}{n_1 + n_2 - 2}$ 构造统计量 $T = \left(\overline{X}_1 - \overline{X}_2\right) / \left(S_p\sqrt{1/n_1 + 1/n_2}\right) \sim t_{n_1 + n_2 - 2}$。
   \item Welch $t$ 检验（异方差情形）：不假定两总体等方差，统计量为
   \begin{equation}\label{eq:stat:t-test}
     T_{\mathrm{Welch}} = \frac{\overline{X}_1 - \overline{X}_2}{\sqrt{S_1^2 / n_1 + S_2^2 / n_2}},
   \end{equation}
   其抽样分布由 Welch–Satterthwaite 近似自由度
   \[
-    \nu \approx \frac{(S_1^2 / n_1 + S_2^2 / n_2)^2}{\dfrac{(S_1^2 / n_1)^2}{n_1 - 1} + \dfrac{(S_2^2 / n_2)^2}{n_2 - 1}}
+    \nu \approx \frac{\left(S_1^2 / n_1 + S_2^2 / n_2\right)^2}{\dfrac{\left(S_1^2 / n_1\right)^2}{n_1 - 1} + \dfrac{\left(S_2^2 / n_2\right)^2}{n_2 - 1}}
   \]
   的 $t_\nu$ 分布刻画。由于等方差假定在实践中难以先验保证，现代应用统计通常优先推荐 Welch $t$ 检验。
 \end{enumerate}
@@ -165,9 +165,9 @@ Wilks 定理的证明核心与定理~\ref{thm:stat:mle-asymptotics}~一脉相承
 
 对于分类数据与多项分布，Pearson 卡方检验统一涵盖了拟合优度检验、列联表独立性检验与多总体同质性检验，其核心统计量为
 \begin{equation}\label{eq:stat:pearson-chisq}
-  \chi^2 = \sum_{i} \frac{(O_i - E_i)^2}{E_i},
+  \chi^2 = \sum_{i} \frac{\left(O_i - E_i\right)^2}{E_i},
 \end{equation}
-其中 $O_i$ 为第 $i$ 类的实际观测频数，$E_i$ 为原假设下的理论期望频数。对 $k$ 类拟合优度检验，若原假设完全指定各类概率，大样本下 $\chi^2 \xrightarrow{d} \chi_{k-1}^2$；若分布含 $m$ 个由样本极大似然估计的独立参数，则自由度相应减去 $m$ 变为 $k - 1 - m$。对 $r \times c$ 列联表的独立性检验，期望频数为 $E_{ij} = (\text{第 } i \text{ 行和} \times \text{第 } j \text{ 列和}) / N$，渐近自由度为 $(r - 1)(c - 1)$。当样本量过小、部分格子的期望频数低于 $5$ 时，卡方近似可能失真，对 $2 \times 2$ 列联表应改用基于固定边际总数超几何分布的 Fisher 精确检验。
+其中 $O_i$ 为第 $i$ 类的实际观测频数，$E_i$ 为原假设下的理论期望频数。对 $k$ 类拟合优度检验，若原假设完全指定各类概率，大样本下 $\chi^2 \xrightarrow{d} \chi_{k-1}^2$；若分布含 $m$ 个由样本极大似然估计的独立参数，则自由度相应减去 $m$ 变为 $k - 1 - m$。对 $r \times c$ 列联表的独立性检验，期望频数为 $E_{ij} = \left(\text{第 } i \text{ 行和} \times \text{第 } j \text{ 列和}\right) / N$，渐近自由度为 $\left(r - 1\right)\left(c - 1\right)$。当样本量过小、部分格子的期望频数低于 $5$ 时，卡方近似可能失真，对 $2 \times 2$ 列联表应改用基于固定边际总数超几何分布的 Fisher 精确检验。
 
 对于两个独立正态总体的方差齐性检验 $H_0: \sigma_1^2 = \sigma_2^2$，由推论~\ref{cor:stat:t-f-sampling}~立得 $F$ 统计量 $F = S_1^2 / S_2^2 \sim F_{n_1 - 1, n_2 - 1}$。需注意经典方差比 $F$ 检验对正态性偏离极为敏感；若总体可能厚尾或偏斜，方差齐性检验宜改用对离差绝对值做方差分析的 Levene 检验或以中位数为中心的 Brown–Forsythe 检验。
 
@@ -198,26 +198,26 @@ Wilks 定理的证明核心与定理~\ref{thm:stat:mle-asymptotics}~一脉相承
 
 因为 $p$ 值同时受真实差异与样本量控制，科学报告必须同时给出无量纲的效应量（Effect Size），以量化差异的实际重要程度：
 \begin{enumerate}
-  \item 标准化均值差：Cohen's $d = (\overline{X}_1 - \overline{X}_2) / S_{\mathrm{pooled}}$（经小样本偏差校正后称为 Hedges' $g$）；
-  \item 关联与解释方差比例：线性相关系数 $r$、方差分析中的 $\eta^2 = \operatorname{SS}_B / \operatorname{SS}_T$ 以及列联表关联强度 Cramér's $V = \sqrt{\chi^2 / [N \min(r - 1, c - 1)]}$；
-  \item 风险比率：在事件发生率为 $p_1, p_2$ 的两组比较中，相对风险 $\operatorname{RR} = p_1 / p_2$ 与优势比 $\operatorname{OR} = \frac{p_1/(1-p_1)}{p_2/(1-p_2)}$。
+  \item 标准化均值差：Cohen's $d = \left(\overline{X}_1 - \overline{X}_2\right) / S_{\mathrm{pooled}}$（经小样本偏差校正后称为 Hedges' $g$）；
+  \item 关联与解释方差比例：线性相关系数 $r$、方差分析中的 $\eta^2 = \operatorname{SS}_B / \operatorname{SS}_T$ 以及列联表关联强度 Cramér's $V = \sqrt{\chi^2 / \left[N \min\left(r - 1, c - 1\right)\right]}$；
+  \item 风险比率：在事件发生率为 $p_1, p_2$ 的两组比较中，相对风险 $\operatorname{RR} = p_1 / p_2$ 与优势比 $\operatorname{OR} = \frac{p_1/\left(1 - p_1\right)}{p_2/\left(1 - p_2\right)}$。
 \end{enumerate}
 
 \section{方差分析与实验设计}\label{sec:stat:anova}
 
-当需要同时比较 $k \ge 3$ 个总体的均值时，若两两重复执行 $\binom{k}{2}$ 次 $t$ 检验，整体第一类错误率将急剧膨胀（详见第六章多重检验）。R.~A.~Fisher 创立的方差分析（Analysis of Variance，ANOVA）通过将总离差平方和正交分解为组间与组内两部分，以单一 $F$ 检验完成整体均值差异评估。
+当需要同时比较 $k \geq 3$ 个总体的均值时，若两两重复执行 $\binom{k}{2}$ 次 $t$ 检验，整体第一类错误率将急剧膨胀（详见第六章多重检验）。R.~A.~Fisher 创立的方差分析（Analysis of Variance，ANOVA）通过将总离差平方和正交分解为组间与组内两部分，以单一 $F$ 检验完成整体均值差异评估。
 
 \subsection{单因素方差分析的平方和分解}
 
-设共有 $k$ 个处理组，第 $j$ 组有 $n_j$ 个独立观测 $X_{1j}, \dots, X_{n_j j} \iid \mathcal{N}(\mu_j, \sigma^2)$（$j = 1, \dots, k$），总样本量 $N = \sum_{j=1}^k n_j$。检验原假设
+设共有 $k$ 个处理组，第 $j$ 组有 $n_j$ 个独立观测 $X_{1j}, \dots, X_{n_j j} \iid \mathcal{N}\left(\mu_j, \sigma^2\right)$（$j = 1, \dots, k$），总样本量 $N = \sum_{j=1}^k n_j$。检验原假设
 \[
   H_0 : \mu_1 = \mu_2 = \dots = \mu_k \qquad \text{对} \qquad H_1 : \text{至少存在一对 } j \neq l \text{ 使 } \mu_j \neq \mu_l.
 \]
 记第 $j$ 组样本均值为 $\overline{X}_{\cdot j} = \frac{1}{n_j}\sum_{i=1}^{n_j} X_{ij}$，总样本均值为 $\overline{X}_{\cdot\cdot} = \frac{1}{N}\sum_{j=1}^k \sum_{i=1}^{n_j} X_{ij}$。定义总平方和 $\operatorname{SS}_T$、组间平方和 $\operatorname{SS}_B$ 与组内（误差）平方和 $\operatorname{SS}_W$ 分别为
 \[
-  \operatorname{SS}_T = \sum_{j=1}^{k}\sum_{i=1}^{n_j}(X_{ij} - \overline{X}_{\cdot\cdot})^2, \quad
-  \operatorname{SS}_B = \sum_{j=1}^{k} n_j (\overline{X}_{\cdot j} - \overline{X}_{\cdot\cdot})^2, \quad
-  \operatorname{SS}_W = \sum_{j=1}^{k}\sum_{i=1}^{n_j}(X_{ij} - \overline{X}_{\cdot j})^2.
+  \operatorname{SS}_T = \sum_{j=1}^{k}\sum_{i=1}^{n_j}\left(X_{ij} - \overline{X}_{\cdot\cdot}\right)^2, \quad
+  \operatorname{SS}_B = \sum_{j=1}^{k} n_j \left(\overline{X}_{\cdot j} - \overline{X}_{\cdot\cdot}\right)^2, \quad
+  \operatorname{SS}_W = \sum_{j=1}^{k}\sum_{i=1}^{n_j}\left(X_{ij} - \overline{X}_{\cdot j}\right)^2.
 \]
 
 \begin{proposition}{单因素方差分析的平方和正交分解}\label{prop:stat:anova-decomp}
@@ -227,23 +227,23 @@ Wilks 定理的证明核心与定理~\ref{thm:stat:mle-asymptotics}~一脉相承
   \end{equation}
   在独立正态等方差假定及原假设 $H_0$ 下，$\operatorname{SS}_B/\sigma^2 \sim \chi_{k-1}^2$ 与 $\operatorname{SS}_W/\sigma^2 \sim \chi_{N-k}^2$ 相互独立，从而
   \begin{equation}\label{eq:stat:anova-f}
-    F = \frac{\operatorname{MS}_B}{\operatorname{MS}_W} = \frac{\operatorname{SS}_B / (k - 1)}{\operatorname{SS}_W / (N - k)} \sim F_{k-1,\, N-k}.
+    F = \frac{\operatorname{MS}_B}{\operatorname{MS}_W} = \frac{\operatorname{SS}_B / \left(k - 1\right)}{\operatorname{SS}_W / \left(N - k\right)} \sim F_{k-1,\, N-k}.
   \end{equation}
 \end{proposition}
 \begin{proof}
-  将每个总离差拆分为组内离差与组间离差之和：$X_{ij} - \overline{X}_{\cdot\cdot} = (X_{ij} - \overline{X}_{\cdot j}) + (\overline{X}_{\cdot j} - \overline{X}_{\cdot\cdot})$。平方后对所有 $i, j$ 求和得
+  将每个总离差拆分为组内离差与组间离差之和：$X_{ij} - \overline{X}_{\cdot\cdot} = \left(X_{ij} - \overline{X}_{\cdot j}\right) + \left(\overline{X}_{\cdot j} - \overline{X}_{\cdot\cdot}\right)$。平方后对所有 $i, j$ 求和得
   \begin{align*}
     \operatorname{SS}_T
-    &= \sum_{j=1}^{k}\sum_{i=1}^{n_j}(X_{ij} - \overline{X}_{\cdot j})^2
-      + \sum_{j=1}^{k}\sum_{i=1}^{n_j}(\overline{X}_{\cdot j} - \overline{X}_{\cdot\cdot})^2
-      + 2\sum_{j=1}^{k}(\overline{X}_{\cdot j} - \overline{X}_{\cdot\cdot})\sum_{i=1}^{n_j}(X_{ij} - \overline{X}_{\cdot j}).
+    &= \sum_{j=1}^{k}\sum_{i=1}^{n_j}\left(X_{ij} - \overline{X}_{\cdot j}\right)^2
+      + \sum_{j=1}^{k}\sum_{i=1}^{n_j}\left(\overline{X}_{\cdot j} - \overline{X}_{\cdot\cdot}\right)^2
+      + 2\sum_{j=1}^{k}\left(\overline{X}_{\cdot j} - \overline{X}_{\cdot\cdot}\right)\sum_{i=1}^{n_j}\left(X_{ij} - \overline{X}_{\cdot j}\right).
   \end{align*}
-  由于每一组内离差之和恒为零，即 $\sum_{i=1}^{n_j}(X_{ij} - \overline{X}_{\cdot j}) = 0$，交叉项恒为零；第二项对 $i$ 求和恰为 $\sum_{j=1}^k n_j (\overline{X}_{\cdot j} - \overline{X}_{\cdot\cdot})^2 = \operatorname{SS}_B$，故式~\eqref{eq:stat:anova-decomp}~成立。
+  由于每一组内离差之和恒为零，即 $\sum_{i=1}^{n_j}\left(X_{ij} - \overline{X}_{\cdot j}\right) = 0$，交叉项恒为零；第二项对 $i$ 求和恰为 $\sum_{j=1}^k n_j \left(\overline{X}_{\cdot j} - \overline{X}_{\cdot\cdot}\right)^2 = \operatorname{SS}_B$，故式~\eqref{eq:stat:anova-decomp}~成立。
 
-  在独立正态等方差模型下，由定理~\ref{thm:stat:chisq}~知每组内部 $\sum_{i=1}^{n_j}(X_{ij} - \overline{X}_{\cdot j})^2/\sigma^2 \sim \chi_{n_j - 1}^2$ 且与 $\overline{X}_{\cdot j}$ 独立；跨组独立性推出 $\operatorname{SS}_W/\sigma^2 \sim \chi_{N-k}^2$ 且独立于全部组均值向量 $(\overline{X}_{\cdot 1}, \dots, \overline{X}_{\cdot k})$，进而独立于 $\operatorname{SS}_B$。在 $H_0$ 下所有观测同分布于 $\mathcal{N}(\mu, \sigma^2)$，故 $\operatorname{SS}_T/\sigma^2 \sim \chi_{N-1}^2$；由矩母函数（或 Cochran 定理）立得 $\operatorname{SS}_B/\sigma^2 \sim \chi_{k-1}^2$，再由定义~\ref{def:stat:t-f-dist}~即证式~\eqref{eq:stat:anova-f}。
+  在独立正态等方差模型下，由定理~\ref{thm:stat:chisq}~知每组内部 $\sum_{i=1}^{n_j}\left(X_{ij} - \overline{X}_{\cdot j}\right)^2/\sigma^2 \sim \chi_{n_j - 1}^2$ 且与 $\overline{X}_{\cdot j}$ 独立；跨组独立性推出 $\operatorname{SS}_W/\sigma^2 \sim \chi_{N-k}^2$ 且独立于全部组均值向量 $\left(\overline{X}_{\cdot 1}, \dots, \overline{X}_{\cdot k}\right)$，进而独立于 $\operatorname{SS}_B$。在 $H_0$ 下所有观测同分布于 $\mathcal{N}\left(\mu, \sigma^2\right)$，故 $\operatorname{SS}_T/\sigma^2 \sim \chi_{N-1}^2$；由矩母函数（或 Cochran 定理）立得 $\operatorname{SS}_B/\sigma^2 \sim \chi_{k-1}^2$，再由定义~\ref{def:stat:t-f-dist}~即证式~\eqref{eq:stat:anova-f}。
 \end{proof}
 
-直觉上，无论 $H_0$ 是否成立，组内均方 $\operatorname{MS}_W$ 始终是误差方差 $\sigma^2$ 的无偏估计；而组间均方的期望为 $\expect{\operatorname{MS}_B} = \sigma^2 + \frac{1}{k - 1}\sum_{j=1}^k n_j (\mu_j - \bar{\mu})^2$。仅当各组真实均值存在差异时，$\operatorname{MS}_B$ 才会系统性地大于 $\operatorname{MS}_W$，因此 ANOVA 的 $F$ 检验本质上始终是右侧检验。若 $F$ 检验拒绝 $H_0$，仅表明至少存在一组均值不同，还需采用事后检验（Post-hoc Test，如 Tukey HSD 检验）在控制族错误率的前提下定位具体存在差异的组对。
+直觉上，无论 $H_0$ 是否成立，组内均方 $\operatorname{MS}_W$ 始终是误差方差 $\sigma^2$ 的无偏估计；而组间均方的期望为 $\expect{\operatorname{MS}_B} = \sigma^2 + \frac{1}{k - 1}\sum_{j=1}^k n_j \left(\mu_j - \bar{\mu}\right)^2$。仅当各组真实均值存在差异时，$\operatorname{MS}_B$ 才会系统性地大于 $\operatorname{MS}_W$，因此 ANOVA 的 $F$ 检验本质上始终是右侧检验。若 $F$ 检验拒绝 $H_0$，仅表明至少存在一组均值不同，还需采用事后检验（Post-hoc Test，如 Tukey HSD 检验）在控制族错误率的前提下定位具体存在差异的组对。
 
 按研究因素与数据结构扩展，方差分析还包括双因素与多因素方差分析（Factorial ANOVA，可同时检验主效应与因素间的交互效应）、重复测量方差分析、引入连续协变量的协方差分析（ANCOVA）、同时分析多个因变量的多元方差分析（MANOVA），以及放宽等方差假定的 Welch 方差分析。
 

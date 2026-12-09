@@ -7,7 +7,7 @@
 \subsection{命题、谓词与逻辑联结词}
 
 \begin{definition}{命题与谓词}\label{def:sets:prop-pred}
-  具有唯一确定真值（真或假）的陈述句称为命题（Proposition）。含有自由变元的陈述 $P(x)$ 称为谓词（Predicate）；每当为变元 $x$ 指派论域 $U$ 中的具体对象时，$P(x)$ 即成为真值确定的命题，并由此借描述法确定子集 $\setof{x \in U}{P(x)}$。
+  具有唯一确定真值（真或假）的陈述句称为命题（Proposition）。含有自由变元的陈述 $P\left(x\right)$ 称为谓词（Predicate）；每当为变元 $x$ 指派论域 $U$ 中的具体对象时，$P\left(x\right)$ 即成为真值确定的命题，并由此借描述法确定子集 $\setof{x \in U}{P\left(x\right)}$。
 \end{definition}
 
 由基本命题可借助逻辑联结词构造复合命题：否定 $\neg P$、合取 $P \land Q$、析取 $P \lor Q$、异或 $P \oplus Q$、蕴含 $P \Rightarrow Q$ 与双向等价 $P \Leftrightarrow Q$。各联结词的语义真值如~\tabref{tab:sets:truth-table}~所示（其中 $1$ 表示真，$0$ 表示假）。需要特别留意：蕴含式 $P \Rightarrow Q$ 逻辑等价于 $\neg P \lor Q$，因此当前件 $P$ 为假时，无论后件 $Q$ 真假，蕴含式恒真（即前文命题~\ref{prop:sets:empty-unique}~证明中使用的“空真”原则）。
@@ -27,32 +27,32 @@
   \end{tabular}
 \end{table}
 
-从语义上看，集合论与命题逻辑之间存在严格同构：令 $A = \setof{x \in U}{P(x)}$、$B = \setof{x \in U}{Q(x)}$，则交、并、补、对称差分别对应 $P \land Q$、$P \lor Q$、$\neg P$ 与 $P \oplus Q$，包含关系 $A \subseteq B$ 对应全称蕴含 $\forall x \,(P(x) \Rightarrow Q(x))$，集合相等 $A = B$ 对应全称等价 $\forall x \,(P(x) \Leftrightarrow Q(x))$。
+从语义上看，集合论与命题逻辑之间存在严格同构：令 $A = \setof{x \in U}{P\left(x\right)}$、$B = \setof{x \in U}{Q\left(x\right)}$，则交、并、补、对称差分别对应 $P \land Q$、$P \lor Q$、$\neg P$ 与 $P \oplus Q$，包含关系 $A \subseteq B$ 对应全称蕴含 $\forall x \,\left(P\left(x\right) \Rightarrow Q\left(x\right)\right)$，集合相等 $A = B$ 对应全称等价 $\forall x \,\left(P\left(x\right) \Leftrightarrow Q\left(x\right)\right)$。
 
 \subsection{量词演算与证明方法}
 
-为将谓词转化为命题，逻辑中引入全称量词 $\forall$（“对任意”）、存在量词 $\exists$（“存在至少一个”）以及唯一存在量词 $\exists!$（“存在且仅存在一个”，即 $\exists x \,(P(x) \land \forall y \,(P(y) \Rightarrow y = x))$）。
+为将谓词转化为命题，逻辑中引入全称量词 $\forall$（“对任意”）、存在量词 $\exists$（“存在至少一个”）以及唯一存在量词 $\exists!$（“存在且仅存在一个”，即 $\exists x \,\left(P\left(x\right) \land \forall y \,\left(P\left(y\right) \Rightarrow y = x\right)\right)$）。
 
 \begin{proposition}{量词否定律}\label{prop:sets:quantifier-neg}
-  对任意谓词 $P(x)$，成立如下逻辑等价：
+  对任意谓词 $P\left(x\right)$，成立如下逻辑等价：
   \begin{equation}\label{eq:sets:quantifier-neg}
-    \neg(\forall x,\, P(x)) \Leftrightarrow \exists x,\, \neg P(x), \qquad \neg(\exists x,\, P(x)) \Leftrightarrow \forall x,\, \neg P(x).
+    \neg\left(\forall x,\, P\left(x\right)\right) \Leftrightarrow \exists x,\, \neg P\left(x\right), \qquad \neg\left(\exists x,\, P\left(x\right)\right) \Leftrightarrow \forall x,\, \neg P\left(x\right).
   \end{equation}
 \end{proposition}
 
 式~\eqref{eq:sets:quantifier-neg}~实质上是德摩根定律在逻辑层面的无限对偶形式。应用多重量词时必须严格遵守次序：同类量词可以交换，但异类量词一般不可交换。例如，命题 $\forall x \in \RR,\, \exists y \in \RR,\, y > x$ 为真（对任意实数可取 $y = x + 1$），而交换次序后的 $\exists y \in \RR,\, \forall x \in \RR,\, y > x$ 则断言存在最大实数，显然为假。
 
 \begin{remark}
-  在集合论与分析学中，证明命题 $P \Rightarrow Q$ 通常采用以下规范路径：(1)~直接证明，由前提 $P$ 沿公理与已知定理推导出 $Q$；(2)~逆否证明，利用逻辑等价 $(P \Rightarrow Q) \Leftrightarrow (\neg Q \Rightarrow \neg P)$ 转为证明逆否命题；(3)~反证法，假设 $P \land \neg Q$ 成立并推出逻辑矛盾；(4)~数学归纳法与强归纳法，针对自然数或良序集上的命题（参见定理~\ref{thm:sets:transfinite}）；(5)~构造性证明与反例法，前者显式构造存在性对象，后者以具体反例证伪全称命题。
+  在集合论与分析学中，证明命题 $P \Rightarrow Q$ 通常采用以下规范路径：(1)~直接证明，由前提 $P$ 沿公理与已知定理推导出 $Q$；(2)~逆否证明，利用逻辑等价 $\left(P \Rightarrow Q\right) \Leftrightarrow \left(\neg Q \Rightarrow \neg P\right)$ 转为证明逆否命题；(3)~反证法，假设 $P \land \neg Q$ 成立并推出逻辑矛盾；(4)~数学归纳法与强归纳法，针对自然数或良序集上的命题（参见定理~\ref{thm:sets:transfinite}）；(5)~构造性证明与反例法，前者显式构造存在性对象，后者以具体反例证伪全称命题。
 \end{remark}
 
 \begin{example}[利用逻辑等价证明集合分配律]\label{ex:sets:distributive-proof}
-  验证分配律 $A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$。对任意元素 $x$，由逻辑合取对析取的分配律可得
+  验证分配律 $A \cap \left(B \cup C\right) = \left(A \cap B\right) \cup \left(A \cap C\right)$。对任意元素 $x$，由逻辑合取对析取的分配律可得
   \begin{align*}
-    x \in A \cap (B \cup C)
-    &\iff x \in A \land (x \in B \lor x \in C) \\
-    &\iff (x \in A \land x \in B) \lor (x \in A \land x \in C) \\
-    &\iff x \in (A \cap B) \cup (A \cap C).
+    x \in A \cap \left(B \cup C\right)
+    &\iff x \in A \land \left(x \in B \lor x \in C\right) \\
+    &\iff \left(x \in A \land x \in B\right) \lor \left(x \in A \land x \in C\right) \\
+    &\iff x \in \left(A \cap B\right) \cup \left(A \cap C\right).
   \end{align*}
   故左右两集合包含完全相同的元素，由外延原则得证。
 \end{example}
@@ -66,11 +66,11 @@
 \begin{definition}{库拉托夫斯基有序对与笛卡尔积}\label{def:sets:ordered-pair}
   对任意对象 $a, b$，定义有序对（Ordered Pair）为集合
   \begin{equation}\label{eq:sets:kuratowski}
-    (a, b) := \{\{a\}, \{a, b\}\}.
+    \left(a, b\right) \coloneqq \left\{\left\{a\right\}, \left\{a, b\right\}\right\}.
   \end{equation}
   集合 $A$ 与 $B$ 的笛卡尔积（Cartesian Product）定义为所有第一分量取自 $A$、第二分量取自 $B$ 的有序对构成的集合：
   \begin{equation}\label{eq:sets:cartesian}
-    A \times B = \setof{(a, b)}{a \in A \land b \in B}.
+    A \times B = \setof{\left(a, b\right)}{a \in A \land b \in B}.
   \end{equation}
 \end{definition}
 
@@ -79,28 +79,28 @@
 \begin{proposition}{有序对的特征性质}\label{prop:sets:kuratowski}
   按式~\eqref{eq:sets:kuratowski}~定义的有序对满足
   \begin{equation}\label{eq:sets:ordered-pair}
-    (a, b) = (c, d) \iff a = c \land b = d.
+    \left(a, b\right) = \left(c, d\right) \iff a = c \land b = d.
   \end{equation}
 \end{proposition}
 \begin{proof}
-  充分性显然。下证必要性：设 $\{\{a\}, \{a, b\}\} = \{\{c\}, \{c, d\}\}$。分两种情形讨论：
+  充分性显然。下证必要性：设 $\left\{\left\{a\right\}, \left\{a, b\right\}\right\} = \left\{\left\{c\right\}, \left\{c, d\right\}\right\}$。分两种情形讨论：
   \begin{itemize}
-    \item 若 $a = b$，则左端退化为 $\{\{a\}\}$，仅含一个元素；故右端亦必仅含一个元素，从而 $\{c\} = \{c, d\} = \{a\}$，立得 $a = b = c = d$。
-    \item 若 $a \neq b$，则左端恰含一个单元素集 $\{a\}$ 与一个二元素集 $\{a, b\}$。由于两集合相等，右端亦必由单元素集与二元素集构成，故 $\{a\} = \{c\}$ 且 $\{a, b\} = \{c, d\}$。前者给出 $a = c$；再结合 $a \neq b$ 与 $\{a, b\} = \{a, d\}$ 即得 $b = d$。
+    \item 若 $a = b$，则左端退化为 $\left\{\left\{a\right\}\right\}$，仅含一个元素；故右端亦必仅含一个元素，从而 $\left\{c\right\} = \left\{c, d\right\} = \left\{a\right\}$，立得 $a = b = c = d$。
+    \item 若 $a \neq b$，则左端恰含一个单元素集 $\left\{a\right\}$ 与一个二元素集 $\left\{a, b\right\}$。由于两集合相等，右端亦必由单元素集与二元素集构成，故 $\left\{a\right\} = \left\{c\right\}$ 且 $\left\{a, b\right\} = \left\{c, d\right\}$。前者给出 $a = c$；再结合 $a \neq b$ 与 $\left\{a, b\right\} = \left\{a, d\right\}$ 即得 $b = d$。
   \end{itemize}
 \end{proof}
 
-当 $A, B$ 为有限集时，显然有 $|A \times B| = |A|\cdot|B|$。递归地，可定义 $n$ 元有序组 $(a_1, \dots, a_n) := ((a_1, \dots, a_{n-1}), a_n)$ 与 $n$ 重笛卡尔积 $A_1 \times \dots \times A_n$；例如欧氏空间 $\RR^3 = \RR \times \RR \times \RR$ 即由实数三元组构成。
+当 $A, B$ 为有限集时，显然有 $\abs{A \times B} = \abs{A} \cdot \abs{B}$。递归地，可定义 $n$ 元有序组 $\left(a_1, \dots, a_n\right) \coloneqq \left(\left(a_1, \dots, a_{n-1}\right), a_n\right)$ 与 $n$ 重笛卡尔积 $A_1 \times \dots \times A_n$；例如欧氏空间 $\RR^3 = \RR \times \RR \times \RR$ 即由实数三元组构成。
 
 \subsection{二元关系及其基本性质}
 
 \begin{definition}{二元关系、逆关系与关系复合}\label{def:sets:relation}
-  从集合 $A$ 到集合 $B$ 的二元关系（Binary Relation）定义为笛卡尔积的任意子集 $R \subseteq A \times B$。若 $(a, b) \in R$，通常写作 $a R b$。
+  从集合 $A$ 到集合 $B$ 的二元关系（Binary Relation）定义为笛卡尔积的任意子集 $R \subseteq A \times B$。若 $\left(a, b\right) \in R$，通常写作 $a R b$。
   \begin{itemize}
-    \item $R$ 的逆关系（Inverse Relation）定义为 $R^{-1} = \setof{(b, a) \in B \times A}{(a, b) \in R}$。
+    \item $R$ 的逆关系（Inverse Relation）定义为 $R^{-1} = \setof{\left(b, a\right) \in B \times A}{\left(a, b\right) \in R}$。
     \item 若另有关系 $S \subseteq B \times C$，则复合关系（Composition） $S \circ R \subseteq A \times C$ 定义为
     \begin{equation}\label{eq:sets:rel-comp}
-      S \circ R = \setof{(a, c) \in A \times C}{\exists b \in B,\, (a, b) \in R \land (b, c) \in S}.
+      S \circ R = \setof{\left(a, c\right) \in A \times C}{\exists b \in B,\, \left(a, b\right) \in R \land \left(b, c\right) \in S}.
     \end{equation}
   \end{itemize}
 \end{definition}
@@ -115,10 +115,10 @@
     \textbf{性质} & \textbf{英文} & \textbf{一阶逻辑条件（$\forall a, b, c \in A$）} \\
     \midrule
     自反性 & Reflexive & $a R a$ \\
-    反自反性 & Irreflexive & $\neg(a R a)$ \\
+    反自反性 & Irreflexive & $\neg\left(a R a\right)$ \\
     对称性 & Symmetric & $a R b \Rightarrow b R a$ \\
     反对称性 & Antisymmetric & $a R b \land b R a \Rightarrow a = b$ \\
-    非对称性 & Asymmetric & $a R b \Rightarrow \neg(b R a)$ \\
+    非对称性 & Asymmetric & $a R b \Rightarrow \neg\left(b R a\right)$ \\
     传递性 & Transitive & $a R b \land b R c \Rightarrow a R c$ \\
     完全性 & Connex & $a \neq b \Rightarrow a R b \lor b R a$ \\
     \bottomrule
@@ -126,7 +126,7 @@
 \end{table}
 
 \begin{remark}
-  “反对称性”并非“对称性”的逻辑否定。例如，集合 $A$ 上的恒等关系 $\Delta_A = \setof{(a, a)}{a \in A}$ 同时具有对称性与反对称性；实数集上的序关系 $\le$ 具有反对称性但不具对称性；而某些非退化关系既不对称也不反对称。此外，包含给定关系 $R$ 且满足某指定性质（如自反、对称或传递）的最小关系称为 $R$ 的相应闭包（Closure）；例如有向图邻接关系的传递闭包恰好刻画了顶点间的可达性。
+  “反对称性”并非“对称性”的逻辑否定。例如，集合 $A$ 上的恒等关系 $\Delta_A = \setof{\left(a, a\right)}{a \in A}$ 同时具有对称性与反对称性；实数集上的序关系 $\leq$ 具有反对称性但不具对称性；而某些非退化关系既不对称也不反对称。此外，包含给定关系 $R$ 且满足某指定性质（如自反、对称或传递）的最小关系称为 $R$ 的相应闭包（Closure）；例如有向图邻接关系的传递闭包恰好刻画了顶点间的可达性。
 \end{remark}
 
 \section{等价关系、划分与商集}\label{sec:sets:equivalence}
@@ -136,11 +136,11 @@
 \begin{definition}{等价关系、等价类与商集}\label{def:sets:equiv-relation}
   若集合 $A$ 上的二元关系 $\sim$ 同时满足自反性、对称性与传递性，则称 $\sim$ 为 $A$ 上的等价关系（Equivalence Relation）。对任意 $a \in A$，定义 $a$ 的等价类（Equivalence Class）为
   \begin{equation}\label{eq:sets:equiv-class}
-    [a] = \setof{x \in A}{x \sim a}.
+    \left[a\right] = \setof{x \in A}{x \sim a}.
   \end{equation}
   全体等价类构成的集合族称为 $A$ 关于 $\sim$ 的商集（Quotient Set），记作
   \begin{equation}\label{eq:sets:quotient}
-    A / {\sim} = \setof{[a]}{a \in A}.
+    A / {\sim} = \setof{\left[a\right]}{a \in A}.
   \end{equation}
 \end{definition}
 
@@ -152,19 +152,19 @@
   集合 $A$ 上的全体等价关系与 $A$ 的全体划分之间存在自然的一一对应：
   \begin{enumerate}
     \item 若 $\sim$ 是 $A$ 上的等价关系，则商集 $A / {\sim}$ 构成 $A$ 的一个划分；
-    \item 若 $\Pi$ 是 $A$ 的一个划分，则定义 $a \sim_\Pi b \iff \exists B \in \Pi\,(a \in B \land b \in B)$ 给出 $A$ 上唯一的等价关系，使其商集恰好等于 $\Pi$。
+    \item 若 $\Pi$ 是 $A$ 的一个划分，则定义 $a \sim_\Pi b \iff \exists B \in \Pi\,\left(a \in B \land b \in B\right)$ 给出 $A$ 上唯一的等价关系，使其商集恰好等于 $\Pi$。
   \end{enumerate}
 \end{theorem}
 \begin{proof}
-  (1)~设 $\sim$ 为 $A$ 上等价关系。对任意 $a \in A$，由自反性有 $a \in [a]$，故每个等价类均非空，且 $\bigcup_{a \in A} [a] = A$。下证任意两等价类 $[a], [b]$ 要么相等、要么不相交。假设 $[a] \cap [b] \neq \emptyset$，取 $c \in [a] \cap [b]$，则 $c \sim a$ 且 $c \sim b$。由对称性与传递性得 $a \sim b$。于是对任意 $x \in [a]$，由 $x \sim a$ 及 $a \sim b$ 得 $x \sim b$，即 $[a] \subseteq [b]$；同理 $[b] \subseteq [a]$，故 $[a] = [b]$。由此 $A / {\sim}$ 确为 $A$ 的一个划分。
+  (1)~设 $\sim$ 为 $A$ 上等价关系。对任意 $a \in A$，由自反性有 $a \in \left[a\right]$，故每个等价类均非空，且 $\bigcup_{a \in A} \left[a\right] = A$。下证任意两等价类 $\left[a\right], \left[b\right]$ 要么相等、要么不相交。假设 $\left[a\right] \cap \left[b\right] \neq \emptyset$，取 $c \in \left[a\right] \cap \left[b\right]$，则 $c \sim a$ 且 $c \sim b$。由对称性与传递性得 $a \sim b$。于是对任意 $x \in \left[a\right]$，由 $x \sim a$ 及 $a \sim b$ 得 $x \sim b$，即 $\left[a\right] \subseteq \left[b\right]$；同理 $\left[b\right] \subseteq \left[a\right]$，故 $\left[a\right] = \left[b\right]$。由此 $A / {\sim}$ 确为 $A$ 的一个划分。
 
-  (2)~反之，设 $\Pi$ 为 $A$ 的划分，按题设定义 $\sim_\Pi$。因 $\bigcup_{B \in \Pi} B = A$，每个 $a \in A$ 必属某块 $B \in \Pi$，故 $a \sim_\Pi a$（自反）；定义本身关于 $a, b$ 对称（对称）；若 $a, b \in B_1$ 且 $b, c \in B_2$，因 $b \in B_1 \cap B_2$ 且划分块两两不相交，必有 $B_1 = B_2$，故 $a, c \in B_1$，即 $a \sim_\Pi c$（传递）。且易验证对任意 $a \in B \in \Pi$ 有 $[a]_{\sim_\Pi} = B$，从而 $A / {\sim_\Pi} = \Pi$。上述两个构造互为逆过程，建立了一一对应。
+  (2)~反之，设 $\Pi$ 为 $A$ 的划分，按题设定义 $\sim_\Pi$。因 $\bigcup_{B \in \Pi} B = A$，每个 $a \in A$ 必属某块 $B \in \Pi$，故 $a \sim_\Pi a$（自反）；定义本身关于 $a, b$ 对称（对称）；若 $a, b \in B_1$ 且 $b, c \in B_2$，因 $b \in B_1 \cap B_2$ 且划分块两两不相交，必有 $B_1 = B_2$，故 $a, c \in B_1$，即 $a \sim_\Pi c$（传递）。且易验证对任意 $a \in B \in \Pi$ 有 $\left[a\right]_{\sim_\Pi} = B$，从而 $A / {\sim_\Pi} = \Pi$。上述两个构造互为逆过程，建立了一一对应。
 \end{proof}
 
 \begin{example}[整数模 $m$ 同余与商集 $\ZZ / m\ZZ$]\label{ex:sets:mod3}
-  固定正整数 $m \ge 1$，在 $\ZZ$ 上定义关系 $a \equiv b \pmod{m} \iff m \mid (a - b)$。易验证其满足自反、对称与传递性。例如当 $m = 3$ 时，商集 $\ZZ / 3\ZZ = \{[0], [1], [2]\}$ 将整数集精确划分为三个两两不相交的剩余类：
+  固定正整数 $m \geq 1$，在 $\ZZ$ 上定义关系 $a \equiv b \pmod{m} \iff m \mid \left(a - b\right)$。易验证其满足自反、对称与传递性。例如当 $m = 3$ 时，商集 $\ZZ / 3\ZZ = \left\{\left[0\right], \left[1\right], \left[2\right]\right\}$ 将整数集精确划分为三个两两不相交的剩余类：
   \[
-    [0] = 3\ZZ, \qquad [1] = 3\ZZ + 1, \qquad [2] = 3\ZZ + 2.
+    \left[0\right] = 3\ZZ, \qquad \left[1\right] = 3\ZZ + 1, \qquad \left[2\right] = 3\ZZ + 2.
   \]
 \end{example}
 
@@ -176,28 +176,28 @@
 
 \begin{definition}{偏序集、全序集与良序集}\label{def:sets:orders}
   \begin{enumerate}
-    \item 若集合 $P$ 上的二元关系 $\preceq$ 同时满足自反性、反对称性与传递性，则称 $\preceq$ 为偏序（Partial Order），二元组 $(P, \preceq)$ 称为偏序集（Poset）。
-    \item 若偏序集 $(P, \preceq)$ 中任意两元素皆可比较，即 $\forall a, b \in P,\, a \preceq b \lor b \preceq a$，则称其为全序集（Total Order / Chain）。
-    \item 若全序集 $(P, \preceq)$ 的每个非空子集 $S \subseteq P$ 均存在最小元素（即 $\exists m \in S,\, \forall x \in S,\, m \preceq x$），则称 $(P, \preceq)$ 为良序集（Well-ordered Set）。
+    \item 若集合 $P$ 上的二元关系 $\preceq$ 同时满足自反性、反对称性与传递性，则称 $\preceq$ 为偏序（Partial Order），二元组 $\left(P, \preceq\right)$ 称为偏序集（Poset）。
+    \item 若偏序集 $\left(P, \preceq\right)$ 中任意两元素皆可比较，即 $\forall a, b \in P,\, a \preceq b \lor b \preceq a$，则称其为全序集（Total Order / Chain）。
+    \item 若全序集 $\left(P, \preceq\right)$ 的每个非空子集 $S \subseteq P$ 均存在最小元素（即 $\exists m \in S,\, \forall x \in S,\, m \preceq x$），则称 $\left(P, \preceq\right)$ 为良序集（Well-ordered Set）。
   \end{enumerate}
 \end{definition}
 
-三类序结构呈现严格的递进关系：每个良序集必为全序集，每个全序集必为偏序集，但反之皆不然。例如，幂集 $(\powerset{A}, \subseteq)$ 在 $|A| \ge 2$ 时只是偏序集（单元素集 $\{a\}$ 与 $\{b\}$ 不可比较）；实数集 $(\RR, \le)$ 与整数集 $(\ZZ, \le)$ 是全序集但非良序集（如开区间 $(0, 1) \subseteq \RR$ 与 $\ZZ$ 自身均无最小元）；而自然数集 $(\NN, \le)$ 是最经典的良序集，这正是数学归纳法成立的根本原因。有限偏序集的覆盖关系通常以哈斯图（Hasse Diagram）呈现，即省略所有自反环与可由传递性推出的边，仅在直接覆盖的上下元素间连线。
+三类序结构呈现严格的递进关系：每个良序集必为全序集，每个全序集必为偏序集，但反之皆不然。例如，幂集 $\left(\powerset{A}, \subseteq\right)$ 在 $\abs{A} \geq 2$ 时只是偏序集（单元素集 $\left\{a\right\}$ 与 $\left\{b\right\}$ 不可比较）；实数集 $\left(\RR, \leq\right)$ 与整数集 $\left(\ZZ, \leq\right)$ 是全序集但非良序集（如开区间 $\left(0, 1\right) \subseteq \RR$ 与 $\ZZ$ 自身均无最小元）；而自然数集 $\left(\NN, \leq\right)$ 是最经典的良序集，这正是数学归纳法成立的根本原因。有限偏序集的覆盖关系通常以哈斯图（Hasse Diagram）呈现，即省略所有自反环与可由传递性推出的边，仅在直接覆盖的上下元素间连线。
 
 \subsection{界、确界、极值元与格结构}
 
-设 $(P, \preceq)$ 为偏序集，$S \subseteq P$ 为非空子集。若 $u \in P$ 满足 $\forall x \in S,\, x \preceq u$，称 $u$ 为 $S$ 的上界（Upper Bound）；若 $S$ 的全体上界组成的集合存在最小元，则称此唯一元素为 $S$ 的上确界（Supremum），记作 $\sup S$。对偶地，可定义下界（Lower Bound）与下确界（Infimum） $\inf S$。
+设 $\left(P, \preceq\right)$ 为偏序集，$S \subseteq P$ 为非空子集。若 $u \in P$ 满足 $\forall x \in S,\, x \preceq u$，称 $u$ 为 $S$ 的上界（Upper Bound）；若 $S$ 的全体上界组成的集合存在最小元，则称此唯一元素为 $S$ 的上确界（Supremum），记作 $\sup S$。对偶地，可定义下界（Lower Bound）与下确界（Infimum） $\inf S$。
 
-另一方面，应仔细区分最大元与极大元：若 $m \in S$ 满足 $\forall x \in S,\, x \preceq m$，称 $m$ 为 $S$ 的最大元（Maximum）（若存在必唯一，且必等于 $\sup S$）；若 $m \in S$ 满足 $S$ 中不存在严格大于 $m$ 的元素（即 $\forall x \in S,\, m \preceq x \Rightarrow x = m$），则称 $m$ 为 $S$ 的极大元（Maximal Element）。在一般偏序集中，最大元必为唯一极大元，但存在多个极大元而无最大元的情形十分常见（例如在 $\powerset{\{1, 2, 3\}} \setminus \{\{1, 2, 3\}\}$ 中，$\{1, 2\}$、$\{1, 3\}$ 与 $\{2, 3\}$ 均为极大元，但无最大元）。
+另一方面，应仔细区分最大元与极大元：若 $m \in S$ 满足 $\forall x \in S,\, x \preceq m$，称 $m$ 为 $S$ 的最大元（Maximum）（若存在必唯一，且必等于 $\sup S$）；若 $m \in S$ 满足 $S$ 中不存在严格大于 $m$ 的元素（即 $\forall x \in S,\, m \preceq x \Rightarrow x = m$），则称 $m$ 为 $S$ 的极大元（Maximal Element）。在一般偏序集中，最大元必为唯一极大元，但存在多个极大元而无最大元的情形十分常见（例如在 $\powerset{\left\{1, 2, 3\right\}} \setminus \left\{\left\{1, 2, 3\right\}\right\}$ 中，$\left\{1, 2\right\}$、$\left\{1, 3\right\}$ 与 $\left\{2, 3\right\}$ 均为极大元，但无最大元）。
 
 \begin{example}[实数集的上确界性质]\label{ex:sets:sup-inf}
-  在全序集 $(\RR, \le)$ 中取子集 $S = (0, 1)$。其上界全体为 $[1, +\infty)$，下界全体为 $(-\infty, 0]$，故 $\sup S = 1$、$\inf S = 0$，但由于 $0, 1 \notin S$，$S$ 既无最大元也无最小元。实数系之所以不同于有理数系 $\QQ$，关键在于满足确界原理（Least Upper Bound Property）：任何非空有上界的实数子集必在 $\RR$ 中存在上确界。
+  在全序集 $\left(\RR, \leq\right)$ 中取子集 $S = \left(0, 1\right)$。其上界全体为 $\left[1, +\infty\right)$，下界全体为 $\left(-\infty, 0\right]$，故 $\sup S = 1$、$\inf S = 0$，但由于 $0, 1 \notin S$，$S$ 既无最大元也无最小元。实数系之所以不同于有理数系 $\QQ$，关键在于满足确界原理（Least Upper Bound Property）：任何非空有上界的实数子集必在 $\RR$ 中存在上确界。
 \end{example}
 
 当偏序集中任意有限或任意子集均确保存在上下确界时，便得到代数与序理论交汇的重要结构——格。
 
 \begin{definition}{格与完备格}\label{def:sets:lattice}
-  若偏序集 $(L, \preceq)$ 中任意两个元素 $a, b \in L$ 均存在上确界（称为并 / Join，记作 $a \lor b := \sup\{a, b\}$）与下确界（称为交 / Meet，记作 $a \land b := \inf\{a, b\}$），则称 $(L, \preceq)$ 为格（Lattice）。若 $L$ 的任意子集 $S \subseteq L$ 均存在 $\sup S$ 与 $\inf S$，则称其为完备格（Complete Lattice）。
+  若偏序集 $\left(L, \preceq\right)$ 中任意两个元素 $a, b \in L$ 均存在上确界（称为并 / Join，记作 $a \lor b \coloneqq \sup\left\{a, b\right\}$）与下确界（称为交 / Meet，记作 $a \land b \coloneqq \inf\left\{a, b\right\}$），则称 $\left(L, \preceq\right)$ 为格（Lattice）。若 $L$ 的任意子集 $S \subseteq L$ 均存在 $\sup S$ 与 $\inf S$，则称其为完备格（Complete Lattice）。
 \end{definition}
 
-对任意集合 $A$，幂集偏序集 $(\powerset{A}, \subseteq)$ 构成典型的完备格，其中任意子族 $\mathcal{S} \subseteq \powerset{A}$ 的上确界与下确界分别由并集 $\bigcup \mathcal{S}$ 与交集 $\bigcap \mathcal{S}$ 给出；正整数集配上整除偏序 $(\NN^+, \mid)$ 则构成格（$a \lor b = \lcm(a, b)$，$a \land b = \gcd(a, b)$），但它不是完备格，因为无限子集 $\NN^+$ 无上界。
+对任意集合 $A$，幂集偏序集 $\left(\powerset{A}, \subseteq\right)$ 构成典型的完备格，其中任意子族 $\mathcal{S} \subseteq \powerset{A}$ 的上确界与下确界分别由并集 $\bigcup \mathcal{S}$ 与交集 $\bigcap \mathcal{S}$ 给出；正整数集配上整除偏序 $\left(\NN^+, \mid\right)$ 则构成格（$a \lor b = \lcm\left(a, b\right)$，$a \land b = \gcd\left(a, b\right)$），但它不是完备格，因为无限子集 $\NN^+$ 无上界。

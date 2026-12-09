@@ -7,7 +7,7 @@
 \subsection{描述性统计}
 
 \begin{mathexercise}[算术平均数与集中趋势]\label{ex:stat:1}
-  已知观测样本 $x = (2, 4, 4, 5, 7, 8, 12, 14)$。
+  已知观测样本 $x = \left(2, 4, 4, 5, 7, 8, 12, 14\right)$。
   \begin{enumerate}
     \item 求算术平均数（Arithmetic Mean）、中位数（Median）、众数（Mode）与极差（Range）。
     \item 若将最大值 $14$ 替换为 $140$，重新计算以上统计量。
@@ -16,10 +16,10 @@
 \end{mathexercise}
 
 \begin{mathexercise}[几何平均数、调和平均数与均方根]\label{ex:stat:2}
-  已知正数样本 $x = (1, 2, 4, 8, 16)$。
+  已知正数样本 $x = \left(1, 2, 4, 8, 16\right)$。
   \begin{enumerate}
     \item 求算术平均数 $A$、几何平均数 $G$、调和平均数 $H$ 与均方根 $Q$。
-    \item 验证不等式链 $H \le G \le A \le Q$。
+    \item 验证不等式链 $H \leq G \leq A \leq Q$。
     \item 证明对任意正实数组，算术平均数不小于几何平均数。
   \end{enumerate}
 \end{mathexercise}
@@ -46,7 +46,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[方差、标准差与标准误]\label{ex:stat:4}
-  给定样本 $x = (3, 5, 7, 9, 11)$。
+  给定样本 $x = \left(3, 5, 7, 9, 11\right)$。
   \begin{enumerate}
     \item 求样本均值、以 $n$ 为分母的经验方差、以 $n - 1$ 为分母的无偏样本方差与样本标准差。
     \item 假定样本独立同分布，估计样本均值的标准误，并求变异系数（CV）。
@@ -55,7 +55,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[分位数、四分位距与异常值]\label{ex:stat:5}
-  给定已排序的数据 $x = (1, 3, 4, 5, 7, 8, 9, 12, 15, 30)$，采用上下半部分别取中位数的方法计算四分位数。
+  给定已排序的数据 $x = \left(1, 3, 4, 5, 7, 8, 9, 12, 15, 30\right)$，采用上下半部分别取中位数的方法计算四分位数。
   \begin{enumerate}
     \item 求第一四分位数 $Q_1$、第二四分位数 $Q_2$、第三四分位数 $Q_3$ 与四分位距 $\operatorname{IQR}$。
     \item 计算箱线图异常值判定边界 $L = Q_1 - 1.5\operatorname{IQR}$ 与 $U = Q_3 + 1.5\operatorname{IQR}$，判断哪些数据属于异常值。
@@ -64,7 +64,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[偏度、峰度与中心矩]\label{ex:stat:6}
-  已知样本 $x = (1, 2, 2, 3, 4, 8, 15)$，定义经验中心矩 $m_k = \frac{1}{n}\sum_{i=1}^n (x_i - \overline{x})^k$。
+  已知样本 $x = \left(1, 2, 2, 3, 4, 8, 15\right)$，定义经验中心矩 $m_k = \frac{1}{n}\sum_{i=1}^n \left(x_i - \overline{x}\right)^k$。
   \begin{enumerate}
     \item 求一至四阶经验中心矩。
     \item 求未校正的样本偏度 $g_1 = m_3 / m_2^{3/2}$、样本峰度 $b_2 = m_4 / m_2^2$ 与超额峰度 $g_2 = b_2 - 3$。
@@ -86,31 +86,31 @@
   \end{center}
   \begin{enumerate}
     \item 求两变量的样本均值、样本方差、样本协方差、Pearson 相关系数与 Spearman 秩相关系数。
-    \item 若 $U = 2X + 10$、$V = -3Y + 5$，求 $(U, V)$ 的样本协方差与相关系数。
-    \item 证明相关系数的取值恒落于 $[-1, 1]$。
+    \item 若 $U = 2X + 10$、$V = -3Y + 5$，求 $\left(U, V\right)$ 的样本协方差与相关系数。
+    \item 证明相关系数的取值恒落于 $\left[-1, 1\right]$。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[数据标准化与尺度变换]\label{ex:stat:8}
-  给定数据 $x = (10, 20, 30, 40, 50)$。
+  给定数据 $x = \left(10, 20, 30, 40, 50\right)$。
   \begin{enumerate}
-    \item 分别进行以下变换：使用样本标准差的 Z-score 标准化、Min-Max 归一化至 $[0, 1]$、Min-Max 归一化至 $[-1, 1]$、自然对数变换，以及采用含端点线性插值分位数计算 IQR 的 Robust Scaling。
+    \item 分别进行以下变换：使用样本标准差的 Z-score 标准化、Min-Max 归一化至 $\left[0, 1\right]$、Min-Max 归一化至 $\left[-1, 1\right]$、自然对数变换，以及采用含端点线性插值分位数计算 IQR 的 Robust Scaling。
     \item 比较向样本加入异常值 $1000$ 后上述各种变换结果的稳健性差异。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[稳健统计量与经验分布函数]\label{ex:stat:9}
-  给定数据 $x = (1, 2, 3, 4, 5, 6, 7, 8, 9, 100)$。
+  给定数据 $x = \left(1, 2, 3, 4, 5, 6, 7, 8, 9, 100\right)$。
   \begin{enumerate}
     \item 求算术平均数、中位数、$10\%$ 截尾平均数（每端删除 $10\%$）与中位数绝对偏差 $\operatorname{MAD}$。
-    \item 写出经验分布函数 $\widehat{F}_n(x)$，并计算 $\widehat{F}_n(3)$、$\widehat{F}_n(5.5)$ 与 $\widehat{F}_n(90)$。
+    \item 写出经验分布函数 $\widehat{F}_n\left(x\right)$，并计算 $\widehat{F}_n\left(3\right)$、$\widehat{F}_n\left(5.5\right)$ 与 $\widehat{F}_n\left(90\right)$。
     \item 讨论均值、中位数与截尾均值的稳健性权衡。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[均值与中位数的最优化性质]\label{ex:stat:10}
   \begin{enumerate}
-    \item 证明 $\overline{x} = \argmin_{a \in \RR} \sum_{i=1}^n (x_i - a)^2$，并进一步证明 $\operatorname{Median}(x) \in \argmin_{a \in \RR} \sum_{i=1}^n |x_i - a|$。
+    \item 证明 $\overline{x} = \argmin_{a \in \RR} \sum_{i=1}^n \left(x_i - a\right)^2$，并进一步证明 $\operatorname{Median}\left(x\right) \in \argmin_{a \in \RR} \sum_{i=1}^n \abs{x_i - a}$。
     \item 解释为何平方误差对应均值、绝对误差对应中位数；当样本量 $n$ 为偶数时，绝对误差最小化问题的解是否唯一？
     \item 若改用四次方误差，最优中心位置需满足何种方程？这些性质与机器学习中的 MSE、MAE 损失函数有何联系？
   \end{enumerate}
@@ -128,7 +128,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[有限总体不放回抽样]\label{ex:stat:12}
-  从有限总体 $\{2, 4, 6, 8, 10\}$ 中简单随机、不放回地抽取两个观测值。
+  从有限总体 $\left\{2, 4, 6, 8, 10\right\}$ 中简单随机、不放回地抽取两个观测值。
   \begin{enumerate}
     \item 列出全部可能的样本组合，计算每个样本的均值，写出样本均值 $\overline{X}$ 的精确概率分布。
     \item 计算 $\expect{\overline{X}}$ 与 $\variance{\overline{X}}$，验证样本均值是总体均值的无偏估计。
@@ -137,36 +137,36 @@
 \end{mathexercise}
 
 \begin{mathexercise}[正态样本均值的抽样分布]\label{ex:stat:13}
-  设 $X_i \iid \mathcal{N}(100, 15^2)$，分别抽取样本量 $n = 9, 25, 100$。
+  设 $X_i \iid \mathcal{N}\left(100, 15^2\right)$，分别抽取样本量 $n = 9, 25, 100$。
   \begin{enumerate}
     \item 写出三种情形下样本均值 $\overline{X}$ 的精确分布及其标准误。
-    \item 计算 $\prob{95 \le \overline{X} \le 105}$ 与 $\prob{\overline{X} > 110}$。
+    \item 计算 $\prob{95 \leq \overline{X} \leq 105}$ 与 $\prob{\overline{X} > 110}$。
     \item 解释样本量对估计精度的影响规律。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[大数定律与切比雪夫界]\label{ex:stat:14}
-  设 $X_i \iid \operatorname{Bernoulli}(0.6)$，令 $\hat{p}_n = \frac{1}{n}\sum_{i=1}^n X_i$。
+  设 $X_i \iid \operatorname{Bernoulli}\left(0.6\right)$，令 $\hat{p}_n = \frac{1}{n}\sum_{i=1}^n X_i$。
   \begin{enumerate}
     \item 求 $\expect{\hat{p}_n}$ 与 $\variance{\hat{p}_n}$。
-    \item 利用切比雪夫不等式计算 $\prob{|\hat{p}_n - 0.6| \ge 0.05}$ 的概率上界；若要求该上界不超过 $0.05$，至少需要多少样本？
+    \item 利用切比雪夫不等式计算 $\prob{\abs{\hat{p}_n - 0.6} \geq 0.05}$ 的概率上界；若要求该上界不超过 $0.05$，至少需要多少样本？
     \item 证明 $\hat{p}_n \xrightarrow{\PP} 0.6$。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[中心极限定理及其适用边界]\label{ex:stat:15}
-  设 $X_i \iid U(0, 10)$，抽取 $n = 100$ 个样本。
+  设 $X_i \iid U\left(0, 10\right)$，抽取 $n = 100$ 个样本。
   \begin{enumerate}
     \item 求总体均值与方差，并用中心极限定理近似样本均值 $\overline{X}$ 的分布。
-    \item 近似计算 $\prob{4.5 \le \overline{X} \le 5.5}$ 与 $\prob{\sum_{i=1}^{100} X_i > 530}$。
+    \item 近似计算 $\prob{4.5 \leq \overline{X} \leq 5.5}$ 与 $\prob{\sum_{i=1}^{100} X_i > 530}$。
     \item 若总体改为指数分布，中心极限定理是否仍适用？若改为标准柯西分布呢？
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[卡方分布与正态样本方差]\label{ex:stat:16}
-  设 $X_i \iid \mathcal{N}(20, 4^2)$，$n = 16$。
+  设 $X_i \iid \mathcal{N}\left(20, 4^2\right)$，$n = 16$。
   \begin{enumerate}
-    \item 求 $\overline{X}$ 的抽样分布、$(15 S^2)/16$ 的分布、$\expect{S^2}$、$\variance{S^2}$ 以及 $\prob{S^2 > 25}$。
+    \item 求 $\overline{X}$ 的抽样分布、$\left(15 S^2\right)/16$ 的分布、$\expect{S^2}$、$\variance{S^2}$ 以及 $\prob{S^2 > 25}$。
     \item $\overline{X}$ 与 $S^2$ 是否相互独立？若总体不服从正态分布，该结论是否普遍成立？
   \end{enumerate}
 \end{mathexercise}
@@ -188,17 +188,17 @@
 \end{mathexercise}
 
 \begin{mathexercise}[均匀分布的次序统计量]\label{ex:stat:19}
-  设 $X_1, \dots, X_n \iid U(0, 1)$，定义 $X_{(1)} = \min_i X_i$ 与 $X_{(n)} = \max_i X_i$。
+  设 $X_1, \dots, X_n \iid U\left(0, 1\right)$，定义 $X_{\left(1\right)} = \min_i X_i$ 与 $X_{\left(n\right)} = \max_i X_i$。
   \begin{enumerate}
     \item 分别推导最小值与最大值的分布函数、密度函数、数学期望与方差。
-    \item 推导第 $k$ 个次序统计量 $X_{(k)}$ 的概率密度函数，并证明 $X_{(k)} \sim \operatorname{Beta}(k, n - k + 1)$。
+    \item 推导第 $k$ 个次序统计量 $X_{\left(k\right)}$ 的概率密度函数，并证明 $X_{\left(k\right)} \sim \operatorname{Beta}\left(k, n - k + 1\right)$。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[样本方差无偏性与偏差分析]\label{ex:stat:20}
   设独立同分布样本具有均值 $\mu$ 与有限方差 $\sigma^2$。
   \begin{enumerate}
-    \item 证明代数恒等式 $\sum_{i=1}^n (X_i - \overline{X})^2 = \sum_{i=1}^n (X_i - \mu)^2 - n(\overline{X} - \mu)^2$，并由此证明 $\expect{S^2} = \sigma^2$。
+    \item 证明代数恒等式 $\sum_{i=1}^n \left(X_i - \overline{X}\right)^2 = \sum_{i=1}^n \left(X_i - \mu\right)^2 - n\left(\overline{X} - \mu\right)^2$，并由此证明 $\expect{S^2} = \sigma^2$。
     \item 该证明是否依赖正态假设？以 $n$ 为分母的经验方差有多大偏差？无偏方差估计量的平方根 $S$ 是否一定是总体标准差 $\sigma$ 的无偏估计量？
   \end{enumerate}
 \end{mathexercise}
@@ -217,7 +217,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[Gamma 分布的矩估计]\label{ex:stat:22}
-  设总体服从 Gamma 分布 $X \sim \operatorname{Gamma}(\alpha, \beta)$（$\beta$ 为尺度参数），满足 $\expect{X} = \alpha\beta$、$\variance{X} = \alpha\beta^2$。给定观测样本 $x = (2, 4, 6, 8, 10)$。
+  设总体服从 Gamma 分布 $X \sim \operatorname{Gamma}\left(\alpha, \beta\right)$（$\beta$ 为尺度参数），满足 $\expect{X} = \alpha\beta$、$\variance{X} = \alpha\beta^2$。给定观测样本 $x = \left(2, 4, 6, 8, 10\right)$。
   \begin{enumerate}
     \item 计算一阶与二阶样本原点矩，建立矩估计方程并推导 $\alpha, \beta$ 的矩估计量与具体估计值。
     \item 若 $\beta$ 改写为速率参数，矩估计公式将如何变化？
@@ -227,14 +227,14 @@
 \begin{mathexercise}[伯努利分布的最大似然估计]\label{ex:stat:23}
   进行了 $20$ 次独立伯努利试验，其中 $13$ 次成功、$7$ 次失败。
   \begin{enumerate}
-    \item 写出似然函数 $L(p)$ 与对数似然函数 $\ell(p)$，求其一阶与二阶导数。
+    \item 写出似然函数 $L\left(p\right)$ 与对数似然函数 $\ell\left(p\right)$，求其一阶与二阶导数。
     \item 推导 $p$ 的最大似然估计量，计算估计值，并求其期望与方差。
     \item 讨论全部试验均成功或均失败时，MLE 是否落于参数空间边界。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[泊松分布的参数估计]\label{ex:stat:24}
-  已知独立样本 $X_i \iid \operatorname{Poisson}(\lambda)$ 的观测数据为 $(3, 5, 2, 4, 6, 1, 3, 5)$。
+  已知独立样本 $X_i \iid \operatorname{Poisson}\left(\lambda\right)$ 的观测数据为 $\left(3, 5, 2, 4, 6, 1, 3, 5\right)$。
   \begin{enumerate}
     \item 写出联合概率质量函数与对数似然函数，推导 $\lambda$ 的 MLE 并计算估计值。
     \item 推导 $\lambda$ 的矩估计量并与 MLE 比较，求 MLE 的 Fisher 信息与渐近方差。
@@ -242,7 +242,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[正态分布参数的最大似然估计]\label{ex:stat:25}
-  设 $X_i \iid \mathcal{N}(\mu, \sigma^2)$，观测样本为 $(12, 15, 14, 18, 16, 20)$。
+  设 $X_i \iid \mathcal{N}\left(\mu, \sigma^2\right)$，观测样本为 $\left(12, 15, 14, 18, 16, 20\right)$。
   \begin{enumerate}
     \item 写出联合似然函数，推导 $\mu$ 与 $\sigma^2$ 的 MLE 并计算具体估计值。
     \item 判断两个估计量是否无偏，对 $\hat{\sigma}_{\mathrm{MLE}}^2$ 作无偏校正，并比较 $S^2$ 与 $\hat{\sigma}_{\mathrm{MLE}}^2$ 的均方误差。
@@ -250,7 +250,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[指数分布的 MLE 与无偏修正]\label{ex:stat:26}
-  设密度 $f(x; \lambda) = \lambda e^{-\lambda x}$（$x \ge 0, \lambda > 0$），给定样本 $(0.5, 1.2, 0.8, 2.1, 1.4)$。
+  设密度 $f\left(x; \lambda\right) = \lambda \mathrm{e}^{-\lambda x}$（$x \geq 0, \lambda > 0$），给定样本 $\left(0.5, 1.2, 0.8, 2.1, 1.4\right)$。
   \begin{enumerate}
     \item 推导 $\lambda$ 的矩估计量与 MLE，计算具体估计值并检验其无偏性。
     \item 利用 $\sum_{i=1}^n X_i$ 的 Gamma 分布性质构造 $\lambda$ 的无偏估计量，并比较两种估计量的方差。
@@ -258,16 +258,16 @@
 \end{mathexercise}
 
 \begin{mathexercise}[均匀分布的非正则最大似然估计]\label{ex:stat:27}
-  设 $X_i \iid U(0, \theta)$（$\theta > 0$）。
+  设 $X_i \iid U\left(0, \theta\right)$（$\theta > 0$）。
   \begin{enumerate}
     \item 写出含参数依赖支集的似然函数，推导 $\theta$ 的 MLE 与矩估计量。
     \item 计算 MLE 的期望与方差，构造无偏修正估计量，并比较矩估计与修正 MLE 的 MSE。
-    \item 解释为何不能直接套用常规 Cramér–Rao 下界，并求 $n(\theta - \hat{\theta}_{\mathrm{MLE}})$ 的极限分布。
+    \item 解释为何不能直接套用常规 Cramér–Rao 下界，并求 $n\left(\theta - \hat{\theta}_{\mathrm{MLE}}\right)$ 的极限分布。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[Fisher 信息与 Cramér–Rao 下界]\label{ex:stat:28}
-  设 $X_i \iid \operatorname{Bernoulli}(p)$（$0 < p < 1$）。
+  设 $X_i \iid \operatorname{Bernoulli}\left(p\right)$（$0 < p < 1$）。
   \begin{enumerate}
     \item 推导得分函数，证明其期望为零，求单次观测与 $n$ 个样本的 Fisher 信息。
     \item 推导任意无偏估计量的 Cramér–Rao 下界，判断样本比例 $\hat{p}$ 是否达到该下界，并讨论 $p \to 0$ 或 $p \to 1$ 时 Fisher 信息的变化。
@@ -275,16 +275,16 @@
 \end{mathexercise}
 
 \begin{mathexercise}[充分统计量、完备性与 UMVUE]\label{ex:stat:29}
-  设 $X_i \iid \operatorname{Poisson}(\lambda)$，令 $T = \sum_{i=1}^n X_i$。
+  设 $X_i \iid \operatorname{Poisson}\left(\lambda\right)$，令 $T = \sum_{i=1}^n X_i$。
   \begin{enumerate}
     \item 用 Fisher–Neyman 因子分解定理证明 $T$ 是充分统计量，写出 $T$ 的分布并证明其完备性。
     \item 用 Lehmann–Scheffé 定理证明 $T/n$ 是 $\lambda$ 的 UMVUE。
-    \item 构造 $e^{-\lambda}$ 的一个简单无偏估计量，并用 Rao–Blackwell 定理将其改进为 UMVUE。
+    \item 构造 $\mathrm{e}^{-\lambda}$ 的一个简单无偏估计量，并用 Rao–Blackwell 定理将其改进为 UMVUE。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[MLE 渐近理论与 Delta 方法]\label{ex:stat:30}
-  设 $X_i \iid \operatorname{Bernoulli}(p)$（$0 < p < 1$），$\hat{p} = \overline{X}$，定义对数优势参数 $\theta = \ln\bigl(p/(1 - p)\bigr)$。
+  设 $X_i \iid \operatorname{Bernoulli}\left(p\right)$（$0 < p < 1$），$\hat{p} = \overline{X}$，定义对数优势参数 $\theta = \ln\left(p/\left(1 - p\right)\right)$。
   \begin{enumerate}
     \item 证明 $\hat{p}$ 的一致性并推导其渐近正态分布。
     \item 利用 MLE 的不变性写出 $\theta$ 的 MLE，并用 Delta 方法推导 $\hat{\theta}$ 的渐近分布与近似置信区间。
@@ -342,23 +342,23 @@
 \end{mathexercise}
 
 \begin{mathexercise}[两类错误、功效函数与样本量]\label{ex:stat:37}
-  设 $X_i \iid \mathcal{N}(\mu, 10^2)$，$n = 25$，在 $\alpha = 0.05$ 下检验 $H_0: \mu = 100$ 对 $H_1: \mu > 100$。
+  设 $X_i \iid \mathcal{N}\left(\mu, 10^2\right)$，$n = 25$，在 $\alpha = 0.05$ 下检验 $H_0: \mu = 100$ 对 $H_1: \mu > 100$。
   \begin{enumerate}
     \item 构造右侧拒绝域并求样本均值的临界值。
-    \item 分别计算 $\mu = 102$ 时的第二类错误概率，以及 $\mu = 105$、$\mu = 110$ 时的统计功效，并描绘功效函数 $\pi(\mu) = \PP_\mu(\text{拒绝 } H_0)$。
+    \item 分别计算 $\mu = 102$ 时的第二类错误概率，以及 $\mu = 105$、$\mu = 110$ 时的统计功效，并描绘功效函数 $\pi\left(\mu\right) = \PP_\mu\left(\text{拒绝 } H_0\right)$。
     \item 若希望在 $\mu = 105$ 时统计功效达到 $90\%$，至少需要多少样本？
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[置信区间与假设检验的对偶性]\label{ex:stat:38}
   \begin{enumerate}
-    \item 对已知方差的正态总体均值，证明双侧水平 $\alpha$ 的 $Z$ 检验拒绝 $H_0: \mu = \mu_0$ 当且仅当 $\mu_0$ 不落于相应的 $100(1 - \alpha)\%$ 置信区间内。
+    \item 对已知方差的正态总体均值，证明双侧水平 $\alpha$ 的 $Z$ 检验拒绝 $H_0: \mu = \mu_0$ 当且仅当 $\mu_0$ 不落于相应的 $100\left(1 - \alpha\right)\%$ 置信区间内。
     \item 进一步讨论：单侧检验是否对应单侧置信区间？两个独立估计量的 $95\%$ 置信区间重叠是否必然意味着差异不显著？未拒绝 $H_0$ 是否证明 $H_0$ 成立？如何借助等效性检验支持“差异足够小”的结论？
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[似然比检验与三大渐近检验]\label{ex:stat:39}
-  设 $X_i \iid \operatorname{Poisson}(\lambda)$，观测 $n = 20$ 个样本且总和为 $70$，检验 $H_0: \lambda = 2$ 对 $H_1: \lambda \neq 2$。
+  设 $X_i \iid \operatorname{Poisson}\left(\lambda\right)$，观测 $n = 20$ 个样本且总和为 $70$，检验 $H_0: \lambda = 2$ 对 $H_1: \lambda \neq 2$。
   \begin{enumerate}
     \item 求无约束 MLE，构造似然比 $\Lambda$，计算 $-2\ln\Lambda$ 并由 Wilks 定理求近似 $p$ 值。
     \item 分别构造 Wald 检验与 Score 检验，比较三种检验统计量的数值及大样本渐近等价关系。
@@ -366,7 +366,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[Neyman–Pearson 引理与应用]\label{ex:stat:40}
-  设单个观测 $X \sim \mathcal{N}(\mu, 1)$，检验简单假设 $H_0: \mu = 0$ 对 $H_1: \mu = 2$。
+  设单个观测 $X \sim \mathcal{N}\left(\mu, 1\right)$，检验简单假设 $H_0: \mu = 0$ 对 $H_1: \mu = 2$。
   \begin{enumerate}
     \item 写出似然比，由 Neyman–Pearson 基本引理构造最强力检验，确定 $\alpha = 0.05$ 的拒绝域并计算功效。
     \item 将问题推广至 $n$ 个独立同分布样本，并讨论当备择假设为复合假设 $H_1: \mu > 0$ 时是否存在一致最强力（UMP）检验。
@@ -376,11 +376,11 @@
 \subsection{常见统计检验与方差分析}
 
 \begin{mathexercise}[单样本 $t$ 检验]\label{ex:stat:41}
-  某算法的运行时间（毫秒）为 $(48, 52, 49, 55, 51, 47, 53, 50)$，假定样本独立同分布于正态总体。检验总体平均运行时间是否等于 $50$ 毫秒，计算样本均值、样本方差、$t$ 统计量、自由度、双侧 $p$ 值及 $95\%$ 置信区间，并给出统计结论。
+  某算法的运行时间（毫秒）为 $\left(48, 52, 49, 55, 51, 47, 53, 50\right)$，假定样本独立同分布于正态总体。检验总体平均运行时间是否等于 $50$ 毫秒，计算样本均值、样本方差、$t$ 统计量、自由度、双侧 $p$ 值及 $95\%$ 置信区间，并给出统计结论。
 \end{mathexercise}
 
 \begin{mathexercise}[独立样本 $t$ 检验与 Welch 检验]\label{ex:stat:42}
-  两种算法的运行时间分别为 $A = (12, 15, 13, 14, 16, 12, 11, 15)$ 与 $B = (17, 18, 14, 20, 16, 19, 15, 22)$，假定两样本独立且分别来自正态总体。
+  两种算法的运行时间分别为 $A = \left(12, 15, 13, 14, 16, 12, 11, 15\right)$ 与 $B = \left(17, 18, 14, 20, 16, 19, 15, 22\right)$，假定两样本独立且分别来自正态总体。
   \begin{enumerate}
     \item 分别计算样本均值与方差，在等方差假定下执行独立样本 $t$ 检验。
     \item 执行 Welch $t$ 检验，计算 Welch–Satterthwaite 近似自由度，比较两种检验的 $p$ 值。
@@ -462,7 +462,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[单因素方差分析]\label{ex:stat:47}
-  三种算法的性能得分为 $A = (70, 72, 68, 75, 71)$、$B = (80, 78, 82, 79, 81)$ 与 $C = (88, 85, 90, 87, 89)$（假定观测独立、组内误差正态且等方差）。
+  三种算法的性能得分为 $A = \left(70, 72, 68, 75, 71\right)$、$B = \left(80, 78, 82, 79, 81\right)$ 与 $C = \left(88, 85, 90, 87, 89\right)$（假定观测独立、组内误差正态且等方差）。
   \begin{enumerate}
     \item 计算各组均值、总均值、$\operatorname{SS}_B$、$\operatorname{SS}_W$ 与 $\operatorname{SS}_T$，编制完整方差分析表。
     \item 计算 $F$ 统计量、$p$ 值与效应量 $\eta^2$，并用 Tukey HSD 进行两两事后比较。
@@ -489,7 +489,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[正态性与方差齐性诊断]\label{ex:stat:49}
-  给定两组数据 $A = (10, 11, 12, 13, 14, 15, 16, 17, 18, 19)$ 与 $B = (1, 2, 2, 3, 3, 4, 5, 8, 20, 50)$（可借助统计计算工具完成）。
+  给定两组数据 $A = \left(10, 11, 12, 13, 14, 15, 16, 17, 18, 19\right)$ 与 $B = \left(1, 2, 2, 3, 3, 4, 5, 8, 20, 50\right)$（可借助统计计算工具完成）。
   \begin{enumerate}
     \item 计算两组样本偏度与超额峰度，绘制直方图与 Q-Q 图。
     \item 分别采用 Shapiro–Wilk 与 Jarque–Bera 检验正态性，采用 Levene 与 Brown–Forsythe 检验方差齐性。
@@ -528,10 +528,10 @@
 \end{mathexercise}
 
 \begin{mathexercise}[最小二乘法的矩阵推导与奇异情形]\label{ex:stat:52}
-  考虑线性模型 $\vb{y} = \vb{X}\vb{\beta} + \vb{\varepsilon}$ 与目标函数 $J(\vb{\beta}) = (\vb{y} - \vb{X}\vb{\beta})^\top(\vb{y} - \vb{X}\vb{\beta})$。
+  考虑线性模型 $\mathbf{y} = \mathbf{X}\boldsymbol{\beta} + \boldsymbol{\varepsilon}$ 与目标函数 $J\left(\boldsymbol{\beta}\right) = \left(\mathbf{y} - \mathbf{X}\boldsymbol{\beta}\right)^{\mathsf{T}}\left(\mathbf{y} - \mathbf{X}\boldsymbol{\beta}\right)$。
   \begin{enumerate}
-    \item 展开 $J(\vb{\beta})$，求梯度 $\nabla J(\vb{\beta})$ 与 Hessian 矩阵 $\nabla^2 J(\vb{\beta})$，推导正规方程与 OLS 解析解。
-    \item 证明 Hessian 半正定；说明 $\vb{X}$ 不满列秩时解是否唯一，并用奇异值分解给出最小欧氏范数解。
+    \item 展开 $J\left(\boldsymbol{\beta}\right)$，求梯度 $\nabla J\left(\boldsymbol{\beta}\right)$ 与 Hessian 矩阵 $\nabla^2 J\left(\boldsymbol{\beta}\right)$，推导正规方程与 OLS 解析解。
+    \item 证明 Hessian 半正定；说明 $\mathbf{X}$ 不满列秩时解是否唯一，并用奇异值分解给出最小欧氏范数解。
   \end{enumerate}
 \end{mathexercise}
 
@@ -552,31 +552,31 @@
   \end{center}
   拟合 $y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \varepsilon$。
   \begin{enumerate}
-    \item 写出设计矩阵 $\vb{X}$，计算 $\vb{X}^\top\vb{X}$、$\vb{X}^\top\vb{y}$、回归系数向量、残差与 $R^2$。
-    \item 预测 $(x_1, x_2) = (3, 2)$ 处的响应值，并解释各偏回归系数的统计含义。
+    \item 写出设计矩阵 $\mathbf{X}$，计算 $\mathbf{X}^{\mathsf{T}}\mathbf{X}$、$\mathbf{X}^{\mathsf{T}}\mathbf{y}$、回归系数向量、残差与 $R^2$。
+    \item 预测 $\left(x_1, x_2\right) = \left(3, 2\right)$ 处的响应值，并解释各偏回归系数的统计含义。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[回归系数的统计推断]\label{ex:stat:54}
   沿用习题~\ref{ex:stat:51}~的数据，并假定误差项独立、正态且同方差。
   \begin{enumerate}
-    \item 计算误差方差的无偏估计 $\hat{\sigma}^2 = \operatorname{RSS}/(n - 2)$，求截距与斜率估计量的标准误。
+    \item 计算误差方差的无偏估计 $\hat{\sigma}^2 = \operatorname{RSS}/\left(n - 2\right)$，求截距与斜率估计量的标准误。
     \item 检验 $H_0: \beta_1 = 0$，并构造斜率 $\beta_1$ 的 $95\%$ 置信区间。
     \item 构造 $x = 3.5$ 处条件均值的置信区间与新观测值的预测区间，并证明简单线性回归中斜率 $t$ 检验与整体 $F$ 检验恒满足 $F = t^2$。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[Gauss–Markov 定理证明与推广]\label{ex:stat:55}
-  设 $\expect{\vb{\varepsilon} \mid \vb{X}} = \vb{0}$，$\operatorname{Cov}(\vb{\varepsilon} \mid \vb{X}) = \sigma^2 \vb{I}_n$，且设计矩阵 $\vb{X}$ 满列秩。
+  设 $\expect{\boldsymbol{\varepsilon} \mid \mathbf{X}} = \mathbf{0}$，$\operatorname{Cov}\left(\boldsymbol{\varepsilon} \mid \mathbf{X}\right) = \sigma^2 \mathbf{I}_n$，且设计矩阵 $\mathbf{X}$ 满列秩。
   \begin{enumerate}
-    \item 证明 $\hat{\vb{\beta}}_{\mathrm{OLS}}$ 无偏，并推导其条件协方差矩阵。
-    \item 设任意另一线性无偏估计量为 $\vb{A}\vb{y}$，导出无偏性矩阵约束，证明 $\operatorname{Cov}(\vb{A}\vb{y} \mid \vb{X}) - \operatorname{Cov}(\hat{\vb{\beta}}_{\mathrm{OLS}} \mid \vb{X}) \succeq \vb{0}$，完成 BLUE 证明。
+    \item 证明 $\hat{\boldsymbol{\beta}}_{\mathrm{OLS}}$ 无偏，并推导其条件协方差矩阵。
+    \item 设任意另一线性无偏估计量为 $\mathbf{A}\mathbf{y}$，导出无偏性矩阵约束，证明 $\operatorname{Cov}\left(\mathbf{A}\mathbf{y} \mid \mathbf{X}\right) - \operatorname{Cov}\left(\hat{\boldsymbol{\beta}}_{\mathrm{OLS}} \mid \mathbf{X}\right) \succeq \mathbf{0}$，完成 BLUE 证明。
     \item 说明该定理是否需要误差正态假设；若存在已知结构的异方差或相关性，应如何推广？
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[逻辑回归与二元交叉熵]\label{ex:stat:56}
-  设逻辑回归模型为 $p(Y = 1 \mid x) = \bigl(1 + e^{-(-2 + 0.8x)}\bigr)^{-1}$，观测数据如下：
+  设逻辑回归模型为 $p\left(Y = 1 \mid x\right) = \left(1 + \mathrm{e}^{-\left(-2 + 0.8x\right)}\right)^{-1}$，观测数据如下：
   \begin{center}
     \begin{tabular}{cccccc}
       \toprule
@@ -589,23 +589,23 @@
   \end{center}
   \begin{enumerate}
     \item 计算各样本的预测概率；在分类阈值 $0.5$ 与 $0.7$ 下分别求预测标签及 Accuracy、Precision、Recall 与 $F_1$。
-    \item 计算平均二元交叉熵损失，求 $p = 0.5$ 对应的决策边界，并阐释 $e^{0.8}$ 的优势比意义。
+    \item 计算平均二元交叉熵损失，求 $p = 0.5$ 对应的决策边界，并阐释 $\mathrm{e}^{0.8}$ 的优势比意义。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[逻辑回归的凸性与 IRLS]\label{ex:stat:57}
-  设 $p_i = \sigma(\vb{x}_i^\top\vb{\beta})$，损失函数为 $\mathcal{L}(\vb{\beta}) = -\sum_{i=1}^n [y_i\ln p_i + (1 - y_i)\ln(1 - p_i)]$。
+  设 $p_i = \sigma\left(\mathbf{x}_i^{\mathsf{T}}\boldsymbol{\beta}\right)$，损失函数为 $\mathcal{L}\left(\boldsymbol{\beta}\right) = -\sum_{i=1}^n \left[y_i\ln p_i + \left(1 - y_i\right)\ln\left(1 - p_i\right)\right]$。
   \begin{enumerate}
-    \item 推导 Sigmoid 导数、$\mathcal{L}(\vb{\beta})$ 的梯度与 Hessian 矩阵，并证明 $\mathcal{L}$ 为凸函数。
+    \item 推导 Sigmoid 导数、$\mathcal{L}\left(\boldsymbol{\beta}\right)$ 的梯度与 Hessian 矩阵，并证明 $\mathcal{L}$ 为凸函数。
     \item 写出梯度下降与牛顿法更新公式，阐述 IRLS 的数学结构，并讨论数据线性完全可分时有限 MLE 不存在的现象。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[正交设计下的 Ridge、Lasso 与弹性网络]\label{ex:stat:58}
-  设标准化设计矩阵满足 $\vb{X}^\top\vb{X} = \vb{I}_3$ 且 $\vb{X}^\top\vb{y} = (4, -2, 0.5)^\top$。考虑
+  设标准化设计矩阵满足 $\mathbf{X}^{\mathsf{T}}\mathbf{X} = \mathbf{I}_3$ 且 $\mathbf{X}^{\mathsf{T}}\mathbf{y} = \left(4, -2, 0.5\right)^{\mathsf{T}}$。考虑
   \[
-    J_{\mathrm{Ridge}}(\vb{\beta}) = \frac{1}{2}\norm{\vb{y} - \vb{X}\vb{\beta}}_2^2 + \frac{\lambda}{2}\norm{\vb{\beta}}_2^2, \qquad
-    J_{\mathrm{Lasso}}(\vb{\beta}) = \frac{1}{2}\norm{\vb{y} - \vb{X}\vb{\beta}}_2^2 + \lambda\norm{\vb{\beta}}_1.
+    J_{\mathrm{Ridge}}\left(\boldsymbol{\beta}\right) = \frac{1}{2}\norm{\mathbf{y} - \mathbf{X}\boldsymbol{\beta}}_2^2 + \frac{\lambda}{2}\norm{\boldsymbol{\beta}}_2^2, \qquad
+    J_{\mathrm{Lasso}}\left(\boldsymbol{\beta}\right) = \frac{1}{2}\norm{\mathbf{y} - \mathbf{X}\boldsymbol{\beta}}_2^2 + \lambda\norm{\boldsymbol{\beta}}_1.
   \]
   取 $\lambda = 1$：
   \begin{enumerate}
@@ -615,7 +615,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[异方差、多重共线性与稳健回归]\label{ex:stat:59}
-  考虑模型 $Y = 2 + 3X_1 + 4X_2 + \varepsilon$，其中 $X_2 = 2X_1 + \eta$（$\eta \sim \mathcal{N}(0, 0.01)$），且 $\variance{\varepsilon \mid X_1} = 1 + X_1^2$。
+  考虑模型 $Y = 2 + 3X_1 + 4X_2 + \varepsilon$，其中 $X_2 = 2X_1 + \eta$（$\eta \sim \mathcal{N}\left(0, 0.01\right)$），且 $\variance{\varepsilon \mid X_1} = 1 + X_1^2$。
   \begin{enumerate}
     \item 解释该模型为何存在严重多重共线性，给出 VIF 的数学定义，并辨析多重共线性是否必然导致 OLS 估计有偏。
     \item 说明异方差对 OLS 系数无偏性与普通标准误有效性的不同影响，阐述 Breusch–Pagan 检验与 WLS 构造方法。
@@ -635,17 +635,17 @@
       \bottomrule
     \end{tabular}
   \end{center}
-  建立泊松回归模型 $Y_i \sim \operatorname{Poisson}(\lambda_i)$，$\ln\lambda_i = \beta_0 + \beta_1 x_i$。
+  建立泊松回归模型 $Y_i \sim \operatorname{Poisson}\left(\lambda_i\right)$，$\ln\lambda_i = \beta_0 + \beta_1 x_i$。
   \begin{enumerate}
     \item 写出联合对数似然函数，求梯度与 Hessian 矩阵，导出牛顿法迭代更新规则并数值求解 MLE。
-    \item 预测 $x = 6$ 时的期望访问人数，解释 $e^{\beta_1}$ 的含义；若数据存在显著过度离散（Overdispersion）应如何改进模型？
+    \item 预测 $x = 6$ 时的期望访问人数，解释 $\mathrm{e}^{\beta_1}$ 的含义；若数据存在显著过度离散（Overdispersion）应如何改进模型？
   \end{enumerate}
 \end{mathexercise}
 
 \subsection{非参数统计与重抽样}
 
 \begin{mathexercise}[Mann–Whitney $U$ 检验]\label{ex:stat:61}
-  给定两组独立观测样本 $A = (12, 15, 18, 20, 22)$ 与 $B = (8, 10, 11, 14, 16)$。
+  给定两组独立观测样本 $A = \left(12, 15, 18, 20, 22\right)$ 与 $B = \left(8, 10, 11, 14, 16\right)$。
   \begin{enumerate}
     \item 合并排序并求各组秩和与 Mann–Whitney $U$ 统计量，执行双侧精确检验。
     \item 与独立样本 $t$ 检验比较，并阐明为何 Mann–Whitney $U$ 检验并不总是单纯的中位数检验。
@@ -653,7 +653,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[Wilcoxon 符号秩检验]\label{ex:stat:62}
-  某模型优化前后的配对性能得分差值为 $D = (2, 5, -1, 4, 0, 3, -2, 6)$。
+  某模型优化前后的配对性能得分差值为 $D = \left(2, 5, -1, 4, 0, 3, -2, 6\right)$。
   \begin{enumerate}
     \item 剔除零差值后对绝对差值排序并赋平均秩，计算正秩和、负秩和与 Wilcoxon 符号秩统计量。
     \item 在符号可交换的原假设下枚举符号排列计算双侧精确 $p$ 值，并比较 Wilcoxon 符号秩检验、符号检验与配对 $t$ 检验的适用前提。
@@ -661,7 +661,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[Kruskal–Wallis 检验]\label{ex:stat:63}
-  给定三组独立样本 $A = (3, 5, 6, 8)$、$B = (7, 9, 10, 12)$ 与 $C = (13, 15, 16, 18)$。
+  给定三组独立样本 $A = \left(3, 5, 6, 8\right)$、$B = \left(7, 9, 10, 12\right)$ 与 $C = \left(13, 15, 16, 18\right)$。
   \begin{enumerate}
     \item 合并排序计算各组秩和与 Kruskal–Wallis $H$ 统计量，利用卡方近似求 $p$ 值并判断结论。
     \item 若拒绝原假设应如何实施事后两两比较？小样本时如何借助置换检验提高 $p$ 值精度？
@@ -669,40 +669,40 @@
 \end{mathexercise}
 
 \begin{mathexercise}[经验分布与 Kolmogorov–Smirnov 检验]\label{ex:stat:64}
-  从连续总体抽取样本 $x = (0.1, 0.2, 0.4, 0.45, 0.8, 0.9)$，检验总体是否服从 $U(0, 1)$。
+  从连续总体抽取样本 $x = \left(0.1, 0.2, 0.4, 0.45, 0.8, 0.9\right)$，检验总体是否服从 $U\left(0, 1\right)$。
   \begin{enumerate}
     \item 构造经验分布函数与理论分布函数，计算
     \[
-      D_n^+ = \max_{1 \le i \le n}\!\left(\frac{i}{n} - F(x_{(i)})\right), \qquad
-      D_n^- = \max_{1 \le i \le n}\!\left(F(x_{(i)}) - \frac{i - 1}{n}\right)
+      D_n^+ = \max_{1 \leq i \leq n}\left(\frac{i}{n} - F\left(x_{\left(i\right)}\right)\right), \qquad
+      D_n^- = \max_{1 \leq i \leq n}\left(F\left(x_{\left(i\right)}\right) - \frac{i - 1}{n}\right)
     \]
-    以及 KS 统计量 $D_n = \max(D_n^+, D_n^-)$ 与 $p$ 值。
+    以及 KS 统计量 $D_n = \max\left(D_n^+, D_n^-\right)$ 与 $p$ 值。
     \item 若理论分布参数系由当前样本估计得到，传统 KS 临界值是否仍然有效？
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[核密度估计与带宽选择]\label{ex:stat:65}
-  给定样本 $x = (-2, -1, 0, 1, 2)$，采用高斯核 $K(u) = \frac{1}{\sqrt{2\pi}}e^{-u^2/2}$ 与带宽 $h = 1$。
+  给定样本 $x = \left(-2, -1, 0, 1, 2\right)$，采用高斯核 $K\left(u\right) = \frac{1}{\sqrt{2\pi}}\mathrm{e}^{-u^2/2}$ 与带宽 $h = 1$。
   \begin{enumerate}
-    \item 写出完整 KDE 表达式，计算 $\hat{f}(0)$ 与 $\hat{f}(1)$，并证明 $\int_{-\infty}^{+\infty}\hat{f}(x)\dif x = 1$。
+    \item 写出完整 KDE 表达式，计算 $\hat{f}\left(0\right)$ 与 $\hat{f}\left(1\right)$，并证明 $\int_{-\infty}^{+\infty}\hat{f}\left(x\right)\dif x = 1$。
     \item 将带宽分别调整为 $h = 0.2$ 与 $h = 2$ 比较估计曲线形态，分析带宽对偏差与方差的影响。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[核回归与非参数分位数回归]\label{ex:stat:66}
-  给定数据 $(x_i, y_i) = (0, 1), (1, 2), (2, 5), (3, 10), (4, 17)$，采用 Nadaraya–Watson 核回归估计量：
+  给定数据 $\left(x_i, y_i\right) = \left(0, 1\right), \left(1, 2\right), \left(2, 5\right), \left(3, 10\right), \left(4, 17\right)$，采用 Nadaraya–Watson 核回归估计量：
   \[
-    \hat{m}(x) = \frac{\sum_{i=1}^n K\bigl((x - x_i)/h\bigr) y_i}{\sum_{i=1}^n K\bigl((x - x_i)/h\bigr)}.
+    \hat{m}\left(x\right) = \frac{\sum_{i=1}^n K\left(\left(x - x_i\right)/h\right) y_i}{\sum_{i=1}^n K\left(\left(x - x_i\right)/h\right)}.
   \]
   \begin{enumerate}
-    \item 取高斯核与 $h = 1$ 计算 $\hat{m}(2.5)$，分析 $h \to 0$ 与 $h \to +\infty$ 时的极限行为，并区分核回归与 KDE。
+    \item 取高斯核与 $h = 1$ 计算 $\hat{m}\left(2.5\right)$，分析 $h \to 0$ 与 $h \to +\infty$ 时的极限行为，并区分核回归与 KDE。
     \item 写出 $\tau$-分位数回归的 Pinball（弹球）损失函数，证明当 $\tau = 0.5$ 时它等价于绝对误差损失的常数倍。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[Bootstrap 标准误与置信区间]\label{ex:stat:67}
-  原始样本为 $x = (2, 4, 6, 8, 10)$，五次有放回自助重抽样结果为：
-  $x_1^* = (2, 2, 4, 8, 10)$，$x_2^* = (4, 6, 6, 8, 10)$，$x_3^* = (2, 4, 4, 4, 6)$，$x_4^* = (6, 8, 8, 10, 10)$，$x_5^* = (2, 4, 6, 6, 8)$。
+  原始样本为 $x = \left(2, 4, 6, 8, 10\right)$，五次有放回自助重抽样结果为：
+  $x_1^* = \left(2, 2, 4, 8, 10\right)$，$x_2^* = \left(4, 6, 6, 8, 10\right)$，$x_3^* = \left(2, 4, 4, 4, 6\right)$，$x_4^* = \left(6, 8, 8, 10, 10\right)$，$x_5^* = \left(2, 4, 6, 6, 8\right)$。
   \begin{enumerate}
     \item 计算每个自助样本的均值、自助均值的平均值、偏差估计与 Bootstrap 标准误。
     \item 借助计算程序将重抽样次数提高至 $B = 10000$，构造均值与中位数的百分位 Bootstrap 置信区间，并解释仅用五次重抽样为何不可靠。
@@ -710,18 +710,18 @@
 \end{mathexercise}
 
 \begin{mathexercise}[Jackknife 与观测影响度]\label{ex:stat:68}
-  给定样本 $x = (1, 2, 3, 4, 20)$。
+  给定样本 $x = \left(1, 2, 3, 4, 20\right)$。
   \begin{enumerate}
     \item 计算原始样本均值、五个 Jackknife 留一均值估计、Jackknife 偏差估计与标准误：
     \[
-      \operatorname{SE}_{\mathrm{jack}} = \sqrt{\frac{n - 1}{n}\sum_{i=1}^n \bigl(\hat{\theta}_{(-i)} - \overline{\theta}_{(\cdot)}\bigr)^2}.
+      \operatorname{SE}_{\mathrm{jack}} = \sqrt{\frac{n - 1}{n}\sum_{i=1}^n \left(\hat{\theta}_{\left(-i\right)} - \overline{\theta}_{\left(\cdot\right)}\right)^2}.
     \]
     \item 识别影响最大的单个样本点，并解释 Jackknife 对中位数等非光滑统计量可能失效的原因。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[精确置换检验]\label{ex:stat:69}
-  两个随机分组得到 $A = (1, 2, 3)$ 与 $B = (5, 6, 7)$，取检验统计量 $T = |\overline{X}_A - \overline{X}_B|$。
+  两个随机分组得到 $A = \left(1, 2, 3\right)$ 与 $B = \left(5, 6, 7\right)$，取检验统计量 $T = \abs{\overline{X}_A - \overline{X}_B}$。
   \begin{enumerate}
     \item 计算观测统计量，枚举全部可能标签划分构造精确置换分布，并求双侧精确 $p$ 值。
     \item 比较置换检验与独立样本 $t$ 检验的结果，并讨论两组均值相同但方差不同时直接置换标签的问题。
@@ -729,11 +729,11 @@
 \end{mathexercise}
 
 \begin{mathexercise}[蒙特卡洛积分与重要性抽样]\label{ex:stat:70}
-  考虑定积分 $I = \int_0^1 e^{-x^2}\dif x$。
+  考虑定积分 $I = \int_0^1 \mathrm{e}^{-x^2}\dif x$。
   \begin{enumerate}
     \item 将其表示为随机变量期望，构造普通蒙特卡洛估计量，证明其无偏性并推导方差与渐近置信区间。
-    \item 选取提议密度 $q(x) = 2(1 - x)$（$x \in [0, 1]$）构造重要性抽样估计量并判别其方差是否有限，再构造一个方差有限且低方差的替代提议分布。
-    \item 数值比较普通蒙特卡洛、重要性抽样与对偶变量法（Antithetic Variates）的均方根误差，验证 $O(n^{-1/2})$ 收敛阶。
+    \item 选取提议密度 $q\left(x\right) = 2\left(1 - x\right)$（$x \in \left[0, 1\right]$）构造重要性抽样估计量并判别其方差是否有限，再构造一个方差有限且低方差的替代提议分布。
+    \item 数值比较普通蒙特卡洛、重要性抽样与对偶变量法（Antithetic Variates）的均方根误差，验证 $O\left(n^{-1/2}\right)$ 收敛阶。
   \end{enumerate}
 \end{mathexercise}
 
@@ -748,7 +748,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[Beta–Bernoulli 共轭推断]\label{ex:stat:72}
-  设先验 $p \sim \operatorname{Beta}(2, 3)$，在 $20$ 次独立伯努利试验中观测到 $14$ 次成功、$6$ 次失败。
+  设先验 $p \sim \operatorname{Beta}\left(2, 3\right)$，在 $20$ 次独立伯努利试验中观测到 $14$ 次成功、$6$ 次失败。
   \begin{enumerate}
     \item 求先验均值与方差，写出似然函数，推导后验分布及其均值、方差、MAP、MLE 与 $95\%$ 等尾可信区间。
     \item 计算下一次独立试验成功的后验预测概率。
@@ -756,7 +756,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[Gamma–Poisson 共轭推断]\label{ex:stat:73}
-  设 $X_i \mid \lambda \iid \operatorname{Poisson}(\lambda)$，先验 $\lambda \sim \operatorname{Gamma}(2, 1)$（第二参数为速率参数），观测样本为 $x = (3, 5, 4, 6, 2)$。
+  设 $X_i \mid \lambda \iid \operatorname{Poisson}\left(\lambda\right)$，先验 $\lambda \sim \operatorname{Gamma}\left(2, 1\right)$（第二参数为速率参数），观测样本为 $x = \left(3, 5, 4, 6, 2\right)$。
   \begin{enumerate}
     \item 写出似然函数，推导后验分布、后验均值与方差、MAP 与 MLE。
     \item 推导单个新观测的后验预测分布，并证明其隶属负二项分布族。
@@ -764,7 +764,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[Normal–Normal 共轭推断]\label{ex:stat:74}
-  设 $X_i \mid \mu \iid \mathcal{N}(\mu, 4)$，先验 $\mu \sim \mathcal{N}(0, 9)$，观测样本为 $x = (2, 4, 3, 5, 6)$。
+  设 $X_i \mid \mu \iid \mathcal{N}\left(\mu, 4\right)$，先验 $\mu \sim \mathcal{N}\left(0, 9\right)$，观测样本为 $x = \left(2, 4, 3, 5, 6\right)$。
   \begin{enumerate}
     \item 写出似然函数，推导后验分布、后验均值与方差、MAP、平方损失 Bayes 估计与 $95\%$ 可信区间。
     \item 推导未来新观测 $X_{\mathrm{new}}$ 的后验预测分布，并讨论先验方差趋于无穷大时后验均值的极限。
@@ -772,13 +772,13 @@
 \end{mathexercise}
 
 \begin{mathexercise}[损失函数与最优贝叶斯决策]\label{ex:stat:75}
-  设后验分布为 $\theta \mid X \sim \operatorname{Exponential}(2)$（速率参数化）。分别求以下三种损失函数下的最优贝叶斯估计与后验众数：
+  设后验分布为 $\theta \mid X \sim \operatorname{Exponential}\left(2\right)$（速率参数化）。分别求以下三种损失函数下的最优贝叶斯估计与后验众数：
   \[
-    L_1(a, \theta) = (a - \theta)^2, \qquad
-    L_2(a, \theta) = |a - \theta|, \qquad
-    L_3(a, \theta) =
+    L_1\left(a, \theta\right) = \left(a - \theta\right)^2, \qquad
+    L_2\left(a, \theta\right) = \abs{a - \theta}, \qquad
+    L_3\left(a, \theta\right) =
     \begin{cases}
-      3(\theta - a), & a \le \theta, \\
+      3\left(\theta - a\right), & a \leq \theta, \\
       a - \theta, & a > \theta.
     \end{cases}
   \]
@@ -786,23 +786,23 @@
 \end{mathexercise}
 
 \begin{mathexercise}[贝叶斯因子与模型比较]\label{ex:stat:76}
-  观测到 $10$ 次独立伯努利试验中 $8$ 次成功，比较点原假设模型 $M_0: p = 0.5$ 与连续先验模型 $M_1: p \sim \operatorname{Beta}(1, 1)$。
+  观测到 $10$ 次独立伯努利试验中 $8$ 次成功，比较点原假设模型 $M_0: p = 0.5$ 与连续先验模型 $M_1: p \sim \operatorname{Beta}\left(1, 1\right)$。
   \begin{enumerate}
-    \item 计算 $M_0$ 与 $M_1$ 的边缘似然以及贝叶斯因子 $\operatorname{BF}_{10} = p(X \mid M_1) / p(X \mid M_0)$。
+    \item 计算 $M_0$ 与 $M_1$ 的边缘似然以及贝叶斯因子 $\operatorname{BF}_{10} = p\left(X \mid M_1\right) / p\left(X \mid M_0\right)$。
     \item 若两模型先验概率各为 $0.5$，求后验模型概率；比较贝叶斯因子与频率 $p$ 值的差异，并讨论调整 $M_1$ 先验时的敏感性。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[层次贝叶斯模型与部分合并]\label{ex:stat:77}
-  三个服务器集群的故障统计为：集群 A（$20$ 次请求，$5$ 次失败）、集群 B（$100$ 次请求，$12$ 次失败）、集群 C（$1000$ 次请求，$80$ 次失败）。建立层次模型 $Y_j \mid p_j \sim \operatorname{Binomial}(n_j, p_j)$，$p_j \mid \alpha, \beta \sim \operatorname{Beta}(\alpha, \beta)$。
+  三个服务器集群的故障统计为：集群 A（$20$ 次请求，$5$ 次失败）、集群 B（$100$ 次请求，$12$ 次失败）、集群 C（$1000$ 次请求，$80$ 次失败）。建立层次模型 $Y_j \mid p_j \sim \operatorname{Binomial}\left(n_j, p_j\right)$，$p_j \mid \alpha, \beta \sim \operatorname{Beta}\left(\alpha, \beta\right)$。
   \begin{enumerate}
     \item 计算各集群独立 MLE、完全合并估计，以及固定 $\alpha = 2, \beta = 18$ 时各集群的后验均值。
-    \item 比较无合并、完全合并与部分合并策略，解释小样本集群为何向总体均值收缩更强；进一步为 $(\alpha, \beta)$ 赋予超先验并写出完整联合后验表达式。
+    \item 比较无合并、完全合并与部分合并策略，解释小样本集群为何向总体均值收缩更强；进一步为 $\left(\alpha, \beta\right)$ 赋予超先验并写出完整联合后验表达式。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[Metropolis–Hastings 抽样算法]\label{ex:stat:78}
-  考虑一维双峰未归一化目标密度 $\tilde{\pi}(x) = \exp(-x^4/4 + x^2)$ 与对称正态随机游走提议分布 $q(x' \mid x) = \mathcal{N}(x, \tau^2)$。
+  考虑一维双峰未归一化目标密度 $\tilde{\pi}\left(x\right) = \exp\left(-x^4/4 + x^2\right)$ 与对称正态随机游走提议分布 $q\left(x' \mid x\right) = \mathcal{N}\left(x, \tau^2\right)$。
   \begin{enumerate}
     \item 写出 MH 接受概率并说明对称提议如何化简该公式。
     \item 分别取步长 $\tau = 0.1, 1, 10$ 编程实现抽样，绘制轨迹图（Trace Plot），估计目标均值、方差与 $95\%$ 可信区间，计算接受率、自相关函数与有效样本量 ESS，并运行多条独立链诊断收敛性。
@@ -810,7 +810,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[EM 算法与高斯混合模型]\label{ex:stat:79}
-  设一维两分量高斯混合模型 $p(x) = \pi \mathcal{N}(x; \mu_1, \sigma_1^2) + (1 - \pi)\mathcal{N}(x; \mu_2, \sigma_2^2)$，观测样本为 $x = (-3, -2.5, -2, -1.5, 2, 2.5, 3, 3.5)$，初值取 $\pi = 0.5, \mu_1 = -1, \mu_2 = 1, \sigma_1^2 = \sigma_2^2 = 2$。
+  设一维两分量高斯混合模型 $p\left(x\right) = \pi \mathcal{N}\left(x; \mu_1, \sigma_1^2\right) + \left(1 - \pi\right)\mathcal{N}\left(x; \mu_2, \sigma_2^2\right)$，观测样本为 $x = \bigl(-3, -2.5, -2, -1.5, 2, 2.5, 3, 3.5\bigr)$，初值取 $\pi = 0.5, \mu_1 = -1, \mu_2 = 1, \sigma_1^2 = \sigma_2^2 = 2$。
   \begin{enumerate}
     \item 引入隐类别指示变量写出完整数据对数似然，推导 E 步责任度公式与 M 步参数更新公式。
     \item 手工计算首次 E 步与 M 步更新，再数值迭代至收敛；证明 EM 迭代保证观测对数似然单调不降，并讨论局部极值与方差坍缩退化现象。
@@ -818,10 +818,10 @@
 \end{mathexercise}
 
 \begin{mathexercise}[变分推断与 ELBO]\label{ex:stat:80}
-  使用变分分布 $q_\phi(z)$ 近似后验分布 $p(z \mid x) = p(x, z)/p(x)$。
+  使用变分分布 $q_\phi\left(z\right)$ 近似后验分布 $p\left(z \mid x\right) = p\left(x, z\right)/p\left(x\right)$。
   \begin{enumerate}
-    \item 从 KL 散度出发推导证据下界 $\mathcal{L}(\phi) = \EE_q[\ln p(x, z)] - \EE_q[\ln q_\phi(z)]$，证明 $\ln p(x) = \mathcal{L}(\phi) + D_{\mathrm{KL}}(q_\phi \,\|\, p(z \mid x))$，说明最大化 ELBO 与最小化反向 KL 散度的等价性。
-    \item 推导两个一维正态分布之间的 KL 散度闭式公式；设目标后验为 $\mathcal{N}(3, 4)$、变分族为 $\mathcal{N}(m, 1)$，求最优均值 $m$。
+    \item 从 KL 散度出发推导证据下界 $\mathcal{L}\left(\phi\right) = \EE_q\left[\ln p\left(x, z\right)\right] - \EE_q\left[\ln q_\phi\left(z\right)\right]$，证明 $\ln p\left(x\right) = \mathcal{L}\left(\phi\right) + D_{\mathrm{KL}}\left(q_\phi \,\|\, p\left(z \mid x\right)\right)$，说明最大化 ELBO 与最小化反向 KL 散度的等价性。
+    \item 推导两个一维正态分布之间的 KL 散度闭式公式；设目标后验为 $\mathcal{N}\left(3, 4\right)$、变分族为 $\mathcal{N}\left(m, 1\right)$，求最优均值 $m$。
     \item 推导平均场变分推断（Mean-field VI）的坐标上升更新公式，并比较 VI、MCMC 与 Laplace 近似的适用场景与权衡。
   \end{enumerate}
 \end{mathexercise}
@@ -839,7 +839,7 @@
 \begin{mathexercise}[Bonferroni、Holm 与 BH 校正计算]\label{ex:stat:82}
   十次假设检验所得已升序排列的 $p$ 值为
   \[
-    (0.001,\, 0.004,\, 0.009,\, 0.015,\, 0.021,\, 0.035,\, 0.048,\, 0.070,\, 0.120,\, 0.300).
+    \left(0.001,\, 0.004,\, 0.009,\, 0.015,\, 0.021,\, 0.035,\, 0.048,\, 0.070,\, 0.120,\, 0.300\right).
   \]
   分别应用未校正（$\alpha = 0.05$）、Bonferroni、Šidák、Holm–Bonferroni、Benjamini–Hochberg（$q = 0.05$）与 Benjamini–Yekutieli 方法，列出每种方法拒绝的原假设序号，并比较其保守程度与相依假设要求。
 \end{mathexercise}
@@ -848,13 +848,13 @@
   设同时检验 $m$ 个原假设，其中 $m_0$ 个为真，错误拒绝数为 $V$，总拒绝数为 $R$。
   \begin{enumerate}
     \item 用概率并集上界证明 Bonferroni 校正严格控制 FWER，且不依赖各检验的独立性。
-    \item 证明对任意多重检验过程恒有 $\operatorname{FDR} \le \operatorname{FWER}$，且当 $m_0 = m$ 时精确取等号。
+    \item 证明对任意多重检验过程恒有 $\operatorname{FDR} \leq \operatorname{FWER}$，且当 $m_0 = m$ 时精确取等号。
     \item 结合具体科研或工程案例，说明控制 FDR 与控制 FWER 的不同适用场景。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[样本协方差矩阵与半正定性]\label{ex:stat:84}
-  给定五个二维观测点 $(1, 2), (2, 1), (3, 4), (4, 3), (5, 6)$。
+  给定五个二维观测点 $\left(1, 2\right), \left(2, 1\right), \left(3, 4\right), \left(4, 3\right), \left(5, 6\right)$。
   \begin{enumerate}
     \item 计算样本均值向量、无偏样本协方差矩阵、样本相关系数矩阵，以及协方差矩阵的迹、行列式、特征值与特征向量。
     \item 证明任意样本协方差矩阵恒为对称半正定矩阵，并说明在何种条件下样本协方差矩阵不可逆。
@@ -862,25 +862,25 @@
 \end{mathexercise}
 
 \begin{mathexercise}[二元正态分布的边缘、条件与独立性]\label{ex:stat:85}
-  设二维随机向量 $\vb{X} = (X_1, X_2)^\top \sim \mathcal{N}_2(\vb{\mu}, \vb{\Sigma})$，其中
+  设二维随机向量 $\mathbf{X} = \left(X_1, X_2\right)^{\mathsf{T}} \sim \mathcal{N}_2\left(\boldsymbol{\mu}, \boldsymbol{\Sigma}\right)$，其中
   \[
-    \vb{\mu} = \begin{pmatrix} 2 \\ 3 \end{pmatrix}, \qquad
-    \vb{\Sigma} = \begin{pmatrix} 4 & 1.5 \\ 1.5 & 9 \end{pmatrix}.
+    \boldsymbol{\mu} = \begin{bmatrix} 2 \\ 3 \end{bmatrix}, \qquad
+    \boldsymbol{\Sigma} = \begin{bmatrix} 4 & 1.5 \\ 1.5 & 9 \end{bmatrix}.
   \]
   \begin{enumerate}
-    \item 求 $X_1, X_2$ 的边缘分布、相关系数、线性组合 $Y = 2X_1 - X_2$ 的分布、条件分布 $X_1 \mid (X_2 = 6)$，以及联合密度在均值向量处的值。
+    \item 求 $X_1, X_2$ 的边缘分布、相关系数、线性组合 $Y = 2X_1 - X_2$ 的分布、条件分布 $X_1 \mid \left(X_2 = 6\right)$，以及联合密度在均值向量处的值。
     \item 写出马氏距离等于 $2$ 的等密度椭圆方程，并证明多元正态分布中分量不相关必蕴含相互独立。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[马氏距离与多元异常检测]\label{ex:stat:86}
-  设二维总体均值 $\vb{\mu} = (0, 0)^\top$，协方差矩阵为
+  设二维总体均值 $\boldsymbol{\mu} = \left(0, 0\right)^{\mathsf{T}}$，协方差矩阵为
   \[
-    \vb{\Sigma} = \begin{pmatrix} 4 & 3 \\ 3 & 4 \end{pmatrix},
+    \boldsymbol{\Sigma} = \begin{bmatrix} 4 & 3 \\ 3 & 4 \end{bmatrix},
   \]
-  现有三个观测点 $A = (3, 3)^\top$、$B = (3, -3)^\top$ 与 $C = (1, 1)^\top$。
+  现有三个观测点 $A = \left(3, 3\right)^{\mathsf{T}}$、$B = \left(3, -3\right)^{\mathsf{T}}$ 与 $C = \left(1, 1\right)^{\mathsf{T}}$。
   \begin{enumerate}
-    \item 计算三点到原点的欧氏距离、$\vb{\Sigma}^{-1}$ 以及三点的马氏距离，解释为何 $A$ 与 $B$ 欧氏距离相同而马氏距离悬殊。
+    \item 计算三点到原点的欧氏距离、$\boldsymbol{\Sigma}^{-1}$ 以及三点的马氏距离，解释为何 $A$ 与 $B$ 欧氏距离相同而马氏距离悬殊。
     \item 若总体服从二维正态分布，利用 $\chi_2^2$ 分布 $95\%$ 分位数构造异常检测阈值并判别三点是否异常。
   \end{enumerate}
 \end{mathexercise}
@@ -888,76 +888,76 @@
 \begin{mathexercise}[主成分分析（PCA）计算与理论]\label{ex:stat:87}
   已知二维协方差矩阵为
   \[
-    \vb{\Sigma} = \begin{pmatrix} 4 & 3 \\ 3 & 4 \end{pmatrix}.
+    \boldsymbol{\Sigma} = \begin{bmatrix} 4 & 3 \\ 3 & 4 \end{bmatrix}.
   \]
   \begin{enumerate}
     \item 求特征值、单位特征向量、第一与第二主成分方向以及各自解释方差比例。
-    \item 将中心化观测 $\vb{x} = (2, 1)^\top$ 投影至第一主成分并执行低维重构，计算重构平方误差。
+    \item 将中心化观测 $\mathbf{x} = \left(2, 1\right)^{\mathsf{T}}$ 投影至第一主成分并执行低维重构，计算重构平方误差。
     \item 用拉格朗日乘子法证明第一主成分对应最大投影方差方向，并阐明 PCA 与中心化数据矩阵 SVD 的等价关系。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[线性判别分析（LDA）]\label{ex:stat:88}
-  已知两类别均值为 $\vb{\mu}_0 = (0, 0)^\top$、$\vb{\mu}_1 = (3, 2)^\top$，共享协方差矩阵为
+  已知两类别均值为 $\boldsymbol{\mu}_0 = \left(0, 0\right)^{\mathsf{T}}$、$\boldsymbol{\mu}_1 = \left(3, 2\right)^{\mathsf{T}}$，共享协方差矩阵为
   \[
-    \vb{\Sigma} = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix},
+    \boldsymbol{\Sigma} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix},
   \]
   两类别先验概率相等且类条件分布均为二元正态分布。
   \begin{enumerate}
-    \item 推导最优线性判别方向 $\vb{w} = \vb{\Sigma}^{-1}(\vb{\mu}_1 - \vb{\mu}_0)$，求 $\vb{w}$ 与线性分类决策边界，并判别点 $(1, 1), (2, 2), (3, 0)$ 的归属类别。
+    \item 推导最优线性判别方向 $\mathbf{w} = \boldsymbol{\Sigma}^{-1}\left(\boldsymbol{\mu}_1 - \boldsymbol{\mu}_0\right)$，求 $\mathbf{w}$ 与线性分类决策边界，并判别点 $\left(1, 1\right), \left(2, 2\right), \left(3, 0\right)$ 的归属类别。
     \item 从 Fisher 判别准则推导 LDA，并比较 LDA、QDA 与逻辑回归的模型假设与适用场景。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[Copula 函数与尾部依赖]\label{ex:stat:89}
-  设两个连续随机变量的联合分布函数表示为 $F_{X,Y}(x, y) = C\bigl(F_X(x), F_Y(y)\bigr)$。
+  设两个连续随机变量的联合分布函数表示为 $F_{X,Y}\left(x, y\right) = C\left(F_X\left(x\right), F_Y\left(y\right)\right)$。
   \begin{enumerate}
-    \item 阐述 Sklar 定理，证明连续随机变量经概率积分变换 $F_X(X)$ 后服从 $U(0, 1)$，写出独立 Copula 与 Gaussian Copula 表达式。
+    \item 阐述 Sklar 定理，证明连续随机变量经概率积分变换 $F_X\left(X\right)$ 后服从 $U\left(0, 1\right)$，写出独立 Copula 与 Gaussian Copula 表达式。
     \item 比较 Gaussian Copula 与 Student-$t$ Copula 的渐近尾部依赖系数，解释 Pearson 相关系数为何难以捕捉金融危机中的联合极端风险。
     \item 数值模拟两组边缘分布与 Kendall's $\tau$ 相同但 Copula 不同的二元样本，比较联合极端下跌事件的发生概率。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[Wishart 分布与 Hotelling's $T^2$ 检验]\label{ex:stat:90}
-  设 $\vb{X}_1, \dots, \vb{X}_n \iid \mathcal{N}_p(\vb{\mu}, \vb{\Sigma})$。
+  设 $\mathbf{X}_1, \dots, \mathbf{X}_n \iid \mathcal{N}_p\left(\boldsymbol{\mu}, \boldsymbol{\Sigma}\right)$。
   \begin{enumerate}
-    \item 推导样本均值向量 $\overline{\vb{X}}$ 的分布，说明 $(n - 1)\vb{S}$ 与 Wishart 分布的联系，并指出 $\overline{\vb{X}}$ 与 $\vb{S}$ 相互独立的前提条件。
-    \item 构造单样本 Hotelling's $T^2 = n(\overline{\vb{X}} - \vb{\mu}_0)^\top \vb{S}^{-1}(\overline{\vb{X}} - \vb{\mu}_0)$，并写出其在 $H_0$ 下与 $F$ 分布的精确变换关系。
-    \item 当 $n = 20, p = 2$，$\overline{\vb{X}} = (2, 3)^\top$，$\vb{\mu}_0 = (1, 2)^\top$ 及样本协方差矩阵
+    \item 推导样本均值向量 $\overline{\mathbf{X}}$ 的分布，说明 $\left(n - 1\right)\mathbf{S}$ 与 Wishart 分布的联系，并指出 $\overline{\mathbf{X}}$ 与 $\mathbf{S}$ 相互独立的前提条件。
+    \item 构造单样本 Hotelling's $T^2 = n\left(\overline{\mathbf{X}} - \boldsymbol{\mu}_0\right)^{\mathsf{T}} \mathbf{S}^{-1}\left(\overline{\mathbf{X}} - \boldsymbol{\mu}_0\right)$，并写出其在 $H_0$ 下与 $F$ 分布的精确变换关系。
+    \item 当 $n = 20, p = 2$，$\overline{\mathbf{X}} = \left(2, 3\right)^{\mathsf{T}}$，$\boldsymbol{\mu}_0 = \left(1, 2\right)^{\mathsf{T}}$ 及样本协方差矩阵
     \[
-      \vb{S} = \begin{pmatrix} 4 & 1 \\ 1 & 3 \end{pmatrix}
+      \mathbf{S} = \begin{bmatrix} 4 & 1 \\ 1 & 3 \end{bmatrix}
     \]
-    时，计算 $T^2$ 统计量与 $p$ 值；并讨论高维情形 $p \ge n$ 下传统 Hotelling's $T^2$ 检验失效的原因。
+    时，计算 $T^2$ 统计量与 $p$ 值；并讨论高维情形 $p \geq n$ 下传统 Hotelling's $T^2$ 检验失效的原因。
   \end{enumerate}
 \end{mathexercise}
 
 \subsection{时间序列、极值理论与金融统计}
 
 \begin{mathexercise}[时间序列基础统计量与样本自相关]\label{ex:stat:91}
-  给定时间序列观测 $x_t = (10, 12, 11, 14, 13, 16, 15, 18, 17, 20)$（$t = 1, \dots, 10$）。
+  给定时间序列观测 $x_t = \left(10, 12, 11, 14, 13, 16, 15, 18, 17, 20\right)$（$t = 1, \dots, 10$）。
   \begin{enumerate}
     \item 计算样本均值、无偏样本方差、三期滚动平均序列与一阶差分序列。
     \item 按公式
     \[
-      \hat{\rho}(k) = \frac{\sum_{t=k+1}^n (x_t - \overline{x})(x_{t-k} - \overline{x})}{\sum_{t=1}^n (x_t - \overline{x})^2}
+      \hat{\rho}\left(k\right) = \frac{\sum_{t=k+1}^n \left(x_t - \overline{x}\right)\left(x_{t-k} - \overline{x}\right)}{\sum_{t=1}^n \left(x_t - \overline{x}\right)^2}
     \]
     计算原序列的一、二阶样本自相关系数以及一阶差分序列的一阶自相关系数。
     \item 判断该序列是否具有明显趋势，并解释为何仅凭 $10$ 个观测无法严格断定生成过程的平稳性。
   \end{enumerate}
 \end{mathexercise}
 
-\begin{mathexercise}[$\operatorname{AR}(1)$ 模型的平稳性与多步预测]\label{ex:stat:92}
+\begin{mathexercise}[$\operatorname{AR}\left(1\right)$ 模型的平稳性与多步预测]\label{ex:stat:92}
   设平稳时间序列满足 $X_t = 2 + 0.8 X_{t-1} + \varepsilon_t$，其中 $\varepsilon_t$ 为零均值、方差 $4$ 的独立同分布白噪声。
   \begin{enumerate}
-    \item 验证平稳条件，求无条件均值、无条件方差、自协方差函数 $\gamma(k)$ 与自相关函数 $\rho(k)$。
+    \item 验证平稳条件，求无条件均值、无条件方差、自协方差函数 $\gamma\left(k\right)$ 与自相关函数 $\rho\left(k\right)$。
     \item 已知当前值 $X_t = 15$，求未来 $1, 2, 5$ 期条件期望预测值及 $h$ 步预测误差方差，并求 $h \to \infty$ 时的极限。
   \end{enumerate}
 \end{mathexercise}
 
-\begin{mathexercise}[$\operatorname{MA}(1)$ 与 ARMA 模型识别]\label{ex:stat:93}
+\begin{mathexercise}[$\operatorname{MA}\left(1\right)$ 与 ARMA 模型识别]\label{ex:stat:93}
   设 $X_t = 3 + \varepsilon_t + 0.6 \varepsilon_{t-1}$，其中 $\expect{\varepsilon_t} = 0$、$\variance{\varepsilon_t} = 9$ 且跨期不相关。
   \begin{enumerate}
-    \item 求 $\expect{X_t}$、$\variance{X_t}$、一阶自协方差以及各阶自相关系数 $\rho(k)$，并判断模型可逆性。
+    \item 求 $\expect{X_t}$、$\variance{X_t}$、一阶自协方差以及各阶自相关系数 $\rho\left(k\right)$，并判断模型可逆性。
     \item 系统比较 AR、MA 与 ARMA 模型的理论 ACF 与 PACF 截尾/拖尾特征，说明 Box–Jenkins 初步定阶方法。
   \end{enumerate}
 \end{mathexercise}
@@ -965,13 +965,13 @@
 \begin{mathexercise}[随机游走、单位根与伪回归]\label{ex:stat:94}
   设随机游走 $X_t = X_{t-1} + \varepsilon_t$（$X_0 = 0$），其中 $\varepsilon_t$ 为零均值、方差 $\sigma^2$ 的独立同分布白噪声。
   \begin{enumerate}
-    \item 将 $X_t$ 表示为历史冲击累积和，求 $\expect{X_t}$、$\variance{X_t}$ 与 $\covariance{X_t}{X_s}$，证明 $\{X_t\}$ 非弱平稳而其一阶差分弱平稳。
+    \item 将 $X_t$ 表示为历史冲击累积和，求 $\expect{X_t}$、$\variance{X_t}$ 与 $\covariance{X_t}{X_s}$，证明 $\left\{X_t\right\}$ 非弱平稳而其一阶差分弱平稳。
     \item 写出 ADF 检验的基本回归方程，比较 ADF 与 KPSS 检验的对立原假设，并数值模拟两条独立随机游走之间的伪回归（Spurious Regression）现象。
   \end{enumerate}
 \end{mathexercise}
 
-\begin{mathexercise}[$\operatorname{GARCH}(1, 1)$ 动态波动率模型]\label{ex:stat:95}
-  设 $\operatorname{GARCH}(1, 1)$ 模型 $\varepsilon_t = \sigma_t z_t$（$z_t \iid \mathcal{N}(0, 1)$），条件方差方程为
+\begin{mathexercise}[$\operatorname{GARCH}\left(1, 1\right)$ 动态波动率模型]\label{ex:stat:95}
+  设 $\operatorname{GARCH}\left(1, 1\right)$ 模型 $\varepsilon_t = \sigma_t z_t$（$z_t \iid \mathcal{N}\left(0, 1\right)$），条件方差方程为
   \[
     \sigma_t^2 = 0.0001 + 0.1\varepsilon_{t-1}^2 + 0.85\sigma_{t-1}^2,
   \]
@@ -991,7 +991,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[样本最大值分布与极值极限定理]\label{ex:stat:97}
-  设 $X_1, \dots, X_n \iid \operatorname{Exponential}(\lambda)$，令 $M_n = \max(X_1, \dots, X_n)$。
+  设 $X_1, \dots, X_n \iid \operatorname{Exponential}\left(\lambda\right)$，令 $M_n = \max\left(X_1, \dots, X_n\right)$。
   \begin{enumerate}
     \item 推导 $M_n$ 的分布函数、密度函数、尾概率 $\prob{M_n > x}$ 与中位数。
     \item 证明 $\lambda M_n - \ln n \xrightarrow{d} G$（标准 Gumbel 分布）；对帕累托分布与均匀分布重复归一化极限推导，比较三类极值吸引域。
@@ -999,7 +999,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[广义帕累托分布与超阈值尾部风险]\label{ex:stat:98}
-  某损失随机变量 $L$ 超过阈值 $u = 100$ 后的超额损失 $Y = L - u \mid (L > u)$ 服从 $\operatorname{GPD}(\xi = 0.25, \sigma = 20)$，已知超阈概率 $\prob{L > 100} = 0.05$。
+  某损失随机变量 $L$ 超过阈值 $u = 100$ 后的超额损失 $Y = L - u \mid \left(L > u\right)$ 服从 $\operatorname{GPD}\left(\xi = 0.25, \sigma = 20\right)$，已知超阈概率 $\prob{L > 100} = 0.05$。
   \begin{enumerate}
     \item 写出超额损失分布函数，计算 $\prob{Y > 40}$、$\prob{L > 140}$ 以及原损失 $L$ 的 $99\%$ VaR 与 $99\%$ ES。
     \item 推导 GPD 具有有限期望与有限方差的形状参数条件；比较 Block Maxima 与 POT 方法，说明如何利用平均超额函数图（Mean Excess Plot）选取阈值 $u$。
@@ -1007,7 +1007,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[金融收益率、最大回撤与夏普比率]\label{ex:stat:99}
-  某资产连续十期简单收益率为 $(2\%, -1\%, 3\%, -4\%, 2\%, 1\%, -2\%, 5\%, -3\%, 2\%)$，每期无风险收益率为 $0.1\%$，一年按 $252$ 个交易期计。
+  某资产连续十期简单收益率为 $\left(2\%, -1\%, 3\%, -4\%, 2\%, 1\%, -2\%, 5\%, -3\%, 2\%\right)$，每期无风险收益率为 $0.1\%$，一年按 $252$ 个交易期计。
   \begin{enumerate}
     \item 计算算术平均收益率、几何平均收益率、累计收益率、各期对数收益率、样本波动率、年化波动率以及单期与年化 Sharpe Ratio。
     \item 以初始净值 $1$ 计算净值曲线与最大回撤（Maximum Drawdown），并解释收益率存在显著自相关时按 $\sqrt{252}$ 简单年化造成的偏差。
@@ -1015,9 +1015,9 @@
 \end{mathexercise}
 
 \begin{mathexercise}[VaR、期望损失与 Kupiec 风险回测]\label{ex:stat:100}
-  设单日资产损失率 $L \sim \mathcal{N}(0.001, 0.02^2)$。
+  设单日资产损失率 $L \sim \mathcal{N}\left(0.001, 0.02^2\right)$。
   \begin{enumerate}
-    \item 计算 $95\%$ 与 $99\%$ VaR；推导正态损失期望损失公式 $\operatorname{ES}_\alpha = \mu + \sigma\,\varphi\bigl(\Phi^{-1}(\alpha)\bigr)/(1 - \alpha)$，并求 $95\%$ 与 $99\%$ ES。
+    \item 计算 $95\%$ 与 $99\%$ VaR；推导正态损失期望损失公式 $\operatorname{ES}_\alpha = \mu + \sigma\,\varphi\left(\Phi^{-1}\left(\alpha\right)\right)/\left(1 - \alpha\right)$，并求 $95\%$ 与 $99\%$ ES。
     \item 改用相同均值与方差、自由度为 $5$ 的 Student-$t$ 损失分布重新计算并比较尾部风险估计。
     \item 若在 $250$ 个独立交易日内 $99\%$ VaR 被突破 $7$ 次，用二项精确检验判断模型是否低估风险，推导 Kupiec 无条件覆盖率似然比检验统计量，并解释为何还须检验突破事件的时间独立性。
   \end{enumerate}
@@ -1026,7 +1026,7 @@
 \subsection{统计学习理论}
 
 \begin{mathexercise}[经验风险与真实风险]\label{ex:stat:101}
-  设真实数据生成过程为 $Y = 2X + 1 + \varepsilon$，其中 $X \sim U(-1, 1)$ 与 $\varepsilon \sim \mathcal{N}(0, 1)$ 相互独立。考虑三个候选预测器 $f_1(x) = 2x + 1$、$f_2(x) = x$ 与 $f_3(x) = 3x + 2$。
+  设真实数据生成过程为 $Y = 2X + 1 + \varepsilon$，其中 $X \sim U\left(-1, 1\right)$ 与 $\varepsilon \sim \mathcal{N}\left(0, 1\right)$ 相互独立。考虑三个候选预测器 $f_1\left(x\right) = 2x + 1$、$f_2\left(x\right) = x$ 与 $f_3\left(x\right) = 3x + 2$。
   \begin{enumerate}
     \item 在平方损失下解析计算三个模型的真实风险，并确定贝叶斯最优预测器。
     \item 数值生成 $n = 20, 100, 1000, 10000$ 组样本，观察经验风险向真实风险的收敛行为。
@@ -1034,7 +1034,7 @@
 \end{mathexercise}
 
 \begin{mathexercise}[回归预测误差的偏差–方差分解]\label{ex:stat:102}
-  设 $Y = f^*(X) + \varepsilon$，$\expect{\varepsilon \mid X} = 0$，$\variance{\varepsilon \mid X} = \sigma^2$，测试噪声与训练集独立。
+  设 $Y = f^*\left(X\right) + \varepsilon$，$\expect{\varepsilon \mid X} = 0$，$\variance{\varepsilon \mid X} = \sigma^2$，测试噪声与训练集独立。
   \begin{enumerate}
     \item 证明给定测试点处的期望平方预测误差等于偏差平方、预测器方差与不可约噪声方差之和。
     \item 若模型 A 偏差为 $2$、方差为 $1$，模型 B 偏差为 $0.5$、方差为 $5$，不可约噪声方差为 $2$，比较两模型的期望预测误差。
@@ -1081,15 +1081,15 @@
 \end{mathexercise}
 
 \begin{mathexercise}[信息熵、交叉熵与 KL 散度]\label{ex:stat:105}
-  设两个离散分布 $P = (0.5, 0.3, 0.2)$ 与 $Q = (0.4, 0.4, 0.2)$，对数均取自然对数。
+  设两个离散分布 $P = \left(0.5, 0.3, 0.2\right)$ 与 $Q = \left(0.4, 0.4, 0.2\right)$，对数均取自然对数。
   \begin{enumerate}
-    \item 计算 $H(P)$、$H(Q)$、$H(P, Q)$、$D_{\mathrm{KL}}(P \,\|\, Q)$、$D_{\mathrm{KL}}(Q \,\|\, P)$ 与 Jensen–Shannon 散度，验证恒等式 $H(P, Q) = H(P) + D_{\mathrm{KL}}(P \,\|\, Q)$。
+    \item 计算 $H\left(P\right)$、$H\left(Q\right)$、$H\left(P, Q\right)$、$D_{\mathrm{KL}}\left(P \,\|\, Q\right)$、$D_{\mathrm{KL}}\left(Q \,\|\, P\right)$ 与 Jensen–Shannon 散度，验证恒等式 $H\left(P, Q\right) = H\left(P\right) + D_{\mathrm{KL}}\left(P \,\|\, Q\right)$。
     \item 证明 KL 散度恒非负，并说明其为何不构成严格意义上的距离度量。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[VC 维计算与理解]\label{ex:stat:106}
-  考虑四类二分类假设空间：(1)~一维阈值分类器 $h_a(x) = \ind{\{x > a\}}$；(2)~一维区间分类器 $h_{a,b}(x) = \ind{\{a < x < b\}}$；(3)~二维平面带截距线性分类器；(4)~$\RR^d$ 中带截距线性分类器。
+  考虑四类二分类假设空间：(1)~一维阈值分类器 $h_a\left(x\right) = \ind{\left\{x > a\right\}}$；(2)~一维区间分类器 $h_{a,b}\left(x\right) = \ind{\left\{a < x < b\right\}}$；(3)~二维平面带截距线性分类器；(4)~$\RR^d$ 中带截距线性分类器。
   \begin{enumerate}
     \item 分别求各假设空间的 VC 维，给出可被打散的样本点构造并证明增加一点后无法被打散。
     \item 讨论 VC 维与模型参数个数之间的联系及反例，说明 VC 维越大是否必然意味着泛化性能更好。
@@ -1097,17 +1097,17 @@
 \end{mathexercise}
 
 \begin{mathexercise}[集中不等式与有限类一致泛化界]\label{ex:stat:107}
-  设 $X_1, \dots, X_n \in [0, 1]$ 独立同分布。
+  设 $X_1, \dots, X_n \in \left[0, 1\right]$ 独立同分布。
   \begin{enumerate}
-    \item 由马尔可夫不等式推导切比雪夫不等式并写出 Hoeffding 不等式；当 $n = 1000$ 时求 $\prob{|\overline{X} - \expect{X}| \ge 0.05}$ 的 Hoeffding 上界，以及使该上界不超过 $0.01$ 所需的最小样本量。
-    \item 对包含 $1000$ 个候选模型的有限假设空间，结合并集上界推导一致收敛界；在 $[0, 1]$ 损失与 $95\%$ 置信水平下，求保证一致偏差不超过 $0.05$ 的充分样本量，并比较 Hoeffding、Bernstein 与切比雪夫界。
+    \item 由马尔可夫不等式推导切比雪夫不等式并写出 Hoeffding 不等式；当 $n = 1000$ 时求 $\prob{\abs{\overline{X} - \expect{X}} \geq 0.05}$ 的 Hoeffding 上界，以及使该上界不超过 $0.01$ 所需的最小样本量。
+    \item 对包含 $1000$ 个候选模型的有限假设空间，结合并集上界推导一致收敛界；在 $\left[0, 1\right]$ 损失与 $95\%$ 置信水平下，求保证一致偏差不超过 $0.05$ 的充分样本量，并比较 Hoeffding、Bernstein 与切比雪夫界。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[PAC 学习与样本复杂度]\label{ex:stat:108}
-  设有限假设空间满足 $|\mathcal{H}| = 1000$，考虑可实现（Realizable）独立同分布二分类问题与零训练误差 ERM 学习器 $\hat{h}$。
+  设有限假设空间满足 $\card{\mathcal{H}} = 1000$，考虑可实现（Realizable）独立同分布二分类问题与零训练误差 ERM 学习器 $\hat{h}$。
   \begin{enumerate}
-    \item 解释精度参数 $\varepsilon$ 与置信参数 $\delta$ 的含义；证明真实错误率超过 $\varepsilon$ 的单个固定假设在 $n$ 个样本上零错误的概率不超过 $(1 - \varepsilon)^n$，并用并集上界证得 $\prob{R(\hat{h}) > \varepsilon} \le |\mathcal{H}| e^{-n\varepsilon}$。
+    \item 解释精度参数 $\varepsilon$ 与置信参数 $\delta$ 的含义；证明真实错误率超过 $\varepsilon$ 的单个固定假设在 $n$ 个样本上零错误的概率不超过 $\left(1 - \varepsilon\right)^n$，并用并集上界证得 $\prob{R\left(\hat{h}\right) > \varepsilon} \leq \card{\mathcal{H}} \mathrm{e}^{-n\varepsilon}$。
     \item 求满足 $\varepsilon = 0.05, \delta = 0.01$ 的充分样本量，并比较可实现情形与不可知（Agnostic）情形样本复杂度关于 $\varepsilon$ 的依赖阶数。
   \end{enumerate}
 \end{mathexercise}
@@ -1121,9 +1121,9 @@
 \end{mathexercise}
 
 \begin{mathexercise}[统计决策理论与最优贝叶斯分类器]\label{ex:stat:110}
-  设二分类问题满足后验正类概率 $\prob{Y = 1 \mid X = x} = \eta(x)$，假阳性成本为 $C_{\mathrm{FP}}$，假阴性成本为 $C_{\mathrm{FN}}$，正确分类成本为 $0$。
+  设二分类问题满足后验正类概率 $\prob{Y = 1 \mid X = x} = \eta\left(x\right)$，假阳性成本为 $C_{\mathrm{FP}}$，假阴性成本为 $C_{\mathrm{FN}}$，正确分类成本为 $0$。
   \begin{enumerate}
-    \item 写出预测正类与负类的条件期望风险，证明最优贝叶斯分类器为 $h^*(x) = \ind{\{\eta(x) \ge C_{\mathrm{FP}} / (C_{\mathrm{FP}} + C_{\mathrm{FN}})\}}$。
+    \item 写出预测正类与负类的条件期望风险，证明最优贝叶斯分类器为 $h^*\left(x\right) = \ind{\left\{\eta\left(x\right) \geq C_{\mathrm{FP}} / \left(C_{\mathrm{FP}} + C_{\mathrm{FN}}\right)\right\}}$。
     \item 求等成本情形及 $C_{\mathrm{FN}} = 9 C_{\mathrm{FP}}$ 情形的最优分类阈值，推导 $0\text{–}1$ 损失下的贝叶斯错误率，并阐述概率校准对成本敏感决策的关键作用。
   \end{enumerate}
 \end{mathexercise}
@@ -1144,7 +1144,7 @@
     \end{tabular}
   \end{center}
   \begin{enumerate}
-    \item 列出各故障时刻的风险集大小，用 Kaplan–Meier 乘积极限法估计生存函数 $\widehat{S}(t)$ 并求中位生存时间。
+    \item 列出各故障时刻的风险集大小，用 Kaplan–Meier 乘积极限法估计生存函数 $\widehat{S}\left(t\right)$ 并求中位生存时间。
     \item 定义风险函数（Hazard Function），推导指数寿命分布在含右删失数据下的似然函数与速率参数 MLE，并阐释 Cox 比例风险模型的半参数思想。
   \end{enumerate}
 \end{mathexercise}
@@ -1168,19 +1168,19 @@
 \end{mathexercise}
 
 \begin{mathexercise}[缺失数据机制模拟与插补比较]\label{ex:stat:113}
-  数值生成 $10000$ 个二维正态样本 $(X, Y)^\top \sim \mathcal{N}_2(\vb{0}, \vb{\Sigma})$（其中方差均为 $1$、相关系数为 $0.8$），分别模拟响应 $Y$ 的三种缺失机制：MCAR（以固定概率 $0.2$ 随机缺失）、MAR（缺失概率 $\prob{M = 1 \mid X} = \sigma(X)$）与 MNAR（缺失概率 $\prob{M = 1 \mid Y} = \sigma(Y)$）。比较完整案例分析、均值填补、回归填补与多重插补在均值、方差、相关系数与回归斜率估计上的系统偏差。
+  数值生成 $10000$ 个二维正态样本 $\left(X, Y\right)^{\mathsf{T}} \sim \mathcal{N}_2\left(\mathbf{0}, \boldsymbol{\Sigma}\right)$（其中方差均为 $1$、相关系数为 $0.8$），分别模拟响应 $Y$ 的三种缺失机制：MCAR（以固定概率 $0.2$ 随机缺失）、MAR（缺失概率 $\prob{M = 1 \mid X} = \sigma\left(X\right)$）与 MNAR（缺失概率 $\prob{M = 1 \mid Y} = \sigma\left(Y\right)$）。比较完整案例分析、均值填补、回归填补与多重插补在均值、方差、相关系数与回归斜率估计上的系统偏差。
 \end{mathexercise}
 
 \begin{mathexercise}[高维随机矩阵与协方差收缩]\label{ex:stat:114}
-  生成独立标准正态元素矩阵 $\vb{X} \in \RR^{n \times p}$，分别考察 $(n, p) = (1000, 20), (100, 100), (100, 500)$ 三种尺度比。
+  生成独立标准正态元素矩阵 $\mathbf{X} \in \RR^{n \times p}$，分别考察 $\left(n, p\right) = \left(1000, 20\right), \left(100, 100\right), \left(100, 500\right)$ 三种尺度比。
   \begin{enumerate}
-    \item 计算中心化样本协方差矩阵 $\vb{S}$ 的秩、特征值经验谱分布与条件数，分析 $p/n$ 增大时经验谱相对真实协方差 $\vb{I}_p$ 的系统发散，并阐述 Marchenko–Pastur 定律。
-    \item 构造线性收缩估计量 $\widehat{\vb{\Sigma}}_\lambda = (1 - \lambda)\vb{S} + \lambda\vb{I}_p$，比较不同 $\lambda \in [0, 1]$ 下的 Frobenius 误差与条件数，说明其对马科维茨投资组合优化的稳健化价值。
+    \item 计算中心化样本协方差矩阵 $\mathbf{S}$ 的秩、特征值经验谱分布与条件数，分析 $p/n$ 增大时经验谱相对真实协方差 $\mathbf{I}_p$ 的系统发散，并阐述 Marchenko–Pastur 定律。
+    \item 构造线性收缩估计量 $\widehat{\boldsymbol{\Sigma}}_\lambda = \left(1 - \lambda\right)\mathbf{S} + \lambda\mathbf{I}_p$，比较不同 $\lambda \in \left[0, 1\right]$ 下的 Frobenius 误差与条件数，说明其对马科维茨投资组合优化的稳健化价值。
   \end{enumerate}
 \end{mathexercise}
 
 \begin{mathexercise}[污染分布模型与稳健估计]\label{ex:stat:115}
-  考虑位置污染混合分布 $X \sim (1 - \varepsilon)\mathcal{N}(0, 1) + \varepsilon\mathcal{N}(20, 1)$，污染比例取 $\varepsilon \in \{0, 0.01, 0.05, 0.1, 0.2\}$。
+  考虑位置污染混合分布 $X \sim \left(1 - \varepsilon\right)\mathcal{N}\left(0, 1\right) + \varepsilon\mathcal{N}\left(20, 1\right)$，污染比例取 $\varepsilon \in \left\{0, 0.01, 0.05, 0.1, 0.2\right\}$。
   \begin{enumerate}
     \item 解析推导该污染分布的总体均值与总体方差；蒙特卡洛模拟比较样本均值、样本中位数、截尾均值与 Huber M-估计量在估计主成分中心 $0$ 时的偏差、方差与 MSE。
     \item 定义影响函数（Influence Function）与崩溃点（Breakdown Point），从理论上阐明均值（崩溃点 $0$）与中位数（崩溃点 $50\%$）稳健性的本质差异。
@@ -1196,15 +1196,15 @@
 \end{mathexercise}
 
 \begin{mathexercise}[非正态厚尾分布下的模拟鲁棒性研究]\label{ex:stat:117}
-  分别从标准正态 $\mathcal{N}(0, 1)$、厚尾 $t_3$、中心化指数分布 $\operatorname{Exponential}(1) - 1$ 与标准柯西分布 $\operatorname{Cauchy}(0, 1)$ 抽取容量 $n \in \{10, 30, 100, 1000\}$ 的样本并重复 $10000$ 次。系统评估样本均值抽样分布、中心极限定理适用性、$t$ 置信区间实际覆盖率、单样本 $t$ 检验实际第一类错误率、非零均值偏移下的功效以及 Bootstrap 区间表现，并从理论上解释柯西分布为何构成经典渐近理论的反例。
+  分别从标准正态 $\mathcal{N}\left(0, 1\right)$、厚尾 $t_3$、中心化指数分布 $\operatorname{Exponential}\left(1\right) - 1$ 与标准柯西分布 $\operatorname{Cauchy}\left(0, 1\right)$ 抽取容量 $n \in \left\{10, 30, 100, 1000\right\}$ 的样本并重复 $10000$ 次。系统评估样本均值抽样分布、中心极限定理适用性、$t$ 置信区间实际覆盖率、单样本 $t$ 检验实际第一类错误率、非零均值偏移下的功效以及 Bootstrap 区间表现，并从理论上解释柯西分布为何构成经典渐近理论的反例。
 \end{mathexercise}
 
 \begin{mathexercise}[蒙特卡洛积分在物理渲染中的方差缩减]\label{ex:stat:118}
-  考虑简化半球光照积分 $I = \int_{\Omega^+} L(\omega)\cos\theta\dif\omega$（$\theta$ 为入射方向 $\omega$ 与表面法线夹角，$\dif\omega = \sin\theta\dif\theta\dif\phi$）。
+  考虑简化半球光照积分 $I = \int_{\Omega^+} L\left(\omega\right)\cos\theta\dif\omega$（$\theta$ 为入射方向 $\omega$ 与表面法线夹角，$\mathrm{d}\omega = \sin\theta\dif\theta\dif\phi$）。
   \begin{enumerate}
-    \item 当辐射亮度 $L(\omega) \equiv 1$ 时化为球坐标求解析积分值，并推导半球均匀采样估计量（密度 $p(\omega) = 1/(2\pi)$）的期望与方差。
-    \item 改用余弦加权半球重要性采样 $p(\omega) = (\cos\theta)/\pi$，证明恒定光照下估计量方差严格为零。
-    \item 令 $L(\omega) = 1 + \cos^8\theta$ 数值比较两种采样的估计方差，绘制误差对样本量的双对数图，并分析多重重要性采样（MIS）中平衡启发式（Balance Heuristic）的组合原理。
+    \item 当辐射亮度 $L\left(\omega\right) \equiv 1$ 时化为球坐标求解析积分值，并推导半球均匀采样估计量（密度 $p\left(\omega\right) = 1/\left(2\pi\right)$）的期望与方差。
+    \item 改用余弦加权半球重要性采样 $p\left(\omega\right) = \left(\cos\theta\right)/\pi$，证明恒定光照下估计量方差严格为零。
+    \item 令 $L\left(\omega\right) = 1 + \cos^8\theta$ 数值比较两种采样的估计方差，绘制误差对样本量的双对数图，并分析多重重要性采样（MIS）中平衡启发式（Balance Heuristic）的组合原理。
   \end{enumerate}
 \end{mathexercise}
 
@@ -1215,7 +1215,7 @@
 \begin{mathexercise}[全流程统计建模与分布漂移评估]\label{ex:stat:120}
   构建规模为 $n = 10000, p = 50$ 的标准正态特征数据集，真实生成模型为
   \[
-    Y = 2X_1 - 3X_2 + 0.5X_3 + 4X_4 - X_5 + \varepsilon, \qquad \varepsilon \sim \mathcal{N}(0, 4),
+    Y = 2X_1 - 3X_2 + 0.5X_3 + 4X_4 - X_5 + \varepsilon, \qquad \varepsilon \sim \mathcal{N}\left(0, 4\right),
   \]
   随后依次叠加异常值、异方差、特征相关性与测试集分布漂移。完成六阶段完整统计实验：(1)~描述性统计与探索性分析；(2)~单特征检验、多重校正与置信区间；(3)~OLS、Ridge、Lasso、Elastic Net 与交叉验证调参；(4)~误差评价指标及残差/共线性诊断；(5)~Bootstrap 区间、稳健标准误与特征选择稳定性；(6)~测试集与分布漂移下的样本外泛化评估。最后深入回答：最忠实还原真实生成过程的模型与在有限样本下预测均方误差最小的模型是否必然一致？
 \end{mathexercise}
@@ -1227,155 +1227,155 @@
 \subsection{描述性统计解答}
 
 \solitem{ex:stat:1}{原样本均值 $7$，中位数 $6$，众数 $4$，极差 $12$；将 $14$ 替换为 $140$ 后，均值跃升至 $22.75$，极差升至 $138$，而中位数仍为 $6$、众数仍为 $4$。均值与极差对极端值高度敏感，中位数与众数稳健。}
-\solitem{ex:stat:2}{$A = 6.2$，$G = 4$，$H = 80/31 \approx 2.5806$，$Q = \sqrt{68.2} \approx 8.2583$，满足 $H < G < A < Q$。$G \le A$ 可由严格凸函数 $-\ln t$ 的琴生不等式证明（见命题~\ref{prop:stat:mean-ineq}）。}
-\solitem{ex:stat:3}{组合当期收益率为 $0.4(12\%) + 0.3(-5\%) + 0.2(8\%) + 0.1(20\%) = 6.9\%$；五年算术平均收益率 $7.4\%$，累计收益率 $1.2 \times 0.85 \times 1.3 \times 0.9 \times 1.12 - 1 = 33.6608\%$，几何平均年收益率约 $5.9744\%$，最终本金 $133660.8$。因波动拖拽（$G \le A$），算术平均高估长期复利增长率。}
+\solitem{ex:stat:2}{$A = 6.2$，$G = 4$，$H = 80/31 \approx 2.5806$，$Q = \sqrt{68.2} \approx 8.2583$，满足 $H < G < A < Q$。$G \leq A$ 可由严格凸函数 $-\ln t$ 的琴生不等式证明（见命题~\ref{prop:stat:mean-ineq}）。}
+\solitem{ex:stat:3}{组合当期收益率为 $0.4\left(12\%\right) + 0.3\left(-5\%\right) + 0.2\left(8\%\right) + 0.1\left(20\%\right) = 6.9\%$；五年算术平均收益率 $7.4\%$，累计收益率 $1.2 \times 0.85 \times 1.3 \times 0.9 \times 1.12 - 1 = 33.6608\%$，几何平均年收益率约 $5.9744\%$，最终本金 $133660.8$。因波动拖拽（$G \leq A$），算术平均高估长期复利增长率。}
 \solitem{ex:stat:4}{均值 $7$，经验方差 $8$，无偏样本方差 $10$，样本标准差 $\sqrt{10} \approx 3.1623$，均值标准误 $\sqrt{2} \approx 1.4142$，变异系数 $\sqrt{10}/7 \approx 0.4518$；线性变换后均值为 $26$，无偏方差为 $90$，标准差为 $3\sqrt{10}$。}
 \solitem{ex:stat:5}{$Q_1 = 4$，$Q_2 = 7.5$，$Q_3 = 12$，$\operatorname{IQR} = 8$；异常值判定边界为 $L = -8$ 与 $U = 24$，仅观测值 $30$ 为上端异常值。}
 \solitem{ex:stat:6}{原样本均值 $5$，未校正偏度 $g_1 \approx 1.3225$（右偏），超额峰度 $g_2 \approx 0.3607$；剔除最大值 $15$ 后，偏度降至约 $1.1793$，超额峰度降至约 $0.1195$。}
-\solitem{ex:stat:7}{$\overline{x} = 3, \overline{y} = 6$，$s_x^2 = 2.5, s_y^2 = 12.5$，样本协方差 $s_{xy} = 5.25$，Pearson 相关系数 $r \approx 0.9391$，Spearman 秩相关系数 $0.9$；变换后 $s_{uv} = -6 s_{xy} = -31.5$，$r_{uv} = -r \approx -0.9391$；$|r| \le 1$ 直接由柯西–施瓦茨不等式证得。}
-\solitem{ex:stat:8}{Z-score（以无偏标准差 $s = \sqrt{250}$）结果约为 $(-1.2649, -0.6325, 0, 0.6325, 1.2649)$；Min-Max 至 $[0, 1]$ 为 $(0, 0.25, 0.5, 0.75, 1)$；加入 $1000$ 后 Z-score 与 Min-Max 均被严重压缩，而对数变换与 Robust Scaling 保持较高稳定性。}
-\solitem{ex:stat:9}{算术平均数 $14.5$，中位数 $5.5$，$10\%$ 截尾均值 $5.5$，$\operatorname{MAD} = 2.5$；经验分布函数取值 $\widehat{F}_n(3) = 0.3$、$\widehat{F}_n(5.5) = 0.5$、$\widehat{F}_n(90) = 0.9$。}
-\solitem{ex:stat:10}{对平方误差求导并令 $2\sum(a - x_i) = 0$ 得唯一解 $a = \overline{x}$；对绝对误差考察次梯度 $0 \in \sum \partial|a - x_i|$，当 $n$ 为偶数时 $[x_{(n/2)}, x_{(n/2+1)}]$ 上任一点均取得全局极小值；四次方误差最优解满足 $\sum_{i=1}^n (x_i - a)^3 = 0$。}
+\solitem{ex:stat:7}{$\overline{x} = 3, \overline{y} = 6$，$s_x^2 = 2.5, s_y^2 = 12.5$，样本协方差 $s_{xy} = 5.25$，Pearson 相关系数 $r \approx 0.9391$，Spearman 秩相关系数 $0.9$；变换后 $s_{uv} = -6 s_{xy} = -31.5$，$r_{uv} = -r \approx -0.9391$；$\abs{r} \leq 1$ 直接由柯西–施瓦茨不等式证得。}
+\solitem{ex:stat:8}{Z-score（以无偏标准差 $s = \sqrt{250}$）结果约为 $\left(-1.2649, -0.6325, 0, 0.6325, 1.2649\right)$；Min-Max 至 $\left[0, 1\right]$ 为 $\left(0, 0.25, 0.5, 0.75, 1\right)$；加入 $1000$ 后 Z-score 与 Min-Max 均被严重压缩，而对数变换与 Robust Scaling 保持较高稳定性。}
+\solitem{ex:stat:9}{算术平均数 $14.5$，中位数 $5.5$，$10\%$ 截尾均值 $5.5$，$\operatorname{MAD} = 2.5$；经验分布函数取值 $\widehat{F}_n\left(3\right) = 0.3$、$\widehat{F}_n\left(5.5\right) = 0.5$、$\widehat{F}_n\left(90\right) = 0.9$。}
+\solitem{ex:stat:10}{对平方误差求导并令 $2\sum\left(a - x_i\right) = 0$ 得唯一解 $a = \overline{x}$；对绝对误差考察次梯度 $0 \in \sum \partial\abs{a - x_i}$，当 $n$ 为偶数时 $\left[x_{\left(n/2\right)}, x_{\left(n/2+1\right)}\right]$ 上任一点均取得全局极小值；四次方误差最优解满足 $\sum_{i=1}^n \left(x_i - a\right)^3 = 0$。}
 
 \subsection{抽样理论与抽样分布解答}
 
 \solitem{ex:stat:11}{按比例分层样本量依次为：大一 $150$、大二 $140$、大三 $115$、大四 $95$。按班级抽取属整群抽样；仅调查图书馆学生会引入严重选择偏差（偏向爱学习群体），单纯扩大有偏样本规模无法消除系统性偏差。}
 \solitem{ex:stat:12}{共 $\binom{5}{2} = 10$ 种等概率样本组合；样本均值期望 $\expect{\overline{X}} = 6$（等于总体均值），不放回方差 $\variance{\overline{X}} = \frac{\sigma^2}{n}\frac{N - n}{N - 1} = \frac{8}{2}\cdot\frac{3}{4} = 3$，小于有放回抽样方差 $4$。}
-\solitem{ex:stat:13}{标准误依次为 $5, 3, 1.5$；$\mathbb{P}(95 \le \overline{X} \le 105)$ 分别约为 $0.6827$、$0.9044$、$0.9991$；$\mathbb{P}(\overline{X} > 110)$ 分别约为 $0.02275$、$0.000429$、$1.31 \times 10^{-11}$。精度随 $\sqrt{n}$ 提升。}
-\solitem{ex:stat:14}{$\expect{\hat{p}_n} = 0.6$，$\variance{\hat{p}_n} = 0.24/n$；切比雪夫上界为 $\frac{0.24/n}{0.05^2} = \frac{96}{n}$，令 $96/n \le 0.05$ 得 $n \ge 1920$；令 $n \to \infty$ 上界趋零即证依概率收敛。}
-\solitem{ex:stat:15}{总体均值 $5$、方差 $25/3$，近似 $\overline{X} \approx \mathcal{N}(5, 1/12)$；两概率分别约为 $0.9167$ 与 $0.1493$。指数分布方差有限故适用 CLT；柯西分布期望与方差均不存在，不适用经典 CLT。}
-\solitem{ex:stat:16}{$\overline{X} \sim \mathcal{N}(20, 1)$，$(15 S^2)/16 \sim \chi_{15}^2$，$\expect{S^2} = 16$，$\variance{S^2} = 2 \cdot 16^2 / 15 \approx 34.1333$，$\prob{S^2 > 25} = \prob{\chi_{15}^2 > 23.4375} \approx 0.0753$。正态总体下 $\overline{X}$ 与 $S^2$ 独立，非正态总体一般不独立。}
-\solitem{ex:stat:17}{$t = (52 - 50)/(6/\sqrt{10}) \approx 1.0541$，自由度 $\nu = 9$，双侧 $p \approx 0.3193$；因用随机量 $S$ 替代未知 $\sigma$ 引入额外不确定性，$t$ 分布尾部更厚，随自由度增大趋于 $\mathcal{N}(0, 1)$。}
-\solitem{ex:stat:18}{$F = 25/10 = 2.5$，自由度 $(11, 17)$，双侧等尾 $p = 2\prob{F_{11, 17} \ge 2.5} \approx 0.0873$；对定义式~\eqref{eq:stat:f-dist}~直接取倒数互换分子分母即证 $1/F \sim F_{d_2, d_1}$。}
-\solitem{ex:stat:19}{在 $[0, 1]$ 上，$F_{X_{(n)}}(x) = x^n$（期望 $\frac{n}{n+1}$），$F_{X_{(1)}}(x) = 1 - (1 - x)^n$（期望 $\frac{1}{n+1}$）；由多项概率微元得 $f_{X_{(k)}}(x) = \frac{n!}{(k-1)!(n-k)!} x^{k-1}(1 - x)^{n-k}$，恰为 $\operatorname{Beta}(k, n - k + 1)$ 密度。}
+\solitem{ex:stat:13}{标准误依次为 $5, 3, 1.5$；$\mathbb{P}\left(95 \leq \overline{X} \leq 105\right)$ 分别约为 $0.6827$、$0.9044$、$0.9991$；$\mathbb{P}\left(\overline{X} > 110\right)$ 分别约为 $0.02275$、$0.000429$、$1.31 \times 10^{-11}$。精度随 $\sqrt{n}$ 提升。}
+\solitem{ex:stat:14}{$\expect{\hat{p}_n} = 0.6$，$\variance{\hat{p}_n} = 0.24/n$；切比雪夫上界为 $\frac{0.24/n}{0.05^2} = \frac{96}{n}$，令 $96/n \leq 0.05$ 得 $n \geq 1920$；令 $n \to \infty$ 上界趋零即证依概率收敛。}
+\solitem{ex:stat:15}{总体均值 $5$、方差 $25/3$，近似 $\overline{X} \approx \mathcal{N}\left(5, 1/12\right)$；两概率分别约为 $0.9167$ 与 $0.1493$。指数分布方差有限故适用 CLT；柯西分布期望与方差均不存在，不适用经典 CLT。}
+\solitem{ex:stat:16}{$\overline{X} \sim \mathcal{N}\left(20, 1\right)$，$\left(15 S^2\right)/16 \sim \chi_{15}^2$，$\expect{S^2} = 16$，$\variance{S^2} = 2 \cdot 16^2 / 15 \approx 34.1333$，$\prob{S^2 > 25} = \prob{\chi_{15}^2 > 23.4375} \approx 0.0753$。正态总体下 $\overline{X}$ 与 $S^2$ 独立，非正态总体一般不独立。}
+\solitem{ex:stat:17}{$t = \left(52 - 50\right)/\left(6/\sqrt{10}\right) \approx 1.0541$，自由度 $\nu = 9$，双侧 $p \approx 0.3193$；因用随机量 $S$ 替代未知 $\sigma$ 引入额外不确定性，$t$ 分布尾部更厚，随自由度增大趋于 $\mathcal{N}\left(0, 1\right)$。}
+\solitem{ex:stat:18}{$F = 25/10 = 2.5$，自由度 $\left(11, 17\right)$，双侧等尾 $p = 2\prob{F_{11, 17} \geq 2.5} \approx 0.0873$；对定义式~\eqref{eq:stat:f-dist}~直接取倒数互换分子分母即证 $1/F \sim F_{d_2, d_1}$。}
+\solitem{ex:stat:19}{在 $\left[0, 1\right]$ 上，$F_{X_{\left(n\right)}}\left(x\right) = x^n$（期望 $\frac{n}{n + 1}$），$F_{X_{\left(1\right)}}\left(x\right) = 1 - \left(1 - x\right)^n$（期望 $\frac{1}{n + 1}$）；由多项概率微元得 $f_{X_{\left(k\right)}}\left(x\right) = \frac{n!}{\left(k - 1\right)!\left(n - k\right)!} x^{k-1}\left(1 - x\right)^{n-k}$，恰为 $\operatorname{Beta}\left(k, n - k + 1\right)$ 密度。}
 \solitem{ex:stat:20}{证明见命题~\ref{prop:stat:sample-var-unbiased}~（无须正态假定）。以 $n$ 为分母的经验方差偏差为 $-\sigma^2/n$；因 $\sqrt{\cdot}$ 严格凹，由琴生不等式知 $\expect{S} < \sqrt{\expect{S^2}} = \sigma$（非退化时），故 $S$ 略微低估 $\sigma$。}
 
 \subsection{参数估计与估计理论解答}
 
-\solitem{ex:stat:21}{$T_1$ 无偏且一致（$\operatorname{MSE} = \sigma^2/n$）；$T_2$ 有偏（偏差 $-\mu/n$）但一致（$\operatorname{MSE} = \frac{(n-1)^2\sigma^2}{n^3} + \frac{\mu^2}{n^2} \to 0$）；$T_3$ 无偏但不一致（方差恒为 $\sigma^2$）。无偏性是有限样本期望性质，一致性是渐近收敛性质。}
+\solitem{ex:stat:21}{$T_1$ 无偏且一致（$\operatorname{MSE} = \sigma^2/n$）；$T_2$ 有偏（偏差 $-\mu/n$）但一致（$\operatorname{MSE} = \frac{\left(n - 1\right)^2\sigma^2}{n^3} + \frac{\mu^2}{n^2} \to 0$）；$T_3$ 无偏但不一致（方差恒为 $\sigma^2$）。无偏性是有限样本期望性质，一致性是渐近收敛性质。}
 \solitem{ex:stat:22}{样本一阶矩 $6$、二阶矩 $44$，样本经验方差 $8$；由 $\hat{\alpha}\hat{\beta} = 6, \hat{\alpha}\hat{\beta}^2 = 8$ 解得 $\hat{\alpha} = 4.5$、$\hat{\beta} = 4/3$；改用速率参数 $\lambda = 1/\beta$ 时 $\hat{\lambda} = 3/4$。}
-\solitem{ex:stat:23}{$\hat{p}_{\mathrm{MLE}} = 13/20 = 0.65$，$\expect{\hat{p}} = p$，$\variance{\hat{p}} = p(1 - p)/n$；全成功或全失败时导数无内点零点，MLE 落于参数空间边界 $1$ 或 $0$。}
-\solitem{ex:stat:24}{$\hat{\lambda}_{\mathrm{MLE}} = \hat{\lambda}_{\mathrm{MoM}} = \overline{x} = 29/8 = 3.625$；总 Fisher 信息 $I(\lambda) = n/\lambda$，渐近方差 $\lambda/n$。}
-\solitem{ex:stat:25}{$\hat{\mu}_{\mathrm{MLE}} = 95/6 \approx 15.8333$（无偏），$\hat{\sigma}_{\mathrm{MLE}}^2 = 245/36 \approx 6.8056$（有偏），无偏校正 $S^2 = 49/6 \approx 8.1667$；正态总体下 $\operatorname{MSE}(\hat{\sigma}_{\mathrm{MLE}}^2) = \frac{2n - 1}{n^2}\sigma^4 < \frac{2}{n - 1}\sigma^4 = \operatorname{MSE}(S^2)$。}
-\solitem{ex:stat:26}{$\hat{\lambda}_{\mathrm{MLE}} = \hat{\lambda}_{\mathrm{MoM}} = 1/\overline{x} = 5/6 \approx 0.8333$；由 $\sum X_i \sim \operatorname{Gamma}(n, \lambda)$ 得 $\expect{\hat{\lambda}_{\mathrm{MLE}}} = \frac{n}{n - 1}\lambda$，故无偏估计为 $\frac{n - 1}{\sum X_i} = 4/6 \approx 0.6667$（当 $n > 2$ 时其方差更小）。}
-\solitem{ex:stat:27}{$\hat{\theta}_{\mathrm{MLE}} = X_{(n)}$，$\hat{\theta}_{\mathrm{MoM}} = 2\overline{X}$；无偏修正为 $\frac{n + 1}{n}X_{(n)}$，其方差为 $\frac{\theta^2}{n(n+2)}$（$O(n^{-2})$），远优于矩估计的 $O(n^{-1})$；因支集依赖 $\theta$ 违背正则条件故 CRLB 不适用；$\prob{n(\theta - X_{(n)}) > t} = (1 - \frac{t}{n\theta})^n \to e^{-t/\theta}$，故极限为 $\operatorname{Exponential}(1/\theta)$。}
-\solitem{ex:stat:28}{单次得分 $U_1(p) = \frac{X_1 - p}{p(1 - p)}$，期望为零，单次 Fisher 信息 $I_1(p) = \frac{1}{p(1 - p)}$，CRLB 为 $\frac{p(1 - p)}{n}$，恰由样本比例 $\hat{p}$ 达到；$p \to 0$ 或 $1$ 时 $I_1(p) \to +\infty$。}
-\solitem{ex:stat:29}{联合分布 $e^{-n\lambda}\lambda^T / \prod x_i!$ 由因子分解定理知 $T \sim \operatorname{Poisson}(n\lambda)$ 充分，由幂级数唯一性证完备；$T/n$ 为 $\lambda$ 无偏函数故由 Lehmann–Scheffé 定理为 UMVUE；以 $\ind{\{X_1 = 0\}}$ 为初估计作 Rao–Blackwell 化得 $\expect{\ind{\{X_1 = 0\}} \mid T} = (1 - 1/n)^T$（约定 $0^0 = 1$）。}
-\solitem{ex:stat:30}{$\hat{\theta} = \ln\frac{\hat{p}}{1 - \hat{p}}$，$g'(p) = \frac{1}{p(1 - p)}$，由 Delta 方法得 $\sqrt{n}(\hat{\theta} - \theta) \xrightarrow{d} \mathcal{N}\bigl(0, \frac{1}{p(1 - p)}\bigr)$；以 $\theta$ 参数化时单次 Fisher 信息为 $I_1(\theta) = p(1 - p) = \frac{e^\theta}{(1 + e^\theta)^2}$。}
+\solitem{ex:stat:23}{$\hat{p}_{\mathrm{MLE}} = 13/20 = 0.65$，$\expect{\hat{p}} = p$，$\variance{\hat{p}} = p\left(1 - p\right)/n$；全成功或全失败时导数无内点零点，MLE 落于参数空间边界 $1$ 或 $0$。}
+\solitem{ex:stat:24}{$\hat{\lambda}_{\mathrm{MLE}} = \hat{\lambda}_{\mathrm{MoM}} = \overline{x} = 29/8 = 3.625$；总 Fisher 信息 $I\left(\lambda\right) = n/\lambda$，渐近方差 $\lambda/n$。}
+\solitem{ex:stat:25}{$\hat{\mu}_{\mathrm{MLE}} = 95/6 \approx 15.8333$（无偏），$\hat{\sigma}_{\mathrm{MLE}}^2 = 245/36 \approx 6.8056$（有偏），无偏校正 $S^2 = 49/6 \approx 8.1667$；正态总体下 $\operatorname{MSE}\left(\hat{\sigma}_{\mathrm{MLE}}^2\right) = \frac{2n - 1}{n^2}\sigma^4 < \frac{2}{n - 1}\sigma^4 = \operatorname{MSE}\left(S^2\right)$。}
+\solitem{ex:stat:26}{$\hat{\lambda}_{\mathrm{MLE}} = \hat{\lambda}_{\mathrm{MoM}} = 1/\overline{x} = 5/6 \approx 0.8333$；由 $\sum X_i \sim \operatorname{Gamma}\left(n, \lambda\right)$ 得 $\expect{\hat{\lambda}_{\mathrm{MLE}}} = \frac{n}{n - 1}\lambda$，故无偏估计为 $\frac{n - 1}{\sum X_i} = 4/6 \approx 0.6667$（当 $n > 2$ 时其方差更小）。}
+\solitem{ex:stat:27}{$\hat{\theta}_{\mathrm{MLE}} = X_{\left(n\right)}$，$\hat{\theta}_{\mathrm{MoM}} = 2\overline{X}$；无偏修正为 $\frac{n + 1}{n}X_{\left(n\right)}$，其方差为 $\frac{\theta^2}{n\left(n + 2\right)}$（$O\left(n^{-2}\right)$），远优于矩估计的 $O\left(n^{-1}\right)$；因支集依赖 $\theta$ 违背正则条件故 CRLB 不适用；$\prob{n\left(\theta - X_{\left(n\right)}\right) > t} = \left(1 - \frac{t}{n\theta}\right)^n \to \mathrm{e}^{-t/\theta}$，故极限为 $\operatorname{Exponential}\left(1/\theta\right)$。}
+\solitem{ex:stat:28}{单次得分 $U_1\left(p\right) = \frac{X_1 - p}{p\left(1 - p\right)}$，期望为零，单次 Fisher 信息 $I_1\left(p\right) = \frac{1}{p\left(1 - p\right)}$，CRLB 为 $\frac{p\left(1 - p\right)}{n}$，恰由样本比例 $\hat{p}$ 达到；$p \to 0$ 或 $1$ 时 $I_1\left(p\right) \to +\infty$。}
+\solitem{ex:stat:29}{联合分布 $\mathrm{e}^{-n\lambda}\lambda^T / \prod x_i!$ 由因子分解定理知 $T \sim \operatorname{Poisson}\left(n\lambda\right)$ 充分，由幂级数唯一性证完备；$T/n$ 为 $\lambda$ 无偏函数故由 Lehmann–Scheffé 定理为 UMVUE；以 $\ind{\left\{X_1 = 0\right\}}$ 为初估计作 Rao–Blackwell 化得 $\expect{\ind{\left\{X_1 = 0\right\}} \mid T} = \left(1 - 1/n\right)^T$（约定 $0^0 = 1$）。}
+\solitem{ex:stat:30}{$\hat{\theta} = \ln\frac{\hat{p}}{1 - \hat{p}}$，$g'\left(p\right) = \frac{1}{p\left(1 - p\right)}$，由 Delta 方法得 $\sqrt{n}\left(\hat{\theta} - \theta\right) \xrightarrow{d} \mathcal{N}\left(0, \frac{1}{p\left(1 - p\right)}\right)$；以 $\theta$ 参数化时单次 Fisher 信息为 $I_1\left(\theta\right) = p\left(1 - p\right) = \frac{\mathrm{e}^\theta}{\left(1 + \mathrm{e}^\theta\right)^2}$。}
 
 \subsection{区间估计与假设检验解答}
 
-\solitem{ex:stat:31}{标准误 $4/8 = 0.5$；$90\%$、$95\%$、$99\%$ CI 依次约为 $[101.178, 102.822]$、$[101.020, 102.980]$、$[100.712, 103.288]$；样本量增至 $256$（$4$ 倍）后区间宽度缩为原来一半。}
-\solitem{ex:stat:32}{$\nu = 24$，$t_{0.975, 24} \approx 2.0639$，$95\%$ CI 约为 $[45.872, 54.128]$，$99\%$ CI 约为 $[44.406, 55.594]$；$95\%$ 预测区间为 $50 \pm 2.0639 \times 10\sqrt{1 + 1/25} \approx [28.952, 71.048]$。}
-\solitem{ex:stat:33}{$\hat{p} = 0.85$；$n = 400$ 时 $95\%$ Wald 区间约 $[0.8150, 0.8850]$，Wilson 区间约 $[0.8117, 0.8817]$；$n = 20, k = 19$ 时 Wald 区间右端溢出 $1$（$[0.8545, 1.0455]$），而 Wilson 区间严格位于 $(0, 1)$ 内（约 $[0.7639, 0.9911]$）。}
-\solitem{ex:stat:34}{$\nu = 19$，$\chi_{0.025, 19}^2 \approx 8.9065$、$\chi_{0.975, 19}^2 \approx 32.8523$，方差 $95\%$ CI 约为 $[9.2535, 34.1323]$，标准差 $95\%$ CI 约为 $[3.0420, 5.8423]$。卡方分布右偏故区间不对称，且卡方方差区间对非正态厚尾极其敏感。}
-\solitem{ex:stat:35}{均值样本量按 $n \ge (z_{1-\alpha/2}\sigma / E)^2$ 向上取整：三问依次为 $139, 239, 554$（$n \propto E^{-2}$）；比例最保守取 $p(1 - p) \le 0.25$，得 $n \ge (1.96/0.03)^2 \times 0.25 \approx 1067.1$，至少需 $1068$。}
-\solitem{ex:stat:36}{$Z = (53 - 50)/(10/10) = 3$，双侧 $p = 2[1 - \Phi(3)] \approx 0.00270$，在 $5\%$ 与 $1\%$ 水平下拒绝 $H_0$，在 $0.1\%$ 水平下不拒绝；右侧单侧 $p \approx 0.00135$。}
-\solitem{ex:stat:37}{临界均值 $\overline{x}_c = 100 + 1.64485 \times 2 \approx 103.2897$；$\mu = 102$ 时 $\beta = \Phi\bigl((103.2897 - 102)/2\bigr) \approx 0.7405$；$\mu = 105, 110$ 时功效分别约 $0.8038, 0.9996$；要求 $\mu = 105$ 功效达 $90\%$ 需 $n \ge \bigl((1.64485 + 1.28155) \times 10 / 5\bigr)^2 \approx 34.26$，至少 $35$ 个样本。}
-\solitem{ex:stat:38}{等价变形 $|(\overline{X} - \mu_0)/(\sigma/\sqrt{n})| > z_{1-\alpha/2} \iff \mu_0 \notin [\overline{X} \pm z_{1-\alpha/2}\sigma/\sqrt{n}]$ 即证。单侧检验对应单侧置信限；两个 $95\%$ CI 轻微重叠时差异仍可能显著；等效性检验将“差异超出等效带”设为原假设（如双单侧检验 TOST）。}
-\solitem{ex:stat:39}{$\hat{\lambda}_{\mathrm{MLE}} = 70/20 = 3.5$；$-2\ln\Lambda = 2[70\ln(3.5/2) - 20(3.5 - 2)] \approx 18.3462$，渐近 $p \approx 1.84 \times 10^{-5}$；Wald 统计量 $20(1.5)^2/3.5 \approx 12.857$，Score 统计量 $20(1.5)^2/2 = 22.5$，三者在大样本局部备择下渐近等价。}
-\solitem{ex:stat:40}{似然比 $f_1/f_0 = \exp(2x - 2)$ 单调递增，由 Neyman–Pearson 引理得最优拒绝域 $X > z_{0.95} \approx 1.64485$，功效 $1 - \Phi(1.64485 - 2) \approx 0.6388$。$n$ 个样本时拒绝域为 $\overline{X} > 1.64485/\sqrt{n}$，因与具体 $\mu_1 > 0$ 无关故对 $H_1: \mu > 0$ 为 UMP 检验。}
+\solitem{ex:stat:31}{标准误 $4/8 = 0.5$；$90\%$、$95\%$、$99\%$ CI 依次约为 $\left[101.178, 102.822\right]$、$\left[101.020, 102.980\right]$、$\left[100.712, 103.288\right]$；样本量增至 $256$（$4$ 倍）后区间宽度缩为原来一半。}
+\solitem{ex:stat:32}{$\nu = 24$，$t_{0.975, 24} \approx 2.0639$，$95\%$ CI 约为 $\left[45.872, 54.128\right]$，$99\%$ CI 约为 $\left[44.406, 55.594\right]$；$95\%$ 预测区间为 $50 \pm 2.0639 \times 10\sqrt{1 + 1/25} \approx \left[28.952, 71.048\right]$。}
+\solitem{ex:stat:33}{$\hat{p} = 0.85$；$n = 400$ 时 $95\%$ Wald 区间约 $\left[0.8150, 0.8850\right]$，Wilson 区间约 $\left[0.8117, 0.8817\right]$；$n = 20, k = 19$ 时 Wald 区间右端溢出 $1$（$\left[0.8545, 1.0455\right]$），而 Wilson 区间严格位于 $\left(0, 1\right)$ 内（约 $\left[0.7639, 0.9911\right]$）。}
+\solitem{ex:stat:34}{$\nu = 19$，$\chi_{0.025, 19}^2 \approx 8.9065$、$\chi_{0.975, 19}^2 \approx 32.8523$，方差 $95\%$ CI 约为 $\left[9.2535, 34.1323\right]$，标准差 $95\%$ CI 约为 $\left[3.0420, 5.8423\right]$。卡方分布右偏故区间不对称，且卡方方差区间对非正态厚尾极其敏感。}
+\solitem{ex:stat:35}{均值样本量按 $n \geq \left(z_{1-\alpha/2}\sigma / E\right)^2$ 向上取整：三问依次为 $139, 239, 554$（$n \propto E^{-2}$）；比例最保守取 $p\left(1 - p\right) \leq 0.25$，得 $n \geq \left(1.96/0.03\right)^2 \times 0.25 \approx 1067.1$，至少需 $1068$。}
+\solitem{ex:stat:36}{$Z = \left(53 - 50\right)/\left(10/10\right) = 3$，双侧 $p = 2\left[1 - \Phi\left(3\right)\right] \approx 0.00270$，在 $5\%$ 与 $1\%$ 水平下拒绝 $H_0$，在 $0.1\%$ 水平下不拒绝；右侧单侧 $p \approx 0.00135$。}
+\solitem{ex:stat:37}{临界均值 $\overline{x}_c = 100 + 1.64485 \times 2 \approx 103.2897$；$\mu = 102$ 时 $\beta = \Phi\left(\left(103.2897 - 102\right)/2\right) \approx 0.7405$；$\mu = 105, 110$ 时功效分别约 $0.8038, 0.9996$；要求 $\mu = 105$ 功效达 $90\%$ 需 $n \geq \left(\left(1.64485 + 1.28155\right) \times 10 / 5\right)^2 \approx 34.26$，至少 $35$ 个样本。}
+\solitem{ex:stat:38}{等价变形 $\abs{\left(\overline{X} - \mu_0\right)/\left(\sigma/\sqrt{n}\right)} > z_{1-\alpha/2} \iff \mu_0 \notin \left[\overline{X} \pm z_{1-\alpha/2}\sigma/\sqrt{n}\right]$ 即证。单侧检验对应单侧置信限；两个 $95\%$ CI 轻微重叠时差异仍可能显著；等效性检验将“差异超出等效带”设为原假设（如双单侧检验 TOST）。}
+\solitem{ex:stat:39}{$\hat{\lambda}_{\mathrm{MLE}} = 70/20 = 3.5$；$-2\ln\Lambda = 2\left[70\ln\left(3.5/2\right) - 20\left(3.5 - 2\right)\right] \approx 18.3462$，渐近 $p \approx 1.84 \times 10^{-5}$；Wald 统计量 $20\left(1.5\right)^2/3.5 \approx 12.857$，Score 统计量 $20\left(1.5\right)^2/2 = 22.5$，三者在大样本局部备择下渐近等价。}
+\solitem{ex:stat:40}{似然比 $f_1/f_0 = \exp\left(2x - 2\right)$ 单调递增，由 Neyman–Pearson 引理得最优拒绝域 $X > z_{0.95} \approx 1.64485$，功效 $1 - \Phi\left(1.64485 - 2\right) \approx 0.6388$。$n$ 个样本时拒绝域为 $\overline{X} > 1.64485/\sqrt{n}$，因与具体 $\mu_1 > 0$ 无关故对 $H_1: \mu > 0$ 为 UMP 检验。}
 
 \subsection{常见统计检验与方差分析解答}
 
-\solitem{ex:stat:41}{$\overline{x} = 50.625$，$s^2 \approx 7.125$，$t \approx 0.6623$（$\nu = 7$），双侧 $p \approx 0.5290$，$95\%$ CI 约 $[48.394, 52.856]$，不拒绝 $H_0$。}
+\solitem{ex:stat:41}{$\overline{x} = 50.625$，$s^2 \approx 7.125$，$t \approx 0.6623$（$\nu = 7$），双侧 $p \approx 0.5290$，$95\%$ CI 约 $\left[48.394, 52.856\right]$，不拒绝 $H_0$。}
 \solitem{ex:stat:42}{$\overline{x}_A = 13.5, s_A^2 \approx 3.1429$；$\overline{x}_B = 17.625, s_B^2 \approx 7.125$；等方差 $t \approx -3.6411$（$\nu = 14, p \approx 0.00267$）；Welch 自由度 $\nu \approx 12.31$（$p \approx 0.00331$）；Cohen's $d \approx -1.82$，统计显著且效应很大。}
-\solitem{ex:stat:43}{差值（前减后）为 $(10, 12, 5, 7, 15, 5, 7, 13)$，均值 $9.25$，标准差 $3.8079$，$t \approx 6.8707$（$\nu = 7$），单侧 $p \approx 0.00012$，$95\%$ CI 约 $[6.0665, 12.4335]$；配对设计消除了设备间基线性能差异。}
-\solitem{ex:stat:44}{期望频数均为 $20$，$\chi^2 = (64 + 4 + 16 + 100 + 16 + 0)/20 = 10$，$\nu = 5$，$p \approx 0.0752 > 0.05$，不拒绝骰子公平假设；若含 $2$ 个估计参数，自由度降为 $6 - 1 - 2 = 3$。}
+\solitem{ex:stat:43}{差值（前减后）为 $\left(10, 12, 5, 7, 15, 5, 7, 13\right)$，均值 $9.25$，标准差 $3.8079$，$t \approx 6.8707$（$\nu = 7$），单侧 $p \approx 0.00012$，$95\%$ CI 约 $\left[6.0665, 12.4335\right]$；配对设计消除了设备间基线性能差异。}
+\solitem{ex:stat:44}{期望频数均为 $20$，$\chi^2 = \left(64 + 4 + 16 + 100 + 16 + 0\right)/20 = 10$，$\nu = 5$，$p \approx 0.0752 > 0.05$，不拒绝骰子公平假设；若含 $2$ 个估计参数，自由度降为 $6 - 1 - 2 = 3$。}
 \solitem{ex:stat:45}{各行崩溃期望频数均为 $35$，未崩溃均为 $165$；$\chi^2 \approx 15.5844$，$\nu = 2$，$p \approx 0.000413$，Cramér's $V \approx 0.1612$；观察性列联表仅反映统计关联，无法排除混杂变量直接推因果。}
-\solitem{ex:stat:46}{$\operatorname{OR} = (8 \times 8)/(2 \times 2) = 16$，$\operatorname{RR} = 0.8/0.2 = 4$；固定边际下双侧精确 $p = 2\bigl[\binom{10}{8}\binom{10}{2} + \binom{10}{9}\binom{10}{1} + \binom{10}{10}\binom{10}{0}\bigr]/\binom{20}{10} \approx 0.0230$；期望频数低于 $5$ 时优先用 Fisher 精确检验。}
-\solitem{ex:stat:47}{各组均值 $71.2, 80.0, 87.8$，总均值 $79.6667$；$\operatorname{SS}_B \approx 689.7333$，$\operatorname{SS}_W = 51.6$，$\operatorname{SS}_T \approx 741.3333$，$F \approx 80.2016$（$\nu = (2, 12)$，$p < 10^{-6}$），$\eta^2 \approx 0.9304$；Tukey HSD 显示三组两两均显著不同。}
+\solitem{ex:stat:46}{$\operatorname{OR} = \left(8 \times 8\right)/\left(2 \times 2\right) = 16$，$\operatorname{RR} = 0.8/0.2 = 4$；固定边际下双侧精确 $p = 2\bigl[\binom{10}{8}\binom{10}{2} + \binom{10}{9}\binom{10}{1} + \binom{10}{10}\binom{10}{0}\bigr]/\binom{20}{10} \approx 0.0230$；期望频数低于 $5$ 时优先用 Fisher 精确检验。}
+\solitem{ex:stat:47}{各组均值 $71.2, 80.0, 87.8$，总均值 $79.6667$；$\operatorname{SS}_B \approx 689.7333$，$\operatorname{SS}_W = 51.6$，$\operatorname{SS}_T \approx 741.3333$，$F \approx 80.2016$（$\nu = \left(2, 12\right)$，$p < 10^{-6}$），$\eta^2 \approx 0.9304$；Tukey HSD 显示三组两两均显著不同。}
 \solitem{ex:stat:48}{单元格均值：1080p 为 $120, 140, 160$，4K 为 $65, 75, 80$；$\operatorname{SS}_{\text{算法}} = 1675$，$\operatorname{SS}_{\text{分辨率}} = 20000$，$\operatorname{SS}_{\text{交互}} = 475$，$\operatorname{SS}_{\text{误差}} = 300$（$\operatorname{MS}_E = 25$）；两主效应与交互效应均高度显著（$F$ 依次为 $33.5, 800, 9.5$）。}
 \solitem{ex:stat:49}{组 A 对称无峰（均匀阶梯），组 B 严重右偏厚尾；Shapiro–Wilk 对 B 强烈拒绝正态性，Levene 与 Brown–Forsythe 诊断异方差；比较两总体宜采用 Welch 检验配以自助法或 Mann–Whitney $U$ 检验。}
-\solitem{ex:stat:50}{转化率分别为 $8.0\%$ 与 $9.2\%$，绝对提升 $1.2$ 个百分点，相对提升 $15\%$，$Z \approx 2.140$，双侧 $p \approx 0.03235$，$95\%$ CI 约 $[0.10\%, 2.30\%]$，$\operatorname{RR} = 1.15, \operatorname{OR} \approx 1.165$；每日偷窥停试将大幅抬升假阳性率，应预先固定样本量或采用严格序贯边界。}
+\solitem{ex:stat:50}{转化率分别为 $8.0\%$ 与 $9.2\%$，绝对提升 $1.2$ 个百分点，相对提升 $15\%$，$Z \approx 2.140$，双侧 $p \approx 0.03235$，$95\%$ CI 约 $\left[0.10\%, 2.30\%\right]$，$\operatorname{RR} = 1.15, \operatorname{OR} \approx 1.165$；每日偷窥停试将大幅抬升假阳性率，应预先固定样本量或采用严格序贯边界。}
 
 \subsection{回归分析与正则化解答}
 
-\solitem{ex:stat:51}{$\hat{y} = 0.9 + 1.7x$，残差 $(0.4, 0.7, -2.0, 0.3, 0.6)$，$\operatorname{RSS} = 5.1$，$\operatorname{MSE} = 1.02$，$\operatorname{RMSE} \approx 1.010$，$R^2 = 0.85$；$x = 6$ 处预测 $11.1$，属于样本区间 $[1, 5]$ 之外的外推。}
-\solitem{ex:stat:52}{$\nabla J(\vb{\beta}) = 2\vb{X}^\top(\vb{X}\vb{\beta} - \vb{y})$，$\nabla^2 J(\vb{\beta}) = 2\vb{X}^\top\vb{X} \succeq \vb{0}$；当 $\vb{X}$ 秩亏时正规方程存在无穷多解，由 SVD $\vb{X} = \vb{U}\vb{D}\vb{V}^\top$ 得唯一最小范数解 $\hat{\vb{\beta}} = \vb{V}\vb{D}^+\vb{U}^\top\vb{y}$。}
-\solitem{ex:stat:53}{解得精确系数 $\hat{\vb{\beta}} = (2, 3, 4)^\top$，残差全为零，$R^2 = 1$；$(3, 2)$ 处预测值为 $2 + 3(3) + 4(2) = 19$。}
-\solitem{ex:stat:54}{$\hat{\sigma}^2 = 5.1/3 = 1.7$，$\operatorname{SE}(\hat{\beta}_1) = \sqrt{1.7/10} \approx 0.4123$，$t \approx 4.1231$（$\nu = 3$，双侧 $p \approx 0.02586$），$95\%$ CI 约 $[0.388, 3.012]$；因一元回归中 $\operatorname{SSR} = \hat{\beta}_1^2 S_{xx}$，故 $F = \operatorname{SSR}/\hat{\sigma}^2 = \hat{\beta}_1^2 / (\hat{\sigma}^2/S_{xx}) = t^2$。}
-\solitem{ex:stat:55}{完整证明见定理~\ref{thm:stat:gauss-markov}。该定理不要求正态误差；存在已知协方差结构 $\sigma^2\vb{\Omega}$ 时推广为广义最小二乘 $\hat{\vb{\beta}}_{\mathrm{GLS}} = (\vb{X}^\top\vb{\Omega}^{-1}\vb{X})^{-1}\vb{X}^\top\vb{\Omega}^{-1}\vb{y}$。}
-\solitem{ex:stat:56}{预测概率依次约为 $(0.1192, 0.2315, 0.4013, 0.5987, 0.7685)$，平均二元交叉熵约 $0.4159$，决策边界 $x = 2.5$；阈值 $0.5$ 时准确率为 $4/5 = 0.8$；$x$ 每增 $1$ 单位，事件优势乘以 $e^{0.8} \approx 2.2255$。}
-\solitem{ex:stat:57}{完整推导见命题~\ref{prop:stat:logistic-convex}：梯度 $\vb{X}^\top(\vb{p} - \vb{y})$，Hessian $\vb{X}^\top\vb{W}\vb{X} \succeq \vb{0}$。线性完全可分时沿分离方向拉长 $\norm{\vb{\beta}} \to \infty$ 使交叉熵趋于 $0$，有限 MLE 不存在。}
-\solitem{ex:stat:58}{$\hat{\vb{\beta}}_{\mathrm{OLS}} = (4, -2, 0.5)^\top$，$\hat{\vb{\beta}}_{\mathrm{Ridge}} = \frac{1}{1+\lambda}\vb{X}^\top\vb{y} = (2, -1, 0.25)^\top$，$\hat{\vb{\beta}}_{\mathrm{Lasso}} = (3, -1, 0)^\top$；正交设计下 Elastic Net 解为 $\hat{\beta}_j = \frac{\operatorname{sign}(z_j)\max(|z_j| - \lambda_1, 0)}{1 + \lambda_2}$。}
+\solitem{ex:stat:51}{$\hat{y} = 0.9 + 1.7x$，残差 $\left(0.4, 0.7, -2.0, 0.3, 0.6\right)$，$\operatorname{RSS} = 5.1$，$\operatorname{MSE} = 1.02$，$\operatorname{RMSE} \approx 1.010$，$R^2 = 0.85$；$x = 6$ 处预测 $11.1$，属于样本区间 $\left[1, 5\right]$ 之外的外推。}
+\solitem{ex:stat:52}{$\nabla J\left(\boldsymbol{\beta}\right) = 2\mathbf{X}^{\mathsf{T}}\left(\mathbf{X}\boldsymbol{\beta} - \mathbf{y}\right)$，$\nabla^2 J\left(\boldsymbol{\beta}\right) = 2\mathbf{X}^{\mathsf{T}}\mathbf{X} \succeq \mathbf{0}$；当 $\mathbf{X}$ 秩亏时正规方程存在无穷多解，由 SVD $\mathbf{X} = \mathbf{U}\mathbf{D}\mathbf{V}^{\mathsf{T}}$ 得唯一最小范数解 $\hat{\boldsymbol{\beta}} = \mathbf{V}\mathbf{D}^+\mathbf{U}^{\mathsf{T}}\mathbf{y}$。}
+\solitem{ex:stat:53}{解得精确系数 $\hat{\boldsymbol{\beta}} = \left(2, 3, 4\right)^{\mathsf{T}}$，残差全为零，$R^2 = 1$；$\left(3, 2\right)$ 处预测值为 $2 + 3\left(3\right) + 4\left(2\right) = 19$。}
+\solitem{ex:stat:54}{$\hat{\sigma}^2 = 5.1/3 = 1.7$，$\operatorname{SE}\left(\hat{\beta}_1\right) = \sqrt{1.7/10} \approx 0.4123$，$t \approx 4.1231$（$\nu = 3$，双侧 $p \approx 0.02586$），$95\%$ CI 约 $\left[0.388, 3.012\right]$；因一元回归中 $\operatorname{SSR} = \hat{\beta}_1^2 S_{xx}$，故 $F = \operatorname{SSR}/\hat{\sigma}^2 = \hat{\beta}_1^2 / \left(\hat{\sigma}^2/S_{xx}\right) = t^2$。}
+\solitem{ex:stat:55}{完整证明见定理~\ref{thm:stat:gauss-markov}。该定理不要求正态误差；存在已知协方差结构 $\sigma^2\boldsymbol{\Omega}$ 时推广为广义最小二乘 $\hat{\boldsymbol{\beta}}_{\mathrm{GLS}} = \left(\mathbf{X}^{\mathsf{T}}\boldsymbol{\Omega}^{-1}\mathbf{X}\right)^{-1}\mathbf{X}^{\mathsf{T}}\boldsymbol{\Omega}^{-1}\mathbf{y}$。}
+\solitem{ex:stat:56}{预测概率依次约为 $\left(0.1192, 0.2315, 0.4013, 0.5987, 0.7685\right)$，平均二元交叉熵约 $0.4159$，决策边界 $x = 2.5$；阈值 $0.5$ 时准确率为 $4/5 = 0.8$；$x$ 每增 $1$ 单位，事件优势乘以 $\mathrm{e}^{0.8} \approx 2.2255$。}
+\solitem{ex:stat:57}{完整推导见命题~\ref{prop:stat:logistic-convex}：梯度 $\mathbf{X}^{\mathsf{T}}\left(\mathbf{p} - \mathbf{y}\right)$，Hessian $\mathbf{X}^{\mathsf{T}}\mathbf{W}\mathbf{X} \succeq \mathbf{0}$。线性完全可分时沿分离方向拉长 $\norm{\boldsymbol{\beta}} \to \infty$ 使交叉熵趋于 $0$，有限 MLE 不存在。}
+\solitem{ex:stat:58}{$\hat{\boldsymbol{\beta}}_{\mathrm{OLS}} = \left(4, -2, 0.5\right)^{\mathsf{T}}$，$\hat{\boldsymbol{\beta}}_{\mathrm{Ridge}} = \frac{1}{1 + \lambda}\mathbf{X}^{\mathsf{T}}\mathbf{y} = \left(2, -1, 0.25\right)^{\mathsf{T}}$，$\hat{\boldsymbol{\beta}}_{\mathrm{Lasso}} = \left(3, -1, 0\right)^{\mathsf{T}}$；正交设计下 Elastic Net 解为 $\hat{\beta}_j = \frac{\operatorname{sign}\left(z_j\right)\max\left(\abs{z_j} - \lambda_1, 0\right)}{1 + \lambda_2}$。}
 \solitem{ex:stat:59}{$X_2$ 与 $X_1$ 高度线性相关使 $\operatorname{VIF}$ 极大，导致系数方差膨胀但不破坏无偏性；异方差同样不破坏 OLS 无偏性，却使常规标准误失效。稳健标准误仅修正推断标准误，WLS 提升估计效率，Ridge 以引入偏差换取共线性下的低方差。}
-\solitem{ex:stat:60}{对数似然梯度 $\vb{X}^\top(\vb{y} - \vb{\lambda})$，Hessian $-\vb{X}^\top\diag(\vb{\lambda})\vb{X} \preceq \vb{0}$；数值求得 $\hat{\beta}_0 \approx 1.003, \hat{\beta}_1 \approx 0.436$，$x = 6$ 预测约 $37.3$；存在过度离散时改用负二项回归或拟泊松模型。}
+\solitem{ex:stat:60}{对数似然梯度 $\mathbf{X}^{\mathsf{T}}\left(\mathbf{y} - \boldsymbol{\lambda}\right)$，Hessian $-\mathbf{X}^{\mathsf{T}}\diag\left(\boldsymbol{\lambda}\right)\mathbf{X} \preceq \mathbf{0}$；数值求得 $\hat{\beta}_0 \approx 1.003, \hat{\beta}_1 \approx 0.436$，$x = 6$ 预测约 $37.3$；存在过度离散时改用负二项回归或拟泊松模型。}
 
 \subsection{非参数统计与重抽样解答}
 
 \solitem{ex:stat:61}{秩和 $R_A = 37, R_B = 18$，$U_A = 22, U_B = 3$，双侧精确 $p = 14/\binom{10}{5} \approx 0.05556$；仅在两分布形状相同仅平移时才等价于中位数比较。}
 \solitem{ex:stat:62}{删零后 $7$ 个绝对差值及平均秩得正秩和 $W^+ = 24.5$，负秩和 $W^- = 3.5$，双侧精确 $p \approx 0.0938$。}
-\solitem{ex:stat:63}{三组秩和依次为 $11, 25, 42$，统计量 $H = \frac{12}{12 \times 13}(11^2/4 + 25^2/4 + 42^2/4) - 39 \approx 9.2692$，$\chi_2^2$ 近似 $p \approx 0.00971$，拒绝原假设；事后可用 Dunn 检验并作多重校正。}
+\solitem{ex:stat:63}{三组秩和依次为 $11, 25, 42$，统计量 $H = \frac{12}{12 \times 13}\left(11^2/4 + 25^2/4 + 42^2/4\right) - 39 \approx 9.2692$，$\chi_2^2$ 近似 $p \approx 0.00971$，拒绝原假设；事后可用 Dunn 检验并作多重校正。}
 \solitem{ex:stat:64}{$D_n^+ = 4/6 - 0.45 \approx 0.2167$，$D_n^- = 0.8 - 4/6 \approx 0.1333$，$D_n \approx 0.2167$，精确双侧 $p \approx 0.8885$；若参数由同样本估计，经典 KS 临界值失效（过于保守）。}
-\solitem{ex:stat:65}{$\hat{f}(0) = \frac{1}{5\sqrt{2\pi}}(1 + 2e^{-1/2} + 2e^{-2}) \approx 0.19817$，$\hat{f}(1) \approx 0.18826$；积分归一性证明见命题~\ref{prop:stat:kde-mse}。$h = 0.2$ 过拟合多峰，$h = 2$ 过度平滑。}
-\solitem{ex:stat:66}{加权算得 $\hat{m}(2.5) \approx 7.9121$；$h \to 0$ 时在样本点处插值 $y_i$，$h \to \infty$ 时趋于样本总均值 $\overline{y}$；Pinball 损失 $\rho_\tau(u) = u(\tau - \ind{\{u < 0\}})$ 在 $\tau = 0.5$ 时化为 $\frac{1}{2}|u|$。}
-\solitem{ex:stat:67}{五次自助均值依次为 $(5.2, 6.8, 4.0, 8.4, 5.2)$，均值 $5.92$，偏差估计 $-0.08$，标准误 $\widehat{\operatorname{SE}}_{\mathrm{boot}} \approx 1.7065$；$B = 5$ 蒙特卡洛噪声极大，实践需 $B \ge 1000$。}
-\solitem{ex:stat:68}{原始均值 $6$，留一均值依次为 $(7.25, 7, 6.75, 6.5, 2.5)$，Jackknife 偏差估计 $0$，标准误 $\approx 3.5355$；观测值 $20$ 影响最大。}
-\solitem{ex:stat:69}{观测统计量 $T = 4$，共 $\binom{6}{3} = 20$ 种划分，仅 $2$ 种满足 $T \ge 4$，双侧精确 $p = 2/20 = 0.1$；方差不同破坏组间分布可交换性，直接置换标签仅检验两分布完全相同而非仅均值相同。}
-\solitem{ex:stat:70}{积分真值约 $0.746824$；若取 $q(x) = 2(1 - x)$，则 $\int_0^1 \frac{e^{-2x^2}}{2(1 - x)}\dif x = +\infty$，方差发散；可改取 $q(x) \propto e^{-x}$ 或截断正态密度使权函数有界、方差显著小于普通 MC。}
+\solitem{ex:stat:65}{$\hat{f}\left(0\right) = \frac{1}{5\sqrt{2\pi}}\left(1 + 2\mathrm{e}^{-1/2} + 2\mathrm{e}^{-2}\right) \approx 0.19817$，$\hat{f}\left(1\right) \approx 0.18826$；积分归一性证明见命题~\ref{prop:stat:kde-mse}。$h = 0.2$ 过拟合多峰，$h = 2$ 过度平滑。}
+\solitem{ex:stat:66}{加权算得 $\hat{m}\left(2.5\right) \approx 7.9121$；$h \to 0$ 时在样本点处插值 $y_i$，$h \to \infty$ 时趋于样本总均值 $\overline{y}$；Pinball 损失 $\rho_\tau\left(u\right) = u\left(\tau - \ind{\left\{u < 0\right\}}\right)$ 在 $\tau = 0.5$ 时化为 $\frac{1}{2}\abs{u}$。}
+\solitem{ex:stat:67}{五次自助均值依次为 $\left(5.2, 6.8, 4.0, 8.4, 5.2\right)$，均值 $5.92$，偏差估计 $-0.08$，标准误 $\widehat{\operatorname{SE}}_{\mathrm{boot}} \approx 1.7065$；$B = 5$ 蒙特卡洛噪声极大，实践需 $B \geq 1000$。}
+\solitem{ex:stat:68}{原始均值 $6$，留一均值依次为 $\left(7.25, 7, 6.75, 6.5, 2.5\right)$，Jackknife 偏差估计 $0$，标准误 $\approx 3.5355$；观测值 $20$ 影响最大。}
+\solitem{ex:stat:69}{观测统计量 $T = 4$，共 $\binom{6}{3} = 20$ 种划分，仅 $2$ 种满足 $T \geq 4$，双侧精确 $p = 2/20 = 0.1$；方差不同破坏组间分布可交换性，直接置换标签仅检验两分布完全相同而非仅均值相同。}
+\solitem{ex:stat:70}{积分真值约 $0.746824$；若取 $q\left(x\right) = 2\left(1 - x\right)$，则 $\int_0^1 \frac{\mathrm{e}^{-2x^2}}{2\left(1 - x\right)}\dif x = +\infty$，方差发散；可改取 $q\left(x\right) \propto \mathrm{e}^{-x}$ 或截断正态密度使权函数有界、方差显著小于普通 MC。}
 
 \subsection{贝叶斯统计与计算统计解答}
 
 \solitem{ex:stat:71}{报警总概率 $0.02 \times 0.95 + 0.98 \times 0.05 = 0.068$，报警后真实异常后验概率 $0.019/0.068 \approx 27.94\%$，未报警时异常概率 $0.001/0.932 \approx 0.107\%$；基础发生率升至 $10\%$ 后，报警后验概率跃升至 $67.86\%$。}
-\solitem{ex:stat:72}{先验均值 $0.4$、方差 $0.04$；后验为 $\operatorname{Beta}(16, 9)$，后验均值 $0.64$、方差 $144/16250 \approx 0.00886$，MAP $= 15/23 \approx 0.6522$，MLE $= 0.7$；下一次成功预测概率等于后验均值 $0.64$。}
-\solitem{ex:stat:73}{样本总和 $20$、容量 $5$，后验 $\operatorname{Gamma}(22, 6)$，后验均值 $11/3 \approx 3.6667$，方差 $11/18 \approx 0.6111$，MAP $= 21/6 = 3.5$，MLE $= 4$；边缘化泊松–Gamma 混合即得负二项预测分布。}
-\solitem{ex:stat:74}{后验精度 $1/9 + 5/4 = 49/36$，后验分布 $\mathcal{N}(180/49,\, 36/49) \approx \mathcal{N}(3.6735,\, 0.7347)$；新观测预测分布为 $\mathcal{N}(3.6735,\, 4 + 0.7347)$；先验方差趋于无穷时后验均值收敛于样本均值 $4$。}
-\solitem{ex:stat:75}{三种最优估计依次为后验均值 $1/2$、后验中位数 $(\ln 2)/2 \approx 0.3466$、后验 $3/4$ 分位数 $(\ln 4)/2 = \ln 2 \approx 0.6931$；后验众数为边界点 $0$。}
-\solitem{ex:stat:76}{$p(X \mid M_0) = \binom{10}{8} 2^{-10}$，$p(X \mid M_1) = \binom{10}{8}\frac{8!\,2!}{11!} = \frac{1}{11}$，故 $\operatorname{BF}_{10} = \frac{1024}{495} \approx 2.0687$，等先验下 $M_1$ 后验概率约 $0.6741$。}
+\solitem{ex:stat:72}{先验均值 $0.4$、方差 $0.04$；后验为 $\operatorname{Beta}\left(16, 9\right)$，后验均值 $0.64$、方差 $144/16250 \approx 0.00886$，MAP $= 15/23 \approx 0.6522$，MLE $= 0.7$；下一次成功预测概率等于后验均值 $0.64$。}
+\solitem{ex:stat:73}{样本总和 $20$、容量 $5$，后验 $\operatorname{Gamma}\left(22, 6\right)$，后验均值 $11/3 \approx 3.6667$，方差 $11/18 \approx 0.6111$，MAP $= 21/6 = 3.5$，MLE $= 4$；边缘化泊松–Gamma 混合即得负二项预测分布。}
+\solitem{ex:stat:74}{后验精度 $1/9 + 5/4 = 49/36$，后验分布 $\mathcal{N}\left(180/49,\, 36/49\right) \approx \mathcal{N}\left(3.6735,\, 0.7347\right)$；新观测预测分布为 $\mathcal{N}\left(3.6735,\, 4 + 0.7347\right)$；先验方差趋于无穷时后验均值收敛于样本均值 $4$。}
+\solitem{ex:stat:75}{三种最优估计依次为后验均值 $1/2$、后验中位数 $\left(\ln 2\right)/2 \approx 0.3466$、后验 $3/4$ 分位数 $\left(\ln 4\right)/2 = \ln 2 \approx 0.6931$；后验众数为边界点 $0$。}
+\solitem{ex:stat:76}{$p\left(X \mid M_0\right) = \binom{10}{8} 2^{-10}$，$p\left(X \mid M_1\right) = \binom{10}{8}\frac{8!\,2!}{11!} = \frac{1}{11}$，故 $\operatorname{BF}_{10} = \frac{1024}{495} \approx 2.0687$，等先验下 $M_1$ 后验概率约 $0.6741$。}
 \solitem{ex:stat:77}{独立 MLE 为 $0.25, 0.12, 0.08$；完全合并估计 $97/1120 \approx 0.0866$；固定超参数后验均值依次为 $7/40 = 0.175$、$14/120 \approx 0.1167$、$82/1020 \approx 0.0804$，样本最小的集群 A 向先验均值 $0.1$ 收缩最剧烈。}
-\solitem{ex:stat:78}{对称提议消去 $q(x \mid x')/q(x' \mid x)$，接受概率化简为 $\min\bigl(1, \tilde{\pi}(x')/\tilde{\pi}(x)\bigr)$；$\tau$ 过小导致强自相关慢混合，过大导致高拒绝率，应在对数空间计算接受率防数值下溢。}
-\solitem{ex:stat:79}{E 步计算各样本属第一分量的后验责任度 $\gamma_i = \frac{\pi \mathcal{N}(x_i;\mu_1,\sigma_1^2)}{\pi \mathcal{N}(x_i;\mu_1,\sigma_1^2)+(1-\pi)\mathcal{N}(x_i;\mu_2,\sigma_2^2)}$，M 步按责任度加权更新均值、方差与权重；若某分量仅含单点且 $\sigma_k \to 0$，似然发散至 $+\infty$（奇异退化）。}
-\solitem{ex:stat:80}{ELBO 恒等式证明见命题~\ref{prop:stat:elbo}。两正态间 $D_{\mathrm{KL}}\bigl(\mathcal{N}(\mu_1, \sigma_1^2) \,\|\, \mathcal{N}(\mu_2, \sigma_2^2)\bigr) = \ln\frac{\sigma_2}{\sigma_1} + \frac{\sigma_1^2 + (\mu_1 - \mu_2)^2}{2\sigma_2^2} - \frac{1}{2}$，故最小化得最优 $m = 3$。}
+\solitem{ex:stat:78}{对称提议消去 $q\left(x \mid x'\right)/q\left(x' \mid x\right)$，接受概率化简为 $\min\left(1, \tilde{\pi}\left(x'\right)/\tilde{\pi}\left(x\right)\right)$；$\tau$ 过小导致强自相关慢混合，过大导致高拒绝率，应在对数空间计算接受率防数值下溢。}
+\solitem{ex:stat:79}{E 步计算各样本属第一分量的后验责任度 $\gamma_i = \frac{\pi \mathcal{N}\left(x_i; \mu_1, \sigma_1^2\right)}{\pi \mathcal{N}\left(x_i; \mu_1, \sigma_1^2\right) + \left(1 - \pi\right)\mathcal{N}\left(x_i; \mu_2, \sigma_2^2\right)}$，M 步按责任度加权更新均值、方差与权重；若某分量仅含单点且 $\sigma_k \to 0$，似然发散至 $+\infty$（奇异退化）。}
+\solitem{ex:stat:80}{ELBO 恒等式证明见命题~\ref{prop:stat:elbo}。两正态间 $D_{\mathrm{KL}}\left(\mathcal{N}\left(\mu_1, \sigma_1^2\right) \,\|\, \mathcal{N}\left(\mu_2, \sigma_2^2\right)\right) = \ln\frac{\sigma_2}{\sigma_1} + \frac{\sigma_1^2 + \left(\mu_1 - \mu_2\right)^2}{2\sigma_2^2} - \frac{1}{2}$，故最小化得最优 $m = 3$。}
 
 \subsection{多重检验与多元统计解答}
 
-\solitem{ex:stat:81}{假阳性数 $V \sim \operatorname{Binomial}(100, 0.05)$，期望 $5$，零假阳性概率 $0.95^{100} \approx 0.00592$，至少一次假阳性概率约 $99.41\%$；$m = 1000$ 时预期假阳性达 $50$，至少一次假阳性概率几乎为 $1$。}
-\solitem{ex:stat:82}{未校正拒绝前 $7$ 个；Bonferroni、Šidák 与 Holm–Bonferroni 均拒绝前 $2$ 个；BH 拒绝前 $5$ 个；BY（$c(10) \approx 2.929$）仅拒绝第 $1$ 个。}
+\solitem{ex:stat:81}{假阳性数 $V \sim \operatorname{Binomial}\left(100, 0.05\right)$，期望 $5$，零假阳性概率 $0.95^{100} \approx 0.00592$，至少一次假阳性概率约 $99.41\%$；$m = 1000$ 时预期假阳性达 $50$，至少一次假阳性概率几乎为 $1$。}
+\solitem{ex:stat:82}{未校正拒绝前 $7$ 个；Bonferroni、Šidák 与 Holm–Bonferroni 均拒绝前 $2$ 个；BH 拒绝前 $5$ 个；BY（$c\left(10\right) \approx 2.929$）仅拒绝第 $1$ 个。}
 \solitem{ex:stat:83}{完整证明见命题~\ref{prop:stat:bonf-fdr}。药物临床三期确认常控制 FWER 严防假阳性，高通量基因筛选常控制 FDR 保持高检出功效。}
-\solitem{ex:stat:84}{均值向量 $(3, 3.2)^\top$，协方差矩阵 $S_{11} = 2.5, S_{22} = 3.7, S_{12} = 2.5$，迹 $6.2$，行列式 $3.0$，特征值 $3.1 \pm \sqrt{6.61}$；因 $\vb{a}^\top\vb{S}\vb{a} = \frac{1}{n-1}\sum (\vb{a}^\top(\vb{x}_i - \overline{\vb{x}}))^2 \ge 0$ 故半正定，当中心化观测共线或 $n - 1 < d$ 时不可逆。}
-\solitem{ex:stat:85}{$X_1 \sim \mathcal{N}(2, 4), X_2 \sim \mathcal{N}(3, 9)$，$\rho = 0.25$，$Y \sim \mathcal{N}(1, 19)$，$X_1 \mid (X_2 = 6) \sim \mathcal{N}(2.5, 3.75)$，均值处密度 $\frac{1}{2\pi\sqrt{33.75}} \approx 0.02740$；对角 $\vb{\Sigma}$ 使联合密度分解为边缘密度乘积，故不相关即独立。}
-\solitem{ex:stat:86}{$\vb{\Sigma}^{-1} = \frac{1}{7}\bigl(\begin{smallmatrix} 4 & -3 \\ -3 & 4 \end{smallmatrix}\bigr)$；三点马氏距离依次为 $\sqrt{18/7} \approx 1.604$、$\sqrt{18} \approx 4.243$、$\sqrt{2/7} \approx 0.535$；$\chi_{0.95, 2}^2 \approx 5.9915$（距离阈值 $\approx 2.448$），仅正交于强正相关主轴的 $B$ 显著异常。}
-\solitem{ex:stat:87}{特征值 $\lambda_1 = 7, \lambda_2 = 1$，单位特征向量 $\frac{1}{\sqrt{2}}(1, 1)^\top$ 与 $\frac{1}{\sqrt{2}}(1, -1)^\top$，解释方差比例 $87.5\%$ 与 $12.5\%$；$(2, 1)^\top$ 在第一主成分重构为 $(1.5, 1.5)^\top$，重构平方误差 $0.5$；理论证明见命题~\ref{prop:stat:pca-var}。}
-\solitem{ex:stat:88}{$\vb{\Sigma}^{-1} = \frac{1}{3}\bigl(\begin{smallmatrix} 2 & -1 \\ -1 & 2 \end{smallmatrix}\bigr)$，判别方向 $\vb{w} = (4/3, 1/3)^\top$，决策边界 $4x_1 + x_2 = 7$，三点依次判属类别 $0, 1, 1$。}
-\solitem{ex:stat:89}{设 $F_X$ 连续严格增，则 $\prob{F_X(X) \le u} = \prob{X \le F_X^{-1}(u)} = u$。非退化 Gaussian Copula 上下尾依赖系数均为 $0$，而 Student-$t$ Copula 具有严格正尾部依赖，能刻画市场崩盘时的同步联动。}
-\solitem{ex:stat:90}{$T^2 = 20 \times (1, 1)\vb{S}^{-1}(1, 1)^\top = 100/11 \approx 9.0909$，$F = \frac{20 - 2}{19 \times 2} T^2 \approx 4.3062$（$\nu = (2, 18)$，$p \approx 0.02963$）；当 $p \ge n$ 时样本协方差矩阵 $\vb{S}$ 秩亏不可逆。}
+\solitem{ex:stat:84}{均值向量 $\left(3, 3.2\right)^{\mathsf{T}}$，协方差矩阵 $S_{11} = 2.5, S_{22} = 3.7, S_{12} = 2.5$，迹 $6.2$，行列式 $3.0$，特征值 $3.1 \pm \sqrt{6.61}$；因 $\mathbf{a}^{\mathsf{T}}\mathbf{S}\mathbf{a} = \frac{1}{n - 1}\sum \left(\mathbf{a}^{\mathsf{T}}\left(\mathbf{x}_i - \overline{\mathbf{x}}\right)\right)^2 \geq 0$ 故半正定，当中心化观测共线或 $n - 1 < d$ 时不可逆。}
+\solitem{ex:stat:85}{$X_1 \sim \mathcal{N}\left(2, 4\right), X_2 \sim \mathcal{N}\left(3, 9\right)$，$\rho = 0.25$，$Y \sim \mathcal{N}\left(1, 19\right)$，$X_1 \mid \left(X_2 = 6\right) \sim \mathcal{N}\left(2.5, 3.75\right)$，均值处密度 $\frac{1}{2\pi\sqrt{33.75}} \approx 0.02740$；对角 $\boldsymbol{\Sigma}$ 使联合密度分解为边缘密度乘积，故不相关即独立。}
+\solitem{ex:stat:86}{$\boldsymbol{\Sigma}^{-1} = \frac{1}{7}\left[\begin{smallmatrix} 4 & -3 \\ -3 & 4 \end{smallmatrix}\right]$；三点马氏距离依次为 $\sqrt{18/7} \approx 1.604$、$\sqrt{18} \approx 4.243$、$\sqrt{2/7} \approx 0.535$；$\chi_{0.95, 2}^2 \approx 5.9915$（距离阈值 $\approx 2.448$），仅正交于强正相关主轴的 $B$ 显著异常。}
+\solitem{ex:stat:87}{特征值 $\lambda_1 = 7, \lambda_2 = 1$，单位特征向量 $\frac{1}{\sqrt{2}}\left(1, 1\right)^{\mathsf{T}}$ 与 $\frac{1}{\sqrt{2}}\left(1, -1\right)^{\mathsf{T}}$，解释方差比例 $87.5\%$ 与 $12.5\%$；$\left(2, 1\right)^{\mathsf{T}}$ 在第一主成分重构为 $\left(1.5, 1.5\right)^{\mathsf{T}}$，重构平方误差 $0.5$；理论证明见命题~\ref{prop:stat:pca-var}。}
+\solitem{ex:stat:88}{$\boldsymbol{\Sigma}^{-1} = \frac{1}{3}\left[\begin{smallmatrix} 2 & -1 \\ -1 & 2 \end{smallmatrix}\right]$，判别方向 $\mathbf{w} = \left(4/3, 1/3\right)^{\mathsf{T}}$，决策边界 $4x_1 + x_2 = 7$，三点依次判属类别 $0, 1, 1$。}
+\solitem{ex:stat:89}{设 $F_X$ 连续严格增，则 $\prob{F_X\left(X\right) \leq u} = \prob{X \leq F_X^{-1}\left(u\right)} = u$。非退化 Gaussian Copula 上下尾依赖系数均为 $0$，而 Student-$t$ Copula 具有严格正尾部依赖，能刻画市场崩盘时的同步联动。}
+\solitem{ex:stat:90}{$T^2 = 20 \times \left(1, 1\right)\mathbf{S}^{-1}\left(1, 1\right)^{\mathsf{T}} = 100/11 \approx 9.0909$，$F = \frac{20 - 2}{19 \times 2} T^2 \approx 4.3062$（$\nu = \left(2, 18\right)$，$p \approx 0.02963$）；当 $p \geq n$ 时样本协方差矩阵 $\mathbf{S}$ 秩亏不可逆。}
 
 \subsection{时间序列、极值理论与金融统计解答}
 
 \solitem{ex:stat:91}{均值 $14.6$，无偏方差约 $10.2667$；一阶、二阶样本 ACF 分别约 $0.4896$ 与 $0.5030$；一阶差分交替为 $+2, -1, +3, -1, \dots$，呈现出显著上升趋势与负一阶差分自相关。}
-\solitem{ex:stat:92}{$|\phi| = 0.8 < 1$ 满足平稳条件；无条件均值 $10$，无条件方差 $4/(1 - 0.64) = 100/9$，$\rho(k) = 0.8^{|k|}$；条件预测依次为 $14, 13.2, 11.6384$，$h$ 步预测误差方差 $\frac{100}{9}(1 - 0.64^h) \to \frac{100}{9}$。}
-\solitem{ex:stat:93}{均值 $3$，方差 $9(1 + 0.36) = 12.24$，一阶自协方差 $5.4$，一阶 ACF $\approx 0.4412$，$k \ge 2$ 时 ACF 恒为 $0$；因 $|\theta| = 0.6 < 1$ 故模型可逆。}
-\solitem{ex:stat:94}{$X_t = \sum_{j=1}^t \varepsilon_j$，$\expect{X_t} = 0$，$\variance{X_t} = t\sigma^2$，$\covariance{X_t}{X_s} = \min(t, s)\sigma^2$，方差随 $t$ 增长故非平稳；一阶差分 $\Delta X_t = \varepsilon_t$ 为白噪声故弱平稳。}
-\solitem{ex:stat:95}{$\sigma_t^2 = 0.0001 + 0.1(0.0009) + 0.85(0.0004) = 0.00053$（$\sigma_t \approx 0.02302$）；因 $\alpha + \beta = 0.95 < 1$，长期方差 $0.0001/0.05 = 0.002$（波动率 $\approx 0.04472$），冲击半衰期 $\ln(0.5)/\ln(0.95) \approx 13.51$ 期。}
-\solitem{ex:stat:96}{$X_t, Y_t$ 均为一阶单整 $I(1)$ 过程，线性组合 $Y_t - 2X_t = v_t$ 为平稳白噪声，协整向量可取 $(-2, 1)^\top$；误差修正形式将 $\Delta Y_t$ 表示为滞后均衡偏离 $Y_{t-1} - 2X_{t-1}$ 与短期冲击之和。}
-\solitem{ex:stat:97}{$F_{M_n}(x) = (1 - e^{-\lambda x})^n$（$x \ge 0$），中位数 $-\frac{1}{\lambda}\ln(1 - 2^{-1/n})$；$\prob{\lambda M_n - \ln n \le z} = (1 - e^{-z}/n)^n \to \exp(-e^{-z})$（Gumbel 极限）；帕累托分布趋于 Fréchet，均匀分布趋于 Reverse Weibull。}
-\solitem{ex:stat:98}{$\prob{Y > 40} = (1 + 0.25 \times 40/20)^{-4} = 1.5^{-4} \approx 0.19753$，$\prob{L > 140} = 0.05 \times 0.19753 \approx 0.0098765$；$99\%$ VaR 约 $139.6279$，$99\%$ ES 约 $179.5039$；均值有限需 $\xi < 1$，方差有限需 $\xi < 1/2$。}
+\solitem{ex:stat:92}{$\abs{\phi} = 0.8 < 1$ 满足平稳条件；无条件均值 $10$，无条件方差 $4/\left(1 - 0.64\right) = 100/9$，$\rho\left(k\right) = 0.8^{\abs{k}}$；条件预测依次为 $14, 13.2, 11.6384$，$h$ 步预测误差方差 $\frac{100}{9}\left(1 - 0.64^h\right) \to \frac{100}{9}$。}
+\solitem{ex:stat:93}{均值 $3$，方差 $9\left(1 + 0.36\right) = 12.24$，一阶自协方差 $5.4$，一阶 ACF $\approx 0.4412$，$k \geq 2$ 时 ACF 恒为 $0$；因 $\abs{\theta} = 0.6 < 1$ 故模型可逆。}
+\solitem{ex:stat:94}{$X_t = \sum_{j=1}^t \varepsilon_j$，$\expect{X_t} = 0$，$\variance{X_t} = t\sigma^2$，$\covariance{X_t}{X_s} = \min\left(t, s\right)\sigma^2$，方差随 $t$ 增长故非平稳；一阶差分 $\Delta X_t = \varepsilon_t$ 为白噪声故弱平稳。}
+\solitem{ex:stat:95}{$\sigma_t^2 = 0.0001 + 0.1\left(0.0009\right) + 0.85\left(0.0004\right) = 0.00053$（$\sigma_t \approx 0.02302$）；因 $\alpha + \beta = 0.95 < 1$，长期方差 $0.0001/0.05 = 0.002$（波动率 $\approx 0.04472$），冲击半衰期 $\ln\left(0.5\right)/\ln\left(0.95\right) \approx 13.51$ 期。}
+\solitem{ex:stat:96}{$X_t, Y_t$ 均为一阶单整 $I\left(1\right)$ 过程，线性组合 $Y_t - 2X_t = v_t$ 为平稳白噪声，协整向量可取 $\left(-2, 1\right)^{\mathsf{T}}$；误差修正形式将 $\Delta Y_t$ 表示为滞后均衡偏离 $Y_{t-1} - 2X_{t-1}$ 与短期冲击之和。}
+\solitem{ex:stat:97}{$F_{M_n}\left(x\right) = \left(1 - \mathrm{e}^{-\lambda x}\right)^n$（$x \geq 0$），中位数 $-\frac{1}{\lambda}\ln\left(1 - 2^{-1/n}\right)$；$\prob{\lambda M_n - \ln n \leq z} = \left(1 - \mathrm{e}^{-z}/n\right)^n \to \exp\left(-\mathrm{e}^{-z}\right)$（Gumbel 极限）；帕累托分布趋于 Fréchet，均匀分布趋于 Reverse Weibull。}
+\solitem{ex:stat:98}{$\prob{Y > 40} = \left(1 + 0.25 \times 40/20\right)^{-4} = 1.5^{-4} \approx 0.19753$，$\prob{L > 140} = 0.05 \times 0.19753 \approx 0.0098765$；$99\%$ VaR 约 $139.6279$，$99\%$ ES 约 $179.5039$；均值有限需 $\xi < 1$，方差有限需 $\xi < 1/2$。}
 \solitem{ex:stat:99}{算术平均 $0.5\%$，几何平均约 $0.4628\%$，累计收益约 $4.7256\%$，样本波动率约 $2.8771\%$，年化波动率约 $45.67\%$，单期 Sharpe 约 $0.1390$，最大回撤为 $4\%$（由第 3 期高点回落至第 4 期）。}
-\solitem{ex:stat:100}{正态模型 $95\%$ VaR $\approx 3.390\%$、$99\%$ VaR $\approx 4.753\%$、$99\%$ ES $\approx 5.430\%$；同方差 $t_5$ 模型 $99\%$ VaR $\approx 5.313\%$、$99\%$ ES $\approx 6.998\%$（厚尾风险显著更高）；二项单侧检验 $\prob{\operatorname{Bin}(250, 0.01) \ge 7} \approx 0.01370$，提示模型可能低估风险。}
+\solitem{ex:stat:100}{正态模型 $95\%$ VaR $\approx 3.390\%$、$99\%$ VaR $\approx 4.753\%$、$99\%$ ES $\approx 5.430\%$；同方差 $t_5$ 模型 $99\%$ VaR $\approx 5.313\%$、$99\%$ ES $\approx 6.998\%$（厚尾风险显著更高）；二项单侧检验 $\prob{\operatorname{Bin}\left(250, 0.01\right) \geq 7} \approx 0.01370$，提示模型可能低估风险。}
 
 \subsection{统计学习理论解答}
 
-\solitem{ex:stat:101}{三个模型真实风险依次为 $R(f_1) = 1$，$R(f_2) = 1 + \expect{(X + 1)^2} = 7/3$，$R(f_3) = 1 + \expect{(X + 1)^2} = 7/3$；$f_1(x) = \expect{Y \mid X = x}$ 达到贝叶斯最优风险 $1$。}
+\solitem{ex:stat:101}{三个模型真实风险依次为 $R\left(f_1\right) = 1$，$R\left(f_2\right) = 1 + \expect{\left(X + 1\right)^2} = 7/3$，$R\left(f_3\right) = 1 + \expect{\left(X + 1\right)^2} = 7/3$；$f_1\left(x\right) = \expect{Y \mid X = x}$ 达到贝叶斯最优风险 $1$。}
 \solitem{ex:stat:102}{完整证明见命题~\ref{prop:stat:bv-tradeoff}。模型 A 期望预测误差 $2^2 + 1 + 2 = 7$，模型 B 为 $0.5^2 + 5 + 2 = 7.25$，模型 A 略优。}
 \solitem{ex:stat:103}{$20$ 次多项式训练误差最低（严重过拟合），$5$ 次多项式验证误差最低（较优复杂度），$1\text{–}2$ 次处于欠拟合区域；时间序列应采用滚动窗口验证以防未来数据泄漏。}
-\solitem{ex:stat:104}{阈值 $0.5$ 时 $\mathrm{TP}=3, \mathrm{FP}=2, \mathrm{FN}=2, \mathrm{TN}=3$，五项指标均为 $0.6$；$\operatorname{ROC-AUC} = 0.68$，平均 Log Loss 约 $0.7088$，Brier Score 约 $0.2431$；在 $C_{\mathrm{FN}} = 5 C_{\mathrm{FP}}$ 下，将阈值压至 $(0.05, 0.15]$ 覆盖全部正例可获样本最小总成本 $4 C_{\mathrm{FP}}$。}
-\solitem{ex:stat:105}{$H(P) \approx 1.02965$，$H(Q) \approx 1.05492$，$D_{\mathrm{KL}}(P \,\|\, Q) \approx 0.02527$，$D_{\mathrm{KL}}(Q \,\|\, P) \approx 0.02582$，$H(P, Q) \approx 1.05492$；非负性证明见命题~\ref{prop:stat:ce-kl}，因其不满足对称性与三角不等式故非距离度量。}
+\solitem{ex:stat:104}{阈值 $0.5$ 时 $\mathrm{TP} = 3, \mathrm{FP} = 2, \mathrm{FN} = 2, \mathrm{TN} = 3$，五项指标均为 $0.6$；$\operatorname{ROC-AUC} = 0.68$，平均 Log Loss 约 $0.7088$，Brier Score 约 $0.2431$；在 $C_{\mathrm{FN}} = 5 C_{\mathrm{FP}}$ 下，将阈值压至 $\left(0.05, 0.15\right]$ 覆盖全部正例可获样本最小总成本 $4 C_{\mathrm{FP}}$。}
+\solitem{ex:stat:105}{$H\left(P\right) \approx 1.02965$，$H\left(Q\right) \approx 1.05492$，$D_{\mathrm{KL}}\left(P \,\|\, Q\right) \approx 0.02527$，$D_{\mathrm{KL}}\left(Q \,\|\, P\right) \approx 0.02582$，$H\left(P, Q\right) \approx 1.05492$；非负性证明见命题~\ref{prop:stat:ce-kl}，因其不满足对称性与三角不等式故非距离度量。}
 \solitem{ex:stat:106}{四类假设空间的 VC 维依次为 $1, 2, 3, d + 1$。VC 维高意味着表达力强，但若无足够样本量或正则约束反而增大泛化误差上界。}
-\solitem{ex:stat:107}{$n = 1000$ 时 Hoeffding 上界 $2e^{-5} \approx 0.013476$；单模型上界 $\le 0.01$ 至少需 $n \ge \frac{\ln 200}{2 \times 0.05^2} \approx 1060$；$M = 1000, \delta = 0.05$ 一致界至少需 $n \ge \frac{\ln(40000)}{2 \times 0.05^2} \approx 2120$。}
-\solitem{ex:stat:108}{对固定错率 $> \varepsilon$ 的假设，单样本不出错概率 $< 1 - \varepsilon \le e^{-\varepsilon}$，独立 $n$ 样本全对概率 $\le e^{-n\varepsilon}$，乘以 $|\mathcal{H}|$ 即得并集上界；解 $1000 e^{-0.05 n} \le 0.01$ 得 $n \ge 231$（可实现情形为 $O(\varepsilon^{-1})$，不可知情形退化为 $O(\varepsilon^{-2})$）。}
+\solitem{ex:stat:107}{$n = 1000$ 时 Hoeffding 上界 $2\mathrm{e}^{-5} \approx 0.013476$；单模型上界 $\leq 0.01$ 至少需 $n \geq \frac{\ln 200}{2 \times 0.05^2} \approx 1060$；$M = 1000, \delta = 0.05$ 一致界至少需 $n \geq \frac{\ln\left(40000\right)}{2 \times 0.05^2} \approx 2120$。}
+\solitem{ex:stat:108}{对固定错率 $> \varepsilon$ 的假设，单样本不出错概率 $< 1 - \varepsilon \leq \mathrm{e}^{-\varepsilon}$，独立 $n$ 样本全对概率 $\leq \mathrm{e}^{-n\varepsilon}$，乘以 $\card{\mathcal{H}}$ 即得并集上界；解 $1000 \mathrm{e}^{-0.05 n} \leq 0.01$ 得 $n \geq 231$（可实现情形为 $O\left(\varepsilon^{-1}\right)$，不可知情形退化为 $O\left(\varepsilon^{-2}\right)$）。}
 \solitem{ex:stat:109}{三模型 AIC 依次为 $244, 226, 226$（B 与 C 并列最优），BIC 依次约为 $250.60, 242.49, 258.98$（B 明确最优，因 BIC 对参数数量惩罚更重）；$n = 10000$ 时 BIC 惩罚项增至 $k\ln 10000 \approx 9.21 k$，愈发偏好简洁模型。}
-\solitem{ex:stat:110}{预测正类条件风险 $(1 - \eta)C_{\mathrm{FP}}$，负类条件风险 $\eta C_{\mathrm{FN}}$，比较大小立得最优阈值 $C_{\mathrm{FP}}/(C_{\mathrm{FP}} + C_{\mathrm{FN}})$；等成本阈值为 $0.5$，$C_{\mathrm{FN}} = 9 C_{\mathrm{FP}}$ 时阈值为 $0.1$；$0\text{–}1$ 损失贝叶斯错误率为 $\expect{\min(\eta(X), 1 - \eta(X))}$。}
+\solitem{ex:stat:110}{预测正类条件风险 $\left(1 - \eta\right)C_{\mathrm{FP}}$，负类条件风险 $\eta C_{\mathrm{FN}}$，比较大小立得最优阈值 $C_{\mathrm{FP}}/\left(C_{\mathrm{FP}} + C_{\mathrm{FN}}\right)$；等成本阈值为 $0.5$，$C_{\mathrm{FN}} = 9 C_{\mathrm{FP}}$ 时阈值为 $0.1$；$0\text{–}1$ 损失贝叶斯错误率为 $\expect{\min\left(\eta\left(X\right), 1 - \eta\left(X\right)\right)}$。}
 
 \subsection{高级统计与综合应用解答}
 
 \solitem{ex:stat:111}{各故障时刻 $t = 2, 3, 5, 7, 9$ 的风险集大小依次为 $8, 7, 5, 3, 1$，Kaplan–Meier 生存估计依次为 $7/8$、$3/4$、$3/5$、$2/5$、$0$，中位生存时间为 $7$；指数分布含右删失 MLE 为故障总数除以总暴露时间，即 $\hat{\lambda} = 5/44 \approx 0.1136$。}
-\solitem{ex:stat:112}{总体就业率：参加组 $83/100 = 83\%$ 高于未参加组 $43/100 = 43\%$；但分层内高学历组 $90\% < 95\%$、低学历组 $20\% < 30\%$ 均反向，构成典型辛普森悖论（学历为混杂因子）。按总体学历权重（高 $110/200$、低 $90/200$）标准化得 $\widehat{\operatorname{ATE}} = 0.55(0.90 - 0.95) + 0.45(0.20 - 0.30) = -0.0725$。}
+\solitem{ex:stat:112}{总体就业率：参加组 $83/100 = 83\%$ 高于未参加组 $43/100 = 43\%$；但分层内高学历组 $90\% < 95\%$、低学历组 $20\% < 30\%$ 均反向，构成典型辛普森悖论（学历为混杂因子）。按总体学历权重（高 $110/200$、低 $90/200$）标准化得 $\widehat{\operatorname{ATE}} = 0.55\left(0.90 - 0.95\right) + 0.45\left(0.20 - 0.30\right) = -0.0725$。}
 \solitem{ex:stat:113}{MCAR 下完整案例无偏但方差增大；MAR 下完整案例与均值填补有偏，而基于 $X$ 的条件回归插补与多重插补可恢复无偏估计（多重插补亦能正确保留不确定性）；MNAR 一般无法仅凭观测数据无条件消除偏差。}
-\solitem{ex:stat:114}{$\rank(\vb{S}) \le \min(n - 1, p)$；当 $p/n$ 趋近 $1$ 或大于 $1$ 时，样本特征值按 Marchenko–Pastur 定律严重展宽并出现大量零特征值，导致 $\vb{S}^{-1}$ 崩溃；线性收缩改善条件数并显著降低高维投资组合样本外方差。}
-\solitem{ex:stat:115}{混合分布均值 $20\varepsilon$，由全方差公式得方差 $1 + 400\varepsilon(1 - \varepsilon)$；即使仅 $1\%$ 污染，样本均值亦产生明显右偏，而中位数与 Huber M-估计量在合理污染比例下保持稳定低 MSE。}
+\solitem{ex:stat:114}{$\rank\left(\mathbf{S}\right) \leq \min\left(n - 1, p\right)$；当 $p/n$ 趋近 $1$ 或大于 $1$ 时，样本特征值按 Marchenko–Pastur 定律严重展宽并出现大量零特征值，导致 $\mathbf{S}^{-1}$ 崩溃；线性收缩改善条件数并显著降低高维投资组合样本外方差。}
+\solitem{ex:stat:115}{混合分布均值 $20\varepsilon$，由全方差公式得方差 $1 + 400\varepsilon\left(1 - \varepsilon\right)$；即使仅 $1\%$ 污染，样本均值亦产生明显右偏，而中位数与 Huber M-估计量在合理污染比例下保持稳定低 MSE。}
 \solitem{ex:stat:116}{Wald 近似上边界 $A \approx \ln\frac{1 - \beta}{\alpha} = \ln 18 \approx 2.8904$，下边界 $B \approx \ln\frac{\beta}{1 - \alpha} = \ln\frac{0.1}{0.95} \approx -2.2513$；SPRT 在 $H_0$ 与 $H_1$ 成立时的平均样本量通常仅需等效固定样本量检验的一半左右。}
 \solitem{ex:stat:117}{正态与轻偏有限方差分布在大样本下均趋于标称覆盖率与第一类错误率；$t_3$ 小样本收敛慢；柯西分布样本均值分布恒与单个观测完全相同，样本量增大完全不提升精度，均值与方差均不存在。}
-\solitem{ex:stat:118}{常量光照解析解 $I = \int_0^{2\pi}\dif\phi \int_0^{\pi/2} \cos\theta\sin\theta\dif\theta = \pi$；均匀半球采样单点估计为 $2\pi\cos\theta$，方差为 $\pi^2/(3n)$；余弦加权采样单点估计恒为 $\pi$，方差严格为零。}
+\solitem{ex:stat:118}{常量光照解析解 $I = \int_0^{2\pi}\dif\phi \int_0^{\pi/2} \cos\theta\sin\theta\dif\theta = \pi$；均匀半球采样单点估计为 $2\pi\cos\theta$，方差为 $\pi^2/\left(3n\right)$；余弦加权采样单点估计恒为 $\pi$，方差严格为零。}
 \solitem{ex:stat:119}{全部原假设为真且单次精确水平 $0.05$ 时，未校正预期假阳性数为 $500 \times 0.05 = 25$，挑出样本内最高夏普策略将遭受剧烈的样本外均值回归（选择偏差）。}
 \solitem{ex:stat:120}{无分布漂移且误差独立时，真实条件均值模型的理论最优 MSE 为不可约噪声方差 $4$。由于有限样本估计方差的存在，引入适度偏差的收缩模型在预测误差意义下常可超越含过多冗余特征的无偏真实支持集模型。}

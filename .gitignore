@@ -1,5 +1,4 @@
-output/*
-!output/.gitkeep
+output/
 build/
 *.aux
 *.bbl

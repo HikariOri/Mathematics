@@ -34,7 +34,7 @@ jobs:
           path: |
             ~/AppData/Local/MiKTeX
             ~/AppData/Roaming/MiKTeX
-          key: miktex-win-${{ hashFiles('vividbook.cls', 'styles/mathmacros.tex', 'main.tex') }}
+          key: miktex-win-${{ hashFiles('template/vividbook.cls', 'macros/math.tex', 'main.tex') }}
           restore-keys: |
             miktex-win-
 

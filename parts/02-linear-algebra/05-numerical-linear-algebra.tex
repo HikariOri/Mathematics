@@ -6,11 +6,11 @@
 
 \subsection{常用矩阵范数}
 
-矩阵范数将矩阵映射为非负实数，同样满足正定性、绝对齐次性与三角不等式；许多矩阵范数还满足次乘性 $\norm{AB} \le \norm{A}\norm{B}$。最重要的一类是由向量 $L_p$ 范数自然诱导的算子范数（Induced Matrix Norm）：
+矩阵范数将矩阵映射为非负实数，同样满足正定性、绝对齐次性与三角不等式；许多矩阵范数还满足次乘性 $\norm{\mathbf{A}\mathbf{B}} \leq \norm{\mathbf{A}}\norm{\mathbf{B}}$。最重要的一类是由向量 $L_p$ 范数自然诱导的算子范数（Induced Matrix Norm）：
 \begin{equation}\label{eq:la:induced-norm}
-  \norm{A}_p = \sup_{\vb{x} \neq \vb{0}} \frac{\norm{A\vb{x}}_p}{\norm{\vb{x}}_p} = \max_{\norm{\vb{x}}_p = 1} \norm{A\vb{x}}_p,
+  \norm{\mathbf{A}}_p = \sup_{\mathbf{x} \neq \mathbf{0}} \frac{\norm{\mathbf{A}\mathbf{x}}_p}{\norm{\mathbf{x}}_p} = \max_{\norm{\mathbf{x}}_p = 1} \norm{\mathbf{A}\mathbf{x}}_p,
 \end{equation}
-它度量线性变换 $A$ 在对应向量范数下的最大放大倍率，且由定义天然满足相容性 $\norm{A\vb{x}}_p \le \norm{A}_p \norm{\vb{x}}_p$ 与次乘性。常用矩阵范数的等价计算公式汇总于~\tabref{tab:la:matrix-norms}。
+它度量线性变换 $\mathbf{A}$ 在对应向量范数下的最大放大倍率，且由定义天然满足相容性 $\norm{\mathbf{A}\mathbf{x}}_p \leq \norm{\mathbf{A}}_p \norm{\mathbf{x}}_p$ 与次乘性。常用矩阵范数的等价计算公式汇总于~\tabref{tab:la:matrix-norms}。
 
 \begin{table}[H]
   \centering
@@ -19,55 +19,55 @@
     \toprule
     \textbf{矩阵范数} & \textbf{等价公式与几何含义} \\
     \midrule
-    弗罗贝尼乌斯范数（Frobenius Norm） & $\norm{A}_F = \sqrt{\sum_{i,j} \abs{A_{ij}}^2} = \sqrt{\tr(A^H A)} = \sqrt{\sum_i \sigma_i^2}$ \\
-    谱范数（Spectral Norm / 诱导 $L_2$ 范数） & $\norm{A}_2 = \sigma_{\max}(A) = \sqrt{\lambda_{\max}(A^H A)}$ \\
-    诱导 $L_1$ 范数 & $\norm{A}_1 = \max_j \sum_i \abs{A_{ij}}$（最大列绝对值和） \\
-    诱导 $L_\infty$ 范数 & $\norm{A}_\infty = \max_i \sum_j \abs{A_{ij}}$（最大行绝对值和） \\
-    核范数（Nuclear / Trace Norm） & $\norm{A}_* = \sum_i \sigma_i(A) = \tr(\sqrt{A^H A})$ \\
-    沙滕 $p$-范数（Schatten $p$-Norm） & $\norm{A}_{S_p} = \bigl(\sum_i \sigma_i(A)^p\bigr)^{1/p}$（$p = 1, 2, \infty$ 依次为核、$F$、谱范数） \\
+    弗罗贝尼乌斯范数（Frobenius Norm） & $\norm{\mathbf{A}}_{\mathrm{F}} = \sqrt{\sum_{i,j} \abs{A_{ij}}^2} = \sqrt{\tr\left(\mathbf{A}^{\mathrm{H}} \mathbf{A}\right)} = \sqrt{\sum_i \sigma_i^2}$ \\
+    谱范数（Spectral Norm / 诱导 $L_2$ 范数） & $\norm{\mathbf{A}}_2 = \sigma_{\max}\left(\mathbf{A}\right) = \sqrt{\lambda_{\max}\left(\mathbf{A}^{\mathrm{H}} \mathbf{A}\right)}$ \\
+    诱导 $L_1$ 范数 & $\norm{\mathbf{A}}_1 = \max_j \sum_i \abs{A_{ij}}$（最大列绝对值和） \\
+    诱导 $L_\infty$ 范数 & $\norm{\mathbf{A}}_\infty = \max_i \sum_j \abs{A_{ij}}$（最大行绝对值和） \\
+    核范数（Nuclear / Trace Norm） & $\norm{\mathbf{A}}_* = \sum_i \sigma_i\left(\mathbf{A}\right) = \tr\left(\sqrt{\mathbf{A}^{\mathrm{H}} \mathbf{A}}\right)$ \\
+    沙滕 $p$-范数（Schatten $p$-Norm） & $\norm{\mathbf{A}}_{S_p} = \left(\sum_i \sigma_i\left(\mathbf{A}\right)^p\right)^{1/p}$（$p = 1, 2, \infty$ 依次为核、$\mathrm{F}$、谱范数） \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-注意到所有沙滕 $p$-范数（包括谱范数、Frobenius 范数与核范数）仅依赖于矩阵的奇异值，因而在左乘或右乘任意正交（酉）矩阵时保持不变，称作酉不变范数（Unitarily Invariant Norms）。其中核范数是矩阵秩函数 $\rank(A)$ 在单位谱范数球上的最紧凸包络，因而在低秩矩阵补全与压缩感知中扮演着与向量 $L_1$ 范数平行的角色。
+注意到所有沙滕 $p$-范数（包括谱范数、Frobenius 范数与核范数）仅依赖于矩阵的奇异值，因而在左乘或右乘任意正交（酉）矩阵时保持不变，称作酉不变范数（Unitarily Invariant Norms）。其中核范数是矩阵秩函数 $\rank\left(\mathbf{A}\right)$ 在单位谱范数球上的最紧凸包络，因而在低秩矩阵补全与压缩感知中扮演着与向量 $L_1$ 范数平行的角色。
 
 \subsection{条件数、扰动界与数值稳定性}
 
 \begin{definition}{矩阵条件数}\label{def:la:cond}
-  设 $A \in \RR^{n \times n}$ 为可逆方阵，$\norm{\cdot}$ 为某诱导矩阵范数。定义 $A$ 关于线性方程组求解问题的条件数（Condition Number）为
+  设 $\mathbf{A} \in \RR^{n \times n}$ 为可逆方阵，$\norm{\cdot}$ 为某诱导矩阵范数。定义 $\mathbf{A}$ 关于线性方程组求解问题的条件数（Condition Number）为
   \begin{equation}\label{eq:la:cond}
-    \kappa(A) = \norm{A}\norm{A^{-1}}.
+    \kappa\left(\mathbf{A}\right) = \norm{\mathbf{A}}\norm{\mathbf{A}^{-1}}.
   \end{equation}
-  在谱范数下，借助 SVD 立得 $\kappa_2(A) = \sigma_{\max}(A) / \sigma_{\min}(A) \ge 1$；奇异方阵的条件数约定为 $+\infty$。
+  在谱范数下，借助 SVD 立得 $\kappa_2\left(\mathbf{A}\right) = \sigma_{\max}\left(\mathbf{A}\right) / \sigma_{\min}\left(\mathbf{A}\right) \geq 1$；奇异方阵的条件数约定为 $+\infty$。
 \end{definition}
 
 条件数的深刻意义在于它精确刻画了右端项（或系数矩阵）的相对扰动向解传递时的最大放大倍数。
 
 \begin{proposition}{线性系统扰动界与正规方程条件数平方}\label{prop:la:cond-ata}
   \begin{enumerate}
-    \item 设 $A\vb{x} = \vb{b}$（$\vb{b} \neq \vb{0}$）且 $A(\vb{x} + \Delta\vb{x}) = \vb{b} + \Delta\vb{b}$，其中 $A$ 可逆，则解的相对误差满足
+    \item 设 $\mathbf{A}\mathbf{x} = \mathbf{b}$（$\mathbf{b} \neq \mathbf{0}$）且 $\mathbf{A}\left(\mathbf{x} + \Delta\mathbf{x}\right) = \mathbf{b} + \Delta\mathbf{b}$，其中 $\mathbf{A}$ 可逆，则解的相对误差满足
     \begin{equation}\label{eq:la:pert-bound}
-      \frac{\norm{\Delta\vb{x}}}{\norm{\vb{x}}} \le \kappa(A)\,\frac{\norm{\Delta\vb{b}}}{\norm{\vb{b}}}.
+      \frac{\norm{\Delta\mathbf{x}}}{\norm{\mathbf{x}}} \leq \kappa\left(\mathbf{A}\right)\,\frac{\norm{\Delta\mathbf{b}}}{\norm{\mathbf{b}}}.
     \end{equation}
-    \item 对任意满列秩矩阵 $A \in \RR^{m \times n}$，其正规方程系数矩阵 $A^T A$ 的谱条件数满足
+    \item 对任意满列秩矩阵 $\mathbf{A} \in \RR^{m \times n}$，其正规方程系数矩阵 $\mathbf{A}^{\mathsf{T}} \mathbf{A}$ 的谱条件数满足
     \begin{equation}\label{eq:la:cond-square}
-      \kappa_2(A^T A) = \kappa_2(A)^2,
+      \kappa_2\left(\mathbf{A}^{\mathsf{T}} \mathbf{A}\right) = \kappa_2\left(\mathbf{A}\right)^2,
     \end{equation}
-    其中满列秩矩形矩阵的条件数定义为 $\kappa_2(A) = \sigma_{\max}(A) / \sigma_{\min}(A)$。
+    其中满列秩矩形矩阵的条件数定义为 $\kappa_2\left(\mathbf{A}\right) = \sigma_{\max}\left(\mathbf{A}\right) / \sigma_{\min}\left(\mathbf{A}\right)$。
   \end{enumerate}
 \end{proposition}
 \begin{proof}
-  （1）两方程相减得 $A\,\Delta\vb{x} = \Delta\vb{b}$，即 $\Delta\vb{x} = A^{-1}\Delta\vb{b}$，故由相容性有 $\norm{\Delta\vb{x}} \le \norm{A^{-1}}\norm{\Delta\vb{b}}$。另一方面，$\norm{\vb{b}} = \norm{A\vb{x}} \le \norm{A}\norm{\vb{x}}$，即 $1/\norm{\vb{x}} \le \norm{A}/\norm{\vb{b}}$。两式相乘立得式~\eqref{eq:la:pert-bound}。
+  （1）两方程相减得 $\mathbf{A}\,\Delta\mathbf{x} = \Delta\mathbf{b}$，即 $\Delta\mathbf{x} = \mathbf{A}^{-1}\Delta\mathbf{b}$，故由相容性有 $\norm{\Delta\mathbf{x}} \leq \norm{\mathbf{A}^{-1}}\norm{\Delta\mathbf{b}}$。另一方面，$\norm{\mathbf{b}} = \norm{\mathbf{A}\mathbf{x}} \leq \norm{\mathbf{A}}\norm{\mathbf{x}}$，即 $1 / \norm{\mathbf{x}} \leq \norm{\mathbf{A}} / \norm{\mathbf{b}}$。两式相乘立得式~\eqref{eq:la:pert-bound}。
 
-  （2）设 $A$ 的非零奇异值为 $\sigma_1 \ge \dots \ge \sigma_n > 0$。由 SVD 知 $A^T A$ 对称正定，其特征值（亦即奇异值）恰好为 $\sigma_1^2 \ge \dots \ge \sigma_n^2 > 0$，故
+  （2）设 $\mathbf{A}$ 的非零奇异值为 $\sigma_1 \geq \dots \geq \sigma_n > 0$。由 SVD 知 $\mathbf{A}^{\mathsf{T}} \mathbf{A}$ 对称正定，其特征值（亦即奇异值）恰好为 $\sigma_1^2 \geq \dots \geq \sigma_n^2 > 0$，故
   \[
-    \kappa_2(A^T A) = \frac{\sigma_1^2}{\sigma_n^2} = \left(\frac{\sigma_1}{\sigma_n}\right)^2 = \kappa_2(A)^2.
+    \kappa_2\left(\mathbf{A}^{\mathsf{T}} \mathbf{A}\right) = \frac{\sigma_1^2}{\sigma_n^2} = \left(\frac{\sigma_1}{\sigma_n}\right)^2 = \kappa_2\left(\mathbf{A}\right)^2.
   \]
 \end{proof}
 
-式~\eqref{eq:la:cond-square}~从定量上解释了为何在最小二乘计算中应尽量避免显式构造正规方程 $A^T A$：在 IEEE 754 双精度浮点算术下（机器精度 $\epsilon_{\mathrm{mach}} \approx 2.2 \times 10^{-16}$），一旦原矩阵条件数达到 $\kappa_2(A) \sim 10^8$，$A^T A$ 的条件数便飙升至 $10^{16}$，有效数字几乎丧失殆尽，而 QR 或 SVD 方法仅承受原始条件数 $10^8$ 的损失。
+式~\eqref{eq:la:cond-square}~从定量上解释了为何在最小二乘计算中应尽量避免显式构造正规方程 $\mathbf{A}^{\mathsf{T}} \mathbf{A}$：在 IEEE 754 双精度浮点算术下（机器精度 $\epsilon_{\mathrm{mach}} \approx 2.2 \times 10^{-16}$），一旦原矩阵条件数达到 $\kappa_2\left(\mathbf{A}\right) \sim 10^8$，$\mathbf{A}^{\mathsf{T}} \mathbf{A}$ 的条件数便飙升至 $10^{16}$，有效数字几乎丧失殆尽，而 QR 或 SVD 方法仅承受原始条件数 $10^8$ 的损失。
 
-数值分析中需清晰辨别一组核心误差概念：条件性（Conditioning）刻画数学问题本身对输入扰动的固有敏感度，与所用算法无关；数值稳定性（Numerical Stability）刻画特定算法抑制舍入误差传播的能力。前向误差（Forward Error）指计算解 $\hat{\vb{x}}$ 与真解 $\vb{x}$ 之差 $\norm{\hat{\vb{x}} - \vb{x}}$；后向误差（Backward Error）指将计算解视为某个轻微扰动问题 $(A + \Delta A)\hat{\vb{x}} = \vb{b}$ 的精确解所需的最小相对扰动 $\norm{\Delta A} / \norm{A}$。若一个算法总能产生很小的后向误差，称其后向稳定；即使使用后向稳定算法，当问题本身高度病态（$\kappa(A)$ 极大）时，前向误差仍不可避免地被放大。此外，在浮点计算中通常按给定容差阈值截断微小奇异值来判定有效维数，称为数值秩（Numerical Rank）；而在迭代求解中通过左乘或右乘易于求逆的预条件矩阵 $M^{-1}$ 改善谱分布、降低条件数，称为预条件处理（Preconditioning）。
+数值分析中需清晰辨别一组核心误差概念：条件性（Conditioning）刻画数学问题本身对输入扰动的固有敏感度，与所用算法无关；数值稳定性（Numerical Stability）刻画特定算法抑制舍入误差传播的能力。前向误差（Forward Error）指计算解 $\hat{\mathbf{x}}$ 与真解 $\mathbf{x}$ 之差 $\norm{\hat{\mathbf{x}} - \mathbf{x}}$；后向误差（Backward Error）指将计算解视为某个轻微扰动问题 $\left(\mathbf{A} + \Delta \mathbf{A}\right)\hat{\mathbf{x}} = \mathbf{b}$ 的精确解所需的最小相对扰动 $\norm{\Delta \mathbf{A}} / \norm{\mathbf{A}}$。若一个算法总能产生很小的后向误差，称其后向稳定；即使使用后向稳定算法，当问题本身高度病态（$\kappa\left(\mathbf{A}\right)$ 极大）时，前向误差仍不可避免地被放大。此外，在浮点计算中通常按给定容差阈值截断微小奇异值来判定有效维数，称为数值秩（Numerical Rank）；而在迭代求解中通过左乘或右乘易于求逆的预条件矩阵 $\mathbf{M}^{-1}$ 改善谱分布、降低条件数，称为预条件处理（Preconditioning）。
 
 \section{线性方程组的直接法与迭代法}\label{sec:la:solvers}
 
@@ -80,34 +80,34 @@
     \toprule
     \textbf{算法名称} & \textbf{类别} & \textbf{适用矩阵与核心特征} \\
     \midrule
-    LU 求解器（选主元） & 直接法 & 一般稠密方阵，复杂度 $O(n^3)$ \\
+    LU 求解器（选主元） & 直接法 & 一般稠密方阵，复杂度 $O\left(n^3\right)$ \\
     Cholesky 求解器 & 直接法 & 实对称正定矩阵，计算量与内存为 LU 的一半 \\
     QR 求解器 & 直接法 & 满列秩最小二乘问题，避免条件数平方 \\
     SVD 求解器 & 直接法 & 秩亏或严重病态系统，数值最稳健 \\
-    雅可比（Jacobi）迭代 & 定常迭代 & 将 $A = D + L + U$ 分裂，天然高度并行 \\
+    雅可比（Jacobi）迭代 & 定常迭代 & 将 $\mathbf{A} = \mathbf{D} + \mathbf{L} + \mathbf{U}$ 分裂，天然高度并行 \\
     高斯–赛德尔 / SOR & 定常迭代 & 原地更新加速收敛，SOR 引入松弛因子 $\omega$ \\
     共轭梯度法（CG） & Krylov 子空间 & 大规模对称正定稀疏系统，精确算术下至多 $n$ 步收敛 \\
     MINRES & Krylov 子空间 & 大规模实对称不定稀疏系统 \\
     GMRES / BiCGSTAB & Krylov 子空间 & 一般非对称大规模稀疏系统 \\
     LSQR & Krylov 子空间 & 大规模稀疏最小二乘问题 \\
-    多重网格法（Multigrid） & 分层迭代 & 椭圆型 PDE 离散系统，常可达到最优 $O(n)$ 复杂度 \\
+    多重网格法（Multigrid） & 分层迭代 & 椭圆型 PDE 离散系统，常可达到最优 $O\left(n\right)$ 复杂度 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-对于一般定常分裂迭代 $\vb{x}^{(k+1)} = T\vb{x}^{(k)} + \vb{c}$（如雅可比迭代中 $T = -D^{-1}(L + U)$），误差向量 $\vb{e}^{(k)} = \vb{x}^{(k)} - \vb{x}^*$ 满足 $\vb{e}^{(k)} = T^k \vb{e}^{(0)}$。利用若尔当标准形易证：该迭代对任意初值均收敛于真解的充要条件是迭代矩阵的谱半径严格小于 $1$，即 $\rho(T) < 1$。
+对于一般定常分裂迭代 $\mathbf{x}^{\left(k+1\right)} = \mathbf{T}\mathbf{x}^{\left(k\right)} + \mathbf{c}$（如雅可比迭代中 $\mathbf{T} = -\mathbf{D}^{-1}\left(\mathbf{L} + \mathbf{U}\right)$），误差向量 $\mathbf{e}^{\left(k\right)} = \mathbf{x}^{\left(k\right)} - \mathbf{x}^*$ 满足 $\mathbf{e}^{\left(k\right)} = \mathbf{T}^k \mathbf{e}^{\left(0\right)}$。利用若尔当标准形易证：该迭代对任意初值均收敛于真解的充要条件是迭代矩阵的谱半径严格小于 $1$，即 $\rho\left(\mathbf{T}\right) < 1$。
 
-对于对称正定系统 $A\vb{x} = \vb{b}$，共轭梯度法（Conjugate Gradient, CG）等价于在依次扩张的 Krylov 子空间 $\mathcal{K}_k(A, \vb{r}_0) = \Span(\vb{r}_0, A\vb{r}_0, \dots, A^{k-1}\vb{r}_0)$ 上极小化二次能量函数 $\frac{1}{2}\vb{x}^T A\vb{x} - \vb{b}^T\vb{x}$。它每次迭代生成关于 $A$ 共轭的搜索方向（$\vb{p}_i^T A \vb{p}_j = 0$，$i \neq j$），第 $k$ 步的 $A$-范数误差满足经典切比雪夫界
+对于对称正定系统 $\mathbf{A}\mathbf{x} = \mathbf{b}$，共轭梯度法（Conjugate Gradient, CG）等价于在依次扩张的 Krylov 子空间 $\mathcal{K}_k\left(\mathbf{A}, \mathbf{r}_0\right) = \Span\left(\mathbf{r}_0, \mathbf{A}\mathbf{r}_0, \dots, \mathbf{A}^{k-1}\mathbf{r}_0\right)$ 上极小化二次能量函数 $\frac{1}{2}\mathbf{x}^{\mathsf{T}} \mathbf{A}\mathbf{x} - \mathbf{b}^{\mathsf{T}}\mathbf{x}$。它每次迭代生成关于 $\mathbf{A}$ 共轭的搜索方向（$\mathbf{p}_i^{\mathsf{T}} \mathbf{A} \mathbf{p}_j = 0$，$i \neq j$），第 $k$ 步的 $\mathbf{A}$-范数误差满足经典切比雪夫界
 \begin{equation}\label{eq:la:cg-bound}
-  \norm{\vb{x}_k - \vb{x}^*}_A \le 2 \left(\frac{\sqrt{\kappa_2(A)} - 1}{\sqrt{\kappa_2(A)} + 1}\right)^k \norm{\vb{x}_0 - \vb{x}^*}_A,
+  \norm{\mathbf{x}_k - \mathbf{x}^*}_{\mathbf{A}} \leq 2 \left(\frac{\sqrt{\kappa_2\left(\mathbf{A}\right)} - 1}{\sqrt{\kappa_2\left(\mathbf{A}\right)} + 1}\right)^k \norm{\mathbf{x}_0 - \mathbf{x}^*}_{\mathbf{A}},
 \end{equation}
-其收敛速度依赖于 $\sqrt{\kappa_2(A)}$ 而非梯度下降的 $\kappa_2(A)$，因此配合良好预条件器后具有极高效率。
+其收敛速度依赖于 $\sqrt{\kappa_2\left(\mathbf{A}\right)}$ 而非梯度下降的 $\kappa_2\left(\mathbf{A}\right)$，因此配合良好预条件器后具有极高效率。
 
 为高效存储大规模稀疏矩阵并加速 SpMV，数值库普遍采用压缩存储格式：COO（Coordinate）用三个等长数组记录非零元的行号、列号与值，最适合矩阵构建与增量组装；CSR（Compressed Sparse Row）按行压缩行指针，适合高效行切片与标准 SpMV；CSC（Compressed Sparse Column）按列压缩，适合列切片与稀疏直接分解；BSR（Block Sparse Row）面向小稠密块结构；DIA（Diagonal）与 ELL（ELLPACK）则分别针对带状对角矩阵与每行非零元个数相近的 GPU 并行计算。
 
 \section{特征值数值算法}\label{sec:la:eigen-algos}
 
-依据阿贝尔–鲁菲尼定理，阶数 $n \ge 5$ 的一般多项式不存在根式求根公式，这意味着任何通用特征值算法本质上都必须是迭代算法。常见谱计算方法汇总于~\tabref{tab:la:eigen-algos}。
+依据阿贝尔–鲁菲尼定理，阶数 $n \geq 5$ 的一般多项式不存在根式求根公式，这意味着任何通用特征值算法本质上都必须是迭代算法。常见谱计算方法汇总于~\tabref{tab:la:eigen-algos}。
 
 \begin{table}[H]
   \centering
@@ -116,13 +116,13 @@
     \toprule
     \textbf{算法名称} & \textbf{核心思想与适用场景} \\
     \midrule
-    幂迭代（Power Iteration） & 反复计算 $\vb{x}_{k+1} = A\vb{x}_k / \norm{A\vb{x}_k}_2$，以比值 $\abs{\lambda_2 / \lambda_1}$ 线性收敛至主导特征向量 \\
-    反迭代（Inverse Iteration） & 对 $(A - \mu I)^{-1}$ 施幂迭代，快速锁定最接近移位 $\mu$ 的特征值与特征向量 \\
-    瑞利商迭代（RQI） & 每步将移位 $\mu_k$ 动态更新为当前瑞利商 $R_A(\vb{x}_k)$，对对称矩阵呈局部三次收敛 \\
-    QR 算法 & 反复执行正交相似更新 $A_k = Q_k R_k \mapsto A_{k+1} = R_k Q_k$（配合 Hessenberg 约化与原点移位），收敛至舒尔形，是中小规模稠密矩阵求全部特征值的标准算法 \\
+    幂迭代（Power Iteration） & 反复计算 $\mathbf{x}_{k+1} = \mathbf{A}\mathbf{x}_k / \norm{\mathbf{A}\mathbf{x}_k}_2$，以比值 $\abs{\lambda_2 / \lambda_1}$ 线性收敛至主导特征向量 \\
+    反迭代（Inverse Iteration） & 对 $\left(\mathbf{A} - \mu \mathbf{I}\right)^{-1}$ 施幂迭代，快速锁定最接近移位 $\mu$ 的特征值与特征向量 \\
+    瑞利商迭代（RQI） & 每步将移位 $\mu_k$ 动态更新为当前瑞利商 $R_{\mathbf{A}}\left(\mathbf{x}_k\right)$，对对称矩阵呈局部三次收敛 \\
+    QR 算法 & 反复执行正交相似更新 $\mathbf{A}_k = \mathbf{Q}_k \mathbf{R}_k \mapsto \mathbf{A}_{k+1} = \mathbf{R}_k \mathbf{Q}_k$（配合 Hessenberg 约化与原点移位），收敛至舒尔形，是中小规模稠密矩阵求全部特征值的标准算法 \\
     Lanczos / Arnoldi 迭代 & 在 Krylov 子空间上将大型稀疏对称/一般矩阵投影为极小维三对角/上 Hessenberg 矩阵，高效提取极端特征对 \\
     Jacobi 特征值算法 & 通过一系列平面 Givens 旋转消去对称矩阵最大非对角元，数值精度高且易于并行 \\
-    随机化 SVD（Randomized SVD） & 利用随机高斯投影矩阵 $Y = A\Omega$ 捕获列空间主要子空间，再在低维空间精确 SVD，极大加速超大规模矩阵的低秩分解 \\
+    随机化 SVD（Randomized SVD） & 利用随机高斯投影矩阵 $\mathbf{Y} = \mathbf{A}\boldsymbol{\Omega}$ 捕获列空间主要子空间，再在低维空间精确 SVD，极大加速超大规模矩阵的低秩分解 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -133,51 +133,51 @@
 
 借助绝对收敛的幂级数，标量解析函数可自然延拓至方阵空间。其中最重要的是矩阵指数（Matrix Exponential）：
 \begin{equation}\label{eq:la:mat-exp}
-  e^A = \exp(A) = \sum_{k=0}^\infty \frac{A^k}{k!} = I + A + \frac{A^2}{2!} + \frac{A^3}{3!} + \cdots.
+  \mathrm{e}^{\mathbf{A}} = \exp\left(\mathbf{A}\right) = \sum_{k=0}^\infty \frac{\mathbf{A}^k}{k!} = \mathbf{I} + \mathbf{A} + \frac{\mathbf{A}^2}{2!} + \frac{\mathbf{A}^3}{3!} + \cdots.
 \end{equation}
-由于 $\norm{A^k / k!} \le \norm{A}^k / k!$，该级数对任意有限维方阵 $A \in \CC^{n \times n}$ 恒绝对收敛。须小心矩阵乘法的非交换性：$e^{A+B} = e^A e^B$ 一般仅在 $AB = BA$ 时成立；但 $e^{tA}$ 与 $e^{sA}$ 恒交换，且 $\dv{}{t} e^{tA} = A e^{tA} = e^{tA} A$，由此立得齐次常系数线性微分方程组 $\dv{\vb{x}}{t} = A\vb{x}$ 的唯一精确解为 $\vb{x}(t) = e^{tA}\vb{x}(0)$。
+由于 $\norm{\mathbf{A}^k / k!} \leq \norm{\mathbf{A}}^k / k!$，该级数对任意有限维方阵 $\mathbf{A} \in \CC^{n \times n}$ 恒绝对收敛。须小心矩阵乘法的非交换性：$\mathrm{e}^{\mathbf{A} + \mathbf{B}} = \mathrm{e}^{\mathbf{A}} \mathrm{e}^{\mathbf{B}}$ 一般仅在 $\mathbf{A}\mathbf{B} = \mathbf{B}\mathbf{A}$ 时成立；但 $\mathrm{e}^{t\mathbf{A}}$ 与 $\mathrm{e}^{s\mathbf{A}}$ 恒交换，且 $\dv{}{t} \mathrm{e}^{t\mathbf{A}} = \mathbf{A} \mathrm{e}^{t\mathbf{A}} = \mathrm{e}^{t\mathbf{A}} \mathbf{A}$，由此立得齐次常系数线性微分方程组 $\dv{\mathbf{x}}{t} = \mathbf{A}\mathbf{x}$ 的唯一精确解为 $\mathbf{x}\left(t\right) = \mathrm{e}^{t\mathbf{A}}\mathbf{x}\left(0\right)$。
 
-若方阵 $A = P\Lambda P^{-1}$ 可对角化，则对任何在特征值处有定义的标量函数 $f$，直接定义
+若方阵 $\mathbf{A} = \mathbf{P}\boldsymbol{\Lambda}\mathbf{P}^{-1}$ 可对角化，则对任何在特征值处有定义的标量函数 $f$，直接定义
 \[
-  f(A) = P\,\diag\bigl(f(\lambda_1), \dots, f(\lambda_n)\bigr)\,P^{-1},
+  f\left(\mathbf{A}\right) = \mathbf{P}\,\diag\left(f\left(\lambda_1\right), \dots, f\left(\lambda_n\right)\right)\,\mathbf{P}^{-1},
 \]
-如矩阵对数 $\log A$、正定矩阵平方根 $A^{1/2}$、矩阵幂 $A^\alpha$ 与矩阵符号函数 $\operatorname{sign}(A)$；对不可对角化矩阵，则可通过若尔当块上的泰勒展开或柯西积分公式严格定义。
+如矩阵对数 $\log \mathbf{A}$、正定矩阵平方根 $\mathbf{A}^{1/2}$、矩阵幂 $\mathbf{A}^\alpha$ 与矩阵符号函数 $\operatorname{sign}\left(\mathbf{A}\right)$；对不可对角化矩阵，则可通过若尔当块上的泰勒展开或柯西积分公式严格定义。
 
 \subsection{Sherman--Morrison、Woodbury 与矩阵行列式引理}
 
-在卡尔曼滤波、高斯过程增量更新、拟牛顿优化（BFGS）与在线岭回归中，经常遇到原矩阵 $A$ 的逆与行列式已知，需对低秩修正矩阵 $A + UCV$ 快速更新其逆与行列式。下述三条恒等式将 $O(n^3)$ 重算降至 $O(n^2 k)$（$k$ 为修正秩）。
+在卡尔曼滤波、高斯过程增量更新、拟牛顿优化（BFGS）与在线岭回归中，经常遇到原矩阵 $\mathbf{A}$ 的逆与行列式已知，需对低秩修正矩阵 $\mathbf{A} + \mathbf{U}\mathbf{C}\mathbf{V}$ 快速更新其逆与行列式。下述三条恒等式将 $O\left(n^3\right)$ 重算降至 $O\left(n^2 k\right)$（$k$ 为修正秩）。
 
 \begin{proposition}{Woodbury 矩阵恒等式、Sherman--Morrison 公式与矩阵行列式引理}\label{prop:la:matrix-identities}
-  设 $A \in \FF^{n \times n}$、$C \in \FF^{k \times k}$ 可逆，$U \in \FF^{n \times k}$、$V \in \FF^{k \times n}$，且 $C^{-1} + V A^{-1} U$ 可逆。则有：
+  设 $\mathbf{A} \in \FF^{n \times n}$、$\mathbf{C} \in \FF^{k \times k}$ 可逆，$\mathbf{U} \in \FF^{n \times k}$、$\mathbf{V} \in \FF^{k \times n}$，且 $\mathbf{C}^{-1} + \mathbf{V} \mathbf{A}^{-1} \mathbf{U}$ 可逆。则有：
   \begin{enumerate}
     \item Woodbury 矩阵恒等式（低秩更新求逆）：
     \begin{equation}\label{eq:la:woodbury}
-      (A + UCV)^{-1} = A^{-1} - A^{-1} U (C^{-1} + V A^{-1} U)^{-1} V A^{-1}.
+      \left(\mathbf{A} + \mathbf{U}\mathbf{C}\mathbf{V}\right)^{-1} = \mathbf{A}^{-1} - \mathbf{A}^{-1} \mathbf{U} \left(\mathbf{C}^{-1} + \mathbf{V} \mathbf{A}^{-1} \mathbf{U}\right)^{-1} \mathbf{V} \mathbf{A}^{-1}.
     \end{equation}
-    \item Sherman--Morrison 公式（取 $k = 1$，$C = 1$，$U = \vb{u}$，$V = \vb{v}^T$，要求 $1 + \vb{v}^T A^{-1}\vb{u} \neq 0$）：
+    \item Sherman--Morrison 公式（取 $k = 1$，$\mathbf{C} = 1$，$\mathbf{U} = \mathbf{u}$，$\mathbf{V} = \mathbf{v}^{\mathsf{T}}$，要求 $1 + \mathbf{v}^{\mathsf{T}} \mathbf{A}^{-1}\mathbf{u} \neq 0$）：
     \begin{equation}\label{eq:la:sherman-morrison}
-      (A + \vb{u}\vb{v}^T)^{-1} = A^{-1} - \frac{A^{-1} \vb{u}\vb{v}^T A^{-1}}{1 + \vb{v}^T A^{-1} \vb{u}}.
+      \left(\mathbf{A} + \mathbf{u}\mathbf{v}^{\mathsf{T}}\right)^{-1} = \mathbf{A}^{-1} - \frac{\mathbf{A}^{-1} \mathbf{u}\mathbf{v}^{\mathsf{T}} \mathbf{A}^{-1}}{1 + \mathbf{v}^{\mathsf{T}} \mathbf{A}^{-1} \mathbf{u}}.
     \end{equation}
     \item 矩阵行列式引理（Matrix Determinant Lemma）：
     \begin{align}
-      \det(A + UCV) &= \det(A)\det(C)\det(C^{-1} + V A^{-1} U), \label{eq:la:mat-det-general} \\
-      \det(A + \vb{u}\vb{v}^T) &= \det(A)\bigl(1 + \vb{v}^T A^{-1} \vb{u}\bigr). \label{eq:la:mat-det-lemma}
+      \det\left(\mathbf{A} + \mathbf{U}\mathbf{C}\mathbf{V}\right) &= \det\left(\mathbf{A}\right)\det\left(\mathbf{C}\right)\det\left(\mathbf{C}^{-1} + \mathbf{V} \mathbf{A}^{-1} \mathbf{U}\right), \label{eq:la:mat-det-general} \\
+      \det\left(\mathbf{A} + \mathbf{u}\mathbf{v}^{\mathsf{T}}\right) &= \det\left(\mathbf{A}\right)\left(1 + \mathbf{v}^{\mathsf{T}} \mathbf{A}^{-1} \mathbf{u}\right). \label{eq:la:mat-det-lemma}
     \end{align}
   \end{enumerate}
 \end{proposition}
 \begin{proof}
-  （1）直接将 $A + UCV$ 与式~\eqref{eq:la:woodbury}~右端相乘并化简：
+  （1）直接将 $\mathbf{A} + \mathbf{U}\mathbf{C}\mathbf{V}$ 与式~\eqref{eq:la:woodbury}~右端相乘并化简：
   \begin{align*}
-    &(A + UCV)\bigl(A^{-1} - A^{-1} U (C^{-1} + V A^{-1} U)^{-1} V A^{-1}\bigr) \\
-    &\quad = I_n + U C V A^{-1} - U (C^{-1} + V A^{-1} U)^{-1} V A^{-1} - U C V A^{-1} U (C^{-1} + V A^{-1} U)^{-1} V A^{-1} \\
-    &\quad = I_n + U C V A^{-1} - U C \bigl(C^{-1} + V A^{-1} U\bigr)\bigl(C^{-1} + V A^{-1} U\bigr)^{-1} V A^{-1} \\
-    &\quad = I_n + U C V A^{-1} - U C V A^{-1} = I_n,
+    &\left(\mathbf{A} + \mathbf{U}\mathbf{C}\mathbf{V}\right)\left(\mathbf{A}^{-1} - \mathbf{A}^{-1} \mathbf{U} \left(\mathbf{C}^{-1} + \mathbf{V} \mathbf{A}^{-1} \mathbf{U}\right)^{-1} \mathbf{V} \mathbf{A}^{-1}\right) \\
+    &\quad = \mathbf{I}_n + \mathbf{U} \mathbf{C} \mathbf{V} \mathbf{A}^{-1} - \mathbf{U} \left(\mathbf{C}^{-1} + \mathbf{V} \mathbf{A}^{-1} \mathbf{U}\right)^{-1} \mathbf{V} \mathbf{A}^{-1} - \mathbf{U} \mathbf{C} \mathbf{V} \mathbf{A}^{-1} \mathbf{U} \left(\mathbf{C}^{-1} + \mathbf{V} \mathbf{A}^{-1} \mathbf{U}\right)^{-1} \mathbf{V} \mathbf{A}^{-1} \\
+    &\quad = \mathbf{I}_n + \mathbf{U} \mathbf{C} \mathbf{V} \mathbf{A}^{-1} - \mathbf{U} \mathbf{C} \left(\mathbf{C}^{-1} + \mathbf{V} \mathbf{A}^{-1} \mathbf{U}\right)\left(\mathbf{C}^{-1} + \mathbf{V} \mathbf{A}^{-1} \mathbf{U}\right)^{-1} \mathbf{V} \mathbf{A}^{-1} \\
+    &\quad = \mathbf{I}_n + \mathbf{U} \mathbf{C} \mathbf{V} \mathbf{A}^{-1} - \mathbf{U} \mathbf{C} \mathbf{V} \mathbf{A}^{-1} = \mathbf{I}_n,
   \end{align*}
-  即证式~\eqref{eq:la:woodbury}；令 $k = 1, C = 1$ 立得式~\eqref{eq:la:sherman-morrison}。
+  即证式~\eqref{eq:la:woodbury}；令 $k = 1, \mathbf{C} = 1$ 立得式~\eqref{eq:la:sherman-morrison}。
 
   （3）构造分块矩阵
   \[
-    M = \begin{pmatrix} A & -U \\ V & C^{-1} \end{pmatrix}.
+    \mathbf{M} = \begin{bmatrix} \mathbf{A} & -\mathbf{U} \\ \mathbf{V} & \mathbf{C}^{-1} \end{bmatrix}.
   \]
-  从两个方向应用命题~\ref{prop:la:schur-det}~的舒尔补行列式公式：先消去左上角可逆块 $A$，得 $\det(M) = \det(A)\det(C^{-1} + V A^{-1} U)$；再消去右下角可逆块 $C^{-1}$（等价于对行列同时置换行块与列块后用命题~\ref{prop:la:schur-det}），得 $\det(M) = \det(C^{-1})\det(A + UCV)$。令两式相等并两边同乘 $\det(C)$，即证式~\eqref{eq:la:mat-det-general}；取 $k = 1, C = 1$ 立得式~\eqref{eq:la:mat-det-lemma}。
+  从两个方向应用命题~\ref{prop:la:schur-det}~的舒尔补行列式公式：先消去左上角可逆块 $\mathbf{A}$，得 $\det\left(\mathbf{M}\right) = \det\left(\mathbf{A}\right)\det\left(\mathbf{C}^{-1} + \mathbf{V} \mathbf{A}^{-1} \mathbf{U}\right)$；再消去右下角可逆块 $\mathbf{C}^{-1}$（等价于对行列同时置换行块与列块后用命题~\ref{prop:la:schur-det}），得 $\det\left(\mathbf{M}\right) = \det\left(\mathbf{C}^{-1}\right)\det\left(\mathbf{A} + \mathbf{U}\mathbf{C}\mathbf{V}\right)$。令两式相等并两边同乘 $\det\left(\mathbf{C}\right)$，即证式~\eqref{eq:la:mat-det-general}；取 $k = 1, \mathbf{C} = 1$ 立得式~\eqref{eq:la:mat-det-lemma}。
 \end{proof}
