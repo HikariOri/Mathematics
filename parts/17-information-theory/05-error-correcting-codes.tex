@@ -1,0 +1,167 @@
+\chapter{纠错编码理论与现代译码算法}\label{ch:it:ecc}
+
+香农第二定理借助随机编码论证证明了在速率 $R < C$ 下存在可靠通信码，却没有直接给出具有低编码与译码复杂度的显式构造方案。纠错编码（Error-Correcting Codes, ECC）理论正是填补这一理论与工程鸿沟的桥梁：它利用有限域上的线性代数、多项式环理论、稀疏图模型与信道极化等数学工具，系统性地引入结构化冗余，在多项式时间复杂度内实现检错、纠错乃至逼近香农容量极限~\cite{mackay-info,cover-thomas}。本章从汉明距离与线性分组码出发，梳理循环码、BCH 码、里德--所罗门（RS）码、LDPC 码与极化码等代表性编码族，并讨论最大似然、最大后验、维特比与置信传播译码算法以及有限码长性能界。
+
+\section{汉明距离与线性分组码}\label{sec:it:linear-codes}
+
+\subsection{汉明距离与最小距离准则}
+
+衡量两个等长离散符号序列差异的最基本几何量是汉明距离。
+
+\begin{definition}{汉明距离、汉明重量与最小距离}\label{def:it:hamming-dist}
+  设有限字母表 $\mathcal{A}$ 上的两个长为 $n$ 的序列 $\mathbf{x} = \left(x_1, \dots, x_n\right)$ 与 $\mathbf{y} = \left(y_1, \dots, y_n\right)$，其汉明距离（Hamming Distance）定义为对应分量不同的位置个数：
+  \begin{equation}\label{eq:it:hamming-dist}
+    d_{\mathrm{H}}\left(\mathbf{x}, \mathbf{y}\right) \coloneqq \sum_{i=1}^n \ind{\left\{x_i \neq y_i\right\}}.
+  \end{equation}
+  当 $\mathcal{A}$ 包含零元 $0$ 时，序列 $\mathbf{x}$ 的汉明重量定义为 $w_{\mathrm{H}}\left(\mathbf{x}\right) \coloneqq d_{\mathrm{H}}\left(\mathbf{x}, \mathbf{0}\right)$。对于码本 $\mathcal{C} \subseteq \mathcal{A}^n$（$\card{\mathcal{C}} \geq 2$），其最小汉明距离定义为
+  \begin{equation}\label{eq:it:dmin}
+    d_{\min}\left(\mathcal{C}\right) \coloneqq \min_{\substack{\mathbf{c}, \mathbf{c}' \in \mathcal{C} \\ \mathbf{c} \neq \mathbf{c}'}} d_{\mathrm{H}}\left(\mathbf{c}, \mathbf{c}'\right).
+  \end{equation}
+\end{definition}
+
+汉明距离满足非负性、对称性与三角不等式，构成 $\mathcal{A}^n$ 上的离散度量。最小汉明距离直接决定了码本的确定性检错与纠错能力：
+\begin{itemize}
+  \item 检错能力：码本 $\mathcal{C}$ 保证可检测任意至多 $s$ 个符号错误，当且仅当 $d_{\min} \geq s + 1$（即至多可检测 $d_{\min} - 1$ 个错误）；
+  \item 纠错能力：码本 $\mathcal{C}$ 保证可纠正任意至多 $t$ 个未知位置符号错误，当且仅当各码字周围半径为 $t$ 的汉明球互不相交，等价于 $d_{\min} \geq 2 t + 1$，即最大可纠错误数为
+  \begin{equation}\label{eq:it:ecc-t}
+    t = \left\lfloor \frac{d_{\min} - 1}{2} \right\rfloor;
+  \end{equation}
+  \item 擦除纠正能力：若错误位置已知（如在擦除信道中），则任何至多 $d_{\min} - 1$ 个擦除均可唯一恢复，因任意两不同码字至少在 $d_{\min}$ 个位置相异。
+\end{itemize}
+
+\subsection{有限域上的线性分组码与伴随式译码}
+
+一般非线性码的码本存储与最小距离计算随码长呈指数复杂度，而赋予码本向量空间结构则可大幅简化编码、校验与译码。
+
+\begin{definition}{线性分组码、生成矩阵与校验矩阵}\label{def:it:linear-code}
+  设 $\FF_q$ 为 $q$ 元有限域。若码本 $\mathcal{C} \subseteq \FF_q^n$ 是 $n$ 维向量空间 $\FF_q^n$ 的一个 $k$ 维线性子空间，则称 $\mathcal{C}$ 为 $\FF_q$ 上的 $\left[n, k\right]$（或标注最小距离的 $\left[n, k, d_{\min}\right]$）线性分组码，其编码率为 $R = k / n$。
+  \begin{enumerate}
+    \item 生成矩阵（Generator Matrix）：任意以 $\mathcal{C}$ 的一组基为行向量的矩阵 $\mathbf{G} \in \FF_q^{k \times n}$，将行信息向量 $\mathbf{u} \in \FF_q^{1 \times k}$ 线性编码为码字 $\mathbf{c} = \mathbf{u}\mathbf{G} \in \mathcal{C}$；
+    \item 校验矩阵（Parity-Check Matrix）：任意秩为 $n - k$ 且满足 $\mathbf{G}\mathbf{H}^{\mathsf{T}} = \mathbf{0}$ 的矩阵 $\mathbf{H} \in \FF_q^{\left(n - k\right) \times n}$，从而合法码字集合精确刻画为 $\mathbf{H}$ 的右零空间：
+    \begin{keyeq}
+      \begin{equation}\label{eq:it:parity-check}
+        \mathbf{c} \in \mathcal{C} \iff \mathbf{H}\mathbf{c}^{\mathsf{T}} = \mathbf{0}.
+      \end{equation}
+    \end{keyeq}
+  \end{enumerate}
+\end{definition}
+
+对于系统码（Systematic Code），可将生成矩阵经行初等变换与列置换化为标准形式 $\mathbf{G} = \begin{bmatrix} \mathbf{I}_k & \mathbf{P} \end{bmatrix}$，此时校验矩阵直接由 $\mathbf{H} = \begin{bmatrix} -\mathbf{P}^{\mathsf{T}} & \mathbf{I}_{n - k} \end{bmatrix}$ 给出（在二元域 $\FF_2$ 上负号可省去）。线性结构带来两条极其优雅的代数性质：第一，由于任意两码字之差仍是码字，最小距离恰等于所有非零码字的最小汉明重量：$d_{\min}\left(\mathcal{C}\right) = \min_{\mathbf{c} \in \mathcal{C} \setminus \left\{\mathbf{0}\right\}} w_{\mathrm{H}}\left(\mathbf{c}\right)$；进一步地，$d_{\min}$ 等于校验矩阵 $\mathbf{H}$ 中线性相关列向量的最小个数。第二，当发送码字 $\mathbf{c}$ 经加性错误向量 $\mathbf{e} \in \FF_q^n$ 干扰变为接收向量 $\mathbf{r} = \mathbf{c} + \mathbf{e}$ 时，定义伴随式（Syndrome）为
+\begin{equation}\label{eq:it:syndrome}
+  \mathbf{s} \coloneqq \mathbf{H}\mathbf{r}^{\mathsf{T}} = \mathbf{H}\left(\mathbf{c} + \mathbf{e}\right)^{\mathsf{T}} = \mathbf{H}\mathbf{e}^{\mathsf{T}} \in \FF_q^{\left(n - k\right) \times 1}.
+\end{equation}
+伴随式仅与错误模式 $\mathbf{e}$ 有关而与具体发送码字无关。在标准阵（Standard Array）译码中，每个非零伴随式唯一对应一个陪集（Coset），选取该陪集中汉明重量最小的陪集首 $\hat{\mathbf{e}}$ 作为最可能错误向量，即可按 $\hat{\mathbf{c}} = \mathbf{r} - \hat{\mathbf{e}}$ 完成最小距离译码。
+
+\begin{proposition}{汉明界与辛格尔顿界}\label{prop:it:code-bounds}
+  设 $\mathcal{C} \subseteq \FF_q^n$ 为码字数 $\card{\mathcal{C}} = M$、最小距离 $d_{\min}$ 的分组码（若为线性码则 $M = q^k$），记纠错能力 $t = \lfloor \left(d_{\min} - 1\right)/2 \rfloor$，则：
+  \begin{enumerate}
+    \item 汉明界（球堆积界，Sphere-Packing Bound）：
+    \begin{equation}\label{eq:it:hamming-bound}
+      M \sum_{j=0}^t \binom{n}{j}\left(q - 1\right)^j \leq q^n,
+    \end{equation}
+    等号成立的码称为完备码（Perfect Code）；
+    \item 辛格尔顿界（Singleton Bound）：
+    \begin{equation}\label{eq:it:singleton-bound}
+      M \leq q^{n - d_{\min} + 1}, \qquad \text{对线性码即 } d_{\min} \leq n - k + 1,
+    \end{equation}
+    达到等号 $d_{\min} = n - k + 1$ 的线性码称为最大距离可分码（Maximum Distance Separable, MDS 码）。
+  \end{enumerate}
+\end{proposition}
+\begin{proof}
+  半径为 $t$ 的每个汉明球包含 $\sum_{j=0}^t \binom{n}{j}\left(q - 1\right)^j$ 个向量；由 $d_{\min} \geq 2 t + 1$，围绕 $M$ 个码字的汉明球互不相交且总点数不超过全空间大小 $q^n$，即得汉明界。对于辛格尔顿界，删去每个码字的最后 $d_{\min} - 1$ 个坐标，由于任意两不同码字至少在 $d_{\min}$ 个位置相异，截断后的 $M$ 个长度为 $n - d_{\min} + 1$ 的前缀必两两不同，故 $M \leq q^{n - d_{\min} + 1}$。
+\end{proof}
+
+\begin{example}[重复码与汉明 $\left(7, 4\right)$ 完备码]\label{exa:it:hamming-74}
+  最简单的纠错码是 $n = 2 m + 1$ 次二元重复码 $\left[2 m + 1, 1, 2 m + 1\right]$：将单比特重复发送 $2 m + 1$ 次并作多数投票，在翻转概率 $p < 0.5$ 的 BSC 上译码错误率为 $\sum_{j = m + 1}^{2 m + 1} \binom{2 m + 1}{j} p^j\left(1 - p\right)^{2 m + 1 - j}$。虽然随 $m \to \infty$ 错误率趋于零，但其编码率 $R = 1/\left(2 m + 1\right) \to 0$，远未达到信道容量。
+
+  相比之下，二元汉明 $\left[7, 4, 3\right]$ 码（更一般为 $\left[2^r - 1, 2^r - 1 - r, 3\right]$）将 $r = 3$ 维空间 $\FF_2^3$ 的全部 $2^3 - 1 = 7$ 个非零列向量依次排作校验矩阵：
+  \[
+    \mathbf{H} = \begin{bmatrix} 0 & 0 & 0 & 1 & 1 & 1 & 1 \\ 0 & 1 & 1 & 0 & 0 & 1 & 1 \\ 1 & 0 & 1 & 0 & 1 & 0 & 1 \end{bmatrix}.
+  \]
+  因各列非零且互不相同，任一列非零且任意两列之和非零，故不存在重量为 $1$ 或 $2$ 的非零码字，而前三列之和为零，因此 $d_{\min} = 3$，可纠正任意单比特错误。检验汉明界：$2^4\left(1 + 7\right) = 128 = 2^7$，故汉明码是完备码。若收到 $\mathbf{r} = \left(1, 1, 1, 0, 1, 0, 0\right)$，在 $\FF_2$ 上计算伴随式 $\mathbf{s} = \mathbf{H}\mathbf{r}^{\mathsf{T}} = \left(1, 0, 1\right)^{\mathsf{T}}$，其二进制值恰为 $5$，对应 $\mathbf{H}$ 的第 $5$ 列；翻转第 $5$ 位即还原码字 $\mathbf{c} = \left(1, 1, 1, 0, 0, 0, 0\right)$。
+\end{example}
+
+\section{代数分组码与现代逼近容量编码}\label{sec:it:modern-codes}
+
+\subsection{循环码、BCH 码与里德--所罗门码}
+
+为了在较大码长下纠正多个错误并拥有高效的代数译码算法，编码理论引入了多项式环结构。若线性分组码 $\mathcal{C} \subseteq \FF_q^n$ 对循环右移封闭（即 $\left(c_0, c_1, \dots, c_{n - 1}\right) \in \mathcal{C} \implies \left(c_{n - 1}, c_0, \dots, c_{n - 2}\right) \in \mathcal{C}$），则称其为循环码（Cyclic Code）。将码字映射为商环 $\FF_q\left[x\right] / \left(x^n - 1\right)$ 中的多项式 $c\left(x\right) = \sum_{i=0}^{n - 1} c_i x^i$，循环码恰好对应商环中的理想，由唯一的首一生成多项式 $g\left(x\right) \mid \left(x^n - 1\right)$（次数为 $n - k$）所生成，码字编码仅需多项式乘法 $c\left(x\right) = u\left(x\right) g\left(x\right)$，校验则等价于检查 $c\left(x\right) \bmod g\left(x\right) = 0$。
+
+BCH 码是一类通过在扩域 $\FF_{q^m}$ 中指定生成多项式具有连续幂次根 $\alpha^b, \alpha^{b + 1}, \dots, \alpha^{b + \delta - 2}$ 来保证设计最小距离 $d_{\min} \geq \delta$ 的强大循环码家族。当取 $m = 1$（即码符号直接取自包含全部根的有限域 $\FF_q$，码长 $n = q - 1$）时，便得到工程应用最广泛的非二元代数分组码——里德--所罗门（Reed--Solomon, RS）码。
+
+\begin{proposition}{里德--所罗门码的 MDS 性质}\label{prop:it:rs-code}
+  设 $\alpha$ 为有限域 $\FF_q$ 的本原元，$n = q - 1$，$1 \leq k \leq n$。将消息多项式 $m\left(x\right) = \sum_{j=0}^{k - 1} m_j x^j \in \FF_q\left[x\right]$ 在 $n$ 个非零域元素处求值，得到码字
+  \[
+    \mathbf{c} = \bigl(m\left(1\right),\, m\left(\alpha\right),\, m\left(\alpha^2\right),\, \dots,\, m\left(\alpha^{n - 1}\right)\bigr) \in \FF_q^n.
+  \]
+  由此构造的 $\mathrm{RS}\left(n, k\right)$ 码是 $\left[n, k, n - k + 1\right]$ 线性 MDS 码，可纠正至多 $\lfloor \left(n - k\right)/2 \rfloor$ 个未知位置符号错误，或至多 $n - k$ 个已知位置擦除。
+\end{proposition}
+\begin{proof}
+  任何非零消息多项式 $m\left(x\right)$ 的次数至多为 $k - 1$，由域上多项式根的个数界，它在 $\FF_q$ 中至多有 $k - 1$ 个根，因此对应码字 $\mathbf{c}$ 至少有 $n - \left(k - 1\right) = n - k + 1$ 个非零分量，即 $d_{\min} \geq n - k + 1$。结合辛格尔顿界（命题~\ref{prop:it:code-bounds}）$d_{\min} \leq n - k + 1$，立得 $d_{\min} = n - k + 1$。
+\end{proof}
+
+由于 RS 码的一个符号对应 $\FF_{2^m}$ 中的 $m$ 个连续比特，单次突发干扰同时破坏同一符号内的多个比特仅计作一次符号错误，因此 RS 码在光盘存储、二维码、深空通信与分布式存储（纠删码）中具有不可替代的地位。
+
+\subsection{卷积码、Turbo 码、LDPC 码与极化码}
+
+与按固定块独立编码的分组码不同，卷积码（Convolutional Code）利用移位寄存器构成的有限状态机对连续输入比特流进行滑动卷积编码，其状态转移自然表现为网格图（Trellis），适合动态规划最优序列译码。
+
+20 世纪 90 年代以后，现代编码理论迎来了真正逼近香农容量极限的革命性突破，代表性编码体制包括：
+\begin{enumerate}
+  \item Turbo 码（1993）：将两个简单的递归系统卷积码通过伪随机交织器并行级联，在译码端采用两个软输入软输出（SISO）译码器反复交换外部对数似然比（LLR）信息，首次在实用复杂度内将性能推至距香农极限不足 $1$ dB；
+  \item 低密度奇偶校验（LDPC）码：由 Gallager 于 1962 年提出并于 90 年代随图模型理论复兴。其核心是构造极度稀疏的校验矩阵 $\mathbf{H} \in \FF_2^{m \times n}$，使得 $\mathbf{H}$ 对应的二部坦纳图（Tanner Graph，由变量节点与校验节点组成）几乎不含短环，从而允许在线性复杂度内运行迭代消息传递译码，已成为 5G 增强移动宽带（eMBB）数据信道与 Wi-Fi、卫星通信的标准编码；
+  \item 极化码（Polar Code）：由 Erdal Ar\i{}kan 于 2009 年提出，是历史上第一类被严格证明在多项式编解码复杂度 $O\left(N\log N\right)$ 下能够达到任意对称二进制输入离散无记忆信道（B-DMC）容量的显式编码方案。其核心数学机制为信道极化：对 $N = 2^m$ 次独立信道使用递归施加线性变换矩阵 $\mathbf{G}_N = \mathbf{B}_N \begin{bmatrix} 1 & 0 \\ 1 & 1 \end{bmatrix}^{\otimes m}$，合成出 $N$ 个虚拟比特信道；当 $N \to \infty$ 时，这些虚拟信道的对称容量发生两极分化——比例为 $C$ 的子信道趋于完全无噪（容量趋于 $1$，用于传输信息比特），其余比例为 $1 - C$ 的子信道趋于纯噪声（容量趋于 $0$，填入收发双方已知的冻结比特）。极化码已被采纳为 5G 控制信道标准。
+\end{enumerate}
+
+各类经典与现代纠错编码的数学工具与性能特点汇总于~\tabref{tab:it:ecc-summary}。
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{经典与现代纠错编码体系对比}\label{tab:it:ecc-summary}
+  \begin{tabular}{lp{4.2cm}p{5.2cm}}
+    \toprule
+    \textbf{编码类型} & \textbf{核心数学工具} & \textbf{性能特点与典型应用} \\
+    \midrule
+    重复码 & 重复与多数判决 & 实现极简，但编码率趋于零 \\
+    汉明码 & 有限域向量空间、校验矩阵 & 完备单比特纠错码（$d_{\min} = 3$），内存 ECC \\
+    BCH 码 & 有限域多项式理想、连续根 & 灵活设计多错误纠正能力，闪存与通信 \\
+    里德--所罗门（RS）码 & 有限域多项式插值、MDS 性质 & 极强突发错误与擦除纠正，二维码与云存储 \\
+    卷积码 & 有限状态机、网格图 & 连续流式编码，适合维特比最优序列译码 \\
+    Turbo 码 & 交织并行级联、迭代软译码 & 3G/4G 移动通信与深空探测主力码 \\
+    LDPC 码 & 稀疏校验矩阵、坦纳因子图 & 逼近香农极限、高并行低复杂度，5G 数据信道 \\
+    极化码（Polar） & 克罗内克变换、信道极化 & 首个严格证明达对称容量的显式码，5G 控制信道 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{统计译码算法与有限码长视角}\label{sec:it:decoding}
+
+\subsection{ML/MAP 译码、维特比算法与置信传播}
+
+设发送码字 $X \in \mathcal{C}$ 经信道输出观测 $Y$，统计最优译码可按先验知识区分为两种基本准则：
+\begin{align}
+  \hat{x}_{\mathrm{ML}} &\coloneqq \argmax_{x \in \mathcal{C}} p\left(y \mid x\right) \qquad \text{（最大似然译码，ML）}, \label{eq:it:ml-dec} \\
+  \hat{x}_{\mathrm{MAP}} &\coloneqq \argmax_{x \in \mathcal{C}} p\left(x \mid y\right) = \argmax_{x \in \mathcal{C}} p\left(x\right) p\left(y \mid x\right) \qquad \text{（最大后验译码，MAP）}. \label{eq:it:map-dec}
+\end{align}
+MAP 译码严格最小化平均块错误概率；当各码字等先验概率时，MAP 与 ML 译码完全等价。特别地，在翻转概率 $p < 1/2$ 的 BSC 上，ML 译码等价于最小汉明距离译码；在 AWGN 信道上，ML 译码等价于最小欧氏距离译码。
+
+针对具有马尔可夫状态转移结构的隐马尔可夫模型（HMM）或卷积码网格图，穷举所有路径的复杂度随序列长度 $T$ 呈指数增长。维特比算法（Viterbi Algorithm）利用最优子结构实施动态规划：记状态转移矩阵为 $T_{ij} = \prob{S_t = j \mid S_{t - 1} = i}$、发射概率为 $b_j\left(o_t\right) = \prob{O_t = o_t \mid S_t = j}$，定义 $\delta_t\left(j\right)$ 为时刻 $t$ 处于状态 $j$ 且产生观测前缀 $o_1, \dots, o_t$ 的最大路径联合概率，则递推方程为
+\begin{equation}\label{eq:it:viterbi}
+  \delta_1\left(j\right) = \pi_j b_j\left(o_1\right), \qquad \delta_t\left(j\right) = b_j\left(o_t\right)\max_{i}\bigl(\delta_{t - 1}\left(i\right) T_{ij}\bigr).
+\end{equation}
+在每步记录最优前驱指针，终态回溯即可在 $O\left(T \card{\mathcal{S}}^2\right)$ 线性时间内求得全局最大后验状态路径（实际计算常在对数域将乘法化为加法以防浮点下溢）。
+
+对于 LDPC 码等定义在稀疏二部图上的长码，直接求块 MAP 仍是 NP 难问题，但可借助和--积算法（Sum--Product Algorithm）即置信传播（Belief Propagation, BP）近似计算每个比特的边缘后验概率。在坦纳图上，变量节点 $v$ 与校验节点 $c$ 交替传递对数似然比（LLR）消息：变量节点汇总信道观测与除目标校验节点外的全部来信（加法更新），校验节点则基于模 $2$ 和奇偶约束综合除目标变量节点外的其余来信（双曲正切乘积或最小和近似）。当坦纳图为无环树时，BP 精确给出逐比特 MAP 后验；在稀疏大围长（girth）LDPC 图中，迭代 BP 能在几十次迭代内极其接近香农极限。
+
+\subsection{有限码长信息论与信道色散}
+
+经典香农容量 $C$ 是块长 $n \to \infty$ 时的渐近极限。在低时延高可靠通信（如物联网控制信令）中，码长 $n$ 往往仅数百至数千比特，此时必须付出可观的有限码长速率回退（Backoff）。Polyanskiy--Poor--Verd\'u 的有限码长正态近似定理（Normal Approximation）精确刻画了在块长 $n$、目标块错误概率 $\varepsilon \in \left(0, 1\right)$ 下的最大可达编码速率 $R^*\left(n, \varepsilon\right)$：
+\begin{equation}\label{eq:it:finite-blocklength}
+  R^*\left(n, \varepsilon\right) = C - \sqrt{\frac{V}{n}}\, Q^{-1}\left(\varepsilon\right) + O\left(\frac{\log n}{n}\right),
+\end{equation}
+其中 $Q\left(x\right) = \int_x^{+\infty} \frac{1}{\sqrt{2\pi}}\mathrm{e}^{-t^2 / 2} \dif t$ 为标准正态尾概率函数，$V$ 称为信道色散（Channel Dispersion），定义为最优输入分布下信息密度 $i\left(X; Y\right) = \log_2\frac{W\left(Y \mid X\right)}{q^*\left(Y\right)}$ 的方差。对于翻转概率为 $p$ 的 BSC，有
+\[
+  V_{\mathrm{BSC}} = p\left(1 - p\right)\left(\log_2\frac{1 - p}{p}\right)^2.
+\]
+式~\eqref{eq:it:finite-blocklength}~表明：有限码长下速率向容量 $C$ 的逼近速度仅为 $O\bigl(n^{-1/2}\bigr)$，且要求的错误率 $\varepsilon$ 越严格（$Q^{-1}\left(\varepsilon\right)$ 越大），需要留出的速率余量越宽。

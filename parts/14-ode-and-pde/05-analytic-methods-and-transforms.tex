@@ -1,0 +1,187 @@
+\chapter{分离变量法、Sturm--Liouville 理论、Green 函数与积分变换法}\label{ch:de:analytic-methods}
+
+线性常微分方程与线性偏微分方程之所以在经典数学物理中展现出惊人的统一性，根源在于无限维函数空间中的线性算子谱理论与叠加原理~\cite{stein-shakarchi-fourier,evans-pde}。无论无法用初等函数表达的变系数常微分方程，还是有界域与无界域上的热传导、波动与势场偏微分方程，其解析求解均可归结为四大核心思想：用幂级数与特殊函数刻画局部奇异结构、用 Sturm--Liouville 特征函数基执行分离变量与正交展开、用对称坐标与摄动法实施降维近似，以及借助积分变换与 Green 函数将微分算子代数化或积分反演。
+
+\section{幂级数解法、特殊函数与 Sturm--Liouville 理论}\label{sec:de:series-sl}
+
+\subsection{幂级数法、奇点分类与 Frobenius 方法}
+
+许多重要变系数二阶线性常微分方程无法用有限个初等函数表示其通解，但在解析系数区域内仍具有收敛幂级数形式的严格解析解。考虑标准型方程
+\begin{equation}\label{eq:de:var-coeff-2nd}
+  y'' + P\left(x\right) y' + Q\left(x\right) y = 0.
+\end{equation}
+若 $P\left(x\right)$ 与 $Q\left(x\right)$ 在 $x_0$ 的某邻域内均为解析函数，则称 $x_0$ 为方程的常点（Ordinary Point）；否则称为奇点（Singular Point）。在常点附近，可设幂级数解 $y\left(x\right) = \sum_{n=0}^{\infty} a_n \left(x - x_0\right)^n$，逐项求导代入方程并令同次幂系数为零，即可导出系数递推关系，所得两个线性无关幂级数解的收敛半径至少等于 $x_0$ 到复平面上 $P, Q$ 最近奇点的距离。例如对 $y'' + y = 0$ 在 $x_0 = 0$ 展开，得 $\left(n + 2\right)\left(n + 1\right) a_{n+2} + a_n = 0$，立即重构出 $a_0 \cos x + a_1 \sin x$。
+
+若 $x_0$ 为奇点，但 $\left(x - x_0\right) P\left(x\right)$ 与 $\left(x - x_0\right)^2 Q\left(x\right)$ 均在 $x_0$ 处解析，则称 $x_0$ 为正则奇点（Regular Singular Point）；否则称为非正则奇点（Irregular Singular Point）。在正则奇点附近，弗罗贝尼乌斯法（Frobenius Method）~\cite{coddington-levinson} 设广义幂级数试探解
+\begin{equation}\label{eq:de:frobenius}
+  y\left(x\right) = \left(x - x_0\right)^r \sum_{n=0}^{\infty} a_n \left(x - x_0\right)^n \qquad \left(a_0 \neq 0\right).
+\end{equation}
+记 $p_0 \coloneqq \lim_{x \to x_0}\left(x - x_0\right) P\left(x\right)$ 与 $q_0 \coloneqq \lim_{x \to x_0}\left(x - x_0\right)^2 Q\left(x\right)$，比较最低次幂系数得二次指标方程（Indicial Equation）
+\[
+  r\left(r - 1\right) + p_0 r + q_0 = 0.
+\]
+设其两指标根为 $r_1, r_2$（按 $\operatorname{Re}\left(r_1\right) \geq \operatorname{Re}\left(r_2\right)$ 排序）。较大的根 $r_1$ 总对应一个形如式~\eqref{eq:de:frobenius}~的 Frobenius 级数解；当 $r_1 - r_2 \notin \ZZ_{\geq 0}$ 时，$r_2$ 也给出第二个独立的 Frobenius 级数解；而当 $r_1 = r_2$ 或 $r_1 - r_2 \in \NN$（重根或相差正整数）时，第二个线性无关解通常需要包含对数项 $C y_1\left(x\right)\ln\abs{x - x_0}$。
+
+数学物理与量子力学中绝大多数著名特殊函数，本质上均源于带有正则或非正则奇点的经典二阶线性微分方程，汇总于表~\ref{tab:de:special-functions}。
+
+\begin{table}[H]
+  \centering
+  \caption{数学物理中六类经典二阶微分方程与特殊函数}\label{tab:de:special-functions}
+  \small
+  \begin{tabular}{p{0.19\linewidth}p{0.39\linewidth}p{0.34\linewidth}}
+    \toprule
+    \textbf{方程名称} & \textbf{标准微分方程形式} & \textbf{对应特殊函数与物理场景} \\
+    \midrule
+    Bessel 方程 & $x^2 y'' + x y' + \left(x^2 - \nu^2\right) y = 0$ & 贝塞尔函数 $J_\nu, Y_\nu$；圆柱对称波动、鼓膜振动与波导 \\
+    Legendre 方程 & $\left(1 - x^2\right) y'' - 2x y' + n\left(n + 1\right) y = 0$ & 勒让德多项式 $P_n\left(x\right)$；球坐标系势场与球谐函数 \\
+    Hermite 方程 & $y'' - 2x y' + 2n y = 0$ & 埃尔米特多项式 $H_n\left(x\right)$；一维量子谐振子本征态 \\
+    Laguerre 方程 & $x y'' + \left(1 - x\right) y' + n y = 0$ & 拉盖尔多项式 $L_n\left(x\right)$；氢原子径向波函数 \\
+    Airy 方程 & $y'' - x y = 0$ & 艾里函数 $\operatorname{Ai}, \operatorname{Bi}$；光学焦散线与 WKB 转折点 \\
+    超几何方程 & $x\left(1 - x\right) y'' + \bigl[c - \left(a + b + 1\right) x\bigr] y' - a b y = 0$ & 高斯超几何函数 ${}_2 F_1$；涵盖大批经典特殊函数 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Sturm--Liouville 特征值理论}
+
+将有限维对称矩阵的实谱定理推广到二阶常微分算子，便得到正则施图姆--刘维尔（Sturm--Liouville）特征值问题：在闭区间 $\left[a, b\right]$ 上考虑自伴微分方程
+\begin{keyeq}
+  \begin{equation}\label{eq:de:sl-eq}
+    \mathcal{L} y \coloneqq -\dv{}{x}\left(p\left(x\right)\dv{y}{x}\right) + q\left(x\right) y = \lambda w\left(x\right) y,
+  \end{equation}
+\end{keyeq}
+其中 $p \in C^1\left[a, b\right]$、$q, w \in C\left[a, b\right]$，且在 $\left[a, b\right]$ 上严格满足 $p\left(x\right) > 0,\; w\left(x\right) > 0$（$w$ 为权函数），并附加分离齐次边界条件 $\alpha_1 y\left(a\right) + \alpha_2 y'\left(a\right) = 0$ 与 $\beta_1 y\left(b\right) + \beta_2 y'\left(b\right) = 0$（系数不全为零）。
+
+\begin{theorem}{正则 Sturm--Liouville 谱定理}\label{thm:de:sl-theorem}
+  对于上述正则 Sturm--Liouville 问题~\eqref{eq:de:sl-eq}，下列核心性质恒成立：
+  \begin{enumerate}
+    \item 实离散单重谱：所有特征值均为实数，且组成严格递增趋于 $+\infty$ 的可数序列 $\lambda_1 < \lambda_2 < \cdots < \lambda_n \to +\infty$，每个特征值均为单重特征值。
+    \item 加权正交性：对应不同特征值 $\lambda_m \neq \lambda_n$ 的特征函数 $y_m, y_n$ 在带权希尔伯特空间 $L^2_w\left(a, b\right)$ 中正交：
+    \begin{equation}\label{eq:de:sl-ortho}
+      \inner{y_m}{y_n}_w \coloneqq \int_a^b y_m\left(x\right) y_n\left(x\right) w\left(x\right)\dif x = 0 \qquad \left(m \neq n\right).
+    \end{equation}
+    \item 完备展开性：特征函数系 $\left\{y_n\right\}_{n=1}^{\infty}$ 构成 $L^2_w\left(a, b\right)$ 的完备正交基；任意 $f \in L^2_w\left(a, b\right)$ 均可按广义傅里叶级数 $f = \sum_{n=1}^{\infty} c_n y_n$ 在 $L^2_w$ 范数下收敛展开，系数为 $c_n = \inner{f}{y_n}_w / \norm{y_n}_w^2$。
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  以下证明自伴性与加权正交性（完备性与离散谱由对应紧自伴 Green 算子的 Hilbert--Schmidt 谱定理保证）。对任意满足边界条件的 $u, v \in C^2\left[a, b\right]$，两次分部积分给出拉格朗日恒等式（Green 公式）：
+  \[
+    \int_a^b \left(u\mathcal{L} v - v\mathcal{L} u\right)\dif x = \Bigl[-p\left(x\right)\bigl(u\left(x\right) v'\left(x\right) - u'\left(x\right) v\left(x\right)\bigr)\Bigr]_a^b.
+  \]
+  在端点 $a$ 处，$u$ 与 $v$ 同满足 $\alpha_1 y\left(a\right) + \alpha_2 y'\left(a\right) = 0$，故二阶行列式 $u\left(a\right) v'\left(a\right) - u'\left(a\right) v\left(a\right) = 0$；同理端点 $b$ 处边界项亦为零，从而算子 $\mathcal{L}$ 对称（实内积下 $\inner{\mathcal{L} u}{v} = \inner{u}{\mathcal{L} v}$）。若 $\mathcal{L} y_m = \lambda_m w y_m$ 且 $\mathcal{L} y_n = \lambda_n w y_n$，代入即得 $\left(\lambda_n - \lambda_m\right)\int_a^b y_m y_n w\dif x = 0$；当 $\lambda_m \neq \lambda_n$ 时立得正交关系~\eqref{eq:de:sl-ortho}。同理对复特征值 $\lambda$ 取 $u = \overline{y}, v = y$ 得 $\left(\lambda - \overline{\lambda}\right)\int_a^b \abs{y}^2 w\dif x = 0$，因 $w > 0$ 且 $y \not\equiv 0$，故 $\lambda = \overline{\lambda} \in \RR$。
+\end{proof}
+
+作为最简单的原型，$-y'' = \lambda y$ 在 Dirichlet 条件 $y\left(0\right) = y\left(L\right) = 0$ 下的特征值与特征函数为 $\lambda_n = \left(n\pi / L\right)^2,\; y_n\left(x\right) = \sin\left(n\pi x / L\right)$（$n \in \NN$），这直接孕育了经典傅里叶正弦级数；而 Neumann 条件 $y'\left(0\right) = y'\left(L\right) = 0$ 则允许零特征值 $\lambda_0 = 0$（常数特征函数）并导出余弦级数。任何正则二阶线性方程均可通过乘以积分因子 $p\left(x\right) = \exp\bigl(\int a_1 / a_2\dif x\bigr)$ 化为 Sturm--Liouville 自伴形式，这也统一解释了 Legendre、Bessel、Hermite 与 Laguerre 正交函数族的来源。
+
+\section{分离变量法、坐标变换与对称归约}\label{sec:de:separation}
+
+\subsection{分离变量法与傅里叶级数模态叠加}
+
+分离变量法（Separation of Variables）是求解有界规则区域上齐次线性偏微分方程最核心的解析工具，其本质是将高维偏微分方程拆解为若干耦合的常微分方程特征值问题，再借助 Sturm--Liouville 完备正交基叠加拟合初边值数据~\cite{stein-shakarchi-fourier}。
+
+\begin{example}[有限长杆热传导方程的分离变量六步法]\label{exa:de:sep-heat}
+  求解一维有限长均匀杆的热传导初边值问题：
+  \[
+    u_t = \alpha u_{xx} \quad \left(0 < x < L,\; t > 0\right), \qquad u\left(0, t\right) = u\left(L, t\right) = 0, \qquad u\left(x, 0\right) = f\left(x\right).
+  \]
+  第一步，设乘积型非零分离解 $u\left(x, t\right) = X\left(x\right) T\left(t\right)$；第二步，代入方程并除以 $\alpha X T$ 分离变量，由于左端仅依赖 $t$ 而右端仅依赖 $x$，必恒等于同一分离常数 $-\lambda$：
+  \[
+    \frac{T'\left(t\right)}{\alpha T\left(t\right)} = \frac{X''\left(x\right)}{X\left(x\right)} = -\lambda,
+  \]
+  由此化为空间 Sturm--Liouville 边值问题 $X'' + \lambda X = 0,\; X\left(0\right) = X\left(L\right) = 0$ 与时间一阶方程 $T' + \alpha\lambda T = 0$；第三步，求得空间特征值与特征函数 $\lambda_n = \left(n\pi / L\right)^2$、$X_n\left(x\right) = \sin\left(n\pi x / L\right)$（$n = 1, 2, \dots$）；第四步，解出时间衰减因子 $T_n\left(t\right) = \mathrm{e}^{-\alpha\left(n\pi / L\right)^2 t}$；第五步，按线性叠加原理构造级数形式解；第六步，令 $t = 0$ 利用傅里叶正弦级数正交性定出展开系数：
+  \begin{equation}\label{eq:de:heat-fourier-sol}
+    u\left(x, t\right) = \sum_{n=1}^{\infty} b_n \sin\!\left(\frac{n\pi x}{L}\right) \mathrm{e}^{-\alpha\left(n\pi / L\right)^2 t}, \qquad b_n = \frac{2}{L}\int_0^L f\left(x\right)\sin\!\left(\frac{n\pi x}{L}\right)\dif x.
+  \end{equation}
+\end{example}
+
+若边界条件非齐次（例如两端保持恒定非零温度 $T_1, T_2$），则先求不依赖时间的稳态特解 $u_s\left(x\right)$，再令差函数 $v\left(x, t\right) = u\left(x, t\right) - u_s\left(x\right)$ 将问题化归为齐次边界条件。更一般地，任意适当周期函数可展开为傅里叶级数
+\[
+  f\left(x\right) = \frac{a_0}{2} + \sum_{n=1}^{\infty}\left(a_n\cos n x + b_n\sin n x\right),
+\]
+在线性偏微分方程中，每个傅里叶模态独立演化而互不耦合，从而将无限维偏微分方程系统解耦为可数无穷个一维常微分方程。
+
+\subsection{曲线坐标系、相似解与摄动法}
+
+当求解区域具有圆、柱、球等几何对称性时，选取与边界重合的正交曲线坐标系能显著简化方程并使边界条件化为单坐标常数面：长方形区域宜用直角坐标，圆形区域宜用极坐标，圆柱域宜用柱坐标，球形域宜用球坐标。在二维极坐标 $\left(r, \theta\right)$ 下，拉普拉斯算子表示为
+\[
+  \Delta u = u_{rr} + \frac{1}{r} u_r + \frac{1}{r^2} u_{\theta\theta}.
+\]
+更一般地，在 $n$ 维欧氏空间中，若场函数仅依赖径向距离 $r = \norm{\mathbf{x}}$（径向对称），拉普拉斯算子化为一维常微分算子：
+\begin{equation}\label{eq:de:radial-laplacian}
+  \Delta u\left(r\right) = u_{rr} + \frac{n - 1}{r} u_r = \frac{1}{r^{n-1}}\dv{}{r}\left(r^{n-1}\dv{u}{r}\right).
+\end{equation}
+由此立得径向调和函数：$n = 2$ 时为 $u\left(r\right) = A\ln r + B$；$n \geq 3$ 时为 $u\left(r\right) = A r^{2-n} + B$，这正是各维度基本解（牛顿势与对数势）的直接来源。若区域包含原点 $r = 0$，则须利用有界性条件剔除在原点奇异的对数项或负幂项。
+
+在无界区域或缺乏特征长度尺度的非线性问题中，利用方程的伸缩对称性可构造相似解（Similarity Solution）：将多个自变量合并为单一无量纲相似变量，将偏微分方程直接降阶为常微分方程。例如一维热方程 $u_t = \alpha u_{xx}$ 在变换 $\left(x, t\right) \mapsto \left(\lambda x, \lambda^2 t\right)$ 下保持不变，设自相似形式 $u\left(x, t\right) = t^{-a} F\left(\xi\right)$（$\xi = x / \sqrt{t}$）即可把热方程降为关于 $F\left(\xi\right)$ 的二阶常微分方程，取 $a = 1 / 2$ 恰好自然推导出热核~\eqref{eq:de:heat-kernel}~与误差函数解。
+
+当微分方程含有无量纲小参数 $0 < \varepsilon \ll 1$（形如 $L\left[u\right] + \varepsilon N\left[u\right] = f$）时，摄动法（Perturbation Method）通过渐近展开 $u = u_0 + \varepsilon u_1 + \varepsilon^2 u_2 + \cdots$ 将复杂非线性或多尺度方程分解为逐阶可解的线性方程序列：
+\begin{itemize}
+  \item 常规摄动（Regular Perturbation）：当 $\varepsilon \to 0$ 时方程最高阶导数不退化，幂级数展开在全区间一致有效；
+  \item 奇异摄动与边界层方法（Singular Perturbation \& Boundary Layer）：当 $\varepsilon$ 乘在最高阶导数上（如 $\varepsilon y'' + y' = 0$）时，$\varepsilon = 0$ 导致方程降阶而无法同时满足所有边界条件，解在局部薄层（边界层）内剧烈变化，须分别构造外层展开与伸缩坐标下的内层展开，再经匹配渐近展开（Matched Asymptotic Expansion）合成一致有效近似；
+  \item 多尺度法（Multiple Scales）与 WKB 近似：前者引入快慢时间尺度消除长时渐近中的长期项（Secular Terms），后者针对高频短波与半经典量子力学提供指数相位渐近解。
+\end{itemize}
+
+\section{积分变换、Green 函数与 Duhamel 原理}\label{sec:de:transforms-green}
+
+\subsection{Laplace 变换与 Fourier 变换求解微分方程}
+
+积分变换的核心威力在于把微积分中的求导运算转化为变换域中的乘法运算，从而将常微分方程代数化、将偏微分方程降维为常微分方程~\cite{stein-shakarchi-fourier}。
+
+对于半轴 $t \geq 0$ 上的初值问题，单边拉普拉斯变换（Laplace Transform）定义为
+\begin{equation}\label{eq:de:laplace-def}
+  \mathcal{L}\left\{f\left(t\right)\right\}\left(s\right) = F\left(s\right) \coloneqq \int_0^{\infty} \mathrm{e}^{-s t} f\left(t\right)\dif t.
+\end{equation}
+分部积分立即给出微分性质：$\mathcal{L}\left\{y'\right\} = s Y\left(s\right) - y\left(0\right)$，$\mathcal{L}\left\{y''\right\} = s^2 Y\left(s\right) - s y\left(0\right) - y'\left(0\right)$。它自动将初始条件嵌入代数方程，尤其擅长处理工程控制中的不连续阶跃激励（Heaviside 函数 $H\left(t - a\right)$）与瞬时脉冲激励（Dirac 分布 $\delta\left(t - a\right)$）。表~\ref{tab:de:laplace-pairs}~列出了最常用的拉普拉斯变换对。若对热方程 $u_t = \alpha u_{xx}$ 关于时间 $t$ 作拉普拉斯变换，则立即化为关于空间变量 $x$ 的常微分方程 $\alpha U_{xx} - s U = -u\left(x, 0\right)$。
+
+\begin{table}[H]
+  \centering
+  \caption{常用拉普拉斯变换对与基本性质（$t \geq 0$）}\label{tab:de:laplace-pairs}
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{时域函数 $f\left(t\right)$} & \textbf{像函数 $F\left(s\right)$} & \textbf{时域函数 $f\left(t\right)$} & \textbf{像函数 $F\left(s\right)$} \\
+    \midrule
+    $1$ & $1 / s$ & $\sin\left(a t\right)$ & $a / \left(s^2 + a^2\right)$ \\
+    $t^n$（$n \in \NN$） & $n! / s^{n+1}$ & $\cos\left(a t\right)$ & $s / \left(s^2 + a^2\right)$ \\
+    $\mathrm{e}^{a t}$ & $1 / \left(s - a\right)$ & 单位阶跃 $H\left(t - a\right)$ & $\mathrm{e}^{-a s} / s$（$a \geq 0$） \\
+    单位脉冲 $\delta\left(t - a\right)$ & $\mathrm{e}^{-a s}$（$a \geq 0$） & 卷积 $\left(f * g\right)\left(t\right)$ & $F\left(s\right) G\left(s\right)$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+对于全空间 $x \in \RR$（或 $\RR^n$）上的无限域偏微分方程，傅里叶变换（Fourier Transform）及其逆变换写作
+\begin{equation}\label{eq:de:fourier-def}
+  \hat{f}\left(k\right) = \mathcal{F}\left\{f\right\}\left(k\right) \coloneqq \int_{-\infty}^{+\infty} f\left(x\right)\mathrm{e}^{-\mathrm{i} k x}\dif x,
+  \qquad
+  f\left(x\right) = \frac{1}{2\pi}\int_{-\infty}^{+\infty} \hat{f}\left(k\right)\mathrm{e}^{\mathrm{i} k x}\dif k.
+\end{equation}
+在适当衰减条件下，空间求导转化为频域乘以 $\mathrm{i} k$：$\mathcal{F}\left\{f'\right\} = \mathrm{i} k\hat{f}$，$\mathcal{F}\left\{f''\right\} = -k^2 \hat{f}$。以无限长杆热方程 $u_t = \alpha u_{xx},\; u\left(x, 0\right) = f\left(x\right)$ 为例，对空间变量作傅里叶变换得一阶常微分方程 $\pdv{\hat{u}}{t} = -\alpha k^2 \hat{u}$，解出 $\hat{u}\left(k, t\right) = \hat{f}\left(k\right)\mathrm{e}^{-\alpha k^2 t}$；因 $\mathcal{F}^{-1}\bigl\{\mathrm{e}^{-\alpha k^2 t}\bigr\} = \left(4\pi\alpha t\right)^{-1/2}\mathrm{e}^{-x^2 / \left(4\alpha t\right)}$，由傅里叶卷积定理立即重现热核卷积公式~\eqref{eq:de:heat-kernel}。
+
+\subsection{Green 函数与 Duhamel 原理}
+
+格林函数（Green's Function）提供了一种与特征函数展开互补的“点源叠加”视角。对于配备齐次边界条件的线性微分方程 $L\left[u\right] = f$（无论是 ODE 还是 PDE），若算子 $L$ 可逆，则定义格林函数 $G\left(\mathbf{x}, \boldsymbol{\xi}\right)$ 为系统对位于 $\boldsymbol{\xi}$ 处的单位点源激励产生的响应：
+\[
+  L_{\mathbf{x}} G\left(\mathbf{x}, \boldsymbol{\xi}\right) = \delta\left(\mathbf{x} - \boldsymbol{\xi}\right)
+\]
+且关于 $\mathbf{x}$ 满足相同的齐次边界条件。由线性叠加原理，任意连续分布源项 $f$ 产生的解可表示为积分算子作用：
+\begin{keyeq}
+  \begin{equation}\label{eq:de:green-rep}
+    u\left(\mathbf{x}\right) = \int_\Omega G\left(\mathbf{x}, \boldsymbol{\xi}\right) f\left(\boldsymbol{\xi}\right)\dif\boldsymbol{\xi}.
+  \end{equation}
+\end{keyeq}
+例如，对一维边值问题 $-y'' = f\left(x\right),\; y\left(0\right) = y\left(1\right) = 0$，格林函数在 $x = \xi$ 处连续且导数跃变 $-1$，易求得 $G\left(x, \xi\right) = \min\left(x, \xi\right)\bigl(1 - \max\left(x, \xi\right)\bigr)$；而在三维全空间 $\RR^3$ 中，负拉普拉斯算子 $-\Delta$ 的基本解（牛顿势核）为
+\[
+  G\left(\mathbf{x}, \boldsymbol{\xi}\right) = \frac{1}{4\pi\norm{\mathbf{x} - \boldsymbol{\xi}}},
+\]
+从而泊松方程 $-\Delta u = f$ 在无穷远衰减条件下的积分解为 $u\left(\mathbf{x}\right) = \frac{1}{4\pi}\int_{\RR^3}\frac{f\left(\boldsymbol{\xi}\right)}{\norm{\mathbf{x} - \boldsymbol{\xi}}}\dif\boldsymbol{\xi}$。
+
+最后，对于带时间源项的非齐次线性演化偏微分方程，可将抽象泛函框架下的方程写为
+\[
+  u_t = \mathcal{A} u + f\left(t\right), \qquad u\left(0\right) = u_0,
+\]
+其中线性微分算子 $\mathcal{A}$ 在适当巴拿赫空间中生成强连续演化半群 $\left\{\mathrm{e}^{t\mathcal{A}}\right\}_{t \geq 0}$。杜哈梅尔原理（Duhamel's Principle）指出，非齐次问题的温和解可表示为初始状态自由演化与历史上各时刻瞬时源项演化的连续叠加：
+\begin{keyeq}
+  \begin{equation}\label{eq:de:duhamel-pde}
+    u\left(t\right) = \mathrm{e}^{t\mathcal{A}} u_0 + \int_0^t \mathrm{e}^{\left(t - s\right)\mathcal{A}} f\left(s\right)\dif s.
+  \end{equation}
+\end{keyeq}
+对照式~\eqref{eq:de:duhamel-ode}~可见，从有限维常系数线性方程组 $\dot{\mathbf{x}} = \mathbf{A}\mathbf{x} + \mathbf{b}\left(t\right)$ 的矩阵指数解，到无限维热方程与波动方程的杜哈梅尔公式，两者在算子半群框架下拥有完全统一的数学结构。

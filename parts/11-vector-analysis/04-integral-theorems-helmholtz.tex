@@ -1,0 +1,272 @@
+\chapter{经典积分定理、势场理论与亥姆霍兹分解}\label{ch:va:theorems-helmholtz}
+
+经典矢量分析的高峰是四大积分定理——梯度定理、Green 定理、Gauss 散度定理与 Stokes 定理~\cite{marsden-tromba,spivak-manifolds}。它们共同揭示了分析学与几何学中最深刻的原理之一：区域内部的微分信息可以通过边界上的积分完全刻画。本章不仅建立这四大定理及其典型计算技巧，还深入剖析保守场、矢量势、规范自由度与区域拓扑之间的内在联系，最终导出刻画一般三维矢量场结构的亥姆霍兹分解及其频域投影表示。
+
+\section{梯度定理、Green 定理、Gauss 定理与 Stokes 定理}\label{sec:va:four-theorems}
+
+\subsection{梯度定理（线积分基本定理）}
+
+将一元微积分基本定理 $\int_a^b f'\left(t\right)\dif t = f\left(b\right) - f\left(a\right)$ 推广至空间曲线上的梯度场，便得到梯度定理。
+
+\begin{theorem}{梯度定理（Fundamental Theorem for Line Integrals）}\label{thm:va:gradient-thm}
+  设标量场 $f$ 在开区域 $\Omega \subseteq \RR^3$ 上连续可微，$C \subset \Omega$ 为起点为 $A$、终点为 $B$ 的分段光滑有向曲线，则
+  \begin{keyeq}
+    \begin{equation}\label{eq:va:gradient-thm}
+      \int_C \nabla f \cdot \mathrm{d}\mathbf{r} = f\left(B\right) - f\left(A\right).
+    \end{equation}
+  \end{keyeq}
+\end{theorem}
+\begin{proof}
+  先设 $C$ 光滑并取正则参数化 $\mathbf{r} \colon \left[a, b\right] \to \Omega$（$\mathbf{r}\left(a\right) = A,\; \mathbf{r}\left(b\right) = B$）。由多元链式法则，$\dv{}{t}f\left(\mathbf{r}\left(t\right)\right) = \nabla f\left(\mathbf{r}\left(t\right)\right) \cdot \mathbf{r}'\left(t\right)$，因此由牛顿–莱布尼茨公式立得
+  \[
+    \int_C \nabla f \cdot \mathrm{d}\mathbf{r}
+    = \int_a^b \nabla f\left(\mathbf{r}\left(t\right)\right) \cdot \mathbf{r}'\left(t\right)\dif t
+    = \int_a^b \dv{}{t}f\left(\mathbf{r}\left(t\right)\right)\dif t
+    = f\left(\mathbf{r}\left(b\right)\right) - f\left(\mathbf{r}\left(a\right)\right)
+    = f\left(B\right) - f\left(A\right).
+  \]
+  对分段光滑曲线，在各光滑段上逐段相加，中间衔接点的值成对抵消，式~\eqref{eq:va:gradient-thm}~依然成立。
+\end{proof}
+
+例如对 $\mathbf{F} = \left(2x, 2y, 2z\right)^{\mathsf{T}} = \nabla\left(x^2 + y^2 + z^2\right)$，沿 $\RR^3$ 中任意从原点 $\left(0, 0, 0\right)$ 到 $\left(1, 2, 3\right)$ 的分段光滑路径积分，结果恒为 $\left(1^2 + 2^2 + 3^2\right) - 0 = 14$，完全不依赖具体路径的几何形状。
+
+\subsection{Green 定理及其面积与鞋带公式应用}
+
+\begin{theorem}{Green 定理（环流形式与通量形式）}\label{thm:va:green}
+  设 $D \subset \RR^2$ 为由分段光滑简单闭曲线（或有限条不相交闭曲线）围成的有界区域，其边界 $\partial D$ 取正向（沿边界行走时区域 $D$ 始终位于左侧）。若 $P, Q \in C^1\left(\overline{D}\right)$，则成立环流形式（切向形式）：
+  \begin{keyeq}
+    \begin{equation}\label{eq:va:green-circ}
+      \oint_{\partial D} \left(P\dif x + Q\dif y\right)
+      = \iint_D \left(\pdv{Q}{x} - \pdv{P}{y}\right)\dif x\dif y.
+    \end{equation}
+  \end{keyeq}
+  等价地，令平面矢量场 $\mathbf{F} = \left(P, Q\right)^{\mathsf{T}}$，边界单位外法向量为 $\mathbf{n} = \left(\dv{y}{s}, -\dv{x}{s}\right)^{\mathsf{T}}$，则成立二维通量形式（法向形式）：
+  \begin{equation}\label{eq:va:green-flux}
+    \oint_{\partial D} \mathbf{F} \cdot \mathbf{n}\dif s
+    = \iint_D \left(\pdv{P}{x} + \pdv{Q}{y}\right)\dif A.
+  \end{equation}
+\end{theorem}
+
+Green 定理在分析与计算几何中具有三项极为实用的直接推论：
+\begin{enumerate}
+  \item 边界积分计算平面面积：在式~\eqref{eq:va:green-circ}~中取 $P = -y / 2,\; Q = x / 2$，则 $Q_x - P_y = 1$，从而区域 $D$ 的面积可仅通过沿正向边界的线积分求得：
+  \begin{equation}\label{eq:va:green-area}
+    A\left(D\right) = \frac{1}{2}\oint_{\partial D} \left(x\dif y - y\dif x\right).
+  \end{equation}
+  \item 简化复杂闭合线积分：例如沿逆时针单位圆 $C$ 计算 $\oint_C \left(-y\dif x + x\dif y\right)$，直接用 Green 定理得 $\iint_{x^2+y^2\leq 1} \left(1 + 1\right)\dif A = 2\pi$，无需参数化。
+  \item 多边形鞋带公式（Shoelace Formula）：对顶点按逆时针依次排列为 $\left(x_1, y_1\right), \dots, \left(x_n, y_n\right)$（约定 $\left(x_{n+1}, y_{n+1}\right) = \left(x_1, y_1\right)$）的简单多边形，将每条有向边线性参数化代入式~\eqref{eq:va:green-area}，逐边积分即得计算几何中的鞋带面积公式：
+  \[
+    A = \frac{1}{2}\abs{\sum_{i=1}^{n}\left(x_i y_{i+1} - x_{i+1} y_i\right)}.
+  \]
+\end{enumerate}
+
+\subsection{Gauss 散度定理与补面技巧}
+
+\begin{theorem}{Gauss 散度定理（Gauss--Ostrogradsky 定理）}\label{thm:va:gauss}
+  设 $V \subset \RR^3$ 为具有分段光滑边界曲面 $\partial V$ 的有界闭区域，取 $\mathbf{n}$ 为 $\partial V$ 的单位外法向量。若矢量场 $\mathbf{F} \in C^1\left(\overline{V}\right)$，则穿出封闭边界的总通量等于区域内部散度的体积分：
+  \begin{keyeq}
+    \begin{equation}\label{eq:va:gauss}
+      \oiint_{\partial V} \mathbf{F} \cdot \mathbf{n}\dif S
+      = \iiint_V \left(\nabla \cdot \mathbf{F}\right)\dif V.
+    \end{equation}
+  \end{keyeq}
+\end{theorem}
+
+散度定理将直观的物理守恒律数学化：若区域内存在源与汇（散度分布），则稳态下从边界净流出的总通量必等于内部所有净源强度的总和。例如计算 $\mathbf{F} = \left(x, y, z\right)^{\mathsf{T}}$ 穿出半径为 $R$ 的球面的通量，因 $\nabla \cdot \mathbf{F} = 3$，直接由散度定理立得 $\Phi = 3 \cdot \frac{4}{3}\pi R^3 = 4\pi R^3$，完全绕过了球面参数化积分。
+
+当待求通量的曲面 $S$ 是开放曲面（如上半球面或抛物面罩）时，可采用补面法：选取一块简单平面（如底面圆盘 $\Sigma$）将 $S$ 封闭为区域 $V$ 的完整边界 $\partial V = S \cup \Sigma$，并务必使 $\Sigma$ 取相对于 $V$ 的外法向量（例如上半球底面圆盘的外法向量指向 $-\mathbf{e}_z$），则
+\[
+  \iint_S \mathbf{F} \cdot \mathrm{d}\mathbf{S}
+  = \iiint_V \left(\nabla \cdot \mathbf{F}\right)\dif V - \iint_\Sigma \mathbf{F} \cdot \mathrm{d}\mathbf{S}.
+\]
+
+\subsection{Stokes 定理与换曲面技巧}
+
+\begin{theorem}{经典 Stokes 定理}\label{thm:va:stokes}
+  设 $S \subset \RR^3$ 为分段光滑的可定向曲面，其边界 $\partial S$ 为分段光滑闭曲线，且 $S$ 的单位法向量场 $\mathbf{n}$ 与边界 $\partial S$ 的绕行方向满足右手定则（右手四指沿 $\partial S$ 方向弯曲时拇指指向 $\mathbf{n}$）。若矢量场 $\mathbf{F}$ 在包含 $S$ 的某开区域上属于 $C^1$ 类，则
+  \begin{keyeq}
+    \begin{equation}\label{eq:va:stokes}
+      \oint_{\partial S} \mathbf{F} \cdot \mathrm{d}\mathbf{r}
+      = \iint_S \left(\nabla \times \mathbf{F}\right) \cdot \mathbf{n}\dif S.
+    \end{equation}
+  \end{keyeq}
+\end{theorem}
+
+Stokes 定理表明，沿曲面边界闭曲线的总环流等于曲面上所有微元旋度通量的叠加；当 $S$ 退化为 $xy$ 平面区域时，Stokes 定理立即还原为 Green 定理式~\eqref{eq:va:green-circ}。它衍生出一条极具威力的换曲面技巧：只要两个定向曲面 $S_1, S_2$ 共享同一有向边界曲线 $C = \partial S_1 = \partial S_2$（见~\figref{fig:va:stokes-surfaces}），且 $\mathbf{F}$ 在两曲面及其所围区域附近充分光滑，就有
+\[
+  \iint_{S_1} \left(\nabla \times \mathbf{F}\right) \cdot \mathrm{d}\mathbf{S}
+  = \oint_C \mathbf{F} \cdot \mathrm{d}\mathbf{r}
+  = \iint_{S_2} \left(\nabla \times \mathbf{F}\right) \cdot \mathrm{d}\mathbf{S}.
+\]
+因此计算复杂曲面（如上半球面或弯曲马鞍面）上的旋度通量时，可将其替换为以同一边界闭曲线为界的平面圆盘来计算，大幅降低计算量；同时注意，对任意无边界的封闭光滑曲面 $S$（$\partial S = \varnothing$），只要 $\mathbf{F}$ 光滑，恒有 $\oiint_S \left(\nabla \times \mathbf{F}\right) \cdot \mathrm{d}\mathbf{S} = 0$。
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[>=stealth, scale=1.05]
+    % Back half of base circle
+    \draw[dashed, structurecolor!80!black, thick] (2.2,0) arc (0:180:2.2 and 0.65);
+    % Hemisphere S_1
+    \fill[structurecolor!12, opacity=0.7] (-2.2,0) arc (180:360:2.2 and 0.65) arc (0:180:2.2 and 2.2);
+    \draw[thick, structurecolor!80!black] (2.2,0) arc (0:180:2.2 and 2.2);
+    % Base disk S_2
+    \fill[blue!10, opacity=0.55] (0,0) ellipse (2.2 and 0.65);
+    % Front half of boundary curve C with counterclockwise arrows
+    \draw[very thick, red!75!black] (-2.2,0) arc (180:360:2.2 and 0.65);
+    \draw[->, very thick, red!75!black] (-0.4,-0.64) -- (0.35,-0.64);
+    \node[below, red!75!black, font=\small] at (0,-0.72) {共同有向边界 $C = \partial S_1 = \partial S_2$};
+
+    % Normals
+    \draw[->, very thick, structurecolor!90!black] (1.35,1.72) -- (1.85,2.32) node[right, font=\small] {$\mathbf{n}_1$（曲面 $S_1$）};
+    \draw[->, very thick, blue!75!black] (0,0) -- (0,1.05) node[above, font=\small] {$\mathbf{n}_2 = \mathbf{e}_z$（圆盘 $S_2$）};
+    \node[font=\small, structurecolor!80!black] at (-1.3,1.5) {$S_1$};
+    \node[font=\small, blue!75!black] at (-1.15,-0.15) {$S_2$};
+  \end{tikzpicture}
+  \caption{Stokes 定理的换曲面技巧：半球面 $S_1$ 与水平圆盘 $S_2$ 共享同一逆时针边界 $C$，按右手定则两法向均指向上方}\label{fig:va:stokes-surfaces}
+\end{figure}
+
+\begin{example}[利用 Stokes 定理计算旋转场环流]\label{exa:va:stokes-rot}
+  设 $\mathbf{F} = \left(-y, x, 0\right)^{\mathsf{T}}$，$C$ 为 $xy$ 平面上半径为 $R$ 的逆时针圆周。因 $\nabla \times \mathbf{F} = \left(0, 0, 2\right)^{\mathsf{T}}$，选取圆盘 $S = \setof{\left(x, y, 0\right)}{x^2 + y^2 \leq R^2}$ 并取向上单位法向量 $\mathbf{n} = \mathbf{e}_z$，由 Stokes 定理直接得
+  \[
+    \oint_C \mathbf{F} \cdot \mathrm{d}\mathbf{r}
+    = \iint_S \left(0, 0, 2\right)^{\mathsf{T}} \cdot \mathbf{e}_z\dif S
+    = 2 \cdot \pi R^2 = 2\pi R^2,
+  \]
+  与例~\ref{exa:va:circulation-rot}~的直接参数化结果完全一致。
+\end{example}
+
+\section{保守场、势函数与拓扑障碍}\label{sec:va:conservative-topology}
+
+\subsection{保守场的等价刻画与势函数构造}
+
+若开区域 $\Omega \subseteq \RR^3$ 上的矢量场 $\mathbf{F}$ 可以表示为某个全局 $C^1$ 标量场 $\phi \colon \Omega \to \RR$ 的梯度，即 $\mathbf{F} = \nabla\phi$，则称 $\mathbf{F}$ 为保守矢量场（Conservative Field），$\phi$ 称为标量势函数（Scalar Potential）。在物理学中，按力学能量守恒习惯常带负号写为 $\mathbf{F} = -\nabla U$（其中 $U$ 为势能，力指向势能降低方向），例如近地匀强重力场对应重力势能 $U = mgz$ 与重力 $\mathbf{F} = -mg\mathbf{e}_z$。
+
+\begin{theorem}{保守场的等价刻画与单连通充分条件}\label{thm:va:conservative-equiv}
+  设 $\Omega \subseteq \RR^3$ 为连通开区域，$\mathbf{F} \colon \Omega \to \RR^3$ 为连续矢量场，则下列三条性质彼此等价：
+  \begin{enumerate}
+    \item 存在定义在整个 $\Omega$ 上的标量势函数 $\phi \in C^1\left(\Omega\right)$，使得 $\mathbf{F} = \nabla\phi$；
+    \item 对 $\Omega$ 内任意两点 $A, B$，线积分 $\int_C \mathbf{F} \cdot \mathrm{d}\mathbf{r}$ 的值与连接 $A, B$ 的分段光滑路径 $C \subset \Omega$ 无关；
+    \item 对 $\Omega$ 内任意分段光滑闭曲线 $C$，环流积分恒为零：$\oint_C \mathbf{F} \cdot \mathrm{d}\mathbf{r} = 0$。
+  \end{enumerate}
+  此外，若 $\mathbf{F} \in C^1\left(\Omega\right)$ 为保守场，则必满足无旋条件 $\nabla \times \mathbf{F} = \mathbf{0}$；反之，若 $\Omega$ 为单连通开区域（$\Omega$ 中任意闭曲线均可连续收缩为一点）且 $\nabla \times \mathbf{F} = \mathbf{0}$，则 $\mathbf{F}$ 必在 $\Omega$ 上全局保守。
+\end{theorem}
+\begin{proof}
+  (1) $\implies$ (2) 由梯度定理~\ref{thm:va:gradient-thm}~立得。(2) $\implies$ (3) 只需将闭曲线在任一点拆为两条同起终点路径相减；反之 (3) $\implies$ (2) 将同起终点两路径 $C_1, C_2$ 拼接为闭路 $C_1 \cup \left(-C_2\right)$，其环流为零即得两路径积分相等。为证 (2) $\implies$ (1)，固定基点 $\mathbf{r}_0 \in \Omega$，由路径无关性良定义函数 $\phi\left(\mathbf{r}\right) \coloneqq \int_{\mathbf{r}_0}^{\mathbf{r}} \mathbf{F} \cdot \mathrm{d}\mathbf{r}$。对任意 $\mathbf{r} = \left(x, y, z\right) \in \Omega$，因 $\Omega$ 为开集，对充分小的 $h$ 可取从 $\mathbf{r}$ 沿 $x$ 轴到 $\mathbf{r} + h\mathbf{e}_x$ 的直线段，于是
+  \[
+    \frac{\phi\left(\mathbf{r} + h\mathbf{e}_x\right) - \phi\left(\mathbf{r}\right)}{h}
+    = \frac{1}{h}\int_x^{x+h} P\left(t, y, z\right)\dif t \xrightarrow{h \to 0} P\left(x, y, z\right),
+  \]
+  同理 $\phi_y = Q,\; \phi_z = R$，故 $\nabla\phi = \mathbf{F}$。必要条件 $\nabla \times \nabla\phi = \mathbf{0}$ 由定理~\ref{thm:va:second-order-id}~保证；单连通开区域上无旋推出闭路环流为零，则可借助 Stokes 定理（闭曲线张成区域内的可定向曲面，其上旋度为零）严格证得~\cite{marsden-tromba}。
+\end{proof}
+
+实际计算势函数常用两种方法：其一是逐分量偏积分法，其二是在已知路径无关时直接沿折线路径（平行于各坐标轴）计算 $\phi\left(\mathbf{r}\right) = \phi\left(\mathbf{r}_0\right) + \int_{\mathbf{r}_0}^{\mathbf{r}} \mathbf{F} \cdot \mathrm{d}\mathbf{r}$。
+
+\begin{example}[逐分量偏积分法构造势函数]\label{exa:va:potential-construct}
+  检验 $\mathbf{F}\left(x, y, z\right) = \left(2xy + z, x^2, x\right)^{\mathsf{T}}$ 在 $\RR^3$ 上是否保守，并求其标量势函数。直接计算得 $\nabla \times \mathbf{F} = \left(0 - 0,\, 1 - 1,\, 2x - 2x\right)^{\mathsf{T}} = \mathbf{0}$，且 $\RR^3$ 单连通，故必存在全局势函数 $\phi$ 满足 $\phi_x = 2xy + z,\; \phi_y = x^2,\; \phi_z = x$。先对第一式关于 $x$ 积分得 $\phi = x^2 y + xz + g\left(y, z\right)$；再对 $y$ 求偏导得 $\phi_y = x^2 + g_y = x^2$，故 $g_y = 0$，即 $g = h\left(z\right)$ 仅依赖 $z$；最后对 $z$ 求偏导得 $\phi_z = x + h'\left(z\right) = x$，故 $h\left(z\right) = C$ 为常数。因此全部势函数为
+  \[
+    \phi\left(x, y, z\right) = x^2 y + xz + C.
+  \]
+\end{example}
+
+\subsection{核心反例：穿孔平面中的无旋非保守场}
+
+定理~\ref{thm:va:conservative-equiv}~中的“单连通性”条件绝非技术性赘述，而是深刻揭示了局部微分性质与全局拓扑结构之间的本质鸿沟。
+
+\begin{example}[二维点涡场：无旋但非全局保守]\label{exa:va:punctured-plane}
+  在去除原点的穿孔平面 $D \coloneqq \RR^2 \setminus \left\{\left(0, 0\right)\right\}$ 上，定义矢量场
+  \begin{equation}\label{eq:va:vortex-field}
+    \mathbf{F}\left(x, y\right)
+    = \begin{bmatrix} -\dfrac{y}{x^2 + y^2} \\[8pt] \dfrac{x}{x^2 + y^2} \end{bmatrix}.
+  \end{equation}
+  在 $D$ 上处处直接求偏导得
+  \[
+    \pdv{Q}{x} = \frac{y^2 - x^2}{\left(x^2 + y^2\right)^2}, \qquad
+    \pdv{P}{y} = \frac{y^2 - x^2}{\left(x^2 + y^2\right)^2},
+  \]
+  故 $\partial_x Q - \partial_y P \equiv 0$，即 $\mathbf{F}$ 在 $D$ 上处处无旋（同时 $\nabla \cdot \mathbf{F} \equiv 0$）。然而沿包围原点的单位圆 $C \colon \mathbf{r}\left(t\right) = \left(\cos t, \sin t\right)^{\mathsf{T}}$（$0 \leq t \leq 2\pi$）逆时针计算环流：
+  \[
+    \oint_C \mathbf{F} \cdot \mathrm{d}\mathbf{r}
+    = \int_0^{2\pi} \left[\left(-\sin t\right)\left(-\sin t\right) + \left(\cos t\right)\left(\cos t\right)\right]\dif t
+    = \int_0^{2\pi} 1\dif t = 2\pi \neq 0.
+  \]
+  由定理~\ref{thm:va:conservative-equiv}~知，$\mathbf{F}$ 在整个穿孔平面 $D$ 上不存在全局单值势函数。原因在于，虽然在局部单连通子域（如右半平面 $x > 0$）上它是极角函数的梯度 $\mathbf{F} = \nabla\arctan\left(y / x\right)$，但绕原点一周后极角 $\theta$ 跳变 $2\pi$ 而无法单值拼合。无旋是局部微分性质，保守性则是全局积分性质；从局部过渡到全局，定义域的拓扑孔洞构成了不可逾越的障碍。
+\end{example}
+
+\section{矢量势、规范自由度与亥姆霍兹分解}\label{sec:va:helmholtz}
+
+\subsection{矢量势、拓扑障碍与规范自由度}
+
+与无旋场对应标量势相对偶，对于光滑无散场 $\nabla \cdot \mathbf{F} = 0$，自然追问它能否表为某个矢量势（Vector Potential）$\mathbf{A}$ 的旋度：
+\begin{equation}\label{eq:va:vector-potential}
+  \mathbf{F} = \nabla \times \mathbf{A}.
+\end{equation}
+例如磁感应强度 $\mathbf{B}$ 满足 $\nabla \cdot \mathbf{B} = 0$，引入磁矢势 $\mathbf{B} = \nabla \times \mathbf{A}$ 后，由 $\nabla \cdot \left(\nabla \times \mathbf{A}\right) = 0$ 自动满足无散约束。在星形区域或可缩开区域上，任何光滑无散场都存在全局矢量势；但在存在“三维空洞”的区域上则未必成立。例如在三维穿孔空间 $\RR^3 \setminus \left\{\mathbf{0}\right\}$ 上，反平方场 $\mathbf{F} = \mathbf{r} / r^3$ 处处满足 $\nabla \cdot \mathbf{F} = 0$，但穿过任意包围原点的球面 $S_R$ 的通量为 $4\pi \neq 0$；倘若存在定义在整个 $\RR^3 \setminus \left\{\mathbf{0}\right\}$ 上的光滑矢量势 $\mathbf{A}$ 使 $\mathbf{F} = \nabla \times \mathbf{A}$，则因球面无边界（$\partial S_R = \varnothing$），由 Stokes 定理必得 $\oiint_{S_R} \left(\nabla \times \mathbf{A}\right) \cdot \mathrm{d}\mathbf{S} = 0$，产生矛盾。
+
+即使矢量势存在，它也并非唯一。若对 $\mathbf{A}$ 施加任意光滑标量场 $\chi$ 的梯度变换（称为规范变换，Gauge Transformation）：
+\[
+  \mathbf{A}' = \mathbf{A} + \nabla\chi,
+\]
+则因 $\nabla \times \left(\nabla\chi\right) = \mathbf{0}$，旋度场严格保持不变：$\nabla \times \mathbf{A}' = \nabla \times \mathbf{A} = \mathbf{B}$。在动态电磁学中，电场与磁场由势函数表为 $\mathbf{B} = \nabla \times \mathbf{A}$ 与 $\mathbf{E} = -\nabla\phi - \partial_t\mathbf{A}$，在联合规范变换 $\mathbf{A}' = \mathbf{A} + \nabla\chi,\; \phi' = \phi - \partial_t\chi$ 下，$\mathbf{E}$ 与 $\mathbf{B}$ 均严格不变。为消除冗余自由度并化简偏微分方程，通常附加规范条件，最著名的两类为：
+\begin{enumerate}
+  \item Coulomb 规范（横向规范）：$\nabla \cdot \mathbf{A} = 0$；
+  \item Lorenz 规范（相对论协变规范）：$\nabla \cdot \mathbf{A} + \dfrac{1}{c^2}\pdv{\phi}{t} = 0$。
+\end{enumerate}
+
+\subsection{亥姆霍兹分解定理与 Hodge 分解展望}
+
+矢量分析中一个根本性的结构问题是：已知三维矢量场 $\mathbf{F}$ 的散度与旋度，能否完全唯一地重构 $\mathbf{F}$？亥姆霍兹分解定理给出了肯定回答。
+
+\begin{theorem}{亥姆霍兹分解定理（Helmholtz Decomposition）}\label{thm:va:helmholtz}
+  设三维光滑矢量场 $\mathbf{F} \in C^2\left(\RR^3, \RR^3\right)$ 在无穷远处满足充分快的衰减条件（例如 $\norm{\mathbf{F}\left(\mathbf{r}\right)} = O\left(r^{-1-\varepsilon}\right)$ 且 $\norm{\nabla \cdot \mathbf{F}}, \norm{\nabla \times \mathbf{F}} = O\left(r^{-2-\varepsilon}\right)$，$\varepsilon > 0$），则 $\mathbf{F}$ 可唯一分解为一个无旋（纵向）分量与一个无散（横向）分量之和：
+  \begin{keyeq}
+    \begin{equation}\label{eq:va:helmholtz}
+      \mathbf{F} = -\nabla\phi + \nabla \times \mathbf{A},
+    \end{equation}
+  \end{keyeq}
+  其中标量势 $\phi$ 与满足 Coulomb 规范 $\nabla \cdot \mathbf{A} = 0$ 的矢量势 $\mathbf{A}$ 分别由 $\mathbf{F}$ 的散度与旋度经牛顿势积分显式给出：
+  \begin{equation}\label{eq:va:helmholtz-potentials}
+    \phi\left(\mathbf{r}\right) = \frac{1}{4\pi}\iiint_{\RR^3} \frac{\nabla' \cdot \mathbf{F}\left(\mathbf{r}'\right)}{\norm{\mathbf{r} - \mathbf{r}'}}\dif V', \qquad
+    \mathbf{A}\left(\mathbf{r}\right) = \frac{1}{4\pi}\iiint_{\RR^3} \frac{\nabla' \times \mathbf{F}\left(\mathbf{r}'\right)}{\norm{\mathbf{r} - \mathbf{r}'}}\dif V'.
+  \end{equation}
+\end{theorem}
+\begin{proof}[推导思路]
+  对式~\eqref{eq:va:helmholtz}~两端取散度并利用 $\nabla \cdot \left(\nabla \times \mathbf{A}\right) = 0$，得标量 Poisson 方程 $\Delta\phi = -\nabla \cdot \mathbf{F}$。对式~\eqref{eq:va:helmholtz}~两端取旋度，利用 $\nabla \times \left(\nabla\phi\right) = \mathbf{0}$、二重旋度恒等式~\eqref{eq:va:curl-curl}~与 Coulomb 规范 $\nabla \cdot \mathbf{A} = 0$，得矢量 Poisson 方程 $\Delta\mathbf{A} = -\nabla \times \mathbf{F}$。结合第~\ref{sec:va:curvilinear-singularities}~节将证明的三维拉普拉斯算子基本解 $\Delta\left(-\frac{1}{4\pi\norm{\mathbf{r} - \mathbf{r}'}}\right) = \delta^{\left(3\right)}\left(\mathbf{r} - \mathbf{r}'\right)$ 并做卷积积分，即得式~\eqref{eq:va:helmholtz-potentials}。唯一性则来自：若 $\mathbf{G} = \mathbf{F}_1 - \mathbf{F}_2$ 在 $\RR^3$ 上同时无散、无旋且在无穷远处衰减为零，则 $\mathbf{G}$ 的各分量均为全空间有界调和函数且无穷远处趋于零，由 Liouville 定理必有 $\mathbf{G} \equiv \mathbf{0}$。
+\end{proof}
+
+若将亥姆霍兹分解推广至紧致无边黎曼流形（如平坦二维环面 $\mathbb{T}^2 = \left(\RR / 2\pi\ZZ\right)^2$）或带边有界区域，则还必须纳入既无散又无旋的调和场分量。在外微分形式语言下，这一深刻推广即 Hodge 分解定理：
+\[
+  \omega = \mathrm{d}\alpha + \delta\beta + h,
+\]
+其中 $\mathrm{d}\alpha$ 为恰当形式（Exact Part），$\delta\beta$ 为余恰当形式（Coexact Part，$\delta$ 为余微分算子），$h$ 为调和形式（Harmonic Part，其空间维数由流形的 de Rham 上同调群决定）。
+
+\subsection{Fourier 空间中的微分算子与亥姆霍兹正交投影}
+
+在全空间 $\RR^n$ 上，对充分衰减的函数或缓增分布定义 Fourier 变换：
+\begin{equation}\label{eq:va:fourier}
+  \hat{f}\left(\mathbf{k}\right)
+  \coloneqq \int_{\RR^n} f\left(\mathbf{x}\right)\mathrm{e}^{-\mathrm{i}\mathbf{k} \cdot \mathbf{x}}\dif\mathbf{x}.
+\end{equation}
+对偏导数 $\partial_j f$ 施行分部积分（边界项因无穷远衰减而消失），即得 $\widehat{\partial_j f}\left(\mathbf{k}\right) = \mathrm{i}k_j \hat{f}\left(\mathbf{k}\right)$。由此，实空间中所有的常系数矢量微分算子在波矢 $\mathbf{k}$ 空间中全部转化为纯粹的代数运算（汇总于~\tabref{tab:va:fourier-ops}）。
+
+\begin{table}[H]
+  \centering
+  \caption{实空间矢量微分算子与 Fourier 空间代数运算的对应关系}\label{tab:va:fourier-ops}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{实空间微分运算} & \textbf{Fourier 空间代数表达} \\
+    \midrule
+    梯度 $\nabla f$ & $\mathrm{i}\mathbf{k}\hat{f}\left(\mathbf{k}\right)$ \\
+    散度 $\nabla \cdot \mathbf{F}$ & $\mathrm{i}\mathbf{k} \cdot \hat{\mathbf{F}}\left(\mathbf{k}\right)$ \\
+    旋度 $\nabla \times \mathbf{F}$ & $\mathrm{i}\mathbf{k} \times \hat{\mathbf{F}}\left(\mathbf{k}\right)$ \\
+    拉普拉斯算子 $\Delta f$ & $-\norm{\mathbf{k}}^2 \hat{f}\left(\mathbf{k}\right)$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+例如 Poisson 方程 $\Delta u = f$ 经 Fourier 变换立化为 $-\norm{\mathbf{k}}^2 \hat{u} = \hat{f}$，故在非零波矢处 $\hat{u}\left(\mathbf{k}\right) = -\hat{f}\left(\mathbf{k}\right) / \norm{\mathbf{k}}^2$（零频率 $\mathbf{k} = \mathbf{0}$ 需结合边界条件与相容性单独处理）。更为精妙的是，在 Fourier 空间中，亥姆霍兹分解直接退化为简单的三维欧氏正交投影！对每个非零波矢 $\mathbf{k} \neq \mathbf{0}$，定义纵向（无旋）与横向（无散）正交投影矩阵：
+\begin{keyeq}
+  \begin{equation}\label{eq:va:helmholtz-fourier}
+    \mathbf{P}_L\left(\mathbf{k}\right) \coloneqq \frac{\mathbf{k}\mathbf{k}^{\mathsf{T}}}{\norm{\mathbf{k}}^2}, \qquad
+    \mathbf{P}_T\left(\mathbf{k}\right) \coloneqq \mathbf{I} - \frac{\mathbf{k}\mathbf{k}^{\mathsf{T}}}{\norm{\mathbf{k}}^2}.
+  \end{equation}
+\end{keyeq}
+令 $\hat{\mathbf{F}}_L = \mathbf{P}_L\hat{\mathbf{F}}$、$\hat{\mathbf{F}}_T = \mathbf{P}_T\hat{\mathbf{F}}$，则 $\hat{\mathbf{F}} = \hat{\mathbf{F}}_L + \hat{\mathbf{F}}_T$，且显然满足 $\mathbf{k} \times \hat{\mathbf{F}}_L = \mathbf{0}$（对应无旋）与 $\mathbf{k} \cdot \hat{\mathbf{F}}_T = 0$（对应无散），两分量在每个频率点上彼此正交。这一线性代数投影在湍流直接数值模拟（DNS）、不可压缩 Navier--Stokes 谱方法与频域电磁学中处于核心地位。

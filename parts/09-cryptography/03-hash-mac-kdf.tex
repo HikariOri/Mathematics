@@ -1,0 +1,226 @@
+\chapter{哈希函数、消息认证与密钥派生}\label{ch:crypto:hash-mac}
+
+对称加密解决了信息机密性问题，但现代密码系统同样依赖无密钥摘要、共享密钥完整性校验、密钥分离派生以及不可预测随机源等基础原语（系统论述参见~\cite{katz-lindell,boneh-shoup}）。本章依次研究密码学哈希函数、生日悖论与默克尔树，辨析消息认证码与加密、签名的本质差异，并建立密钥派生函数（KDF）、口令哈希与密码学安全随机数生成器的理论框架。
+
+\section{密码学哈希函数、生日悖论与默克尔树}\label{sec:crypto:hash}
+
+\subsection{哈希函数的定义与三大安全性质}
+
+\begin{definition}{密码学哈希函数（Cryptographic Hash Function）}\label{def:crypto:hash}
+  输出长度为 $n$ 比特的密码学哈希函数是一个确定性、可高效计算的压缩映射
+  \begin{equation}\label{eq:crypto:hash}
+    H \colon \left\{0, 1\right\}^* \to \left\{0, 1\right\}^n,
+  \end{equation}
+  它将任意长度的输入消息 $m$ 映射为固定长度的摘要（Digest）$H\left(m\right) \in \left\{0, 1\right\}^n$（例如 SHA-256 满足 $H\left(m\right) \in \left\{0, 1\right\}^{256}$）。哈希函数不是加密函数，不存在对应的通用解密密钥。
+\end{definition}
+
+一个安全的密码学哈希函数通常要求满足如~\tabref{tab:crypto:hash-props}~所列的三项核心计算抗性。需要强调的是，抗碰撞性是三者中最强的性质：在适当的压缩与分布条件下，抗碰撞性蕴含第二原像抗性。对于理想的 $n$ 位哈希函数，经典通用攻击寻找原像与第二原像的复杂度均为 $O\left(2^n\right)$，而寻找碰撞的复杂度受生日悖论制约仅为 $O\left(2^{n/2}\right)$。因此，SHA-256 的理想抗碰撞安全强度约为 $128$ 位，而非 $256$ 位。
+
+\begin{table}[H]
+  \centering
+  \caption{密码学哈希函数的三大核心安全性质与理想经典复杂度}\label{tab:crypto:hash-props}
+  \small
+  \begin{tabular}{p{2.4cm}p{3.6cm}p{5.8cm}p{2.2cm}}
+    \toprule
+    \textbf{安全性质} & \textbf{英文名称} & \textbf{数学含义} & \textbf{理想复杂度} \\
+    \midrule
+    原像抗性 & Preimage Resistance & 给定摘要 $h$，难以找到消息 $m$ 使 $H\left(m\right) = h$ & $O\left(2^n\right)$ \\
+    第二原像抗性 & Second-preimage Resistance & 给定消息 $m$，难以找到 $m' \neq m$ 使 $H\left(m'\right) = H\left(m\right)$ & $O\left(2^n\right)$ \\
+    抗碰撞性 & Collision Resistance & 难以找到任意一对 $m_1 \neq m_2$ 使 $H\left(m_1\right) = H\left(m_2\right)$ & $O\left(2^{n/2}\right)$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{proposition}{生日悖论碰撞概率估计}\label{prop:crypto:birthday}
+  设理想哈希函数的值域大小为 $N = 2^n$，每个新输入的摘要独立均匀落入值域。随机独立计算 $q$ 次哈希（$q \ll N$）后，至少发生一次碰撞的概率近似满足
+  \begin{equation}\label{eq:crypto:birthday}
+    P_{\mathrm{collision}} = 1 - \prod_{i=0}^{q-1} \left(1 - \frac{i}{N}\right) \approx 1 - \mathrm{e}^{-q\left(q - 1\right) / \left(2N\right)}.
+  \end{equation}
+  特别地，令 $P_{\mathrm{collision}} = 1/2$，可得达到 $50\%$ 碰撞概率所需的哈希计算次数约为
+  \begin{equation}\label{eq:crypto:birthday-half}
+    q \approx \sqrt{2 N \ln 2} \approx 1.1774 \sqrt{N} = 1.1774 \cdot 2^{n/2}.
+  \end{equation}
+\end{proposition}
+\begin{proof}
+  $q$ 次独立采样互不碰撞的概率为 $\prod_{i=0}^{q-1} \left(1 - i / N\right)$。利用指数不等式 $1 - x \approx \mathrm{e}^{-x}$（当 $x = i / N \ll 1$ 时），有
+  \[
+    \prod_{i=0}^{q-1} \left(1 - \frac{i}{N}\right) \approx \exp\left(-\frac{1}{N} \sum_{i=0}^{q-1} i\right) = \mathrm{e}^{-q\left(q - 1\right) / \left(2N\right)},
+  \]
+  取补即得式~\eqref{eq:crypto:birthday}。令 $\mathrm{e}^{-q^2 / \left(2N\right)} = 1/2$ 并解出 $q$ 即得式~\eqref{eq:crypto:birthday-half}。
+\end{proof}
+
+\subsection{哈希迭代结构与主流算法}
+
+现代密码学哈希函数主要采用两类域扩展结构，主流标准化算法汇总于~\tabref{tab:crypto:hash-algos}。
+
+\begin{enumerate}
+  \item Merkle-Damg\r{a}rd（MD）迭代结构：将填充后的消息切分为定长块 $M = M_1 \parallel M_2 \parallel \cdots \parallel M_t$，从固定初始链接值 $h_0 = \mathrm{IV}$ 出发，借助抗碰撞压缩函数 $f$ 逐步迭代：
+  \begin{equation}\label{eq:crypto:md-construction}
+    h_i = f\left(h_{i-1}, M_i\right) \quad \left(i = 1, \dots, t\right), \qquad H\left(M\right) = h_t.
+  \end{equation}
+  SHA-256 与 SHA-512 均基于 MD 结构。然而未经截断的纯 MD 哈希存在长度扩展性质（Length Extension）：敌手仅知 $H\left(K \parallel M\right)$ 与 $K \parallel M$ 的长度，即可将该摘要作为新的内部状态继续压缩任意后缀，从而在不知 $K$ 的情况下算出 $H\left(K \parallel M \parallel \mathrm{pad} \parallel M'\right)$。因此，绝不可简单将 $H\left(K \parallel M\right)$ 当作安全的消息认证码。
+  \item 海绵结构（Sponge Construction）：SHA-3（Keccak）采用完全不同的置换式海绵模型，其 $b$ 比特内部状态划分为对外暴露的速率部分（Rate）$r$ 与始终隐藏的容量部分（Capacity）$c$，满足 $b = r + c$。运算分为两阶段：吸收阶段（Absorbing）将消息块逐块异或进速率部分并施加固定无密钥置换 $f$；挤出阶段（Squeezing）交替读取速率部分与施加置换 $f$，输出任意所需长度的比特串。海绵结构天然抵抗长度扩展攻击，并能直接构造可扩展输出函数（Extendable-Output Function, XOF），如 SHAKE128 与 SHAKE256。
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \caption{常见密码学哈希函数规格与安全现状}\label{tab:crypto:hash-algos}
+  \small
+  \begin{tabular}{p{2.8cm}p{2.4cm}p{8.8cm}}
+    \toprule
+    \textbf{算法名称} & \textbf{输出长度} & \textbf{结构特征与安全定位} \\
+    \midrule
+    MD5 & $128$ 位 & 抗碰撞性已被实用级攻击彻底破坏，严禁用于安全场景 \\
+    SHA-1 & $160$ 位 & 抗碰撞性已被实际攻破，已从证书与签名标准中淘汰 \\
+    SHA-224 / 256 / 512 & $224 / 256 / 512$ 位 & SHA-2 家族（MD 结构），当代通用密码学哈希基准 \\
+    SHA3-256 & $256$ 位 & 基于 Keccak 海绵结构，无长度扩展问题 \\
+    SHAKE128 / 256 & 可变长度 & 基于海绵结构的可扩展输出函数（XOF） \\
+    BLAKE2 & 可配置 & 高性能现代哈希家族，内置密钥与盐参数支持 \\
+    BLAKE3 & 可变长度 & 基于树状结构的高度并行高效哈希函数 \\
+    SM3 & $256$ 位 & 中国商用密码杂凑算法标准 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{默克尔树（Merkle Tree）}
+
+默克尔树是利用抗碰撞哈希函数构建的分层认证数据结构。设有数据块 $D_1, D_2, \dots, D_N$，首先计算叶节点摘要 $h_i = H\left(\texttt{0x00} \parallel D_i\right)$，再自底向上对相邻子节点两两拼接取哈希构造内部节点（例如四叶情形下 $h_{12} = H\left(\texttt{0x01} \parallel h_1 \parallel h_2\right)$、$h_{34} = H\left(\texttt{0x01} \parallel h_3 \parallel h_4\right)$，最终汇聚为根哈希 $h_{\mathrm{root}} = H\left(\texttt{0x01} \parallel h_{12} \parallel h_{34}\right)$，结构如~\figref{fig:crypto:merkle}~所示）。
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[>=stealth, font=\small]
+    \node[draw, rounded corners=2pt, fill=structurecolor!12, minimum width=2.2cm, minimum height=0.6cm] (root) at (4.5, 3.0) {$h_{\mathrm{root}} = H\left(h_{12} \parallel h_{34}\right)$};
+    \node[draw, rounded corners=2pt, fill=structurecolor!6, minimum width=2.0cm, minimum height=0.58cm] (h12) at (2.25, 1.85) {$h_{12} = H\left(h_1 \parallel h_2\right)$};
+    \node[draw, rounded corners=2pt, fill=structurecolor!6, minimum width=2.0cm, minimum height=0.58cm] (h34) at (6.75, 1.85) {$h_{34} = H\left(h_3 \parallel h_4\right)$};
+    \node[draw, rounded corners=2pt, fill=main!10, minimum width=1.4cm, minimum height=0.55cm] (h1) at (1.1, 0.75) {$h_1 = H\left(D_1\right)$};
+    \node[draw, rounded corners=2pt, fill=main!10, minimum width=1.4cm, minimum height=0.55cm] (h2) at (3.4, 0.75) {$h_2 = H\left(D_2\right)$};
+    \node[draw, rounded corners=2pt, fill=main!10, minimum width=1.4cm, minimum height=0.55cm] (h3) at (5.6, 0.75) {$h_3 = H\left(D_3\right)$};
+    \node[draw, rounded corners=2pt, fill=main!10, minimum width=1.4cm, minimum height=0.55cm] (h4) at (7.9, 0.75) {$h_4 = H\left(D_4\right)$};
+    \node[below=0.35cm of h1] (d1) {$D_1$};
+    \node[below=0.35cm of h2] (d2) {$D_2$};
+    \node[below=0.35cm of h3] (d3) {$D_3$};
+    \node[below=0.35cm of h4] (d4) {$D_4$};
+
+    \draw[->, thick] (d1) -- (h1);
+    \draw[->, thick] (d2) -- (h2);
+    \draw[->, thick] (d3) -- (h3);
+    \draw[->, thick] (d4) -- (h4);
+    \draw[->, thick] (h1) -- (h12);
+    \draw[->, thick] (h2) -- (h12);
+    \draw[->, thick] (h3) -- (h34);
+    \draw[->, thick] (h4) -- (h34);
+    \draw[->, thick] (h12) -- (root);
+    \draw[->, thick] (h34) -- (root);
+  \end{tikzpicture}
+  \caption{四叶二叉默克尔树（Merkle Tree）的分层哈希认证结构}\label{fig:crypto:merkle}
+\end{figure}
+
+对于含 $N$ 个叶子的平衡二叉默克尔树，欲向仅持有可信根哈希 $h_{\mathrm{root}}$ 的验证者证明某数据块 $D_k$ 属于集合，只需提供从叶到根路径上对应的 $O\left(\log N\right)$ 个兄弟节点哈希（认证路径，Authentication Path）。实际构造必须如上对叶节点与内部节点施加不同的域分离前缀（如 $\texttt{0x00}$ 与 $\texttt{0x01}$），以防敌手将内部节点的拼接值冒充叶数据发动第二原像攻击。默克尔树广泛应用于区块链轻节点验证、证书透明度日志（Certificate Transparency）、分布式文件完整性校验及零知识证明多项式承诺。
+
+\figref{fig:crypto:birthday}定量刻画了生日碰撞概率随查询次数的指数式跃升以及不同哈希输出位数下的抗碰撞安全强度边界。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{crypto_birthday_collision.pdf}
+  \caption{哈希生日攻击碰撞概率曲线与安全比特数阈值对比}\label{fig:crypto:birthday}
+\end{figure}
+
+\section{消息认证码与原语辨析}\label{sec:crypto:mac}
+
+普通哈希函数不含秘密密钥：若敌手能够同时截获并替换文件及其附带的哈希摘要，单纯校验哈希便无法阻挡恶意篡改。为在开放信道中同时实现完整性与消息来源认证，必须引入带密钥的消息认证码。
+
+\begin{definition}{消息认证码（Message Authentication Code, MAC）}\label{def:crypto:mac}
+  消息认证码是一组由共享秘密密钥 $K \in \mathcal{K}$ 参数化的标签生成与验证算法：
+  \begin{equation}\label{eq:crypto:mac}
+    T = \operatorname{MAC}_K\left(M\right), \qquad \operatorname{Verify}_K\left(M, T\right) \in \left\{0, 1\right\},
+  \end{equation}
+  要求对合法生成的标签恒有 $\operatorname{Verify}_K\left(M, \operatorname{MAC}_K\left(M\right)\right) = 1$，且任何未知 $K$ 的 PPT 敌手即使能自适应查询多个消息的认证标签，也难以对任何新消息伪造出通过验证的合法标签（EUF-CMA 安全性）。
+\end{definition}
+
+由于通信双方持有相同的共享密钥 $K$，任一方均可自行伪造看似来自对方的合法认证标签，因此 MAC 虽能提供完整性与实体间真实性，却无法向独立第三方提供不可否认性（Non-repudiation）；后者必须依赖非对称数字签名。
+
+工程中最具代表性的 MAC 构造是基于哈希函数的 HMAC（Hash-based MAC）。设底层哈希函数的内部块长度为 $B$ 字节，先将密钥 $K$ 规范化为定长密钥 $K'$（过长则先哈希、不足则右侧补零），再结合固定内外层填充常数 $\mathrm{ipad}$（字节 $\texttt{0x36}$ 重复 $B$ 次）与 $\mathrm{opad}$（字节 $\texttt{0x5C}$ 重复 $B$ 次）执行嵌套哈希：
+\begin{equation}\label{eq:crypto:hmac}
+  \operatorname{HMAC}_K\left(M\right) = H\Bigl(\left(K' \oplus \mathrm{opad}\right) \parallel H\bigl(\left(K' \oplus \mathrm{ipad}\right) \parallel M\bigr)\Bigr).
+\end{equation}
+双层嵌套结构彻底消除了底层 MD 哈希的长度扩展缺陷，且在底层压缩函数为伪随机函数的假设下可严格证明其安全性。HMAC 广泛用于 API 请求认证、TLS 握手完整性校验、HKDF 密钥派生及 TOTP 动态口令。除 HMAC 外，主流 MAC 还包括基于分组密码的 CMAC、基于有限域多项式通用哈希的 GMAC 与 Poly1305，以及基于 SHA-3 海绵结构的 KMAC。
+
+初学者常混淆哈希函数、消息认证码、对称加密与数字签名的职责边界，~\tabref{tab:crypto:primitives-compare}~从六个核心维度对此作出清晰界定。
+
+\begin{table}[H]
+  \centering
+  \caption{哈希函数、MAC、对称加密与数字签名的功能边界对比}\label{tab:crypto:primitives-compare}
+  \small
+  \begin{tabular}{p{2.4cm}p{2.6cm}p{2.4cm}p{2.8cm}p{3.0cm}}
+    \toprule
+    \textbf{比较维度} & \textbf{哈希（Hash）} & \textbf{认证码（MAC）} & \textbf{加密（Encryption）} & \textbf{签名（Signature）} \\
+    \midrule
+    是否需要密钥 & 否 & 是（共享密钥） & 是（对称或公钥） & 是（私钥签名/公钥验） \\
+    是否隐藏内容 & 否 & 否 & 是 & 否 \\
+    检测恶意篡改 & 仅当摘要可信 & 是 & 不一定（除非 AEAD） & 是 \\
+    验证消息来源 & 否 & 是（通信双方） & 不一定 & 是（面向任意方） \\
+    公开可验证性 & 均可重算摘要 & 否 & 不适用 & 是（提供不可否认性） \\
+    可逆性 & 单向不可逆 & 单向不可逆 & 持密钥可逆解密 & 不适用 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{密钥派生、口令哈希与密码学随机数}\label{sec:crypto:kdf-rng}
+
+\subsection{密钥派生函数与 HKDF}
+
+协议执行（如 Diffie-Hellman 密钥交换）所得的原始共享秘密往往不具备均匀比特分布，且一个安全系统通常需要为加密、认证、双向通信等不同用途配备相互独立的子密钥，以贯彻密钥分离原则（Key Separation）。密钥派生函数（Key Derivation Function, KDF）正是为此设计的确定性原语：
+\begin{equation}\label{eq:crypto:kdf}
+  K = \operatorname{KDF}\left(\mathrm{Secret}, \mathrm{Salt}, \mathrm{Info}\right).
+\end{equation}
+通过将不同的用途标签与协议上下文编码进 $\mathrm{Info}$ 参数（域分离，Domain Separation），可从同一主密钥 $K$ 安全派生互不干扰的子密钥，例如 $K_{\mathrm{enc}} = \operatorname{KDF}\left(K, \text{enc}\right)$、$K_{\mathrm{auth}} = \operatorname{KDF}\left(K, \text{auth}\right)$ 与 $K_{\mathrm{backup}} = \operatorname{KDF}\left(K, \text{backup}\right)$。
+
+TLS 1.3 与 HPKE 等现代协议标准统一采用基于 HMAC 的提取–扩展密钥派生函数 HKDF（HMAC-based Extract-and-Expand KDF），分为两阶段：
+\begin{enumerate}
+  \item 提取阶段（Extract）：利用公开随机盐值 $\mathrm{salt}$ 将原始输入密钥材料（$\mathrm{IKM}$）中分散的熵浓缩为固定长度、近似均匀的伪随机密钥（$\mathrm{PRK}$）：
+  \begin{equation}\label{eq:crypto:hkdf-extract}
+    \mathrm{PRK} = \operatorname{HMAC}\left(\mathrm{salt}, \mathrm{IKM}\right).
+  \end{equation}
+  \item 扩展阶段（Expand）：在反馈计数模式下以 $\mathrm{PRK}$ 与上下文信息 $\mathrm{info}$ 迭代派生任意所需长度的输出密钥块（约定 $T_0$ 为空串）：
+  \begin{equation}\label{eq:crypto:hkdf-expand}
+    T_i = \operatorname{HMAC}\left(\mathrm{PRK}, T_{i-1} \parallel \mathrm{info} \parallel i\right) \qquad \left(i = 1, 2, \dots, N\right),
+  \end{equation}
+  最终截取拼接串 $T_1 \parallel T_2 \parallel \cdots \parallel T_N$ 的前 $L$ 字节作为派生密钥。
+\end{enumerate}
+
+\subsection{口令哈希与辅助参数辨析}
+
+与均匀随机的密码学密钥截然不同，人类设定的口令（Password）通常熵极低且分布高度偏斜，极易遭受离线字典攻击。因此，绝对不能直接使用高速通用哈希 $H\left(\mathrm{password}\right)$ 存储用户口令，而应采用专门设计、具有可调计算与内存成本的口令密钥派生函数：
+\[
+  h = \operatorname{PasswordKDF}\left(\mathrm{password}, \mathrm{salt}, \mathrm{cost}\right).
+\]
+常见口令哈希算法包括通过多轮迭代抬高时间开销的 PBKDF2、具备可调计算成本的 bcrypt、引入高内存开销以遏制 GPU 与 ASIC 并行加速的 scrypt，以及同时支持时间成本、内存硬性成本（Memory-Hard）与并行度调节的现代推荐标准 Argon2id（RFC 9106）。
+
+在口令存储、密钥派生与对称加密工程中，Salt、Nonce、IV、Pepper 与 Key 五个概念极易混用，~\tabref{tab:crypto:aux-params}~系统辨析了各自的保密性要求与职责边界。需特别注意：公开的独立随机盐值（Salt）能防止相同口令产生相同摘要并使针对多用户的预计算彩虹表失效，但它并不能凭空增加单个弱口令自身的熵。
+
+\begin{table}[H]
+  \centering
+  \caption{Salt、Nonce、IV、Pepper 与 Key 的核心属性辨析}\label{tab:crypto:aux-params}
+  \small
+  \begin{tabular}{p{1.8cm}p{2.4cm}p{4.2cm}p{5.6cm}}
+    \toprule
+    \textbf{参数名称} & \textbf{是否需保密} & \textbf{核心生成要求} & \textbf{典型应用场景} \\
+    \midrule
+    Salt & 否（公开存储） & 针对每个对象随机且独立 & 口令哈希防预计算、HKDF 提取阶段 \\
+    Nonce & 否（公开传输） & 严禁在同一密钥下重复 & 流密码、CTR、AEAD、挑战响应防重放 \\
+    IV & 否（公开传输） & 随模式而异（如 CBC 需不可预测） & 分组密码工作模式状态初始化 \\
+    Pepper & 是（独立保密） & 脱离数据库单独安全保存 & 配合口令哈希增强数据库泄露时的防护 \\
+    Key & 对称密钥必保密 & 高熵（接近满最小熵）、规范长度 & 加密、MAC、签名等核心密码运算 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{密码学安全随机数生成器}
+
+几乎所有现代密码协议的安全性均高度依赖随机数的不可预测性。依据随机源与安全保证的不同，随机数生成器可分为四类：直接采集热噪声、振荡器抖动等物理熵源的真随机数生成器（TRNG）；仅追求统计均匀性、面向数值模拟的普通伪随机数生成器（PRNG，如梅森旋转算法 Mersenne Twister，严禁用于生成密钥或安全令牌）；满足计算不可预测性的密码学安全伪随机数生成器（CSPRNG）；以及标准化定义的确定性随机比特生成器（DRBG）。
+
+从理论上讲，密码学伪随机生成器（PRG）是一个确定性多项式时间拉伸映射
+\begin{equation}\label{eq:crypto:prg}
+  G \colon \left\{0, 1\right\}^s \to \left\{0, 1\right\}^\ell \qquad \left(\ell > s\right),
+\end{equation}
+它将 $s$ 比特的均匀随机种子扩展为更长的 $\ell$ 比特输出，且任何 PPT 区分器都无法以不可忽略的优势将其输出与 $\left\{0, 1\right\}^\ell$ 上的真均匀分布区分开来。需要警醒的是，通过统计随机性测试套件（如频率测试、游程测试）仅检验有限样本的统计特征，远不能证明生成器具有密码学不可预测性；并且一个仅含 $s$ 位种子的确定性生成器，无论输出多长，其全部可能输出集合的基数至多为 $2^s$。

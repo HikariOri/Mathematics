@@ -1,0 +1,268 @@
+\chapter{线性代数结构、椭圆曲线群与双线性配对}\label{ch:alg:pairings}
+
+前四章依次构建了群、环、多项式环、有限域与域扩张的理论体系。本章将这些抽象结构融汇于两类高阶几何与密码学主题：首先在一般域（特别是有限域）上重新审视向量空间、线性映射、双线性映射与张量积的抽象框架（衔接第~\ref{part:la}~部分的线性代数理论~\cite{strang-la}）；随后深入椭圆曲线群的几何与代数法则，最终系统剖析现代密码学与零知识证明的核心引擎——双线性配对（Bilinear Pairing）及其在 BLS 签名与 KZG 多项式承诺中的数学原理~\cite{boneh-shoup,katz-lindell}。
+
+\section{一般域上的向量空间、双线性映射与张量积}\label{sec:alg:vector-bilinear}
+
+\subsection{域上的向量空间与线性映射}
+
+\begin{definition}{一般域上的向量空间}\label{def:alg:vector-space}
+  设 $F$ 为任意域，$\left(V, +\right)$ 为阿贝尔群。若配备标量乘法 $F \times V \to V,\, \left(a, \mathbf{v}\right) \mapsto a\mathbf{v}$，使得对任意 $a, b \in F$ 与 $\mathbf{u}, \mathbf{v} \in V$ 满足：
+  \begin{equation}\label{eq:alg:vs-axioms}
+    a\left(\mathbf{u} + \mathbf{v}\right) = a\mathbf{u} + a\mathbf{v}, \quad \left(a + b\right)\mathbf{v} = a\mathbf{v} + b\mathbf{v}, \quad a\left(b\mathbf{v}\right) = \left(ab\right)\mathbf{v}, \quad 1_F \mathbf{v} = \mathbf{v},
+  \end{equation}
+  则称 $V$ 为域 $F$ 上的向量空间（Vector Space）。若将公理中的标量域 $F$ 放宽为一般含幺环 $R$，所得结构称为 $R$-模（Module）。
+\end{definition}
+
+向量空间的元素不限于几何箭头：表~\ref{tab:alg:vs-examples}~展示了不同标量域上的向量空间实例，其中有限域上的坐标空间 $\FF_p^n$ 与扩张域 $\FF_{p^n}$（视作 $\FF_p$ 上的 $n$ 维向量空间）是编码与密码学的核心载体。定义在同一域 $F$ 上的两向量空间之间的映射 $T \colon V \to W$ 若满足
+\begin{equation}\label{eq:alg:linear-map}
+  T\left(a\mathbf{u} + b\mathbf{v}\right) = a T\left(\mathbf{u}\right) + b T\left(\mathbf{v}\right), \qquad \forall a, b \in F,\, \forall \mathbf{u}, \mathbf{v} \in V,
+\end{equation}
+则称为线性映射（Linear Map）；有限维情形下的线性映射与矩阵乘法 $T\left(\mathbf{v}\right) = \mathbf{A}\mathbf{v}$ 一一对应，且满足秩－零化度定理 $\dim V = \dim\left(\ker T\right) + \dim\left(\im T\right)$。
+
+\begin{table}[H]
+  \centering
+  \caption{一般域上的典型向量空间}\label{tab:alg:vs-examples}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{向量空间} & \textbf{标量域} & \textbf{典型元素} \\
+    \midrule
+    $\RR^3$ & $\RR$ & 三维实坐标向量 \\
+    $\CC^n$ & $\CC$ & $n$ 维复坐标向量 \\
+    $\FF_p^n$ & $\FF_p$ & 有限域向量（共含 $p^n$ 个元素） \\
+    $\RR\left[x\right]$ & $\RR$ & 实系数多项式（无限维） \\
+    $M_n\left(\RR\right)$ & $\RR$ & $n \times n$ 实方阵（维数 $n^2$） \\
+    $\FF_{p^n}$ & $\FF_p$ & 有限扩张域元素（维数 $n$） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{双线性映射、双线性形式与张量积}
+
+线性映射接收单个向量输入，而双线性映射接收两个向量输入并在固定任一变元时对另一变元保持线性。
+
+\begin{definition}{双线性映射与双线性形式}\label{def:alg:bilinear-map}
+  设 $V, W, U$ 为同一域 $F$ 上的向量空间。映射 $B \colon V \times W \to U$ 称为双线性映射（Bilinear Map），若对任意 $a, b \in F$、$\mathbf{u}, \mathbf{u}_1, \mathbf{u}_2 \in V$ 及 $\mathbf{v}, \mathbf{v}_1, \mathbf{v}_2 \in W$，同时满足：
+  \begin{align}
+    B\left(a\mathbf{u}_1 + b\mathbf{u}_2, \mathbf{v}\right) &= a B\left(\mathbf{u}_1, \mathbf{v}\right) + b B\left(\mathbf{u}_2, \mathbf{v}\right), \label{eq:alg:bilin-left} \\
+    B\left(\mathbf{u}, a\mathbf{v}_1 + b\mathbf{v}_2\right) &= a B\left(\mathbf{u}, \mathbf{v}_1\right) + b B\left(\mathbf{u}, \mathbf{v}_2\right). \label{eq:alg:bilin-right}
+  \end{align}
+  特别地，当输出空间取标量域 $U = F$（且常取 $W = V$）时，称 $B \colon V \times V \to F$ 为双线性形式（Bilinear Form）。
+\end{definition}
+
+由式~\eqref{eq:alg:bilin-left}--\eqref{eq:alg:bilin-right}~立得双线性映射的基本缩放法则与交叉项展开公式：
+\begin{keyeq}
+  \begin{equation}\label{eq:alg:bilin-scale}
+    B\left(a\mathbf{u}, b\mathbf{v}\right) = ab \, B\left(\mathbf{u}, \mathbf{v}\right),
+  \end{equation}
+\end{keyeq}
+以及
+\[
+  B\left(\mathbf{u}_1 + \mathbf{u}_2, \mathbf{v}_1 + \mathbf{v}_2\right) = B\left(\mathbf{u}_1, \mathbf{v}_1\right) + B\left(\mathbf{u}_1, \mathbf{v}_2\right) + B\left(\mathbf{u}_2, \mathbf{v}_1\right) + B\left(\mathbf{u}_2, \mathbf{v}_2\right).
+\]
+需注意双线性并非关于联合输入 $\left(\mathbf{u}, \mathbf{v}\right) \in V \times W$ 的普通线性——它恰恰会产生上述四个交叉项。表~\ref{tab:alg:bilinear-examples}~列举了若干常见映射的双线性判定。
+
+\begin{table}[H]
+  \centering
+  \caption{常见二元映射的双线性判定}\label{tab:alg:bilinear-examples}
+  \begin{tabular}{llc}
+    \toprule
+    \textbf{运算名称} & \textbf{映射形式} & \textbf{是否双线性} \\
+    \midrule
+    实数乘法 & $\RR \times \RR \to \RR,\, \left(x, y\right) \mapsto xy$ & 是 \\
+    向量点积 & $\RR^n \times \RR^n \to \RR,\, \left(\mathbf{u}, \mathbf{v}\right) \mapsto \mathbf{u}^{\mathsf{T}}\mathbf{v}$ & 是 \\
+    三维向量叉积 & $\RR^3 \times \RR^3 \to \RR^3,\, \left(\mathbf{u}, \mathbf{v}\right) \mapsto \mathbf{u} \times \mathbf{v}$ & 是 \\
+    矩阵乘法 & $M_n\left(F\right) \times M_n\left(F\right) \to M_n\left(F\right),\, \left(\mathbf{A}, \mathbf{B}\right) \mapsto \mathbf{A}\mathbf{B}$ & 是 \\
+    向量外积 & $\RR^m \times \RR^n \to \RR^{m \times n},\, \left(\mathbf{u}, \mathbf{v}\right) \mapsto \mathbf{u}\mathbf{v}^{\mathsf{T}}$ & 是 \\
+    向量加法 & $V \times V \to V,\, \left(\mathbf{u}, \mathbf{v}\right) \mapsto \mathbf{u} + \mathbf{v}$ & 否 \\
+    欧氏距离 & $\RR^n \times \RR^n \to \RR,\, \left(\mathbf{u}, \mathbf{v}\right) \mapsto \norm{\mathbf{u} - \mathbf{v}}$ & 否 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在有限维向量空间 $V = F^n$ 中，每个双线性形式都唯一对应一个 $n \times n$ 矩阵 $\mathbf{A}$，写作 $B\left(\mathbf{u}, \mathbf{v}\right) = \mathbf{u}^{\mathsf{T}} \mathbf{A} \mathbf{v}$（当 $\mathbf{A} = \mathbf{I}$ 且 $F = \RR$ 时退化为标准内积）。称该双线性形式为非退化的（Non-degenerate），若对任意非零 $\mathbf{u}$ 均存在 $\mathbf{v}$ 使 $B\left(\mathbf{u}, \mathbf{v}\right) \neq 0$，且对任意非零 $\mathbf{v}$ 均存在 $\mathbf{u}$ 使 $B\left(\mathbf{u}, \mathbf{v}\right) \neq 0$；在有限维空间上这恰好等价于矩阵 $\mathbf{A}$ 可逆（$\det\mathbf{A} \neq 0$）。
+
+进一步地，借助张量积（Tensor Product）空间 $V \otimes W$（其维数满足 $\dim\left(V \otimes W\right) = \dim V \cdot \dim W$，由纯张量 $\mathbf{u} \otimes \mathbf{v}$ 张成并满足双线性商关系），任何双线性映射 $B \colon V \times W \to U$ 都存在唯一的线性映射 $\widetilde{B} \colon V \otimes W \to U$ 使得 $B\left(\mathbf{u}, \mathbf{v}\right) = \widetilde{B}\left(\mathbf{u} \otimes \mathbf{v}\right)$。这一泛性质（Universal Property）实现了将双线性问题系统转化为线性问题的代数飞跃。
+
+\section{椭圆曲线群与离散对数难题}\label{sec:alg:elliptic-curves}
+
+\subsection{椭圆曲线及其群法则}
+
+\begin{definition}{短魏尔斯特拉斯形式椭圆曲线}\label{def:alg:ec}
+  设域 $F$ 满足 $\Char\left(F\right) \neq 2, 3$。椭圆曲线（Elliptic Curve）$E$ 是由三次方程
+  \begin{equation}\label{eq:alg:weierstrass}
+    E \colon y^2 = x^3 + ax + b, \qquad a, b \in F
+  \end{equation}
+  定义的代数曲线，其中系数须满足非奇异条件（判别式非零）：
+  \begin{equation}\label{eq:alg:ec-nonsing}
+    \Delta_E \coloneqq 4a^3 + 27b^2 \neq 0,
+  \end{equation}
+  以确保曲线上不存在尖点或自交点。曲线在域 $F$ 上的有理点集记作 $E\left(F\right) \coloneqq \setof{\left(x, y\right) \in F^2}{y^2 = x^3 + ax + b} \cup \left\{\mathcal{O}\right\}$，其中 $\mathcal{O}$ 为射影平面中的无穷远点。
+\end{definition}
+
+在实数域 $\RR$ 上，椭圆曲线点加法具有直观的“弦切法”几何意义：过曲线上两不同点 $P = \left(x_1, y_1\right)$ 与 $Q = \left(x_2, y_2\right)$ 作直线（当 $P = Q$ 时作切线），该直线与曲线必交于第三个点 $R'$，再将 $R'$ 关于 $x$ 轴反射即得和点 $P + Q = R$；若直线垂直于 $x$ 轴（即两点关于 $x$ 轴对称），则约定其与曲线相交于无穷远点 $\mathcal{O}$。例如在实曲线 $y^2 = x^3 - x + 1$ 上，取 $P = \left(-1, 1\right)$、$Q = \left(0, 1\right)$，直线 $y = 1$ 与曲线第三交点为 $\left(1, 1\right)$，反射后得 $P + Q = \left(1, -1\right)$。
+
+这一几何法则转化为纯代数公式后，无需依赖连续几何直觉，可直接推广至任意特征不为 $2, 3$ 的域（特别是有限域 $\FF_q$）：
+\begin{enumerate}
+  \item 单位元：无穷远点 $\mathcal{O}$ 满足 $P + \mathcal{O} = \mathcal{O} + P = P$；
+  \item 加法逆元：对任意有限点 $P = \left(x_1, y_1\right)$，其逆元为 $-P = \left(x_1, -y_1\right)$，满足 $P + \left(-P\right) = \mathcal{O}$；
+  \item 一般点加法与倍点：设 $P = \left(x_1, y_1\right)$、$Q = \left(x_2, y_2\right)$ 且 $P \neq -Q$。斜率 $\lambda$ 定义为
+  \begin{equation}\label{eq:alg:ec-slope}
+    \lambda \coloneqq \begin{cases}
+      \dfrac{y_2 - y_1}{x_2 - x_1}, & P \neq Q \text{（弦线斜率）}, \\[8pt]
+      \dfrac{3x_1^2 + a}{2y_1}, & P = Q \text{ 且 } y_1 \neq 0 \text{（切线斜率）},
+    \end{cases}
+  \end{equation}
+  则和点 $R = P + Q = \left(x_3, y_3\right)$ 的坐标为
+  \begin{equation}\label{eq:alg:ec-add}
+    x_3 = \lambda^2 - x_1 - x_2, \qquad y_3 = \lambda\left(x_1 - x_3\right) - y_1.
+  \end{equation}
+  当 $P = Q$ 且 $y_1 = 0$ 时，$P = -P$，故 $\left[2\right]P = \mathcal{O}$。
+\end{enumerate}
+
+在有限域上，式~\eqref{eq:alg:ec-slope}~中的除法均按有限域乘法逆元执行。可以证明，$\left(E\left(F\right), +\right)$ 满足结合律与交换律，从而构成一个阿贝尔群~\cite{boneh-shoup}。
+
+\subsection{有限域上的椭圆曲线、标量乘法与 ECDLP}
+
+密码学中的椭圆曲线均定义在有限域 $\FF_q$ 上，此时 $E\left(\FF_q\right)$ 是由有限个离散坐标点与无穷远点 $\mathcal{O}$ 构成的有限阿贝尔群。例如曲线
+\begin{equation}\label{eq:alg:ec-f17}
+  E\left(\FF_{17}\right) \colon y^2 = x^3 + 2x + 2 \pmod{17}
+\end{equation}
+恰含 $18$ 个有限坐标点与无穷远点 $\mathcal{O}$，群阶为素数 $\abs{E\left(\FF_{17}\right)} = 19$，因而整个群是循环群，任意非单位元（如 $P = \left(5, 1\right)$）皆为生成元。一般地，有限域上椭圆曲线群的阶受到哈塞定理的精确约束：
+
+\begin{theorem}{哈塞定理（Hasse's Theorem）}\label{thm:alg:hasse}
+  设 $E$ 为有限域 $\FF_q$ 上的椭圆曲线，则其有理点群的阶 $\abs{E\left(\FF_q\right)}$ 满足
+  \begin{equation}\label{eq:alg:hasse}
+    \abs{\abs{E\left(\FF_q\right)} - \left(q + 1\right)} \leq 2\sqrt{q}.
+  \end{equation}
+\end{theorem}
+
+在椭圆曲线群中，将点 $P$ 与自身反复相加 $k$ 次记作标量乘法（Scalar Multiplication）：
+\[
+  \left[k\right]P \coloneqq \underbrace{P + P + \dots + P}_{k\text{ 次}} \qquad \left(k \in \NN^+\right),
+\]
+并约定 $\left[0\right]P = \mathcal{O}$、$\left[-k\right]P = \left[k\right]\left(-P\right)$。借助倍点－加法算法（Double-and-Add，按 $k$ 的二进制展开交替执行倍点与点加），可在 $O\left(\log k\right)$ 次群运算内高效计算出公钥 $Q = \left[k\right]P$。然而，当曲线选取在大素数阶循环子群 $G = \langle P \rangle$ 上且参数安全时，已知 $P$ 与 $Q = \left[k\right]P$ 反求标量私钥 $k$ 在计算上不可行，这就是椭圆曲线离散对数问题（ECDLP）。在一般循环群中，与离散对数（DLP）紧密关联的三大基础密码学困难假设分别是：
+\begin{itemize}
+  \item 离散对数问题（DLP）：给定 $\left(g, g^a\right)$，求指数 $a$；
+  \item 计算迪菲－赫尔曼问题（CDH）：给定 $\left(g, g^a, g^b\right)$，计算 $g^{ab}$；
+  \item 判定迪菲－赫尔曼问题（DDH）：给定 $\left(g, g^a, g^b, g^c\right)$，判定是否满足 $c \equiv ab \pmod{r}$。
+\end{itemize}
+显然归约难度上满足 $\text{DDH} \leq \text{CDH} \leq \text{DLP}$；而下一节引入的双线性配对将在恰当的椭圆曲线群上把 DDH 变为可高效判定的问题，同时保持 DLP 与 CDH 依然困难，从而催生出全新的配对密码学范式。
+
+\figref{fig:alg:elliptic-curve}分别展示了实椭圆曲线上弦切法点加的几何构造，以及有限域 $\FF_{17}$ 上椭圆曲线离散点群的分布特征。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{alg_elliptic_curve_group.pdf}
+  \caption{实数域椭圆曲线弦切群律与有限域 $\FF_{17}$ 上椭圆曲线点群结构}\label{fig:alg:elliptic-curve}
+\end{figure}
+
+\section{双线性配对及其现代密码学应用}\label{sec:alg:bilinear-pairings}
+
+\subsection{密码学双线性配对的公理}
+
+\begin{definition}{密码学双线性配对（Bilinear Pairing）}\label{def:alg:pairing}
+  设 $G_1, G_2, G_T$ 为三个具有相同素数阶 $r$ 的循环群，其中源群 $G_1, G_2$ 采用加法记号（通常取自椭圆曲线的 $r$ 阶子群），目标群 $G_T$ 采用乘法记号（通常取自有限扩张域的乘法子群）。映射
+  \begin{equation}\label{eq:alg:pairing-map}
+    e \colon G_1 \times G_2 \to G_T
+  \end{equation}
+  称为一个密码学双线性配对，若它满足以下三条性质：
+  \begin{enumerate}
+    \item 双线性（Bilinearity）：对任意 $P, P_1, P_2 \in G_1$、$Q, Q_1, Q_2 \in G_2$ 与 $a, b \in \FF_r$，有
+    \begin{keyeq}
+      \begin{equation}\label{eq:alg:pairing-bilin}
+        e\left(\left[a\right]P, \left[b\right]Q\right) = e\left(P, Q\right)^{ab},
+      \end{equation}
+    \end{keyeq}
+    等价地，$e\left(P_1 + P_2, Q\right) = e\left(P_1, Q\right) e\left(P_2, Q\right)$ 且 $e\left(P, Q_1 + Q_2\right) = e\left(P, Q_1\right) e\left(P, Q_2\right)$；
+    \item 非退化性（Non-degeneracy）：对 $G_1, G_2$ 的生成元 $P, Q$，有 $e\left(P, Q\right) \neq 1_{G_T}$（由此 $e\left(P, Q\right)$ 自动成为 $G_T$ 的生成元，排除恒等于 $1$ 的平凡映射）；
+    \item 有效可计算性（Efficient Computability）：存在多项式时间算法，可对任意输入 $P \in G_1, Q \in G_2$ 高效计算 $e\left(P, Q\right)$。
+  \end{enumerate}
+\end{definition}
+
+双线性配对的结构转换关系如图~\ref{fig:alg:pairing-diagram}~所示：源群中的标量乘法被忠实地转化为目标群中的指数乘积。实际工程中的椭圆曲线配对构造包括韦伊配对（Weil Pairing）、泰特配对（Tate Pairing）、阿特配对（Ate Pairing）与最优阿特配对（Optimal Ate Pairing），底层计算均依赖米勒算法（Miller's Algorithm，又称米勒循环）以及随后的最终幂运算（Final Exponentiation）~\cite{boneh-shoup}。
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    >=stealth,
+    gbox/.style={draw=structurecolor!80, fill=structurecolor!5, rounded corners=3pt, thick, minimum width=3.3cm, minimum height=1.25cm, align=center, font=\small},
+    tbox/.style={draw=main!85, fill=main!6, rounded corners=3pt, thick, minimum width=4.0cm, minimum height=1.25cm, align=center, font=\small},
+    arr/.style={->, thick, structurecolor!90}
+  ]
+    \node[gbox] (G1) at (0, 1.0) {源群 $G_1$（加法群，阶 $r$）\\ $\left[a\right]P \in G_1 \subseteq E\left(\FF_p\right)$};
+    \node[gbox] (G2) at (0, -1.0) {源群 $G_2$（加法群，阶 $r$）\\ $\left[b\right]Q \in G_2 \subseteq E\left(\FF_{p^k}\right)$};
+    \node[tbox] (GT) at (7.4, 0) {目标群 $G_T$（乘法群，阶 $r$）\\ $e\left(\left[a\right]P, \left[b\right]Q\right) = e\left(P, Q\right)^{ab} \in \FF_{p^k}^\times$};
+
+    \draw[arr] (G1.east) -- ++(1.1, 0) |- node[pos=0.25, above, font=\small] {配对 $e\left(\cdot, \cdot\right)$} (GT.west);
+    \draw[arr] (G2.east) -- ++(1.1, 0) |- (GT.west);
+  \end{tikzpicture}
+  \caption{双线性配对将源群的标量乘法转化为目标群的指数乘积}\label{fig:alg:pairing-diagram}
+\end{figure}
+
+\begin{example}[教学用简化双线性配对模型]\label{exa:alg:toy-pairing}
+  为直观体会双线性结构，暂不引入椭圆曲线，令 $G_1 = G_2 = \left(\ZZ_5, +\right)$，并取 $G_T = \langle 3 \rangle = \left\{1, 3, 9, 5, 4\right\} \subseteq \FF_{11}^\times$（因 $3^5 \equiv 1 \pmod{11}$，故 $\abs{G_T} = 5$）。定义 $e \colon G_1 \times G_2 \to G_T$ 为
+  \[
+    e\left(x, y\right) \coloneqq 3^{xy} \bmod 11.
+  \]
+  显然 $e\left(ax, by\right) = 3^{abxy} = e\left(x, y\right)^{ab}$ 且 $e\left(1, 1\right) = 3 \neq 1$，故满足双线性与非退化性。需要强调的是，该教学模型不能用于真实密码学，因为源群 $\left(\ZZ_5, +\right)$ 的离散对数问题毫无计算困难性。
+\end{example}
+
+\subsection{隐藏乘法关系的验证、BLS 签名与 KZG 承诺}
+
+双线性配对之所以在现代密码学中具有不可替代的价值，核心在于它允许验证者在不知晓秘密标量 $a, b, c \in \FF_r$ 的前提下，仅凭公开的群元素 $A = \left[a\right]P \in G_1$、$B = \left[b\right]Q \in G_2$ 与 $C = \left[c\right]P \in G_1$ 即可验证指数间是否满足乘法关系 $ab \equiv c \pmod{r}$：只需检验配对等式
+\begin{equation}\label{eq:alg:hidden-mul}
+  e\left(A, B\right) \overset{?}{=} e\left(C, Q\right).
+\end{equation}
+由于 $e\left(A, B\right) = e\left(P, Q\right)^{ab}$ 且 $e\left(C, Q\right) = e\left(P, Q\right)^c$，由非退化性与素数阶生成元性质可知等式成立当且仅当 $ab \equiv c \pmod{r}$。以下两项里程碑式应用直接建立于此。
+
+\begin{example}[BLS 数字签名与聚合签名]\label{exa:alg:bls}
+  在博内－林恩－沙查姆（BLS）签名方案中，签名者选取私钥 $s \in \FF_r^\times$，以 $G_2$ 生成元 $Q$ 生成公钥 $PK = \left[s\right]Q \in G_2$。对消息 $m$，先通过安全哈希到曲线算法（Hash-to-Curve）映射为点 $H\left(m\right) \in G_1$，再计算签名 $\sigma = \left[s\right]H\left(m\right) \in G_1$。验证者仅需检验单个配对等式
+  \begin{equation}\label{eq:alg:bls-verify}
+    e\left(\sigma, Q\right) = e\left(H\left(m\right), PK\right),
+  \end{equation}
+  其正确性由双线性直接保证：
+  \[
+    e\left(\sigma, Q\right) = e\left(\left[s\right]H\left(m\right), Q\right) = e\left(H\left(m\right), Q\right)^s = e\left(H\left(m\right), \left[s\right]Q\right) = e\left(H\left(m\right), PK\right).
+  \]
+  更令人瞩目的是，若 $k$ 位签名者对各自消息 $m_i$ 生成签名 $\sigma_i = \left[s_i\right]H\left(m_i\right)$，可直接相加得到单点聚合签名 $\sigma_{\mathrm{agg}} = \sum_{i=1}^k \sigma_i$，并由 $e\left(\sigma_{\mathrm{agg}}, Q\right) = \prod_{i=1}^k e\left(H\left(m_i\right), PK_i\right)$ 批量验证（若消息相同则进一步简并为一个配对 $e\left(H\left(m\right), \sum_i PK_i\right)$；工程部署时须结合私钥持有证明以防范流氓公钥攻击）~\cite{boneh-shoup}。
+\end{example}
+
+\begin{example}[KZG 多项式承诺]\label{exa:alg:kzg}
+  在零知识证明（如 PLONK）与以太坊数据可用性采样中广泛采用的 KZG 多项式承诺方案里，可信初始化生成秘密值 $\tau \in \FF_r$ 及公开结构化参考串 $\left\{P, \left[\tau\right]P, \dots, \left[\tau^d\right]P\right\}$ 与 $\left\{Q, \left[\tau\right]Q\right\}$（随后销毁 $\tau$）。证明者对多项式 $f\left(x\right) = \sum_{i=0}^d a_i x^i \in \FF_r\left[x\right]$ 无需知晓 $\tau$ 即可线性组合算出承诺 $C = \left[f\left(\tau\right)\right]P = \sum_{i=0}^d \left[a_i\right]\left(\left[\tau^i\right]P\right)$。为证明 $f\left(z\right) = y$，利用多项式整除性质 $f\left(x\right) - y = \left(x - z\right) q\left(x\right)$ 计算商多项式承诺 $\pi = \left[q\left(\tau\right)\right]P$。验证者仅需检查
+  \begin{equation}\label{eq:alg:kzg-verify}
+    e\left(C - \left[y\right]P, Q\right) = e\left(\pi, \left[\tau\right]Q - \left[z\right]Q\right),
+  \end{equation}
+  因为左端等于 $e\left(\left[f\left(\tau\right) - y\right]P, Q\right) = e\left(\left[\left(\tau - z\right) q\left(\tau\right)\right]P, Q\right) = e\left(\left[q\left(\tau\right)\right]P, \left[\tau - z\right]Q\right)$，恰与右端相等。
+\end{example}
+
+\subsection{嵌入度、域扩张塔与跨领域应用全景}
+
+在真实椭圆曲线配对中，$G_1 \subseteq E\left(\FF_p\right)$ 阶为大素数 $r$，而目标群 $G_T$ 必须嵌入某个有限扩张域的乘法群 $\FF_{p^k}^\times$ 之中。为使 $\FF_{p^k}^\times$（阶为 $p^k - 1$）包含 $r$ 阶循环子群，必须满足整除条件 $r \mid \left(p^k - 1\right)$。满足该条件的最小正整数
+\begin{equation}\label{eq:alg:embedding-deg}
+  k \coloneqq \min\setof{n \in \NN^+}{r \mid \left(p^n - 1\right)}
+\end{equation}
+称为曲线关于素数 $r$ 的嵌入度（Embedding Degree），此时 $G_2 \subseteq E\left(\FF_{p^k}\right)$ 且 $G_T \subseteq \FF_{p^k}^\times$。以现代区块链广泛部署的 BLS12-381 曲线为例，其嵌入度为 $k = 12$，工程实现借助塔式定理（定理~\ref{thm:alg:tower-law}）按二、三、二次逐步构造扩张塔
+\[
+  \FF_p \subseteq \FF_{p^2} \subseteq \FF_{p^6} \subseteq \FF_{p^{12}}, \qquad \left[\FF_{p^{12}} : \FF_p\right] = 2 \times 3 \times 2 = 12,
+\]
+从而将高次域算术转化为高效的分层多项式运算。至此，群、环、多项式环、商环、有限域、域扩张与双线性配对构成了首尾呼应的完整理论闭环。
+
+表~\ref{tab:alg:cs-applications}~全景汇总了抽象代数在现代密码学、编码理论、科学计算与计算机图形学中的核心应用映射，彰显了“结构、映射、构造”三位一体方法论的深远力量。
+
+\begin{table}[H]
+  \centering
+  \caption{抽象代数在现代计算机科学与密码学中的典型应用}\label{tab:alg:cs-applications}
+  \small
+  \begin{tabular}{llp{7.6cm}}
+    \toprule
+    \textbf{应用领域} & \textbf{代表技术或协议} & \textbf{核心抽象代数基础} \\
+    \midrule
+    经典公钥与对称加密 & RSA、AES & 模运算、乘法群 $\ZZ_n^\times$、中国剩余定理；有限域 $\FF_{2^8}$、多项式商环 \\
+    密钥交换与数字签名 & Diffie-Hellman、ECDSA、Schnorr & 循环群、生成元、离散对数问题、椭圆曲线群、群同态 \\
+    配对密码与零知识证明 & BLS、Groth16、PLONK、KZG、STARK & 扩张域塔、双线性配对、多项式承诺、里德－所罗门编码 \\
+    代数算法与秘密共享 & FFT / NTT、Reed-Solomon、Shamir & 单位根循环群、有限域、多项式插值与带余除法 \\
+    计算机图形学与机器人 & 四元数、三维旋转、刚体变换、球谐函数 & 除环（四元数代数）、$\mathrm{SO}\left(3\right)$、$\mathrm{SE}\left(3\right)$、群作用、李群与表示论 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

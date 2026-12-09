@@ -1,0 +1,243 @@
+\chapter{数值线性代数：直接法、迭代法与特征值计算}\label{ch:na:nla}
+
+数值线性代数（Numerical Linear Algebra）构成了现代科学计算的发动机~\cite{trefethen-bau,golub-vanloan}。无论是微分方程的离散求解、非线性优化的牛顿步、机器学习的参数回归，还是量子力学与结构振动中的模态分析，最终几乎全部归结为三类核心矩阵计算问题：线性方程组 $\mathbf{A}\mathbf{x} = \mathbf{b}$、线性最小二乘 $\min_{\mathbf{x}} \norm{\mathbf{A}\mathbf{x} - \mathbf{b}}_2^2$ 以及特征值问题 $\mathbf{A}\mathbf{x} = \lambda\mathbf{x}$。本章系统阐述稠密矩阵分解与直接求解、大型稀疏系统的迭代与预条件方法，以及特征值与矩阵函数的数值算法。
+
+\section{直接解法与核心矩阵分解}\label{sec:na:direct-decompositions}
+
+\subsection{高斯消元、选主元与 LU / Cholesky 分解}
+
+求解一般稠密线性方程组 $\mathbf{A}\mathbf{x} = \mathbf{b}$（$\mathbf{A} \in \RR^{n \times n}$ 非奇异）的最经典直接法是高斯消元法（Gaussian Elimination）：通过一系列初等行变换将增广矩阵化为上三角系统 $\mathbf{U}\mathbf{x} = \mathbf{c}$，再执行回代（Back Substitution）：
+\[
+  x_i = \frac{1}{u_{ii}}\left(c_i - \sum_{j=i+1}^{n} u_{ij} x_j\right), \qquad i = n, n - 1, \dots, 1.
+\]
+消元过程的主导浮点运算量约为 $\frac{2}{3}n^3$ 次，回代仅需 $n^2$ 次，故总复杂度为 $O\left(n^3\right)$。
+
+若消元过程中出现零主元或绝对值极小的主元 $u_{kk}$，除以 $u_{kk}$ 会产生极大乘数 $l_{ik} = a_{ik}^{\left(k\right)} / u_{kk}$，导致后续元素剧烈增长（元素增长因子过大），进而淹没低位有效数字引发灾难性数值不稳定。为此必须引入选主元（Pivoting）策略：部分选主元（Partial Pivoting）在第 $k$ 步从当前列第 $k$ 至第 $n$ 行中选取绝对值最大者换至主元位置，保证所有乘数满足 $\abs{l_{ik}} \leq 1$，在绝大多数实际问题中均表现后向稳定；完全选主元（Complete Pivoting）则在剩余子矩阵全部元素中选取最大者同时交换行与列，稳定性更强但搜索开销更高。
+
+从矩阵代数视角看，带部分选主元的高斯消元等价于构造置换矩阵 $\mathbf{P}$、单位下三角矩阵 $\mathbf{L}$（主对角元全为 $1$）与上三角矩阵 $\mathbf{U}$，满足 LU 分解：
+\begin{keyeq}
+  \begin{equation}\label{eq:na:lu}
+    \mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}.
+  \end{equation}
+\end{keyeq}
+一旦完成分解，求解 $\mathbf{A}\mathbf{x} = \mathbf{b}$ 只需执行两次 $O\left(n^2\right)$ 的三角代换：先前代求解 $\mathbf{L}\mathbf{y} = \mathbf{P}\mathbf{b}$，再回代求解 $\mathbf{U}\mathbf{x} = \mathbf{y}$。当系数矩阵 $\mathbf{A}$ 固定而右端项 $\mathbf{b}$ 多次变化时，只需执行一次 $O\left(n^3\right)$ 的分解并反复复用。在数值编程中，应当严禁为了求解 $\mathbf{A}\mathbf{x} = \mathbf{b}$ 而显式计算逆矩阵 $\mathbf{A}^{-1}$ 再左乘 $\mathbf{b}$——显式求逆不仅计算量更大（约 $2n^3$ 次浮点运算），且会带来更差的后向误差界。
+
+当系数矩阵具有特殊结构时，应当优先利用结构以成倍降低复杂度并提升稳定性。对于实对称正定（SPD）矩阵 $\mathbf{A} = \mathbf{A}^{\mathsf{T}} \succ \mathbf{0}$，存在唯一主对角元全为正的下三角矩阵 $\mathbf{L}$ 给出 Cholesky 分解（复埃尔米特正定情形为 $\mathbf{A} = \mathbf{L}\mathbf{L}^{\mathrm{H}}$）：
+\begin{keyeq}
+  \begin{equation}\label{eq:na:cholesky}
+    \mathbf{A} = \mathbf{L}\mathbf{L}^{\mathsf{T}}.
+  \end{equation}
+\end{keyeq}
+Cholesky 分解无需选主元即天然数值稳定（因为 $\sum_{j=1}^{i} l_{ij}^2 = a_{ii}$ 自动约束了因子元素大小），运算量约为 $\frac{1}{3}n^3$，仅为 LU 分解的一半，且只需存储矩阵下三角部分，广泛应用于协方差矩阵分解、高斯过程、卡尔曼滤波、二次规划与有限元刚度方程。对于一维微分方程或三次样条产生的三对角系统 $a_i x_{i-1} + b_i x_i + c_i x_{i+1} = d_i$，采用无选主元 LU 消元特化得到的 Thomas 追赶算法可将时间与存储复杂度均降至 $O\left(n\right)$（需注意：若矩阵不满足对角占优或对称正定，未经选主元的 Thomas 算法仍可能遭遇小主元不稳定）。
+
+\subsection{QR 分解与奇异值分解}
+
+正交变换在数值线性代数中具有不可替代的地位，因为正交（酉）矩阵的 $2$-范数条件数恒为 $1$，不会放大欧氏范数下的舍入误差~\cite{trefethen-bau}。对于任意矩阵 $\mathbf{A} \in \RR^{m \times n}$（$m \geq n$），QR 分解将其表为
+\begin{equation}\label{eq:na:qr}
+  \mathbf{A} = \mathbf{Q}\mathbf{R}, \qquad \mathbf{Q}^{\mathsf{T}}\mathbf{Q} = \mathbf{I},
+\end{equation}
+其中在完全 QR 分解中 $\mathbf{Q} \in \RR^{m \times m}$ 正交、$\mathbf{R} \in \RR^{m \times n}$ 上梯形；在薄 QR（Reduced / Thin QR）分解中 $\mathbf{Q} \in \RR^{m \times n}$ 列标准正交、$\mathbf{R} \in \RR^{n \times n}$ 上三角。构造 QR 分解的四类经典算法比较于~\tabref{tab:na:qr-methods}。
+
+\begin{table}[H]
+  \centering
+  \caption{四类经典 QR 分解算法的构造机理与数值特性对比}\label{tab:na:qr-methods}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{算法} & \textbf{基本工具} & \textbf{数值稳定性与适用场景} \\
+    \midrule
+    经典 Gram--Schmidt（CGS） & 批量投影正交化 & 概念直观，但病态列下易严重损失正交性 \\
+    修正 Gram--Schmidt（MGS） & 逐列即时更新正交化 & 稳定性显著优于 CGS，重构误差与正交误差受 $\kappa_2\left(\mathbf{A}\right)u$ 控制 \\
+    Householder 反射 & 反射矩阵 $\mathbf{H} = \mathbf{I} - 2\mathbf{v}\mathbf{v}^{\mathsf{T}}/\left(\mathbf{v}^{\mathsf{T}}\mathbf{v}\right)$ & 稠密 QR 黄金标准，正交性达机器精度 $O\left(u\right)$ \\
+    Givens 旋转 & 平面旋转 $\mathbf{G} = \left[\begin{smallmatrix}\cos\theta & -\sin\theta \\ \sin\theta & \cos\theta\end{smallmatrix}\right]$ & 精确逐元消零，最适合稀疏/带状/Hessenberg 矩阵及秩一更新 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在 Householder 反射中，为将非零向量 $\mathbf{x} \in \RR^m$ 映至 $\pm\norm{\mathbf{x}}_2 \mathbf{e}_1$，取反射向量 $\mathbf{v} = \mathbf{x} + \operatorname{sign}\left(x_1\right)\norm{\mathbf{x}}_2 \mathbf{e}_1$（符号与 $x_1$ 同号以避免首分量发生灾难性消去），相应反射矩阵 $\mathbf{H} = \mathbf{I} - 2\frac{\mathbf{v}\mathbf{v}^{\mathsf{T}}}{\mathbf{v}^{\mathsf{T}}\mathbf{v}}$ 既对称又正交（$\mathbf{H}^{\mathsf{T}} = \mathbf{H}$ 且 $\mathbf{H}^2 = \mathbf{I}$）。
+
+更为一般且数值上最可靠的矩阵分解工具是奇异值分解（Singular Value Decomposition，SVD）：任意实矩阵 $\mathbf{A} \in \RR^{m \times n}$（复矩阵将转置换为共轭转置）均可分解为
+\begin{keyeq}
+  \begin{equation}\label{eq:na:svd}
+    \mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^{\mathsf{T}}, \qquad
+    \mathbf{U}^{\mathsf{T}}\mathbf{U} = \mathbf{I}, \qquad
+    \mathbf{V}^{\mathsf{T}}\mathbf{V} = \mathbf{I},
+  \end{equation}
+\end{keyeq}
+其中 $\boldsymbol{\Sigma} = \diag\left(\sigma_1, \dots, \sigma_p\right)$（$p = \min\left(m, n\right)$），奇异值按非增序排列 $\sigma_1 \geq \sigma_2 \geq \cdots \geq \sigma_r > 0 = \sigma_{r+1} = \cdots = \sigma_p$（$r = \rank\left(\mathbf{A}\right)$）。借助 SVD 可立即构造 Moore--Penrose 伪逆 $\mathbf{A}^+ = \mathbf{V}\boldsymbol{\Sigma}^+\mathbf{U}^{\mathsf{T}}$（将 $\boldsymbol{\Sigma}$ 中所有非零奇异值取倒数后转置），从而统一给出任意超定、欠定乃至秩亏线性最小二乘问题的最小范数解 $\mathbf{x}^+ = \mathbf{A}^+\mathbf{b}$。SVD 在降维、主成分分析（PCA）、图像压缩与病态反问题中的理论核心则是最佳低秩逼近定理~\cite{golub-vanloan,horn-johnson-matrix}。
+
+\begin{theorem}{Eckart--Young--Mirsky 最佳低秩逼近定理}\label{thm:na:eym}
+  设 $\mathbf{A} = \sum_{i=1}^{r} \sigma_i \mathbf{u}_i \mathbf{v}_i^{\mathsf{T}} \in \RR^{m \times n}$ 为奇异值分解（$r = \rank\left(\mathbf{A}\right)$）。对任意 $1 \leq k < r$，定义截断矩阵 $\mathbf{A}_k \coloneqq \sum_{i=1}^{k} \sigma_i \mathbf{u}_i \mathbf{v}_i^{\mathsf{T}}$，则对一切秩不超过 $k$ 的矩阵 $\mathbf{B} \in \RR^{m \times n}$，在谱范数与 Frobenius 范数下均成立
+  \begin{equation}\label{eq:na:eym}
+    \min_{\rank\left(\mathbf{B}\right) \leq k} \norm{\mathbf{A} - \mathbf{B}}_2 = \norm{\mathbf{A} - \mathbf{A}_k}_2 = \sigma_{k+1}, \qquad
+    \min_{\rank\left(\mathbf{B}\right) \leq k} \norm{\mathbf{A} - \mathbf{B}}_{\mathrm{F}} = \norm{\mathbf{A} - \mathbf{A}_k}_{\mathrm{F}} = \sqrt{\sum_{i=k+1}^{r} \sigma_i^2}.
+  \end{equation}
+\end{theorem}
+
+除 LU、Cholesky、QR 与 SVD 外，现代数值线性代数还频繁使用 $\mathbf{L}\mathbf{D}\mathbf{L}^{\mathsf{T}}$、Schur、极分解（Polar）、Hessenberg 约化、对称三对角化、非负矩阵分解（NMF）及列选主元秩揭示 QR（Rank-revealing QR）。值得强调的是，尽管 Jordan 标准形在纯理论分析中地位重要，但它在数值计算中极不稳定（任意微小扰动都可能破坏亏损块的约当结构），因此实用特征值与矩阵函数算法几乎一律采用酉相似下的 Schur 分解 $\mathbf{A} = \mathbf{Q}\mathbf{T}\mathbf{Q}^{\mathrm{H}}$（$\mathbf{T}$ 上三角）。\tabref{tab:na:solver-choice}~归纳了面向不同矩阵结构的推荐求解器选择原则。
+
+\begin{table}[H]
+  \centering
+  \caption{按矩阵代数与稀疏结构选择数值线性代数求解器的实用指南}\label{tab:na:solver-choice}
+  \small
+  \begin{tabular}{llp{6.6cm}}
+    \toprule
+    \textbf{矩阵结构} & \textbf{推荐分解或算法} & \textbf{主要原因与注意事项} \\
+    \midrule
+    一般稠密方阵 & 带部分选主元 LU（$\mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}$） & 通用稳健，约 $\frac{2}{3}n^3$ 浮点运算 \\
+    对称正定稠密矩阵 & Cholesky（$\mathbf{A} = \mathbf{L}\mathbf{L}^{\mathsf{T}}$） & 无需选主元，计算量减半（约 $\frac{1}{3}n^3$） \\
+    对称不定稠密矩阵 & $\mathbf{L}\mathbf{D}\mathbf{L}^{\mathsf{T}}$（Bunch--Kaufman 选主元） & 保持对称性且避免对角元过小 \\
+    三对角与带状矩阵 & Thomas 算法 / 带状 LU & 复杂度降至 $O\left(n\right)$ 或 $O\left(n b^2\right)$（$b$ 为带宽） \\
+    大型稀疏正定矩阵 & 预条件共轭梯度法（PCG） & 避免直接法填充（Fill-in），内存需求 $O\left(\mathrm{nnz}\right)$ \\
+    大型稀疏非对称矩阵 & 预条件 GMRES、BiCGSTAB & 面向流体、对流扩散等非对称 PDE 离散系统 \\
+    Toeplitz / 循环矩阵 & Levinson 递推或 FFT 快速求解 & 利用移位不变性降至 $O\left(n^2\right)$ 或 $O\left(n\log n\right)$ \\
+    超定或秩亏矩阵 & Householder QR、LSQR、SVD & 避免正规方程条件数平方化，可靠判断数值秩 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{大型稀疏线性系统的迭代算法与预条件}\label{sec:na:iterative-solvers}
+
+\subsection{经典定常迭代与谱半径收敛定理}
+
+当线性方程组源自二维或三维 PDE 离散时，系数矩阵维度 $n$ 往往高达数百万乃至数十亿，但每行仅有常数个非零元素（稀疏矩阵）。若对稀疏矩阵直接施行 LU 分解，消元过程会在原本为零的位置产生大量新的非零元——即填充（Fill-in）现象，使存储与计算成本急剧膨胀。迭代法（Iterative Methods）仅依赖矩阵--向量乘法 $\mathbf{v} \mapsto \mathbf{A}\mathbf{v}$，无需改变矩阵稀疏模式，因而成为大规模线性求解的基石。
+
+将非奇异矩阵 $\mathbf{A}$ 拆分为对角部分 $\mathbf{D}$、严格下三角部分 $\mathbf{L}$ 与严格上三角部分 $\mathbf{U}$，即 $\mathbf{A} = \mathbf{D} + \mathbf{L} + \mathbf{U}$（设 $a_{ii} \neq 0$），可得三类经典定常分裂迭代：
+\begin{enumerate}
+  \item Jacobi 迭代法：$\mathbf{x}^{\left(k+1\right)} = \mathbf{D}^{-1}\bigl(\mathbf{b} - \left(\mathbf{L} + \mathbf{U}\right)\mathbf{x}^{\left(k\right)}\bigr)$，分量形式为 $x_i^{\left(k+1\right)} = \frac{1}{a_{ii}}\bigl(b_i - \sum_{j \neq i} a_{ij} x_j^{\left(k\right)}\bigr)$。所有分量仅依赖上一轮向量，天然易于并行化。
+  \item Gauss--Seidel 迭代法：在更新第 $i$ 个分量时即时利用本轮已算出的 $x_1^{\left(k+1\right)}, \dots, x_{i-1}^{\left(k+1\right)}$，矩阵形式为 $\mathbf{x}^{\left(k+1\right)} = \left(\mathbf{D} + \mathbf{L}\right)^{-1}\bigl(\mathbf{b} - \mathbf{U}\mathbf{x}^{\left(k\right)}\bigr)$，在许多椭圆离散问题上收敛速度约为 Jacobi 的两倍。
+  \item 逐次超松弛法（Successive Over-Relaxation，SOR）：引入松弛因子 $\omega \in \RR$ 对 Gauss--Seidel 增量加权外推：
+  \begin{equation}\label{eq:na:sor}
+    \left(\mathbf{D} + \omega\mathbf{L}\right)\mathbf{x}^{\left(k+1\right)} = \omega\mathbf{b} + \bigl[\left(1 - \omega\right)\mathbf{D} - \omega\mathbf{U}\bigr]\mathbf{x}^{\left(k\right)}.
+  \end{equation}
+  当 $\omega = 1$ 时退化为 Gauss--Seidel；由 Ostrowski--Reich 定理，当 $\mathbf{A}$ 对称正定时，SOR 收敛的充要条件为 $0 < \omega < 2$，恰当选取 $\omega \in \left(1, 2\right)$ 可大幅加速收敛。
+\end{enumerate}
+
+上述方法均可统一写作一般线性定常迭代 $\mathbf{x}^{\left(k+1\right)} = \mathbf{B}\mathbf{x}^{\left(k\right)} + \mathbf{c}$。设真解满足 $\mathbf{x}^* = \mathbf{B}\mathbf{x}^* + \mathbf{c}$，则误差 $\mathbf{e}^{\left(k\right)} \coloneqq \mathbf{x}^{\left(k\right)} - \mathbf{x}^*$ 满足递推 $\mathbf{e}^{\left(k+1\right)} = \mathbf{B}\mathbf{e}^{\left(k\right)} = \mathbf{B}^{k+1}\mathbf{e}^{\left(0\right)}$。
+
+\begin{theorem}{线性定常迭代的谱半径收敛定理}\label{thm:na:spectral-conv}
+  线性迭代 $\mathbf{x}^{\left(k+1\right)} = \mathbf{B}\mathbf{x}^{\left(k\right)} + \mathbf{c}$ 对任意初值 $\mathbf{x}^{\left(0\right)}$ 均收敛于唯一不动点 $\mathbf{x}^*$，当且仅当迭代矩阵 $\mathbf{B}$ 的谱半径严格小于 $1$：
+  \begin{keyeq}
+    \begin{equation}\label{eq:na:rho-lt-1}
+      \rho\left(\mathbf{B}\right) \coloneqq \max_{i} \abs{\lambda_i\left(\mathbf{B}\right)} < 1.
+    \end{equation}
+  \end{keyeq}
+  充分条件之一是存在某种诱导矩阵范数使得 $\norm{\mathbf{B}} < 1$（例如 $\mathbf{A}$ 严格行对角占优时 Jacobi 与 Gauss--Seidel 必收敛）。
+\end{theorem}
+\begin{proof}
+  由矩阵分析中矩阵幂极限的刻画（将 $\mathbf{B}$ 化为 Jordan 标准形，或对任意 $\varepsilon > 0$ 构造诱导范数使 $\norm{\mathbf{B}} \leq \rho\left(\mathbf{B}\right) + \varepsilon$），$\lim_{k \to \infty} \mathbf{B}^k = \mathbf{0}$ 当且仅当 $\rho\left(\mathbf{B}\right) < 1$~\cite{horn-johnson-matrix}。当 $\rho\left(\mathbf{B}\right) < 1$ 时 $1$ 不是 $\mathbf{B}$ 的特征值，故 $\mathbf{I} - \mathbf{B}$ 非奇异、不动点唯一，且对一切 $\mathbf{e}^{\left(0\right)}$ 有 $\mathbf{e}^{\left(k\right)} = \mathbf{B}^k \mathbf{e}^{\left(0\right)} \to \mathbf{0}$。反之若存在 $\abs{\lambda} \geq 1$ 及对应特征向量 $\mathbf{v} \neq \mathbf{0}$，取 $\mathbf{e}^{\left(0\right)} = \mathbf{v}$ 得 $\norm{\mathbf{e}^{\left(k\right)}} = \abs{\lambda}^k\norm{\mathbf{v}} \not\to 0$。
+\end{proof}
+
+\subsection{共轭梯度法、Krylov 子空间与预条件技术}
+
+求解大型实对称正定（SPD）线性方程组 $\mathbf{A}\mathbf{x} = \mathbf{b}$ 等价于最小化严格凸二次能量泛函
+\[
+  \phi\left(\mathbf{x}\right) \coloneqq \frac{1}{2}\mathbf{x}^{\mathsf{T}}\mathbf{A}\mathbf{x} - \mathbf{b}^{\mathsf{T}}\mathbf{x}, \qquad \nabla\phi\left(\mathbf{x}\right) = \mathbf{A}\mathbf{x} - \mathbf{b}.
+\]
+最速下降法（负梯度方向）在等高线狭长的病态椭圆谷中会产生剧烈之字形振荡；共轭梯度法（Conjugate Gradient，CG）则构造一组两两关于 $\mathbf{A}$ 共轭的搜索方向 $\mathbf{p}_i^{\mathsf{T}}\mathbf{A}\mathbf{p}_j = 0$（$i \neq j$），使每步一维精确线搜索在已张成的整个子空间上同时达到全局最优。从任意初值 $\mathbf{x}_0$ 出发，设 $\mathbf{r}_0 = \mathbf{b} - \mathbf{A}\mathbf{x}_0$、$\mathbf{p}_0 = \mathbf{r}_0$，第 $k$ 步（$k = 0, 1, \dots$）的核心更新为
+\begin{keyeq}
+  \begin{equation}\label{eq:na:cg-alg}
+    \begin{aligned}
+      \alpha_k &= \frac{\mathbf{r}_k^{\mathsf{T}}\mathbf{r}_k}{\mathbf{p}_k^{\mathsf{T}}\mathbf{A}\mathbf{p}_k}, &
+      \mathbf{x}_{k+1} &= \mathbf{x}_k + \alpha_k \mathbf{p}_k, &
+      \mathbf{r}_{k+1} &= \mathbf{r}_k - \alpha_k \mathbf{A}\mathbf{p}_k, \\
+      \beta_k &= \frac{\mathbf{r}_{k+1}^{\mathsf{T}}\mathbf{r}_{k+1}}{\mathbf{r}_k^{\mathsf{T}}\mathbf{r}_k}, &
+      \mathbf{p}_{k+1} &= \mathbf{r}_{k+1} + \beta_k \mathbf{p}_k.
+    \end{aligned}
+  \end{equation}
+\end{keyeq}
+
+\begin{theorem}{共轭梯度法的正交性、有限步终止与收敛上界}\label{thm:na:cg-conv}
+  设 $\mathbf{A} \in \RR^{n \times n}$ 对称正定。在精确算术下，只要算法尚未终止（$\mathbf{r}_k \neq \mathbf{0}$），由式~\eqref{eq:na:cg-alg}~生成的残差与搜索方向满足两两正交性 $\mathbf{r}_i^{\mathsf{T}}\mathbf{r}_j = 0$（$i \neq j$）与 $\mathbf{A}$-共轭性 $\mathbf{p}_i^{\mathsf{T}}\mathbf{A}\mathbf{p}_j = 0$（$i \neq j$），且至多经过 $n$ 步必得精确解 $\mathbf{x}^*$。此外，记能量范数 $\norm{\mathbf{e}}_{\mathbf{A}} \coloneqq \sqrt{\mathbf{e}^{\mathsf{T}}\mathbf{A}\mathbf{e}}$，第 $k$ 步近似解在仿射 Krylov 子空间 $\mathbf{x}_0 + \mathcal{K}_k\left(\mathbf{A}, \mathbf{r}_0\right)$ 内极小化 $\norm{\mathbf{x} - \mathbf{x}^*}_{\mathbf{A}}$，并满足切比雪夫多项式误差界
+  \begin{equation}\label{eq:na:cg-bound}
+    \norm{\mathbf{x}_k - \mathbf{x}^*}_{\mathbf{A}} \leq 2\left(\frac{\sqrt{\kappa_2\left(\mathbf{A}\right)} - 1}{\sqrt{\kappa_2\left(\mathbf{A}\right)} + 1}\right)^k \norm{\mathbf{x}_0 - \mathbf{x}^*}_{\mathbf{A}}.
+  \end{equation}
+\end{theorem}
+
+在浮点运算中，由于舍入误差破坏长期正交性，CG 实际上被当作高速迭代法使用，其收敛速度由条件数平方根 $\sqrt{\kappa_2\left(\mathbf{A}\right)}$ 以及特征值聚团分布共同决定（显著优于最速下降法的 $\kappa_2\left(\mathbf{A}\right)$）。CG 是更为宏大的 Krylov 子空间方法家族的奠基成员：定义第 $m$ 阶 Krylov 子空间为
+\begin{equation}\label{eq:na:krylov}
+  \mathcal{K}_m\left(\mathbf{A}, \mathbf{r}_0\right) \coloneqq \Span\left\{\mathbf{r}_0, \mathbf{A}\mathbf{r}_0, \mathbf{A}^2\mathbf{r}_0, \dots, \mathbf{A}^{m-1}\mathbf{r}_0\right\}.
+\end{equation}
+例如广义极小残差法（GMRES）通过 Arnoldi 过程构造 $\mathcal{K}_m\left(\mathbf{A}, \mathbf{r}_0\right)$ 的标准正交基 $\mathbf{V}_m$（满足关系 $\mathbf{A}\mathbf{V}_m = \mathbf{V}_{m+1}\bar{\mathbf{H}}_m$，其中 $\bar{\mathbf{H}}_m$ 为 $\left(m + 1\right) \times m$ 上 Hessenberg 矩阵），在每一步求解小规模最小二乘问题 $\min_{\mathbf{x} \in \mathbf{x}_0 + \mathcal{K}_m} \norm{\mathbf{b} - \mathbf{A}\mathbf{x}}_2$，广泛应用于一般非对称稀疏系统。为控制随 $m$ 线性增长的存储与正交化开销，大规模计算常采用重启动 GMRES($m$) 或短递推的 BiCGSTAB。\tabref{tab:na:krylov-family}~汇总了主要 Krylov 子空间求解器。
+
+\begin{table}[H]
+  \centering
+  \caption{主要 Krylov 子空间线性求解器与特征值算法家族}\label{tab:na:krylov-family}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{方法名称} & \textbf{适用矩阵类型} & \textbf{核心最优性或结构特性} \\
+    \midrule
+    CG & 对称正定（SPD） & 极小化 $\mathbf{A}$-范数误差，三项短递推 \\
+    MINRES & 对称矩阵（含不定） & 基于 Lanczos 极小化 $2$-范数残差 \\
+    GMRES & 一般非对称方阵 & 基于 Arnoldi 极小化 $2$-范数残差，常配重启动 \\
+    BiCG / BiCGSTAB & 一般非对称方阵 & 双正交短递推，BiCGSTAB 显著平滑残差振荡 \\
+    LSQR / LSMR & 大规模稀疏最小二乘 & 基于 Golub--Kahan 双对角化，避免形成 $\mathbf{A}^{\mathsf{T}}\mathbf{A}$ \\
+    Lanczos / Arnoldi & 大规模稀疏特征值 & 分别将对称 / 一般矩阵投影为三对角 / Hessenberg 矩阵 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在工业级大规模计算中，单纯更换 Krylov 迭代法的效果往往远不如引入高效的预条件技术（Preconditioning）。预条件的核心思想是构造易于求逆且近似 $\mathbf{A}$ 的非奇异矩阵 $\mathbf{M}$，将原方程转化为左预条件系统 $\mathbf{M}^{-1}\mathbf{A}\mathbf{x} = \mathbf{M}^{-1}\mathbf{b}$（或右预条件、对称分裂预条件 $\mathbf{L}_M^{-1}\mathbf{A}\mathbf{L}_M^{-\mathsf{T}}$ 以维持 CG 所需的对称正定性），使得预条件系统的条件数显著降低且特征值高度聚团。常见预条件器包括对角 Jacobi 预条件、不完全 LU 分解（ILU）、不完全 Cholesky 分解（IC）、对称逐次超松弛（SSOR）、分块预条件、区域分解（Domain Decomposition）以及代数多重网格（AMG）。
+
+\section{特征值算法与矩阵函数计算}\label{sec:na:eigen-matfunc}
+
+\subsection{幂迭代、反幂法与瑞利商迭代}
+
+依据 Abel--Ruffini 定理，五阶及以上矩阵的特征值不存在有限步代数求根公式，因此一切特征值数值算法本质上都是迭代的~\cite{trefethen-bau,golub-vanloan}。最基础的方法是幂迭代法（Power Iteration）：从单位向量 $\mathbf{x}_0$ 出发，反复执行矩阵乘法与归一化
+\[
+  \mathbf{x}_{k+1} = \frac{\mathbf{A}\mathbf{x}_k}{\norm{\mathbf{A}\mathbf{x}_k}_2},
+\]
+并借助瑞利商（Rayleigh Quotient）实时估计特征值：
+\begin{keyeq}
+  \begin{equation}\label{eq:na:rayleigh}
+    \lambda_k = \frac{\mathbf{x}_k^{\mathrm{H}}\mathbf{A}\mathbf{x}_k}{\mathbf{x}_k^{\mathrm{H}}\mathbf{x}_k}.
+  \end{equation}
+\end{keyeq}
+若 $\mathbf{A}$ 可对角化且具有唯一模最大特征值 $\abs{\lambda_1} > \abs{\lambda_2} \geq \cdots \geq \abs{\lambda_n}$，同时初值 $\mathbf{x}_0$ 在主特征向量 $\mathbf{v}_1$ 方向上的分量非零，则 $\mathbf{x}_k$ 按线性速率 $\abs{\lambda_2 / \lambda_1}^k$ 收敛至主特征方向；对埃尔米特矩阵而言，瑞利商估计量因驻点性质进一步具有二倍收敛速度 $\abs{\lambda_k - \lambda_1} = O\bigl(\abs{\lambda_2 / \lambda_1}^{2k}\bigr)$。幂迭代是 Google PageRank 与主成分提取等大规模主模态计算的核心工具。
+
+当 $\abs{\lambda_2 / \lambda_1}$ 接近 $1$ 时幂迭代收敛缓慢，且它只能提取模最大特征值。通过引入移位 $\mu \in \CC$ 并对 $\left(\mathbf{A} - \mu\mathbf{I}\right)^{-1}$ 施用幂迭代，即得带移位的反幂法（Shift-and-Invert / Inverse Iteration）：每步求解线性系统 $\left(\mathbf{A} - \mu\mathbf{I}\right)\mathbf{y}_{k+1} = \mathbf{x}_k$ 再单位化 $\mathbf{x}_{k+1} = \mathbf{y}_{k+1} / \norm{\mathbf{y}_{k+1}}_2$。该方法以速率 $\abs{\lambda_j - \mu} / \min_{i \neq j} \abs{\lambda_i - \mu}$ 迅速收敛到距离 $\mu$ 最近的特征值 $\lambda_j$（取 $\mu = 0$ 则提取模最小特征值）。进一步在每步将固定移位替换为当前瑞利商 $\mu_k = \mathbf{x}_k^{\mathrm{H}}\mathbf{A}\mathbf{x}_k / \left(\mathbf{x}_k^{\mathrm{H}}\mathbf{x}_k\right)$，便得到瑞利商迭代（Rayleigh Quotient Iteration，RQI）：
+\[
+  \left(\mathbf{A} - \mu_k\mathbf{I}\right)\mathbf{y}_{k+1} = \mathbf{x}_k, \qquad \mathbf{x}_{k+1} = \frac{\mathbf{y}_{k+1}}{\norm{\mathbf{y}_{k+1}}_2}.
+\]
+对于埃尔米特矩阵的单特征值，瑞利商迭代在局部具有惊人的三次收敛速度（每步精确有效位数约增至三倍）。
+
+\subsection{QR 特征值算法与大规模稀疏特征值求解}
+
+欲同时求取稠密中小规模矩阵的全部特征值与 Schur 形式，标准算法是 Francis 与 Kublanovskaya 发展的 QR 算法（QR Algorithm）。其基本迭代从 $\mathbf{A}_0 = \mathbf{A}$ 开始，交替执行 QR 分解与逆序相乘：
+\begin{keyeq}
+  \begin{equation}\label{eq:na:qr-eig}
+    \mathbf{A}_k = \mathbf{Q}_k \mathbf{R}_k, \qquad \mathbf{A}_{k+1} = \mathbf{R}_k \mathbf{Q}_k.
+  \end{equation}
+\end{keyeq}
+由于 $\mathbf{A}_{k+1} = \mathbf{R}_k \mathbf{Q}_k = \mathbf{Q}_k^{\mathrm{H}}\left(\mathbf{Q}_k \mathbf{R}_k\right)\mathbf{Q}_k = \mathbf{Q}_k^{\mathrm{H}}\mathbf{A}_k\mathbf{Q}_k$，每一步均为酉相似变换，严格保持全部特征值及对称性。直接对满矩阵做 QR 迭代每步代价为 $O\left(n^3\right)$，因此实际算法（如 LAPACK 的核心例程）包含三项关键加速技术：首先通过有限步 Householder 酉相似将矩阵约化为上 Hessenberg 矩阵（对称矩阵直接约化为三对角矩阵），使单步 QR 迭代降至 $O\left(n^2\right)$（对称情形仅 $O\left(n\right)$）；其次采用 Wilkinson 移位或 Francis 双步隐式移位实现局部二次乃至三次收敛；最后当次对角元小至机器精度以下时实施降阶（Deflation），把矩阵分裂为更小规模的子问题逐一求解，最终稳定输出实/复 Schur 分解。
+
+对于维数极高（$n \sim 10^5 \text{--} 10^8$）且仅需少数极端特征值或低秩奇异结构的稀疏系统，常用投影与随机化算法归纳于~\tabref{tab:na:large-eig}。此外，在结构振动（刚度矩阵 $\mathbf{K}$ 与质量矩阵 $\mathbf{M}$）、有限元、量子化学与线性判别分析中，普遍出现广义特征值问题 $\mathbf{A}\mathbf{x} = \lambda\mathbf{B}\mathbf{x}$；当 $\mathbf{B}$ 对称正定时，可借助 Cholesky 分解 $\mathbf{B} = \mathbf{L}\mathbf{L}^{\mathsf{T}}$ 令 $\mathbf{y} = \mathbf{L}^{\mathsf{T}}\mathbf{x}$，化归为标准对称特征值问题 $\left(\mathbf{L}^{-1}\mathbf{A}\mathbf{L}^{-\mathsf{T}}\right)\mathbf{y} = \lambda\mathbf{y}$ 求解。
+
+\begin{table}[H]
+  \centering
+  \caption{大规模稀疏特征值与低秩逼近主流算法}\label{tab:na:large-eig}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{算法名称} & \textbf{主要适用问题} & \textbf{基本思想} \\
+    \midrule
+    Lanczos 算法 & 大型对称/埃尔米特矩阵极端特征值 & 构造三对角 Krylov 投影矩阵并计算 Ritz 值（常配重正交化） \\
+    Arnoldi 算法（IRAM） & 大型一般非对称矩阵部分特征值 & 构造上 Hessenberg 投影矩阵，结合隐式重启动控制内存 \\
+    LOBPCG & 大型对称广义特征值问题 & 局部最优分块预条件共轭梯度，天然支持预条件加速 \\
+    Davidson 算法 & 量子化学对角占优大型矩阵 & 结合对角预条件扩展搜索子空间 \\
+    子空间迭代（Subspace Iteration） & 多个主特征向量同时提取 & 块幂迭代结合 Rayleigh--Ritz 投影正交化 \\
+    随机化 SVD（Randomized SVD） & 超大规模近似低秩矩阵分解 & 随机高斯投影、幂迭代增强、QR 正交化与小矩阵 SVD \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{矩阵函数的数值计算}
+
+矩阵函数（如矩阵指数 $\mathrm{e}^{\mathbf{A}} \coloneqq \sum_{k=0}^{\infty} \frac{\mathbf{A}^k}{k!}$、矩阵对数 $\log\mathbf{A}$、矩阵平方根 $\mathbf{A}^{1/2}$ 以及三角函数 $\sin\mathbf{A}$）在常微分方程组 $\dv{\mathbf{x}}{t} = \mathbf{A}\mathbf{x}$（解析解 $\mathbf{x}\left(t\right) = \mathrm{e}^{t\mathbf{A}}\mathbf{x}\left(0\right)$）、控制论与量子演化中居于中心位置。直接截断幂级数或利用特征分解 $\mathbf{V}\mathrm{e}^{\boldsymbol{\Lambda}}\mathbf{V}^{-1}$ 计算 $\mathrm{e}^{\mathbf{A}}$ 在矩阵范数很大（严重灾难性消去）或矩阵接近亏损（$\kappa_2\left(\mathbf{V}\right)$ 极大）时均可能彻底失败。
+
+现代计算矩阵指数的标准方法（如 SciPy 的 \texttt{expm}）是缩放与平方法（Scaling and Squaring）结合对角 Pad\'e 逼近：利用恒等式
+\begin{equation}\label{eq:na:scale-square}
+  \mathrm{e}^{\mathbf{A}} = \left(\mathrm{e}^{\mathbf{A} / 2^s}\right)^{2^s},
+\end{equation}
+先选取非负整数 $s$ 使 $\norm{\mathbf{A} / 2^s}$ 足够小，对缩小后的矩阵施用高阶有理 Pad\'e 逼近（例如 $\left[13/13\right]$ 阶），再连续执行 $s$ 次矩阵平方。对于一般解析矩阵函数 $f\left(\mathbf{A}\right)$，标准方法为基于 Schur 分解的 Schur--Parlett 算法；而在高维稀疏动力系统中，人们往往仅需计算矩阵指数作用于向量的结果 $\mathrm{e}^{t\mathbf{A}}\mathbf{v}$，此时无需显式构造稠密的 $\mathrm{e}^{t\mathbf{A}}$，直接利用 Krylov 子空间（Arnoldi 或 Lanczos）将运算投影至低维 Hessenberg/三对角矩阵即可高效完成。

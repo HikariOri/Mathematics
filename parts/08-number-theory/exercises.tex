@@ -1,0 +1,578 @@
+\chapter{数论综合习题与参考答案}\label{ch:nt:exercises}
+
+\section{综合习题}\label{sec:nt:exercises}
+
+本章系统收录 144 道数论习题，按专题由浅入深分为十八个模块，覆盖初等数论、解析与组合概率数论、代数数论、局部域、有限域、椭圆曲线与算术几何，以及计算数论、格理论与现代密码学应用。全部 144 道习题的参考答案与证明提示集中附于第~\ref{sec:nt:solutions}~节，其中小素数密码示例仅作数学原理演练，不具生产环境安全性。
+
+\subsection{整数、整除与最大公约数}
+
+\begin{mathexercise}[带余除法]\label{ex:nt:1}
+  分别求下列各式的商 $q$ 与余数 $r$，要求满足 $0 \leq r < b$：
+  (1) $157 = 12q + r$；(2) $-157 = 12q + r$；(3) $2027 = 19q + r$；(4) $-2027 = 19q + r$。
+\end{mathexercise}
+
+\begin{mathexercise}[最大公约数与最小公倍数]\label{ex:nt:2}
+  计算：(1) $\gcd\left(252, 198\right)$；(2) $\gcd\left(12345, 6789\right)$；(3) $\lcm\left(84, 126\right)$；(4) $\gcd\left(48, 72, 108\right)$；(5) $\lcm\left(12, 18, 30\right)$。要求至少使用一次欧几里得算法，而非全部依赖素因数分解。
+\end{mathexercise}
+
+\begin{mathexercise}[扩展欧几里得算法]\label{ex:nt:3}
+  利用扩展欧几里得算法写出完整的辗转相除与回代过程，求整数 $x, y$ 使得：
+  (1) $35x + 12y = 1$；(2) $252x + 105y = 21$；(3) $101x + 23y = 1$；(4) $391x + 299y = \gcd\left(391, 299\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[最大公约数的基本性质]\label{ex:nt:4}
+  证明对任意不全为零的整数 $a, b$ 与任意 $k \in \ZZ$，均有 $\gcd\left(a, b\right) = \gcd\left(a, b + ka\right)$。进一步证明，对任意正整数 $n$ 均有 $\gcd\left(n, n + 1\right) = 1$。
+\end{mathexercise}
+
+\begin{mathexercise}[GCD 与 LCM 的乘积关系]\label{ex:nt:5}
+  对正整数 $a, b$ 证明 $\gcd\left(a, b\right)\lcm\left(a, b\right) = ab$，并求出所有满足 $\gcd\left(a, b\right) = 12$ 且 $\lcm\left(a, b\right) = 180$ 的正整数对 $\left(a, b\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[多项式整除性证明]\label{ex:nt:6}
+  对任意整数 $n \in \ZZ$，分别尝试用因式分解法与同余法证明：
+  (1) $6 \mid \left(n^3 - n\right)$；(2) $30 \mid \left(n^5 - n\right)$；(3) $42 \mid \left(n^7 - n\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[互素与整除传递]\label{ex:nt:7}
+  利用裴蜀定理证明：(1) 若 $\gcd\left(a, b\right) = 1$ 且 $a \mid bc$，则 $a \mid c$；(2) 若 $a \mid n$，$b \mid n$ 且 $\gcd\left(a, b\right) = 1$，则 $ab \mid n$。
+\end{mathexercise}
+
+\begin{mathexercise}[欧几里得算法的指数推广]\label{ex:nt:8}
+  设整数 $a \geq 2$，$m, n \in \NN^+$，证明
+  \[
+    \gcd\left(a^m - 1, a^n - 1\right) = a^{\gcd\left(m, n\right)} - 1,
+  \]
+  并据此计算 $\gcd\left(2^{120} - 1, 2^{84} - 1\right)$。
+\end{mathexercise}
+
+\subsection{素数、素因数分解与 $p$ 进赋值}
+
+\begin{mathexercise}[素因数分解与素因子计数]\label{ex:nt:9}
+  将 $360, 840, 2025, 10001, 65535$ 分别分解为素数幂的乘积，并计算每个数的互异素因子个数 $\omega\left(n\right)$ 与计重素因子个数 $\Omega\left(n\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[素性判断]\label{ex:nt:10}
+  判断 $97, 121, 221, 257, 341, 997$ 是素数还是合数；若为合数，至少给出一个非平凡因子。
+\end{mathexercise}
+
+\begin{mathexercise}[埃拉托斯特尼筛法]\label{ex:nt:11}
+  使用埃拉托斯特尼筛法找出 $1$ 至 $100$ 之间的全部素数，并解释为何仅需使用不超过 $10$ 的素数进行筛选即可完成。
+\end{mathexercise}
+
+\begin{mathexercise}[素数无限性与连续合数区间]\label{ex:nt:12}
+  证明：(1) 素数有无穷多个；(2) 形如 $4k + 3$ 的素数有无穷多个；(3) 存在任意长度的连续合数序列，并显式构造一个至少包含 $100$ 个连续合数的整数区间。
+\end{mathexercise}
+
+\begin{mathexercise}[$p$ 进赋值计算与加法性]\label{ex:nt:13}
+  计算：(1) $v_2\left(720\right)$；(2) $v_3\left(3^8 \cdot 15^3\right)$；(3) $v_5\left(100!\right)$；(4) $v_2\left(100!\right)$；(5) $v_3\left(81 / 54\right)$。并证明对非零有理数恒有 $v_p\left(ab\right) = v_p\left(a\right) + v_p\left(b\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[阶乘末尾零与二项式系数赋值]\label{ex:nt:14}
+  求 $10!, 100!, 1000!, 10000!$ 在十进制下末尾零的个数，并进一步计算 $v_2\binom{100}{50}$ 与 $v_5\binom{100}{50}$。
+\end{mathexercise}
+
+\begin{mathexercise}[升幂引理（LTE）应用]\label{ex:nt:15}
+  借助升幂引理（注意 $p = 2$ 时须采用偶数次幂的特殊形式）或其他初等方法，计算：
+  (1) $v_3\left(2^{2026} - 1\right)$；(2) $v_5\left(11^{100} - 1\right)$；(3) $v_2\left(3^{100} - 1\right)$；(4) $v_7\left(15^{49} - 1\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[梅森数与费马数的算术性质]\label{ex:nt:16}
+  证明：(1) 若 $2^n - 1$ 为素数，则 $n$ 必为素数；(2) 若 $2^n + 1$（$n \geq 1$）为素数，则 $n$ 必为 $2$ 的非负整数次幂；(3) 举例说明第 (1) 问的逆命题不成立；(4) 费马数 $F_n = 2^{2^n} + 1$（$n \geq 0$）两两互素。
+\end{mathexercise}
+
+\subsection{同余、模运算与中国剩余定理}
+
+\begin{mathexercise}[基础模运算]\label{ex:nt:17}
+  求下列各式的最小非负剩余：(1) $12345 \bmod 17$；(2) $-12345 \bmod 17$；(3) $2^{20} \bmod 7$；(4) $7^{100} \bmod 10$；(5) $\left(123^2 + 456^2\right) \bmod 11$。
+\end{mathexercise}
+
+\begin{mathexercise}[模乘法逆元]\label{ex:nt:18}
+  求下列模乘法逆元：(1) $3^{-1} \pmod{7}$；(2) $17^{-1} \pmod{43}$；(3) $23^{-1} \pmod{101}$；(4) $37^{-1} \pmod{101}$。并判断 $6^{-1} \pmod{15}$ 与 $14^{-1} \pmod{21}$ 是否存在，说明理由。
+\end{mathexercise}
+
+\begin{mathexercise}[线性同余方程]\label{ex:nt:19}
+  求下列线性同余方程的全部剩余类解：
+  (1) $7x \equiv 3 \pmod{11}$；(2) $6x \equiv 8 \pmod{14}$；(3) $12x \equiv 18 \pmod{30}$；(4) $15x \equiv 7 \pmod{25}$；(5) $21x \equiv 14 \pmod{35}$。
+\end{mathexercise}
+
+\begin{mathexercise}[中国剩余定理]\label{ex:nt:20}
+  分别求满足下列两组同余方程组的最小非负整数解：
+  \[
+    \text{(1)}\;\begin{cases}
+      x \equiv 2 \pmod{3}, \\
+      x \equiv 3 \pmod{5}, \\
+      x \equiv 2 \pmod{7};
+    \end{cases}
+    \qquad
+    \text{(2)}\;\begin{cases}
+      x \equiv 4 \pmod{7}, \\
+      x \equiv 5 \pmod{9}, \\
+      x \equiv 6 \pmod{11}.
+    \end{cases}
+  \]
+\end{mathexercise}
+
+\begin{mathexercise}[广义中国剩余定理]\label{ex:nt:21}
+  判断下列非互素模同余方程组是否有解，若有解则求出通解：
+  \[
+    \text{(1)}\;\begin{cases}
+      x \equiv 4 \pmod{6}, \\
+      x \equiv 10 \pmod{14};
+    \end{cases}
+    \quad
+    \text{(2)}\;\begin{cases}
+      x \equiv 2 \pmod{6}, \\
+      x \equiv 3 \pmod{8};
+    \end{cases}
+    \quad
+    \text{(3)}\;\begin{cases}
+      x \equiv 2 \pmod{4}, \\
+      x \equiv 4 \pmod{6}, \\
+      x \equiv 10 \pmod{15}.
+    \end{cases}
+  \]
+\end{mathexercise}
+
+\begin{mathexercise}[大整数末尾数字]\label{ex:nt:22}
+  不直接展开大整数，求：(1) $3^{2026}$ 的个位数字；(2) $7^{2026}$ 的最后两位数字；(3) $2^{1000}$ 的最后三位数字；(4) $9^{9^9}$ 的个位数字。
+\end{mathexercise}
+
+\begin{mathexercise}[同余约分定理]\label{ex:nt:23}
+  证明：若 $ac \equiv bc \pmod{m}$，则 $a \equiv b \pmod{m / \gcd\left(c, m\right)}$。并构造一个不能直接约去公因子而保持原模数不变的反例。
+\end{mathexercise}
+
+\begin{mathexercise}[中国剩余定理的环同构结构]\label{ex:nt:24}
+  设 $\gcd\left(m, n\right) = 1$，构造自然映射 $f \colon \ZZ / mn\ZZ \to \ZZ / m\ZZ \times \ZZ / n\ZZ$ 并证明其为环同构。利用此结论求同余方程 $x^2 \equiv 1 \pmod{105}$ 的全部解，并解释为何恰有 $8$ 个不同的剩余类解。
+\end{mathexercise}
+
+\subsection{费马小定理、欧拉定理、原根与离散对数}
+
+\begin{mathexercise}[欧拉函数与欧拉定理]\label{ex:nt:25}
+  计算 $\varphi\left(12\right), \varphi\left(36\right), \varphi\left(100\right), \varphi\left(1001\right), \varphi\left(2^{10}\right)$，并利用欧拉定理求 $7^{222} \bmod 100$。
+\end{mathexercise}
+
+\begin{mathexercise}[大指数模幂]\label{ex:nt:26}
+  使用费马小定理或欧拉定理计算：(1) $3^{1000} \bmod 13$；(2) $5^{2026} \bmod 17$；(3) $11^{12345} \bmod 19$；(4) $17^{10000} \bmod 35$。
+\end{mathexercise}
+
+\begin{mathexercise}[费马小定理的初等证明]\label{ex:nt:27}
+  利用模素数 $p$ 的非零剩余类 $\left\{1, 2, \dots, p - 1\right\}$，证明当 $\gcd\left(a, p\right) = 1$ 时有 $a^{p-1} \equiv 1 \pmod{p}$，并说明为何 $a^p \equiv a \pmod{p}$ 对任意整数 $a$ 均成立。
+\end{mathexercise}
+
+\begin{mathexercise}[威尔逊定理计算与证明]\label{ex:nt:28}
+  计算：(1) $10! \bmod 11$；(2) $12! \bmod 13$；(3) $11! \bmod 13$；(4) $100! \bmod 101$。并利用模素数乘法群中元素与逆元的配对思想证明威尔逊定理的正向命题。
+\end{mathexercise}
+
+\begin{mathexercise}[乘法阶]\label{ex:nt:29}
+  计算下列元素的乘法阶：(1) $\ord_7\left(2\right)$；(2) $\ord_7\left(3\right)$；(3) $\ord_{11}\left(2\right)$；(4) $\ord_{13}\left(5\right)$；(5) $\ord_{15}\left(2\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[原根与乘方循环]\label{ex:nt:30}
+  找出模 $7$、模 $11$、模 $13$ 的全部原根，并对模 $7$ 的每个非零剩余类 $a \in \left\{1, 2, 3, 4, 5, 6\right\}$ 列出 $a^1, a^2, \dots, a^6 \bmod 7$ 的最小非负剩余表。
+\end{mathexercise}
+
+\begin{mathexercise}[离散对数求解]\label{ex:nt:31}
+  求满足下列同余式的最小非负整数 $x$：
+  (1) $3^x \equiv 6 \pmod{7}$；(2) $2^x \equiv 7 \pmod{11}$；(3) $2^x \equiv 11 \pmod{13}$；(4) $3^x \equiv 5 \pmod{17}$。
+\end{mathexercise}
+
+\begin{mathexercise}[元素阶与循环群生成元计数]\label{ex:nt:32}
+  证明：(1) 当 $\gcd\left(a, n\right) = 1$ 时有 $\ord_n\left(a\right) \mid \varphi\left(n\right)$；(2) 若群元素 $g$ 的阶为 $m$，则对任意整数 $k$ 有 $\ord\left(g^k\right) = m / \gcd\left(m, k\right)$；(3) 一个 $m$ 阶循环群恰好具有 $\varphi\left(m\right)$ 个生成元。
+\end{mathexercise}
+
+\subsection{算术函数与狄利克雷卷积}
+
+\begin{mathexercise}[常见算术函数计算]\label{ex:nt:33}
+  对 $n \in \left\{12, 30, 36, 60, 360\right\}$，分别计算 $\tau\left(n\right), \sigma\left(n\right), \varphi\left(n\right), \mu\left(n\right), \omega\left(n\right), \Omega\left(n\right)$ 并整理成数值对照表。
+\end{mathexercise}
+
+\begin{mathexercise}[约数函数与因数乘积]\label{ex:nt:34}
+  设 $n = 2^4 \cdot 3^3 \cdot 5^2$，计算：(1) $\tau\left(n\right)$；(2) $\sigma\left(n\right)$；(3) $\varphi\left(n\right)$；(4) $\operatorname{rad}\left(n\right)$。并求出 $n$ 的所有正因数之乘积。
+\end{mathexercise}
+
+\begin{mathexercise}[完全数与亲和数]\label{ex:nt:35}
+  若 $\sigma\left(n\right) = 2n$，称 $n$ 为完全数（Perfect Number）。(1) 验证 $6, 28, 496$ 均为完全数；(2) 验证 $220$ 与 $284$ 是一对亲和数（Amicable Numbers，即二者各自等于对方全部真因数之和）；(3) 证明若 $2^p - 1$ 为素数，则 $2^{p-1}\left(2^p - 1\right)$ 必为完全数。
+\end{mathexercise}
+
+\begin{mathexercise}[积性函数辨析]\label{ex:nt:36}
+  判断下列算术函数属于完全积性函数、积性但非完全积性函数，还是非积性函数：
+  (1) $f\left(n\right) = n^2$；(2) $f\left(n\right) = \varphi\left(n\right)$；(3) $f\left(n\right) = \mu\left(n\right)$；(4) $f\left(n\right) = \left(-1\right)^{\Omega\left(n\right)}$；(5) $f\left(n\right) = n + 1$；(6) $f\left(n\right) = \tau\left(n\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[欧拉函数约数和恒等式]\label{ex:nt:37}
+  通过对集合 $\left\{1, 2, \dots, n\right\}$ 按照与 $n$ 的最大公约数进行分类，证明恒等式 $\sum_{d \mid n} \varphi\left(d\right) = n$。
+\end{mathexercise}
+
+\begin{mathexercise}[莫比乌斯反演计算]\label{ex:nt:38}
+  已知算术函数 $f$ 满足 $F\left(n\right) = \sum_{d \mid n} f\left(d\right) = n^2$。利用莫比乌斯反演求出 $f\left(6\right), f\left(12\right), f\left(30\right)$，并推导 $f\left(n\right)$ 的一般素因子乘积公式。
+\end{mathexercise}
+
+\begin{mathexercise}[狄利克雷卷积恒等式与结合律]\label{ex:nt:39}
+  令 $\mathbf{1}\left(n\right) = 1$、$\operatorname{id}\left(n\right) = n$，证明：(1) $\mathbf{1} * \mathbf{1} = \tau$；(2) $\mathbf{1} * \operatorname{id} = \sigma$；(3) $\mu * \mathbf{1} = \varepsilon$；(4) $\mu * \operatorname{id} = \varphi$。进一步证明狄利克雷卷积满足结合律。
+\end{mathexercise}
+
+\begin{mathexercise}[莫比乌斯函数与互素整数对计数]\label{ex:nt:40}
+  证明 $\sum_{d \mid n} \mu\left(d\right) = \varepsilon\left(n\right)$，并据此推导
+  \[
+    \card{\setof{\left(a, b\right)}{1 \leq a, b \leq N,\; \gcd\left(a, b\right) = 1}} = \sum_{d=1}^{N} \mu\left(d\right) \left\lfloor \frac{N}{d} \right\rfloor^2,
+  \]
+  计算 $N = 5$ 时的精确值。
+\end{mathexercise}
+
+\subsection{二次剩余与二次互反律}
+
+\begin{mathexercise}[二次剩余枚举]\label{ex:nt:41}
+  分别找出模 $7, 11, 13, 17$ 的全部非零二次剩余与二次非剩余。
+\end{mathexercise}
+
+\begin{mathexercise}[二次同余方程]\label{ex:nt:42}
+  求下列二次同余方程的全部剩余类解：
+  (1) $x^2 \equiv 4 \pmod{7}$；(2) $x^2 \equiv 5 \pmod{11}$；(3) $x^2 \equiv 10 \pmod{13}$；(4) $x^2 \equiv 3 \pmod{17}$；(5) $x^2 \equiv 9 \pmod{23}$。
+\end{mathexercise}
+
+\begin{mathexercise}[勒让德符号计算]\label{ex:nt:43}
+  计算勒让德符号 $\left(\frac{2}{7}\right), \left(\frac{3}{7}\right), \left(\frac{5}{11}\right), \left(\frac{7}{13}\right), \left(\frac{-1}{19}\right)$，要求至少使用一次欧拉判别准则。
+\end{mathexercise}
+
+\begin{mathexercise}[二次剩余的数量与解的个数]\label{ex:nt:44}
+  证明：对任意奇素数 $p$，模 $p$ 恰有 $\left(p - 1\right) / 2$ 个非零二次剩余；且若 $a$ 为非零二次剩余，则方程 $x^2 \equiv a \pmod{p}$ 恰有两个互不同余的解。
+\end{mathexercise}
+
+\begin{mathexercise}[二次互反律计算]\label{ex:nt:45}
+  不通过穷举平方值，利用二次互反律计算下列勒让德符号：
+  (1) $\left(\frac{17}{31}\right)$；(2) $\left(\frac{23}{47}\right)$；(3) $\left(\frac{37}{101}\right)$；(4) $\left(\frac{123}{127}\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[雅可比符号与合数模数陷阱]\label{ex:nt:46}
+  计算雅可比符号 $\left(\frac{2}{15}\right), \left(\frac{5}{21}\right), \left(\frac{7}{45}\right), \left(\frac{11}{35}\right)$，并构造具体反例说明 $\left(\frac{a}{n}\right) = 1$ 并不能保证 $a$ 是模合数 $n$ 的二次剩余。
+\end{mathexercise}
+
+\begin{mathexercise}[模平方根算法]\label{ex:nt:47}
+  设奇素数 $p \equiv 3 \pmod{4}$ 且 $a$ 为模 $p$ 的非零二次剩余，证明 $x \equiv a^{\left(p+1\right)/4} \pmod{p}$ 是方程 $x^2 \equiv a \pmod{p}$ 的一个解。据此求解 $x^2 \equiv 5 \pmod{11}$，并另选方法求解 $x^2 \equiv 10 \pmod{13}$。
+\end{mathexercise}
+
+\begin{mathexercise}[复合模数下的单位平方根]\label{ex:nt:48}
+  求同余方程 $x^2 \equiv 1 \pmod{24}$ 的全部解。进一步证明：若 $n$ 是 $k$ 个互异奇素数之积，则方程 $x^2 \equiv 1 \pmod{n}$ 恰有 $2^k$ 个互不同余的解。
+\end{mathexercise}
+
+\subsection{不定方程与整数方程}
+
+\begin{mathexercise}[线性不定方程]\label{ex:nt:49}
+  求下列线性不定方程的全部整数解：
+  (1) $15x + 21y = 6$；(2) $35x + 22y = 1$；(3) $18x + 24y = 30$；(4) $18x + 24y = 7$。
+\end{mathexercise}
+
+\begin{mathexercise}[非负整数解计数与枚举]\label{ex:nt:50}
+  分别求出不定方程 $7x + 11y = 100$ 与 $3x + 5y + 7z = 30$ 的全部非负整数解。
+\end{mathexercise}
+
+\begin{mathexercise}[本原勾股数组]\label{ex:nt:51}
+  用参数公式 $x = m^2 - n^2, y = 2mn, z = m^2 + n^2$ 计算 $\left(m, n\right) = \left(2, 1\right), \left(3, 2\right), \left(4, 1\right), \left(5, 2\right), \left(5, 3\right)$ 对应的勾股数组并判定其是否本原；再找出全部满足 $x^2 + y^2 = z^2$、$z \leq 50$ 且 $\gcd\left(x, y, z\right) = 1$ 的正整数解（不区分两条直角边的顺序）。
+\end{mathexercise}
+
+\begin{mathexercise}[佩尔方程与递推关系]\label{ex:nt:52}
+  求佩尔方程 $x^2 - 2y^2 = 1$ 的前五组正整数解，并利用 $x_k + y_k\sqrt{2} = \left(3 + 2\sqrt{2}\right)^k$ 推导 $\left(x_k, y_k\right)$ 的线性递推关系。
+\end{mathexercise}
+
+\begin{mathexercise}[同余法证明不定方程无解]\label{ex:nt:53}
+  选取恰当的模数（如模 $3, 4, 8, 9$），证明下列方程对任意整数 $k$ 均无整数解：
+  (1) $x^2 + y^2 = 4k + 3$；(2) $x^2 - 3y^2 = 2$；(3) $x^2 + y^2 + z^2 = 8k + 7$；(4) $x^3 + y^3 = 4$。
+\end{mathexercise}
+
+\begin{mathexercise}[因式分解法求埃及分数方程]\label{ex:nt:54}
+  通过变形为 $\left(x - 6\right)\left(y - 6\right) = 36$，求方程 $\frac{1}{x} + \frac{1}{y} = \frac{1}{6}$ 的全部有序正整数解；进一步说明一般方程 $\frac{1}{x} + \frac{1}{y} = \frac{1}{n}$ 的有序正整数解个数与 $\tau\left(n^2\right)$ 的关系。
+\end{mathexercise}
+
+\begin{mathexercise}[两平方和判定与恒等式]\label{ex:nt:55}
+  判断 $21, 25, 65, 85, 91, 125, 2025$ 能否表示为两个整数平方之和（若能则给出一组表示），并证明婆罗摩笈多--斐波那契恒等式 $\left(a^2 + b^2\right)\left(c^2 + d^2\right) = \left(ac - bd\right)^2 + \left(ad + bc\right)^2$。
+\end{mathexercise}
+
+\begin{mathexercise}[无限递降法]\label{ex:nt:56}
+  使用无限递降法证明方程 $x^2 = 2y^2$ 不存在正整数解，从而证明 $\sqrt{2} \notin \QQ$。进一步勾勒费马用无限递降法证明 $x^4 + y^4 = z^2$ 无正整数解的核心思路。
+\end{mathexercise}
+
+\subsection{连分数、丢番图逼近与超越数}
+
+\begin{mathexercise}[有理数的简单连分数展开]\label{ex:nt:57}
+  求有理数 $43 / 19$、$355 / 113$ 与 $123 / 47$ 的有限简单连分数表示。
+\end{mathexercise}
+
+\begin{mathexercise}[二次无理数的连分数展开]\label{ex:nt:58}
+  求 $\sqrt{2}, \sqrt{3}, \sqrt{5}$ 的周期简单连分数表示，并分别写出它们的前五个渐近分数。
+\end{mathexercise}
+
+\begin{mathexercise}[渐近分数递推计算]\label{ex:nt:59}
+  对有限简单连分数 $\left[2; 3, 1, 4, 2\right]$，使用递推公式 $p_n = a_n p_{n-1} + p_{n-2}$ 与 $q_n = a_n q_{n-1} + q_{n-2}$ 计算其全部渐近分数。
+\end{mathexercise}
+
+\begin{mathexercise}[连分数行列式恒等式]\label{ex:nt:60}
+  证明渐近分数满足 $p_n q_{n-1} - p_{n-1} q_n = \left(-1\right)^{n-1}$，并由此推证 $\gcd\left(p_n, q_n\right) = 1$ 以及 $\abs{\frac{p_n}{q_n} - \frac{p_{n-1}}{q_{n-1}}} = \frac{1}{q_n q_{n-1}}$。
+\end{mathexercise}
+
+\begin{mathexercise}[连分数求解佩尔方程]\label{ex:nt:61}
+  求 $\sqrt{13}$ 的简单连分数展开，并据此求佩尔方程 $x^2 - 13y^2 = 1$ 的最小正整数解。
+\end{mathexercise}
+
+\begin{mathexercise}[圆周率的有理逼近]\label{ex:nt:62}
+  比较 $22 / 7$、$333 / 106$ 与 $355 / 113$ 对 $\pi$ 的绝对逼近误差；再利用连分数找出分母不超过 $100$ 且使 $\abs{\pi - p / q}$ 最小的最佳有理逼近分数。
+\end{mathexercise}
+
+\begin{mathexercise}[狄利克雷逼近定理]\label{ex:nt:63}
+  用鸽巢原理证明：对任意实数 $\alpha$ 与正整数 $N$，存在整数 $p, q$ 满足 $1 \leq q \leq N$ 且 $\abs{\alpha - p / q} < 1 / \left(qN\right)$；进一步证明对无理数 $\alpha$ 存在无穷多个不同的满足 $\abs{\alpha - p / q} < 1 / q^2$ 的既约分数。
+\end{mathexercise}
+
+\begin{mathexercise}[代数数与超越数分类]\label{ex:nt:64}
+  将 $3 / 7, \sqrt{7}, \sqrt{2} + \sqrt{3}, \mathrm{i}, \pi, \mathrm{e}, 2^{\sqrt{2}}$ 分别归类为有理数、非有理代数数或超越数。要求为 $\sqrt{2} + \sqrt{3}$ 构造整系数零化多项式，借格尔丰德--施奈德定理解释 $2^{\sqrt{2}}$ 的超越性，并利用刘维尔定理说明刘维尔常数 $L = \sum_{k=1}^{\infty} 10^{-k!}$ 为超越数。
+\end{mathexercise}
+
+\subsection{解析数论、$\zeta$ 函数与 $L$ 函数}
+
+\begin{mathexercise}[素数定理的数值检验]\label{ex:nt:65}
+  已知 $\pi\left(10^3\right) = 168$，$\pi\left(10^4\right) = 1229$，$\pi\left(10^6\right) = 78498$。分别用 $x / \ln x$ 估计素数个数并计算相对误差，分析素数密度随 $x$ 增大的变化规律。
+\end{mathexercise}
+
+\begin{mathexercise}[渐近记号辨析]\label{ex:nt:66}
+  判断下列渐近关系是否成立并说明理由：(1) $n^2 + 3n + 1 \sim n^2$；(2) $n^2 = O\left(n^3\right)$；(3) $n^3 = O\left(n^2\right)$；(4) $\ln n = o\left(n\right)$；(5) $\ln\left(n^2\right) \sim \ln n$；(6) $\pi\left(x\right) = o\left(x\right)$（可援引素数定理）。
+\end{mathexercise}
+
+\begin{mathexercise}[黎曼 $\zeta$ 函数特殊值推演]\label{ex:nt:67}
+  已知 $\zeta\left(2\right) = \pi^2 / 6$ 与 $\zeta\left(4\right) = \pi^4 / 90$，求下列级数之和：
+  (1) $\sum_{n=1}^{\infty} \frac{1}{\left(2n\right)^2}$；(2) $\sum_{n=1}^{\infty} \frac{1}{\left(2n - 1\right)^2}$；(3) $\sum_{n=1}^{\infty} \frac{\left(-1\right)^{n-1}}{n^2}$；(4) $\sum_{n=1}^{\infty} \frac{1}{\left(2n - 1\right)^4}$。
+\end{mathexercise}
+
+\begin{mathexercise}[欧拉乘积与莫比乌斯级数]\label{ex:nt:68}
+  利用几何级数展开与算术基本定理证明对 $\operatorname{Re}\left(s\right) > 1$ 有 $\zeta\left(s\right) = \prod_p \left(1 - p^{-s}\right)^{-1}$，并进一步证明 $1 / \zeta\left(s\right) = \sum_{n=1}^{\infty} \mu\left(n\right) n^{-s}$。
+\end{mathexercise}
+
+\begin{mathexercise}[算术函数的狄利克雷级数]\label{ex:nt:69}
+  推导下列狄利克雷级数恒等式并指明各自的绝对收敛右半平面：
+  (1) $\sum_{n=1}^{\infty} \tau\left(n\right) n^{-s} = \zeta\left(s\right)^2$；(2) $\sum_{n=1}^{\infty} \sigma\left(n\right) n^{-s} = \zeta\left(s\right)\zeta\left(s - 1\right)$；(3) $\sum_{n=1}^{\infty} \varphi\left(n\right) n^{-s} = \zeta\left(s - 1\right) / \zeta\left(s\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[模 $4$ 狄利克雷特征标与莱布尼茨级数]\label{ex:nt:70}
+  写出模 $4$ 的全部狄利克雷特征标，验证非主特征标 $\chi\left(n\right) \in \left\{0, 1, -1\right\}$（分别对应 $n \equiv 0, 2$、$1$、$3 \pmod{4}$）的周期性与完全积性，并计算 $L\left(1, \chi\right) = 1 - \frac{1}{3} + \frac{1}{5} - \frac{1}{7} + \dots$。
+\end{mathexercise}
+
+\begin{mathexercise}[冯·曼戈尔特函数与对数导数]\label{ex:nt:71}
+  对冯·曼戈尔特函数 $\Lambda\left(n\right)$ 证明 $\sum_{d \mid n} \Lambda\left(d\right) = \ln n$，并由此推导对 $\operatorname{Re}\left(s\right) > 1$ 有 $-\zeta'\left(s\right) / \zeta\left(s\right) = \sum_{n=1}^{\infty} \Lambda\left(n\right) n^{-s}$。
+\end{mathexercise}
+
+\begin{mathexercise}[黎曼猜想与零点对称性]\label{ex:nt:72}
+  结合 $\zeta\left(s\right)$ 的函数方程，若 $\rho = \beta + \mathrm{i}\gamma$ 为一个非平凡零点，写出由对称性必然伴随的其他零点；说明黎曼猜想对 $\beta$ 的限制、零点实部如何左右素数分布误差项，以及素数定理与黎曼猜想在信息层次上的差异。
+\end{mathexercise}
+
+\section{习题参考答案与提示}\label{sec:nt:solutions}
+
+以下按专题顺序给出习题~\ref{ex:nt:1}~至习题~\ref{ex:nt:72}~的参考答案与证明提示，以便读者核对计算结果与推理要点。
+
+\subsection{整数、整除与最大公约数解答}
+
+\solitem{ex:nt:1}{(1) $157 = 12 \times 13 + 1$，故 $\left(q, r\right) = \left(13, 1\right)$；(2) $-157 = 12 \times \left(-14\right) + 11$，故 $\left(q, r\right) = \left(-14, 11\right)$；(3) $2027 = 19 \times 106 + 13$，故 $\left(q, r\right) = \left(106, 13\right)$；(4) $-2027 = 19 \times \left(-107\right) + 6$，故 $\left(q, r\right) = \left(-107, 6\right)$。}
+
+\solitem{ex:nt:2}{(1) 用欧几里得算法：$252 = 1 \cdot 198 + 54$，$198 = 3 \cdot 54 + 36$，$54 = 1 \cdot 36 + 18$，$36 = 2 \cdot 18 + 0$，得 $\gcd\left(252, 198\right) = 18$；(2) $12345 = 1 \cdot 6789 + 5556$，$6789 = 1 \cdot 5556 + 1233$，$5556 = 4 \cdot 1233 + 624$，$1233 = 1 \cdot 624 + 609$，$624 = 1 \cdot 609 + 15$，$609 = 40 \cdot 15 + 9$，$15 = 1 \cdot 9 + 6$，$9 = 1 \cdot 6 + 3$，$6 = 2 \cdot 3 + 0$，得 $\gcd\left(12345, 6789\right) = 3$；(3) 由 $\gcd\left(84, 126\right) = 42$ 得 $\lcm\left(84, 126\right) = 84 \times 126 / 42 = 252$；(4) $\gcd\left(48, 72, 108\right) = \gcd\left(24, 108\right) = 12$；(5) $\lcm\left(12, 18, 30\right) = \lcm\left(36, 30\right) = 180$。}
+
+\solitem{ex:nt:3}{(1) $35 = 2 \cdot 12 + 11$，$12 = 1 \cdot 11 + 1$；回代得 $1 = 12 - 11 = 12 - \left(35 - 2 \cdot 12\right) = \left(-1\right) \cdot 35 + 3 \cdot 12$，故 $\left(x, y\right) = \left(-1, 3\right)$。(2) $252 = 2 \cdot 105 + 42$，$105 = 2 \cdot 42 + 21$，$42 = 2 \cdot 21 + 0$；回代得 $21 = 105 - 2 \cdot 42 = 105 - 2\left(252 - 2 \cdot 105\right) = \left(-2\right) \cdot 252 + 5 \cdot 105$，故 $\left(x, y\right) = \left(-2, 5\right)$。(3) $101 = 4 \cdot 23 + 9$，$23 = 2 \cdot 9 + 5$，$9 = 1 \cdot 5 + 4$，$5 = 1 \cdot 4 + 1$；回代得 $1 = 5 - 4 = 2 \cdot 5 - 9 = 2 \cdot 23 - 5 \cdot 9 = \left(-5\right) \cdot 101 + 22 \cdot 23$，故 $\left(x, y\right) = \left(-5, 22\right)$。(4) $391 = 1 \cdot 299 + 92$，$299 = 3 \cdot 92 + 23$，$92 = 4 \cdot 23 + 0$，故 $\gcd\left(391, 299\right) = 23$；回代得 $23 = 299 - 3 \cdot 92 = 299 - 3\left(391 - 299\right) = \left(-3\right) \cdot 391 + 4 \cdot 299$，故 $\left(x, y\right) = \left(-3, 4\right)$。}
+
+\solitem{ex:nt:4}{若 $d \mid a$ 且 $d \mid b$，则 $d \mid \left(b + ka\right)$；反之，若 $d \mid a$ 且 $d \mid \left(b + ka\right)$，则 $d \mid \bigl(\left(b + ka\right) - ka\bigr) = b$。因此 $\left(a, b\right)$ 与 $\left(a, b + ka\right)$ 具有完全相同的公因数集合，从而 $\gcd\left(a, b\right) = \gcd\left(a, b + ka\right)$。取 $a = n$、$b = n + 1$、$k = -1$，立即得 $\gcd\left(n, n + 1\right) = \gcd\left(n, 1\right) = 1$。}
+
+\solitem{ex:nt:5}{将 $a, b$ 写为素数幂分解 $a = \prod_p p^{a_p}$、$b = \prod_p p^{b_p}$，则 $\gcd\left(a, b\right) = \prod_p p^{\min\left(a_p, b_p\right)}$，$\lcm\left(a, b\right) = \prod_p p^{\max\left(a_p, b_p\right)}$；由 $\min\left(a_p, b_p\right) + \max\left(a_p, b_p\right) = a_p + b_p$ 得 $\gcd\left(a, b\right)\lcm\left(a, b\right) = ab$。设 $a = 12u, b = 12v$ 且 $\gcd\left(u, v\right) = 1$，则 $uv = 180 / 12 = 15$，枚举互素正因子对 $\left(u, v\right) \in \left\{\left(1, 15\right), \left(3, 5\right), \left(5, 3\right), \left(15, 1\right)\right\}$，得全部解为 $\left(12, 180\right), \left(36, 60\right), \left(60, 36\right), \left(180, 12\right)$。}
+
+\solitem{ex:nt:6}{因式分解法：(1) $n^3 - n = \left(n - 1\right)n\left(n + 1\right)$ 是三个连续整数之积，故同时被 $2$ 和 $3$ 整除，从而被 $6$ 整除；(2) $n^5 - n = n\left(n - 1\right)\left(n + 1\right)\left(n^2 + 1\right) = \left(n - 2\right)\left(n - 1\right)n\left(n + 1\right)\left(n + 2\right) + 5\left(n - 1\right)n\left(n + 1\right)$，可同时被 $2, 3, 5$ 整除，从而被 $30$ 整除；(3) $n^7 - n = n\left(n - 1\right)\left(n + 1\right)\left(n^2 + n + 1\right)\left(n^2 - n + 1\right)$，显然被 $6$ 整除，再按 $n \bmod 7$ 验证各项因子即知其被 $7$ 整除，从而被 $42$ 整除。同余法：由费马小定理，对任意 $n \in \ZZ$ 分别有 $n^3 - n \equiv 0 \pmod{2}, \pmod{3}$，$n^5 - n \equiv 0 \pmod{2}, \pmod{3}, \pmod{5}$，$n^7 - n \equiv 0 \pmod{2}, \pmod{3}, \pmod{7}$；利用模数两两互素即得证。}
+
+\solitem{ex:nt:7}{(1) 因 $\gcd\left(a, b\right) = 1$，由裴蜀定理存在 $u, v \in \ZZ$ 使 $au + bv = 1$。两边同乘 $c$ 得 $acu + bcv = c$。由于 $a \mid acu$ 且 $a \mid bc$，故左端被 $a$ 整除，即 $a \mid c$。(2) 由 $b \mid n$ 记 $n = bk$（$k \in \ZZ$），则 $a \mid bk$；再由 $\gcd\left(a, b\right) = 1$ 及第 (1) 问得 $a \mid k$，故 $ab \mid n$。}
+
+\solitem{ex:nt:8}{当 $m \geq n$ 时，由恒等式 $a^m - 1 = a^{m-n}\left(a^n - 1\right) + \left(a^{m-n} - 1\right)$ 及习题~\ref{ex:nt:4}~得
+\[
+  \gcd\left(a^m - 1, a^n - 1\right) = \gcd\left(a^n - 1, a^{m-n} - 1\right).
+\]
+反复应用此关系等价于对指数 $\left(m, n\right)$ 执行辗转相减（或欧几里得算法），最终归约至 $\gcd\left(a^{\gcd\left(m, n\right)} - 1, a^0 - 1\right) = a^{\gcd\left(m, n\right)} - 1$。由此得 $\gcd\left(2^{120} - 1, 2^{84} - 1\right) = 2^{\gcd\left(120, 84\right)} - 1 = 2^{12} - 1 = 4095$。}
+
+\subsection{素数、素因数分解与 $p$ 进赋值解答}
+
+\solitem{ex:nt:9}{$360 = 2^3 \cdot 3^2 \cdot 5$（$\omega = 3, \Omega = 6$）；$840 = 2^3 \cdot 3 \cdot 5 \cdot 7$（$\omega = 4, \Omega = 6$）；$2025 = 3^4 \cdot 5^2$（$\omega = 2, \Omega = 6$）；$10001 = 73 \cdot 137$（$\omega = 2, \Omega = 2$）；$65535 = 3 \cdot 5 \cdot 17 \cdot 257$（$\omega = 4, \Omega = 4$）。}
+
+\solitem{ex:nt:10}{素数：$97, 257, 997$；合数：$121 = 11^2$，$221 = 13 \times 17$，$341 = 11 \times 31$。}
+
+\solitem{ex:nt:11}{$1$ 至 $100$ 之间的全部 $25$ 个素数为：
+\[
+  2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97.
+\]
+因为任意合数 $n \leq 100$ 必有不超过 $\sqrt{n} \leq 10$ 的素因子，所以只需依次筛去素数 $2, 3, 5, 7$ 的真倍数即可筛净全部合数。}
+
+\solitem{ex:nt:12}{(1) 欧几里得反证法：若素数仅有 $p_1, \dots, p_k$，则 $N = p_1 \cdots p_k + 1 > 1$ 的任意素因子都不在其中，矛盾。(2) 若 $4k + 3$ 型素数仅有 $p_1, \dots, p_k$，令 $N = 4p_1 \cdots p_k - 1 \equiv 3 \pmod{4}$；因若干个 $4m + 1$ 型整数之积仍模 $4$ 余 $1$，故 $N$ 必有至少一个 $4m + 3$ 型素因子 $q$，而 $q \notin \left\{p_1, \dots, p_k\right\}$，矛盾。(3) 对任意正整数 $L$，连续 $L$ 个整数 $\left(L + 1\right)! + 2, \dots, \left(L + 1\right)! + \left(L + 1\right)$ 依次被 $2, \dots, L + 1$ 整除且均为合数；取 $L = 100$ 得连续 $100$ 个合数 $101! + 2, 101! + 3, \dots, 101! + 101$。}
+
+\solitem{ex:nt:13}{(1) $720 = 2^4 \cdot 3^2 \cdot 5 \Rightarrow v_2\left(720\right) = 4$；(2) $v_3\left(3^8 \cdot 15^3\right) = 8 + 3 = 11$；(3) 由勒让德公式 $v_5\left(100!\right) = \lfloor 100 / 5 \rfloor + \lfloor 100 / 25 \rfloor = 20 + 4 = 24$；(4) $v_2\left(100!\right) = 50 + 25 + 12 + 6 + 3 + 1 = 97$；(5) $81 / 54 = 3 / 2 \Rightarrow v_3\left(81 / 54\right) = 1$。加法性证明：将非零有理数写成 $a = p^{v_p\left(a\right)} u_1 / w_1$、$b = p^{v_p\left(b\right)} u_2 / w_2$，其中 $u_1, w_1, u_2, w_2$ 均不被 $p$ 整除，则 $ab = p^{v_p\left(a\right) + v_p\left(b\right)} \left(u_1 u_2\right) / \left(w_1 w_2\right)$ 且 $p \nmid u_1 u_2$、$p \nmid w_1 w_2$，故 $v_p\left(ab\right) = v_p\left(a\right) + v_p\left(b\right)$。}
+
+\solitem{ex:nt:14}{阶乘 $n!$ 末尾零的个数等于 $v_5\left(n!\right)$，依次为 $v_5\left(10!\right) = 2$，$v_5\left(100!\right) = 24$，$v_5\left(1000!\right) = 200 + 40 + 8 + 1 = 249$，$v_5\left(10000!\right) = 2000 + 400 + 80 + 16 + 3 = 2499$。又 $v_2\left(50!\right) = 47$、$v_5\left(50!\right) = 12$，故
+\[
+  v_2\binom{100}{50} = v_2\left(100!\right) - 2v_2\left(50!\right) = 97 - 94 = 3, \qquad
+  v_5\binom{100}{50} = v_5\left(100!\right) - 2v_5\left(50!\right) = 24 - 24 = 0.
+\]}
+
+\solitem{ex:nt:15}{(1) $2^{2026} - 1 = 4^{1013} - 1$，由奇素数升幂引理得 $v_3\left(4^{1013} - 1\right) = v_3\left(4 - 1\right) + v_3\left(1013\right) = 1 + 0 = 1$；(2) $v_5\left(11^{100} - 1\right) = v_5\left(11 - 1\right) + v_5\left(100\right) = 1 + 2 = 3$；(3) 对 $p = 2$ 与偶数次幂使用特殊公式 $v_2\left(a^n - b^n\right) = v_2\left(a - b\right) + v_2\left(a + b\right) + v_2\left(n\right) - 1$，得 $v_2\left(3^{100} - 1\right) = v_2\left(2\right) + v_2\left(4\right) + v_2\left(100\right) - 1 = 1 + 2 + 2 - 1 = 4$；(4) $v_7\left(15^{49} - 1\right) = v_7\left(15 - 1\right) + v_7\left(49\right) = 1 + 2 = 3$。}
+
+\solitem{ex:nt:16}{(1) 若 $n = ab$（$a, b > 1$），则 $\left(2^a - 1\right) \mid \left(2^n - 1\right)$ 且 $1 < 2^a - 1 < 2^n - 1$，故 $2^n - 1$ 为合数，逆否即证。(2) 若 $n$ 含奇素因子 $q$，记 $n = qm$，由奇次幂和分解知 $\left(2^m + 1\right) \mid \left(2^n + 1\right)$ 且 $1 < 2^m + 1 < 2^n + 1$，故 $2^n + 1$ 为合数，从而 $n$ 必为 $2$ 的非负整数次幂。(3) 反例：$2^{11} - 1 = 2047 = 23 \times 89$。(4) 归纳可证 $F_0 F_1 \cdots F_{n-1} = F_n - 2$；若 $d \mid F_m$ 且 $d \mid F_n$（$m < n$），则 $d \mid 2$，而费马数均为奇数，故 $d = 1$，两两互素。}
+
+\subsection{同余、模运算与中国剩余定理解答}
+
+\solitem{ex:nt:17}{(1) $12345 = 17 \times 726 + 3 \Rightarrow 3$；(2) $-12345 \equiv -3 \equiv 14 \pmod{17} \Rightarrow 14$；(3) 由 $2^3 \equiv 1 \pmod{7}$ 得 $2^{20} = \left(2^3\right)^6 \cdot 2^2 \equiv 4 \pmod{7} \Rightarrow 4$；(4) 由 $7^4 = 2401 \equiv 1 \pmod{10}$ 得 $7^{100} \equiv 1 \pmod{10} \Rightarrow 1$；(5) $123 \equiv 2 \pmod{11}$、$456 \equiv 5 \pmod{11}$，故 $123^2 + 456^2 \equiv 4 + 25 = 29 \equiv 7 \pmod{11} \Rightarrow 7$。}
+
+\solitem{ex:nt:18}{(1) $5$；(2) $38$；(3) $22$（可由习题~\ref{ex:nt:3}(3) 直接读出）；(4) $71$。因为 $\gcd\left(6, 15\right) = 3 \neq 1$、$\gcd\left(14, 21\right) = 7 \neq 1$，不满足与模数互素的充要条件，故 $6^{-1} \pmod{15}$ 与 $14^{-1} \pmod{21}$ 均不存在。}
+
+\solitem{ex:nt:19}{(1) $x \equiv 2 \pmod{11}$；(2) 约去 $\gcd\left(6, 14\right) = 2$ 得 $3x \equiv 4 \pmod{7}$，故 $x \equiv 6 \pmod{7}$（即 $x \equiv 6, 13 \pmod{14}$）；(3) 约去 $\gcd\left(12, 30\right) = 6$ 得 $2x \equiv 3 \pmod{5}$，故 $x \equiv 4 \pmod{5}$（即模 $30$ 下共 $6$ 个解 $x \equiv 4, 9, 14, 19, 24, 29 \pmod{30}$）；(4) 因 $\gcd\left(15, 25\right) = 5 \nmid 7$，无解；(5) 约去 $\gcd\left(21, 35\right) = 7$ 得 $3x \equiv 2 \pmod{5}$，故 $x \equiv 4 \pmod{5}$（即模 $35$ 下共 $7$ 个解 $x \equiv 4, 9, 14, 19, 24, 29, 34 \pmod{35}$）。}
+
+\solitem{ex:nt:20}{(1) 模数两两互素且乘积为 $105$，最小非负整数解为 $x = 23$；(2) 模数乘积为 $693$，最小非负整数解为 $x = 347$。}
+
+\solitem{ex:nt:21}{(1) $\gcd\left(6, 14\right) = 2 \mid \left(10 - 4\right)$，有解，通解为 $x \equiv 10 \pmod{42}$；(2) $\gcd\left(6, 8\right) = 2 \nmid \left(3 - 2\right)$，无解；(3) 两两相容条件均满足，合并得通解 $x \equiv 10 \pmod{60}$。}
+
+\solitem{ex:nt:22}{(1) $3^4 \equiv 1 \pmod{10}$ 且 $2026 \equiv 2 \pmod{4}$，故 $3^{2026} \equiv 3^2 = 9 \pmod{10}$，个位数字为 $9$；(2) $7^4 = 2401 \equiv 1 \pmod{100}$，故 $7^{2026} \equiv 7^2 = 49 \pmod{100}$，最后两位为 $49$；(3) $2^{1000} \equiv 0 \pmod{8}$ 且由 $\varphi\left(125\right) = 100$ 得 $2^{1000} \equiv 1 \pmod{125}$，中国剩余定理合并得 $2^{1000} \equiv 376 \pmod{1000}$，最后三位为 $376$；(4) $9^9$ 为奇数，而奇数次幂满足 $9^{2k+1} \equiv 9 \pmod{10}$，故个位数字为 $9$。}
+
+\solitem{ex:nt:23}{设 $d = \gcd\left(c, m\right)$，记 $c = dc'$、$m = dm'$，则 $\gcd\left(c', m'\right) = 1$。由 $m \mid c\left(a - b\right)$ 得 $m' \mid c'\left(a - b\right)$，再由互素性得 $m' \mid \left(a - b\right)$，即 $a \equiv b \pmod{m / d}$。反例：$2 \cdot 3 \equiv 2 \cdot 1 \pmod{4}$，但 $3 \not\equiv 1 \pmod{4}$。}
+
+\solitem{ex:nt:24}{定义 $f\left(\left[x\right]_{mn}\right) \coloneqq \left(\left[x\right]_m, \left[x\right]_n\right)$。若 $x \equiv y \pmod{mn}$，则同时模 $m, n$ 同余，故 $f$ 良定义且显然保持加法、乘法与单位元；其核满足 $m \mid x$ 且 $n \mid x$，由 $\gcd\left(m, n\right) = 1$ 得 $mn \mid x$，故 $f$ 为单射；两端均为含 $mn$ 个元素的有限环，从而 $f$ 为双射，即环同构。对 $105 = 3 \cdot 5 \cdot 7$，由 $\ZZ / 105\ZZ \cong \ZZ / 3\ZZ \times \ZZ / 5\ZZ \times \ZZ / 7\ZZ$，$x^2 \equiv 1 \pmod{105}$ 等价于在模 $3, 5, 7$ 下各取 $\pm 1$，恰有 $2^3 = 8$ 个互不同余的解：
+\[
+  x \equiv 1, 29, 34, 41, 64, 71, 76, 104 \pmod{105}.
+\]}
+
+\subsection{费马小定理、欧拉定理、原根与离散对数解答}
+
+\solitem{ex:nt:25}{$\varphi\left(12\right) = 4$，$\varphi\left(36\right) = 12$，$\varphi\left(100\right) = 40$，$\varphi\left(1001\right) = \varphi\left(7 \cdot 11 \cdot 13\right) = 720$，$\varphi\left(2^{10}\right) = 512$。因 $\gcd\left(7, 100\right) = 1$，由欧拉定理 $7^{40} \equiv 1 \pmod{100}$，又 $7^4 \equiv 1 \pmod{100}$，故 $7^{222} \equiv 7^{22} \equiv 7^2 = 49 \pmod{100}$。}
+
+\solitem{ex:nt:26}{(1) $3^3 \equiv 1 \pmod{13}$ 且 $1000 \equiv 1 \pmod{3}$，得 $3^{1000} \equiv 3 \pmod{13}$；(2) 由费马小定理 $5^{16} \equiv 1 \pmod{17}$ 且 $2026 \equiv 10 \pmod{16}$，得 $5^{2026} \equiv 5^{10} \equiv 9 \pmod{17}$；(3) $11^3 = 1331 \equiv 1 \pmod{19}$ 且 $3 \mid 12345$，得 $11^{12345} \equiv 1 \pmod{19}$；(4) $\varphi\left(35\right) = 24$ 且 $10000 \equiv 16 \pmod{24}$，拆分为模 $5$ 余 $1$、模 $7$ 余 $4$，合并得 $17^{10000} \equiv 11 \pmod{35}$。}
+
+\solitem{ex:nt:27}{当 $\gcd\left(a, p\right) = 1$ 时，$a \cdot 1, a \cdot 2, \dots, a \cdot \left(p - 1\right)$ 模 $p$ 两两不同余且均不为 $0$，构成 $\left\{1, 2, \dots, p - 1\right\}$ 模 $p$ 的一个排列。全部相乘得 $a^{p-1}\left(p - 1\right)! \equiv \left(p - 1\right)! \pmod{p}$，因 $\gcd\bigl(\left(p - 1\right)!, p\bigr) = 1$，约去 $\left(p - 1\right)!$ 得 $a^{p-1} \equiv 1 \pmod{p}$。对任意整数 $a$，若 $p \nmid a$ 则两边乘 $a$ 得 $a^p \equiv a \pmod{p}$；若 $p \mid a$ 则两端均同余于 $0$，故恒成立。}
+
+\solitem{ex:nt:28}{(1) $10$；(2) $12$；(3) 由 $12 \cdot 11! \equiv -1 \pmod{13}$ 与 $12 \equiv -1 \pmod{13}$ 得 $11! \equiv 1 \pmod{13}$；(4) $100$。证明：$p = 2$ 时直接成立；对奇素数 $p$，方程 $x^2 \equiv 1 \pmod{p}$ 在 $\left\{1, \dots, p - 1\right\}$ 中仅有解 $1$ 与 $p - 1$，其余 $p - 3$ 个元素可与不同于自身的模逆元两两配对，每对乘积同余于 $1$，故 $\left(p - 1\right)! \equiv 1 \cdot \left(p - 1\right) \equiv -1 \pmod{p}$。}
+
+\solitem{ex:nt:29}{(1) $\ord_7\left(2\right) = 3$；(2) $\ord_7\left(3\right) = 6$；(3) $\ord_{11}\left(2\right) = 10$；(4) $\ord_{13}\left(5\right) = 4$；(5) $\ord_{15}\left(2\right) = 4$。}
+
+\solitem{ex:nt:30}{原根依次为：模 $7$ 为 $3, 5$；模 $11$ 为 $2, 6, 7, 8$；模 $13$ 为 $2, 6, 7, 11$。模 $7$ 的乘方循环表（$a^1, a^2, a^3, a^4, a^5, a^6 \bmod 7$）如下：
+\[
+  \begin{array}{c|cccccc}
+    a & a^1 & a^2 & a^3 & a^4 & a^5 & a^6 \\ \hline
+    1 & 1 & 1 & 1 & 1 & 1 & 1 \\
+    2 & 2 & 4 & 1 & 2 & 4 & 1 \\
+    3 & 3 & 2 & 6 & 4 & 5 & 1 \\
+    4 & 4 & 2 & 1 & 4 & 2 & 1 \\
+    5 & 5 & 4 & 6 & 2 & 3 & 1 \\
+    6 & 6 & 1 & 6 & 1 & 6 & 1
+  \end{array}
+\]}
+
+\solitem{ex:nt:31}{(1) $x = 3$；(2) $x = 7$；(3) $x = 7$；(4) $x = 5$（四个底数均为对应素数模的原根，故解在 $\left[0, p - 2\right]$ 内唯一且最小）。}
+
+\solitem{ex:nt:32}{(1) 令 $d = \ord_n\left(a\right)$，对 $\varphi\left(n\right)$ 做带余除法 $\varphi\left(n\right) = qd + r$（$0 \leq r < d$），由欧拉定理得 $a^r \equiv 1 \pmod{n}$，故 $r = 0$，即 $d \mid \varphi\left(n\right)$（亦为拉格朗日定理特例）。(2) $\left(g^k\right)^r = e \iff m \mid kr \iff \bigl(m / \gcd\left(m, k\right)\bigr) \mid r$，故最小正整数 $r$ 为 $m / \gcd\left(m, k\right)$。(3) $m$ 阶循环群 $\langle g \rangle$ 中 $g^k$（$1 \leq k \leq m$）为生成元当且仅当 $\ord\left(g^k\right) = m$，即 $\gcd\left(m, k\right) = 1$，恰有 $\varphi\left(m\right)$ 个。}
+
+\subsection{算术函数与狄利克雷卷积解答}
+
+\solitem{ex:nt:33}{算术函数数值对照表如下：
+\[
+  \begin{array}{r|rrrrrr}
+    n & \tau\left(n\right) & \sigma\left(n\right) & \varphi\left(n\right) & \mu\left(n\right) & \omega\left(n\right) & \Omega\left(n\right) \\ \hline
+    12 & 6 & 28 & 4 & 0 & 2 & 3 \\
+    30 & 8 & 72 & 8 & -1 & 3 & 3 \\
+    36 & 9 & 91 & 12 & 0 & 2 & 4 \\
+    60 & 12 & 168 & 16 & 0 & 3 & 4 \\
+    360 & 24 & 1170 & 96 & 0 & 3 & 6
+  \end{array}
+\]}
+
+\solitem{ex:nt:34}{$n = 10800$，(1) $\tau\left(n\right) = 5 \cdot 4 \cdot 3 = 60$；(2) $\sigma\left(n\right) = 31 \cdot 40 \cdot 31 = 38440$；(3) $\varphi\left(n\right) = 10800 \cdot \frac{1}{2} \cdot \frac{2}{3} \cdot \frac{4}{5} = 2880$；(4) $\operatorname{rad}\left(n\right) = 2 \cdot 3 \cdot 5 = 30$。将所有正因数按 $\left(d, n / d\right)$ 配对，得正因数之积 $\prod_{d \mid n} d = n^{\tau\left(n\right) / 2} = 10800^{30}$。}
+
+\solitem{ex:nt:35}{(1) $\sigma\left(6\right) = 12 = 2 \cdot 6$，$\sigma\left(28\right) = 56 = 2 \cdot 28$，$\sigma\left(496\right) = \sigma\left(2^4 \cdot 31\right) = 31 \cdot 32 = 992 = 2 \cdot 496$，均为完全数。(2) $\sigma\left(220\right) = \sigma\left(2^2 \cdot 5 \cdot 11\right) = 504$，$\sigma\left(284\right) = \sigma\left(2^2 \cdot 71\right) = 504$，故 $220$ 的真因数和为 $504 - 220 = 284$，$284$ 的真因数和为 $504 - 284 = 220$，是一对亲和数。(3) 记素数 $M = 2^p - 1$，因 $\gcd\left(2^{p-1}, M\right) = 1$，有 $\sigma\left(2^{p-1}M\right) = \sigma\left(2^{p-1}\right)\sigma\left(M\right) = \left(2^p - 1\right)\left(M + 1\right) = 2^p M = 2\left(2^{p-1}M\right)$。}
+
+\solitem{ex:nt:36}{完全积性函数：(1) $n^2$，(4) $\left(-1\right)^{\Omega\left(n\right)}$；积性但非完全积性函数：(2) $\varphi\left(n\right)$，(3) $\mu\left(n\right)$，(6) $\tau\left(n\right)$；非积性函数：(5) $n + 1$。}
+
+\solitem{ex:nt:37}{将 $\left\{1, 2, \dots, n\right\}$ 按 $g = \gcd\left(k, n\right)$（$g \mid n$）划分为两两不相交的集合 $S_g = \setof{k}{1 \leq k \leq n,\; \gcd\left(k, n\right) = g}$。令 $k = gm$，则 $k \in S_g \iff 1 \leq m \leq n / g$ 且 $\gcd\left(m, n / g\right) = 1$，故 $\card{S_g} = \varphi\left(n / g\right)$。对全体 $g \mid n$ 求和并令 $d = n / g$ 即得 $n = \sum_{g \mid n} \varphi\left(n / g\right) = \sum_{d \mid n} \varphi\left(d\right)$。}
+
+\solitem{ex:nt:38}{由莫比乌斯反演，$f\left(n\right) = \sum_{d \mid n} \mu\left(d\right)\left(n / d\right)^2 = n^2 \sum_{d \mid n} \mu\left(d\right) / d^2 = n^2 \prod_{p \mid n} \left(1 - p^{-2}\right)$（二阶若尔当欧拉函数）。由此计算得 $f\left(6\right) = 24$，$f\left(12\right) = 96$，$f\left(30\right) = 576$。}
+
+\solitem{ex:nt:39}{(1) 与 (2) 由卷积定义直接成立；(3) 即莫比乌斯函数的约数和恒等式；(4) 将习题~\ref{ex:nt:37}~的 $\varphi * \mathbf{1} = \operatorname{id}$ 两边同卷 $\mu$ 并用 (3) 即得 $\varphi = \mu * \operatorname{id}$。对结合律，直接展开两边均等于三重和 $\sum_{abc = n} f\left(a\right)g\left(b\right)h\left(c\right)$，故 $\left(f * g\right) * h = f * \left(g * h\right)$。}
+
+\solitem{ex:nt:40}{$n = 1$ 时 $\sum_{d \mid 1} \mu\left(d\right) = 1$；当 $n > 1$ 且恰有 $r \geq 1$ 个互异素因子时，仅无平方因子约数贡献非零项，故 $\sum_{d \mid n} \mu\left(d\right) = \sum_{k=0}^{r} \binom{r}{k}\left(-1\right)^k = \left(1 - 1\right)^r = 0$。利用示性函数 $\varepsilon\bigl(\gcd\left(a, b\right)\bigr) = \sum_{d \mid \gcd\left(a, b\right)} \mu\left(d\right)$ 交换求和顺序，得
+\[
+  \sum_{a=1}^{N}\sum_{b=1}^{N}\sum_{d \mid a,\, d \mid b} \mu\left(d\right) = \sum_{d=1}^{N} \mu\left(d\right) \left\lfloor \frac{N}{d} \right\rfloor^2.
+\]
+取 $N = 5$ 得 $1 \cdot 5^2 - 1 \cdot 2^2 - 1 \cdot 1^2 + 0 \cdot 1^2 - 1 \cdot 1^2 = 25 - 4 - 1 - 1 = 19$。}
+
+\subsection{二次剩余与二次互反律解答}
+
+\solitem{ex:nt:41}{模 $7$：二次剩余 $\left\{1, 2, 4\right\}$，二次非剩余 $\left\{3, 5, 6\right\}$；模 $11$：二次剩余 $\left\{1, 3, 4, 5, 9\right\}$，二次非剩余 $\left\{2, 6, 7, 8, 10\right\}$；模 $13$：二次剩余 $\left\{1, 3, 4, 9, 10, 12\right\}$，二次非剩余 $\left\{2, 5, 6, 7, 8, 11\right\}$；模 $17$：二次剩余 $\left\{1, 2, 4, 8, 9, 13, 15, 16\right\}$，二次非剩余 $\left\{3, 5, 6, 7, 10, 11, 12, 14\right\}$。}
+
+\solitem{ex:nt:42}{(1) $x \equiv 2, 5 \pmod{7}$；(2) $x \equiv 4, 7 \pmod{11}$；(3) $x \equiv 6, 7 \pmod{13}$；(4) 无解（解集为 $\emptyset$）；(5) $x \equiv 3, 20 \pmod{23}$。}
+
+\solitem{ex:nt:43}{依次为 $1, -1, 1, -1, -1$。例如由欧拉判别准则，$\left(\frac{3}{7}\right) \equiv 3^{\left(7-1\right)/2} = 27 \equiv -1 \pmod{7}$ 且 $\left(\frac{-1}{19}\right) = \left(-1\right)^{\left(19-1\right)/2} = -1$。}
+
+\solitem{ex:nt:44}{在非零剩余类集合 $\left\{1, 2, \dots, p - 1\right\}$ 上考察平方映射 $x \mapsto x^2 \bmod p$。因 $p$ 为奇素数，$x^2 \equiv y^2 \pmod{p} \iff x \equiv \pm y \pmod{p}$，且对任意非零 $y$ 有 $y \not\equiv -y \pmod{p}$。因此该映射是严格的二对一映射：每个非零二次剩余恰有 $2$ 个互不同余的平方根，且非零二次剩余总数为 $\left(p - 1\right) / 2$。}
+
+\solitem{ex:nt:45}{(1) $\left(\frac{17}{31}\right) = \left(\frac{31}{17}\right) = \left(\frac{14}{17}\right) = \left(\frac{2}{17}\right)\left(\frac{7}{17}\right) = 1 \cdot \left(\frac{17}{7}\right) = \left(\frac{3}{7}\right) = -1$；(2) $\left(\frac{23}{47}\right) = -\left(\frac{47}{23}\right) = -\left(\frac{1}{23}\right) = -1$；(3) $\left(\frac{37}{101}\right) = \left(\frac{101}{37}\right) = \left(\frac{27}{37}\right) = \left(\frac{3}{37}\right)^3 = \left(\frac{37}{3}\right) = \left(\frac{1}{3}\right) = 1$；(4) $\left(\frac{123}{127}\right) = \left(\frac{-4}{127}\right) = \left(\frac{-1}{127}\right) = -1$。}
+
+\solitem{ex:nt:46}{四个雅可比符号依次为：$\left(\frac{2}{15}\right) = \left(\frac{2}{3}\right)\left(\frac{2}{5}\right) = 1$，$\left(\frac{5}{21}\right) = \left(\frac{5}{3}\right)\left(\frac{5}{7}\right) = 1$，$\left(\frac{7}{45}\right) = \left(\frac{7}{3}\right)^2\left(\frac{7}{5}\right) = -1$，$\left(\frac{11}{35}\right) = \left(\frac{11}{5}\right)\left(\frac{11}{7}\right) = 1$。反例：$\left(\frac{2}{15}\right) = 1$，但 $x^2 \equiv 2 \pmod{3}$ 无解，故 $x^2 \equiv 2 \pmod{15}$ 亦无解。}
+
+\solitem{ex:nt:47}{由欧拉判别准则 $a^{\left(p-1\right)/2} \equiv 1 \pmod{p}$，故 $\bigl(a^{\left(p+1\right)/4}\bigr)^2 = a^{\left(p+1\right)/2} = a \cdot a^{\left(p-1\right)/2} \equiv a \pmod{p}$。对 $x^2 \equiv 5 \pmod{11}$ 取 $x \equiv \pm 5^3 \equiv \pm 4 \pmod{11}$，得解 $4, 7 \pmod{11}$；对 $x^2 \equiv 10 \pmod{13}$，由 $10 \equiv 36 \pmod{13}$（或使用托内利--尚克斯算法）得解 $6, 7 \pmod{13}$。}
+
+\solitem{ex:nt:48}{模 $24 = 8 \cdot 3$ 拆分得 $x \equiv 1, 3, 5, 7 \pmod{8}$ 且 $x \equiv 1, 2 \pmod{3}$，合并给出全部 $8$ 个解 $x \equiv 1, 5, 7, 11, 13, 17, 19, 23 \pmod{24}$。若 $n = p_1 \cdots p_k$ 为 $k$ 个互异奇素数之积，由中国剩余定理，方程等价于对每个 $i$ 有 $x \equiv \pm 1 \pmod{p_i}$；因每个奇素数模下 $1 \not\equiv -1$，共有 $2^k$ 个互不同余的解。}
+
+\subsection{不定方程与整数方程解答}
+
+\solitem{ex:nt:49}{以下 $t \in \ZZ$：(1) 化为 $5x + 7y = 2$，通解 $x = -1 + 7t,\; y = 1 - 5t$；(2) $x = -5 + 22t,\; y = 8 - 35t$；(3) 化为 $3x + 4y = 5$，通解 $x = -1 + 4t,\; y = 2 - 3t$；(4) 因 $\gcd\left(18, 24\right) = 6 \nmid 7$，无整数解。}
+
+\solitem{ex:nt:50}{第一题：$7x + 11y = 100$ 模 $7$ 得 $y \equiv 4 \pmod{7}$，结合非负限制仅有唯一解 $\left(x, y\right) = \left(8, 4\right)$。第二题：按 $z \in \left\{0, 1, 2, 3, 4\right\}$ 枚举，共有 $7$ 组非负整数解：
+\[
+  \left(10, 0, 0\right),\; \left(5, 3, 0\right),\; \left(0, 6, 0\right),\; \left(6, 1, 1\right),\; \left(1, 4, 1\right),\; \left(2, 2, 2\right),\; \left(3, 0, 3\right).
+\]}
+
+\solitem{ex:nt:51}{参数生成结果：$\left(2, 1\right) \mapsto \left(3, 4, 5\right)$（本原），$\left(3, 2\right) \mapsto \left(5, 12, 13\right)$（本原），$\left(4, 1\right) \mapsto \left(15, 8, 17\right)$（本原），$\left(5, 2\right) \mapsto \left(21, 20, 29\right)$（本原），$\left(5, 3\right) \mapsto \left(16, 30, 34\right)$（非本原，公因子为 $2$）。斜边 $z \leq 50$ 的本原勾股数组（不区分直角边顺序）共 $7$ 组：
+\[
+  \left(3, 4, 5\right),\; \left(5, 12, 13\right),\; \left(8, 15, 17\right),\; \left(7, 24, 25\right),\; \left(20, 21, 29\right),\; \left(12, 35, 37\right),\; \left(9, 40, 41\right).
+\]}
+
+\solitem{ex:nt:52}{由 $x_{k+1} + y_{k+1}\sqrt{2} = (x_k + y_k\sqrt{2})(3 + 2\sqrt{2}) = (3x_k + 4y_k) + (2x_k + 3y_k)\sqrt{2}$，比较系数得线性递推关系 $x_{k+1} = 3x_k + 4y_k$、$y_{k+1} = 2x_k + 3y_k$。从 $\left(x_1, y_1\right) = \left(3, 2\right)$ 迭代得前五组正整数解为 $\left(3, 2\right), \left(17, 12\right), \left(99, 70\right), \left(577, 408\right), \left(3363, 2378\right)$。}
+
+\solitem{ex:nt:53}{(1) 取模 $4$：平方数模 $4$ 仅取 $0, 1$，故 $x^2 + y^2 \not\equiv 3 \pmod{4}$；(2) 取模 $3$：$x^2 - 3y^2 \equiv x^2 \in \left\{0, 1\right\} \pmod{3}$，不可能同余于 $2$；(3) 取模 $8$：平方数模 $8$ 仅取 $0, 1, 4$，三者之和不可能同余于 $7$；(4) 取模 $9$：立方数模 $9$ 仅取 $0, 1, 8$，两者之和不可能同余于 $4$。}
+
+\solitem{ex:nt:54}{由 $\left(x - 6\right)\left(y - 6\right) = 36$ 且 $x - 6, y - 6 > 0$，令 $x = 6 + d$、$y = 6 + 36 / d$（$d \mid 36,\; d > 0$），共有 $\tau\left(36\right) = 9$ 组有序正整数解：$\left(7, 42\right), \left(8, 24\right), \left(9, 18\right), \left(10, 15\right), \left(12, 12\right), \left(15, 10\right), \left(18, 9\right), \left(24, 8\right), \left(42, 7\right)$。一般方程 $\frac{1}{x} + \frac{1}{y} = \frac{1}{n}$ 等价于 $\left(x - n\right)\left(y - n\right) = n^2$（$x - n, y - n > 0$），故有序正整数解恰有 $\tau\left(n^2\right)$ 组。}
+
+\solitem{ex:nt:55}{判定依据为正整数可表为两平方和当且仅当其所有 $4k + 3$ 型素因子的指数均为偶数：不能表示的有 $21 = 3 \cdot 7$ 与 $91 = 7 \cdot 13$；可表示的有 $25 = 3^2 + 4^2$，$65 = 4^2 + 7^2$，$85 = 2^2 + 9^2$，$125 = 5^2 + 10^2$，$2025 = 27^2 + 36^2$。婆罗摩笈多--斐波那契恒等式直接展开右端 $\left(a^2 c^2 - 2abcd + b^2 d^2\right) + \left(a^2 d^2 + 2abcd + b^2 c^2\right) = \left(a^2 + b^2\right)\left(c^2 + d^2\right)$ 即证。}
+
+\solitem{ex:nt:56}{反设 $x^2 = 2y^2$ 存在正整数解，取 $x$ 最小的一组 $\left(x_0, y_0\right)$；由 $2 \mid x_0^2$ 得 $x_0 = 2x_1$，代入得 $y_0^2 = 2x_1^2$，进而 $y_0 = 2y_1$，于是 $\left(x_1, y_1\right)$ 为更小的正整数解，矛盾，故 $\sqrt{2} \notin \QQ$。对 $x^4 + y^4 = z^2$，取 $z$ 最小的互素正整数解（$x$ 奇 $y$ 偶），先后将 $\left(x^2, y^2, z\right)$ 与 $\left(x, n, m\right)$ 按本原勾股数组参数化：$x^2 = m^2 - n^2, y^2 = 2mn, z = m^2 + n^2$，再写 $n = 2ab, m = a^2 + b^2$，得 $y^2 = 4ab\left(a^2 + b^2\right)$；因 $a, b, a^2 + b^2$ 两两互素而皆为平方数 $u^2, v^2, w^2$，遂得更小斜边的解 $u^4 + v^4 = w^2$（$w < z$），引发无限递降矛盾。}
+
+\subsection{连分数、丢番图逼近与超越数解答}
+
+\solitem{ex:nt:57}{$43 / 19 = \left[2; 3, 1, 4\right]$，$355 / 113 = \left[3; 7, 16\right]$，$123 / 47 = \left[2; 1, 1, 1, 1, 1, 1, 3\right]$。}
+
+\solitem{ex:nt:58}{$\sqrt{2} = \left[1; \overline{2}\right]$，前五个渐近分数为 $1, 3 / 2, 7 / 5, 17 / 12, 41 / 29$；$\sqrt{3} = \left[1; \overline{1, 2}\right]$，前五个渐近分数为 $1, 2, 5 / 3, 7 / 4, 19 / 11$；$\sqrt{5} = \left[2; \overline{4}\right]$，前五个渐近分数为 $2, 9 / 4, 38 / 17, 161 / 72, 682 / 305$。}
+
+\solitem{ex:nt:59}{由初始值 $p_{-2} = 0, p_{-1} = 1, q_{-2} = 1, q_{-1} = 0$ 逐项递推，全部渐近分数依次为 $2,\; 7 / 3,\; 9 / 4,\; 43 / 19,\; 95 / 42$。}
+
+\solitem{ex:nt:60}{记 $D_n \coloneqq p_n q_{n-1} - p_{n-1} q_n$。验证 $D_0 = -1$（或 $D_1 = 1$），并代入递推式得
+\[
+  D_n = \left(a_n p_{n-1} + p_{n-2}\right) q_{n-1} - p_{n-1}\left(a_n q_{n-1} + q_{n-2}\right) = -D_{n-1},
+\]
+由归纳法得 $D_n = \left(-1\right)^{n-1}$。由于 $p_n, q_n$ 的任意公因数必整除 $D_n = \pm 1$，故 $\gcd\left(p_n, q_n\right) = 1$；两边同除以 $q_n q_{n-1}$ 并取绝对值即得 $\abs{\frac{p_n}{q_n} - \frac{p_{n-1}}{q_{n-1}}} = \frac{1}{q_n q_{n-1}}$。}
+
+\solitem{ex:nt:61}{$\sqrt{13} = \left[3; \overline{1, 1, 1, 1, 6}\right]$，周期为奇数 $5$。第 $4$ 个渐近分数 $18 / 5$ 给出负佩尔方程解 $18^2 - 13 \cdot 5^2 = -1$；取平方 $\left(18 + 5\sqrt{13}\right)^2 = 649 + 180\sqrt{13}$，得 $x^2 - 13y^2 = 1$ 的最小正整数解为 $\left(x, y\right) = \left(649, 180\right)$。}
+
+\solitem{ex:nt:62}{三个分数的绝对逼近误差分别约为：$\abs{22 / 7 - \pi} \approx 1.26449 \times 10^{-3}$，$\abs{333 / 106 - \pi} \approx 8.32196 \times 10^{-5}$，$\abs{355 / 113 - \pi} \approx 2.66764 \times 10^{-7}$。由 $\pi = \left[3; 7, 15, 1, \dots\right]$，在半渐近分数 $\left(22k + 3\right) / \left(7k + 1\right)$ 中取满足分母不超过 $100$ 的最大者（$k = 14$），得最佳有理逼近为 $311 / 99$（误差约 $1.78512 \times 10^{-4}$）。}
+
+\solitem{ex:nt:63}{考察 $N + 1$ 个小数部分 $\left\{0\alpha\right\}, \left\{\alpha\right\}, \dots, \left\{N\alpha\right\} \in \left[0, 1\right)$，将 $\left[0, 1\right)$ 等分为 $N$ 个长为 $1 / N$ 的半开子区间。由鸽巢原理存在 $0 \leq i < j \leq N$ 使 $\left\{i\alpha\right\}$ 与 $\left\{j\alpha\right\}$ 落入同一区间，令 $q = j - i \in \left[1, N\right]$、$p = \lfloor j\alpha \rfloor - \lfloor i\alpha \rfloor \in \ZZ$，即得 $\abs{q\alpha - p} < 1 / N$，除以 $q$ 得 $\abs{\alpha - p / q} < 1 / \left(qN\right) \leq 1 / q^2$。若无理数 $\alpha$ 仅有有限个满足该界的既约分数，记其中最小误差为 $\delta > 0$，取 $N > 1 / \delta$ 即可构造出误差小于 $\delta$ 的新分数，矛盾，故必有无穷多个。}
+
+\solitem{ex:nt:64}{有理数：$3 / 7$；非有理代数数：$\sqrt{7}, \sqrt{2} + \sqrt{3}, \mathrm{i}$；超越数：$\pi, \mathrm{e}, 2^{\sqrt{2}}$。令 $x = \sqrt{2} + \sqrt{3}$，经平方整理得整系数零化多项式 $x^4 - 10x^2 + 1 = 0$。因底数 $2 \notin \left\{0, 1\right\}$ 为代数数且指数 $\sqrt{2}$ 为代数无理数，由格尔丰德--施奈德定理知 $2^{\sqrt{2}}$ 为超越数。对刘维尔常数 $L$，其非周期小数展开表明 $L \notin \QQ$；取前 $n$ 项部分和 $p_n / q_n$（$q_n = 10^{n!}$），有 $0 < L - p_n / q_n < 2 / q_n^{n+1}$，当 $n$ 充分大时突破任意固定次数 $d$ 对应的刘维尔下界 $c / q_n^d$，故 $L$ 必为超越数。}
+
+\subsection{解析数论、$\zeta$ 函数与 $L$ 函数解答}
+
+\solitem{ex:nt:65}{以实际值 $\pi\left(x\right)$ 为分母计算相对误差：当 $x = 10^3$ 时，$x / \ln x \approx 144.76$，相对误差约 $13.83\%$；当 $x = 10^4$ 时，$x / \ln x \approx 1085.74$，相对误差约 $11.66\%$；当 $x = 10^6$ 时，$x / \ln x \approx 72382.41$，相对误差约 $7.79\%$。素数密度 $\pi\left(x\right) / x \sim 1 / \ln x$ 随 $x$ 增大缓慢趋于 $0$；素数定理保证相对误差渐近趋于 $0$（但并不保证对所有 $x$ 严格单调递减）。}
+
+\solitem{ex:nt:66}{(1) 成立，比值极限为 $1$；(2) 成立，$n^2 \leq n^3$；(3) 不成立，$n^3 / n^2 = n$ 无界；(4) 成立，$\lim_{n \to \infty} \left(\ln n\right) / n = 0$；(5) 不成立，$\ln\left(n^2\right) / \ln n \equiv 2 \neq 1$；(6) 成立，由素数定理 $\pi\left(x\right) / x \sim 1 / \ln x \to 0$。}
+
+\solitem{ex:nt:67}{(1) $\frac{1}{4}\zeta\left(2\right) = \frac{\pi^2}{24}$；(2) $\left(1 - \frac{1}{4}\right)\zeta\left(2\right) = \frac{\pi^2}{8}$；(3) $\left(1 - \frac{2}{4}\right)\zeta\left(2\right) = \frac{\pi^2}{12}$；(4) $\left(1 - \frac{1}{16}\right)\zeta\left(4\right) = \frac{15}{16} \cdot \frac{\pi^4}{90} = \frac{\pi^4}{96}$。}
+
+\solitem{ex:nt:68}{对 $\operatorname{Re}\left(s\right) > 1$，几何级数 $\left(1 - p^{-s}\right)^{-1} = \sum_{k=0}^{\infty} p^{-ks}$ 与 $\sum_{n=1}^{\infty} n^{-s}$ 均绝对收敛；由算术基本定理，有限乘积 $\prod_{p \leq X} \left(1 - p^{-s}\right)^{-1}$ 展开后恰含每个仅具不超过 $X$ 素因子的正整数项 $n^{-s}$ 恰好一次，令 $X \to \infty$ 余项趋于 $0$ 即得欧拉乘积。进一步利用绝对收敛性展开 $\prod_p \left(1 - p^{-s}\right) = \sum_{n=1}^{\infty} \mu\left(n\right) n^{-s}$（或由 $\left(\mu * \mathbf{1}\right) = \varepsilon$ 乘以 $\zeta\left(s\right)$ 得 $1$），即证 $1 / \zeta\left(s\right) = \sum_{n=1}^{\infty} \mu\left(n\right) n^{-s}$。}
+
+\solitem{ex:nt:69}{利用狄利克雷卷积对应级数乘积及习题~\ref{ex:nt:39}：(1) 由 $\tau = \mathbf{1} * \mathbf{1}$ 得 $\zeta\left(s\right)^2$，绝对收敛半平面为 $\operatorname{Re}\left(s\right) > 1$；(2) 由 $\sigma = \mathbf{1} * \operatorname{id}$ 得 $\zeta\left(s\right)\zeta\left(s - 1\right)$，绝对收敛半平面为 $\operatorname{Re}\left(s\right) > 2$；(3) 由 $\varphi = \mu * \operatorname{id}$ 得 $\zeta\left(s - 1\right) / \zeta\left(s\right)$，绝对收敛半平面为 $\operatorname{Re}\left(s\right) > 2$。}
+
+\solitem{ex:nt:70}{模 $4$ 共有两个狄利克雷特征标：主特征标 $\chi_0$（奇数取 $1$、偶数取 $0$）与题目给出的非主特征标 $\chi$。$\chi\left(n + 4\right) = \chi\left(n\right)$ 显然以 $4$ 为周期；按 $m, n \bmod 4$ 分情况验证（含偶数时两端为 $0$，两奇数之积满足 $1 \cdot 1 \equiv 1$、$1 \cdot 3 \equiv 3$、$3 \cdot 3 \equiv 1 \pmod{4}$）知 $\chi$ 完全积性。由反正切幂级数展开与阿贝尔定理，得 $L\left(1, \chi\right) = \arctan 1 = \frac{\pi}{4}$。}
+
+\solitem{ex:nt:71}{设 $n = \prod_p p^{a_p}$，仅当 $d = p^k$（$1 \leq k \leq a_p$）时 $\Lambda\left(d\right) = \ln p$，其余约数处为 $0$，故 $\sum_{d \mid n} \Lambda\left(d\right) = \sum_p a_p \ln p = \ln n$。对 $\operatorname{Re}\left(s\right) > 1$，对 $\zeta\left(s\right)$ 逐项求导得 $-\zeta'\left(s\right) = \sum_{n=1}^{\infty} \left(\ln n\right) n^{-s} = \Bigl(\sum_{n=1}^{\infty} \Lambda\left(n\right) n^{-s}\Bigr)\zeta\left(s\right)$（亦可对欧拉乘积取对数后求导），同除 $\zeta\left(s\right)$ 即得证。}
+
+\solitem{ex:nt:72}{由实系数共轭对称性与函数方程 $\xi\left(s\right) = \xi\left(1 - s\right)$，伴随的非平凡零点为 $\overline{\rho},\; 1 - \rho,\; 1 - \overline{\rho}$。黎曼猜想断言所有非平凡零点均满足 $\beta = 1 / 2$。在解析数论显式公式中，零点 $\rho$ 产生形如 $-x^\rho / \rho$、振幅量级为 $x^\beta$ 的振荡项，故零点实部直接左右素数分布误差项的阶。素数定理等价于 $\operatorname{Re}\left(s\right) = 1$ 上无零点，仅给出主阶渐近 $\pi\left(x\right) \sim \operatorname{Li}\left(x\right)$；黎曼猜想则进一步给出精确误差界 $\pi\left(x\right) = \operatorname{Li}\left(x\right) + O\bigl(\sqrt{x}\ln x\bigr)$，刻画了素数分布的精细涨落层次。}

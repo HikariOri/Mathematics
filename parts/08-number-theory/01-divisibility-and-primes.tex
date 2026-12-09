@@ -1,0 +1,216 @@
+\chapter{整除理论与素数分解}\label{ch:nt:divisibility}
+
+数论（Number Theory）是研究整数、有理数、素数、整除性、同余关系、不定方程及其深层算术结构的数学分支（经典导引参见~\cite{hardy-wright}，现代代数与解析视角参见~\cite{ireland-rosen}）。数论的出发点极为朴素——仅涉及自然数集 $\NN$、整数集 $\ZZ$ 与有理数集 $\QQ$；然而随着研究的深入，它广泛交织抽象代数、复分析、实分析、概率论、拓扑学、代数几何与调和分析，并成为现代密码学、零知识证明、编码理论与计算复杂度分析的核心数学基础~\cite{katz-lindell}。本章从数论的整体学科版图出发，建立整除理论、欧几里得算法、算术基本定理与 $p$ 进赋值体系。
+
+\section{数论知识体系与整数整除}\label{sec:nt:divisibility}
+
+整个数论体系可围绕五个根本问题展开：整数如何分解（素数、因数分解与代数数论）、如何分类（同余、有限域、剩余类与理想）、如何组合（加法数论、组合数论与不定方程）、如何分布（解析数论与概率数论），以及如何推广其算术结构（数域、$p$ 进数、算术几何与朗兰兹纲领）。各主要分支的定位汇总于~\tabref{tab:nt:branches}。
+
+\begin{table}[H]
+  \centering
+  \caption{数论的主要研究分支与核心内容}\label{tab:nt:branches}
+  \small
+  \begin{tabular}{llp{6.8cm}}
+    \toprule
+    \textbf{分支名称} & \textbf{英文名称} & \textbf{核心研究内容} \\
+    \midrule
+    初等数论 & Elementary Number Theory & 整数、整除、素数、同余与二次互反律 \\
+    解析数论 & Analytic Number Theory & 借助复分析、级数与积分研究整数与素数分布 \\
+    代数数论 & Algebraic Number Theory & 代数数域、代数整数环、理想分解与类域论 \\
+    加法数论 & Additive Number Theory & 整数的加法表示、分拆与和集结构 \\
+    乘法数论 & Multiplicative Number Theory & 算术函数、素因子结构与狄利克雷级数 \\
+    计算数论 & Computational Number Theory & 素性检测、整数分解、离散对数与格算法 \\
+    概率数论 & Probabilistic Number Theory & 整数算术性质的统计规律与极限定理 \\
+    组合数论 & Combinatorial Number Theory & 整数集合的组合结构、等差数列与加法能量 \\
+    超越数论 & Transcendental Number Theory & 无理数、超越数与代数独立性 \\
+    丢番图分析 & Diophantine Analysis & 不定方程的整数解、有理解和有理逼近 \\
+    局部数论 & Local Number Theory & $p$ 进数域、离散赋值环、局部域与阿代尔环 \\
+    算术几何 & Arithmetic Geometry & 椭圆曲线、代数簇、模形式与朗兰兹纲领 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+整数集合 $\ZZ = \left\{\dots, -3, -2, -1, 0, 1, 2, 3, \dots\right\}$ 在通常加法与乘法下构成一个交换整环，但并非域——除单位元 $\pm 1$ 外，其余整数均无整数乘法逆元。本篇除全书标准数系 $\NN, \NN^+, \ZZ, \QQ, \RR, \CC$ 外，还频繁使用模 $n$ 剩余类环 $\ZZ / n\ZZ$、$p$ 元有限域 $\FF_p$、$p$ 进整数环 $\ZZ_p$ 以及 $p$ 进数域 $\QQ_p$。
+
+\subsection{整除与带余除法}
+
+\begin{definition}{整除关系}\label{def:nt:divisibility}
+  设 $a, b \in \ZZ$。若存在整数 $k \in \ZZ$ 使得 $b = ak$，则称 $a$ 整除 $b$（或 $a$ 是 $b$ 的因数、$b$ 是 $a$ 的倍数），记作 $a \mid b$；否则称 $a$ 不整除 $b$，记作 $a \nmid b$。
+\end{definition}
+
+例如，$3 \mid 12$ 而 $5 \nmid 12$。由定义立得整除关系的传递性与线性组合封闭性：若 $a \mid b$ 且 $b \mid c$，则 $a \mid c$；若 $a \mid b$ 且 $a \mid c$，则对任意整数 $m, n \in \ZZ$ 皆有
+\begin{equation}\label{eq:nt:div-linear}
+  a \mid \left(mb + nc\right).
+\end{equation}
+这一线性封闭性质是欧几里得算法、裴蜀定理以及线性不定方程理论的共同基石。
+
+\begin{theorem}{带余除法定理（欧几里得除法）}\label{thm:nt:division-algorithm}
+  对任意整数 $a \in \ZZ$ 与正整数 $b \in \NN^+$，存在唯一的整数对 $\left(q, r\right) \in \ZZ^2$，使得
+  \begin{equation}\label{eq:nt:division-algorithm}
+    a = bq + r, \qquad 0 \leq r < b,
+  \end{equation}
+  其中 $q$ 称为商（Quotient），$r$ 称为余数（Remainder），常记作 $r = a \bmod b$。
+\end{theorem}
+\begin{proof}
+  考虑非负整数集合 $S = \setof{a - bq}{q \in \ZZ,\, a - bq \geq 0}$。取 $q = -\abs{a}$ 可见 $a - bq = a + b\abs{a} \geq 0$，故 $S$ 非空。由自然数良序原理，$S$ 存在最小元 $r = a - bq \geq 0$。若 $r \geq b$，则 $r - b = a - b\left(q + 1\right) \in S$ 且严格小于 $r$，与最小性矛盾，故 $0 \leq r < b$。
+
+  为证唯一性，设 $a = bq_1 + r_1 = bq_2 + r_2$，且 $0 \leq r_1, r_2 < b$。于是 $b\left(q_1 - q_2\right) = r_2 - r_1$。因 $\abs{r_2 - r_1} < b$ 且 $b \mid \left(r_2 - r_1\right)$，必有 $r_2 - r_1 = 0$，从而 $r_1 = r_2$ 且 $q_1 = q_2$。
+\end{proof}
+
+例如 $47 = 6 \times 7 + 5$，故 $47 \bmod 6 = 5$；对于负数同样须坚持 $0 \leq r < b$，例如 $-157 = 12 \times \left(-14\right) + 11$，而非 $-13$ 余 $-1$。
+
+\subsection{最大公约数、欧几里得算法与裴蜀定理}
+
+\begin{definition}{最大公约数、互素与最小公倍数}\label{def:nt:gcd-lcm}
+  设 $a, b \in \ZZ$ 不全为零，能同时整除 $a$ 与 $b$ 的最大正整数称为 $a$ 与 $b$ 的最大公约数（Greatest Common Divisor），记作 $\gcd\left(a, b\right)$。若 $\gcd\left(a, b\right) = 1$，则称 $a$ 与 $b$ 互素（Coprime）。对于正整数 $a, b \in \NN^+$，能同时被 $a$ 与 $b$ 整除的最小正整数称为最小公倍数（Least Common Multiple），记作 $\lcm\left(a, b\right)$。
+\end{definition}
+
+需要注意，互素并不要求两数自身为素数；例如 $8$ 与 $15$ 均为合数，但 $\gcd\left(8, 15\right) = 1$。对于任意正整数 $a, b$，最大公约数与最小公倍数满足基本恒等式
+\begin{keyeq}
+\begin{equation}\label{eq:nt:gcd-lcm}
+  \gcd\left(a, b\right) \lcm\left(a, b\right) = ab.
+\end{equation}
+\end{keyeq}
+例如 $\gcd\left(24, 36\right) = 12$ 而 $\lcm\left(24, 36\right) = 72$，满足 $12 \times 72 = 864 = 24 \times 36$。
+
+\begin{proposition}{欧几里得算法（辗转相除法）}\label{prop:nt:euclidean-alg}
+  设 $a \in \ZZ$，$b \in \NN^+$，且 $a = bq + r$（$0 \leq r < b$）。则
+  \begin{equation}\label{eq:nt:euclidean-step}
+    \gcd\left(a, b\right) = \gcd\left(b, r\right) = \gcd\left(b, a \bmod b\right).
+  \end{equation}
+  反复施加带余除法直至余数为 $0$，最后一个非零余数即为 $\gcd\left(a, b\right)$；当 $a, b \in \NN^+$ 时，所需除法步数不超过 $O\left(\log \min\left(a, b\right)\right)$。
+\end{proposition}
+\begin{proof}
+  若 $d \mid a$ 且 $d \mid b$，由 $r = a - bq$ 及式~\eqref{eq:nt:div-linear}~得 $d \mid r$；反之，若 $d \mid b$ 且 $d \mid r$，由 $a = bq + r$ 得 $d \mid a$。因此 $\left(a, b\right)$ 与 $\left(b, r\right)$ 具有完全相同的公因数集合，故最大公约数相等。由于余数序列严格递减且非负，算法必在有限步终止。进一步地，每两步之后余数至少减半（若 $r \leq b/2$ 则一步减半；若 $r > b/2$ 则下一步余数 $b \bmod r = b - r < b/2$），由此立得除法步数为 $O\left(\log \min\left(a, b\right)\right)$（实际位运算复杂度还取决于大整数除法实现）。
+\end{proof}
+
+\begin{theorem}{裴蜀定理（B\'ezout's Identity）}\label{thm:nt:bezout}
+  设 $a, b \in \ZZ$ 不全为零，则存在整数 $x, y \in \ZZ$ 使得
+  \begin{equation}\label{eq:nt:bezout}
+    ax + by = \gcd\left(a, b\right).
+  \end{equation}
+  特别地，$\gcd\left(a, b\right) = 1$ 当且仅当存在 $x, y \in \ZZ$ 使得 $ax + by = 1$。
+\end{theorem}
+\begin{proof}
+  考虑集合 $I = \setof{ax + by}{x, y \in \ZZ,\, ax + by > 0}$。由于 $a, b$ 不全为零，$a^2 + b^2 \in I$，故 $I$ 非空。由良序原理，$I$ 有最小元 $d = ax_0 + by_0 > 0$。对 $a$ 与 $d$ 作带余除法得 $a = dq + r$（$0 \leq r < d$），于是
+  \[
+    r = a - \left(ax_0 + by_0\right)q = a\left(1 - qx_0\right) + b\left(-qy_0\right).
+  \]
+  若 $r > 0$，则 $r \in I$ 且 $r < d$，与 $d$ 的最小性矛盾；故 $r = 0$，即 $d \mid a$。同理 $d \mid b$，从而 $d$ 为 $a, b$ 的正公因数。另一方面，任一公因数 $c \mid a, c \mid b$ 必满足 $c \mid \left(ax_0 + by_0\right) = d$，故 $c \leq d$。因此 $d = \gcd\left(a, b\right)$。
+\end{proof}
+
+从代数视角看，裴蜀定理揭示了整数环 $\ZZ$ 中由 $a, b$ 生成的理想满足 $a\ZZ + b\ZZ = \gcd\left(a, b\right)\ZZ$，即 $\ZZ$ 是主理想整环（PID）~\cite{dummit-foote}。将欧几里得算法的每一步余式反向回代，即可同时求出最大公约数与一组裴蜀系数 $\left(x, y\right)$，这一过程称为扩展欧几里得算法（Extended Euclidean Algorithm）。
+
+\begin{example}[欧几里得算法与回代求解裴蜀系数]\label{exa:nt:ext-gcd}
+  先计算 $\gcd\left(252, 105\right)$：依次作带余除法得 $252 = 2 \times 105 + 42$，$105 = 2 \times 42 + 21$，$42 = 2 \times 21 + 0$，故 $\gcd\left(252, 105\right) = 21$。反向回代可得
+  \[
+    21 = 105 - 2 \times 42 = 105 - 2 \times \left(252 - 2 \times 105\right) = 252 \times \left(-2\right) + 105 \times 5.
+  \]
+  再看互素情形：求 $7x + 26y = 1$ 的一组整数解。由 $26 = 3 \times 7 + 5$、$7 = 1 \times 5 + 2$、$5 = 2 \times 2 + 1$ 逐层回代，得 $1 = 5 - 2\left(7 - 5\right) = 3 \times 5 - 2 \times 7 = 3\left(26 - 3 \times 7\right) - 2 \times 7 = 7 \times \left(-11\right) + 26 \times 3$；加上 $7 \times 26 - 26 \times 7 = 0$ 亦得 $7 \times 15 + 26 \times \left(-4\right) = 1$。由此可知 $15$ 是 $7$ 在模 $26$ 下的乘法逆元。
+\end{example}
+
+\section{素数、算术基本定理与 $p$ 进赋值}\label{sec:nt:primes}
+
+素数是整数乘法世界中的“原子”。本节确立素数的无限性、唯一分解定理以及将整除性度量化的 $p$ 进赋值。
+
+\subsection{素数无限性与算术基本定理}
+
+\begin{definition}{素数与合数}\label{def:nt:prime}
+  大于 $1$ 的正整数 $p$ 若仅有 $1$ 和 $p$ 两个正因数，则称为素数（Prime Number）；大于 $1$ 且不是素数的正整数称为合数（Composite Number）。整数 $0$ 与 $1$ 既非素数亦非合数；$2$ 是唯一的偶素数。
+\end{definition}
+
+在前 $100$ 个正整数中恰有 $25$ 个素数：$2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97$。
+
+\begin{theorem}{欧几里得素数无限定理}\label{thm:nt:euclid-primes}
+  素数有无穷多个。
+\end{theorem}
+\begin{proof}
+  采用反证法。设全体素数仅有有限个，记作 $p_1, p_2, \dots, p_n$。构造正整数
+  \[
+    N = p_1 p_2 \cdots p_n + 1 > 1.
+  \]
+  任一大于 $1$ 的整数均存在至少一个素因数（取其大于 $1$ 的最小正因数即可），设 $p \mid N$。然而对每个 $1 \leq i \leq n$，$N$ 除以 $p_i$ 余 $1$，故 $p \notin \left\{p_1, \dots, p_n\right\}$，矛盾。
+\end{proof}
+
+\begin{remark}
+  欧几里得构造出的数 $N = p_1 p_2 \cdots p_n + 1$ 本身未必是素数。例如前六个素数的乘积加一为 $2 \times 3 \times 5 \times 7 \times 11 \times 13 + 1 = 30031 = 59 \times 509$，是合数，但其素因子 $59$ 与 $509$ 均不在原素数表中。
+\end{remark}
+
+\begin{lemma}{欧几里得引理}\label{lem:nt:euclid-lemma}
+  设 $p$ 为素数，且 $a, b \in \ZZ$。若 $p \mid ab$，则 $p \mid a$ 或 $p \mid b$。更一般地，若 $\gcd\left(m, a\right) = 1$ 且 $m \mid ab$，则 $m \mid b$。
+\end{lemma}
+\begin{proof}
+  仅证更一般的情形。由裴蜀定理（定理~\ref{thm:nt:bezout}），存在 $x, y \in \ZZ$ 使得 $mx + ay = 1$。两边同乘 $b$ 得 $mxb + aby = b$。因 $m \mid mxb$ 且 $m \mid ab$，据式~\eqref{eq:nt:div-linear}~立得 $m \mid b$。当 $p$ 为素数且 $p \nmid a$ 时，$\gcd\left(p, a\right) = 1$，故 $p \mid b$。
+\end{proof}
+
+\begin{theorem}{算术基本定理（唯一素因数分解定理）}\label{thm:nt:fta}
+  任意大于 $1$ 的正整数 $n$ 均可表示为若干素数的乘积；在不计因子排列顺序的意义下，该分解是唯一的。写成标准分解式即
+  \begin{equation}\label{eq:nt:fta}
+    n = p_1^{a_1} p_2^{a_2} \cdots p_k^{a_k},
+  \end{equation}
+  其中 $p_1 < p_2 < \dots < p_k$ 为互不相同的素数，$a_1, \dots, a_k \in \NN^+$。
+\end{theorem}
+\begin{proof}
+  存在性对 $n$ 用强数学归纳法：若 $n$ 为素数则已完成；否则 $n = uv$（$1 < u, v < n$），由归纳假设 $u, v$ 均可表为素数之积，从而 $n$ 亦可。
+
+  唯一性亦用归纳法：设 $n = q_1 q_2 \cdots q_r = s_1 s_2 \cdots s_t$ 为两组素数分解。由 $q_1 \mid s_1 s_2 \cdots s_t$ 反复应用欧几里得引理（引理~\ref{lem:nt:euclid-lemma}），知存在某个 $j$ 使 $q_1 \mid s_j$；因 $s_j$ 为素数，必有 $q_1 = s_j$。约去 $q_1$ 后对更小的整数 $n / q_1$ 运用归纳假设，即证两组素因子在重排意义下完全一致。
+\end{proof}
+
+借助算术基本定理，若将正整数 $a, b$ 统一写为 $a = \prod_p p^{\alpha_p}$ 与 $b = \prod_p p^{\beta_p}$（其中仅有限个非负整数指数非零），则最大公约数与最小公倍数分别由逐素数的最小与最大指数刻画：
+\begin{equation}\label{eq:nt:gcd-lcm-prime}
+  \gcd\left(a, b\right) = \prod_p p^{\min\left(\alpha_p, \beta_p\right)}, \qquad
+  \lcm\left(a, b\right) = \prod_p p^{\max\left(\alpha_p, \beta_p\right)}.
+\end{equation}
+由 $\min\left(\alpha_p, \beta_p\right) + \max\left(\alpha_p, \beta_p\right) = \alpha_p + \beta_p$ 立即可得式~\eqref{eq:nt:gcd-lcm}。例如 $360 = 2^3 \times 3^2 \times 5$。
+
+\subsection{$p$ 进赋值、筛法与特殊素数}
+
+\begin{definition}{$p$ 进赋值}\label{def:nt:padic-val}
+  固定素数 $p$。对非零整数 $n \in \ZZ \setminus \left\{0\right\}$，定义 $n$ 的 $p$ 进赋值（$p$-adic Valuation）为 $p$ 在 $n$ 的素因数分解中的重数：
+  \begin{equation}\label{eq:nt:padic-val}
+    v_p\left(n\right) \coloneqq \max\setof{k \in \NN}{p^k \mid n},
+  \end{equation}
+  并约定 $v_p\left(0\right) \coloneqq +\infty$。进一步地，对非零有理数 $a / b \in \QQ^\times$，定义 $v_p\left(a / b\right) \coloneqq v_p\left(a\right) - v_p\left(b\right)$。
+\end{definition}
+
+例如 $360 = 2^3 \times 3^2 \times 5$，故 $v_2\left(360\right) = 3$，$v_3\left(360\right) = 2$，$v_5\left(360\right) = 1$，且对一切素数 $p \geq 7$ 有 $v_p\left(360\right) = 0$。对任意 $a, b \in \QQ$，$p$ 进赋值满足两条核心性质：
+\begin{equation}\label{eq:nt:val-props}
+  v_p\left(ab\right) = v_p\left(a\right) + v_p\left(b\right), \qquad
+  v_p\left(a + b\right) \geq \min\left(v_p\left(a\right), v_p\left(b\right)\right),
+\end{equation}
+且当 $v_p\left(a\right) \neq v_p\left(b\right)$ 时，第二式取等号。这两条性质正是第~\ref{ch:nt:algebraic-comp}~章构建 $p$ 进绝对值与局部域理论的出发点。
+
+在计算阶乘的素因子指数时，勒让德（Legendre）给出了经典闭式公式。
+
+\begin{theorem}{勒让德公式}\label{thm:nt:legendre-formula}
+  对任意正整数 $n \in \NN^+$ 与素数 $p$，有
+  \begin{equation}\label{eq:nt:legendre-formula}
+    v_p\left(n!\right) = \sum_{k=1}^{\infty} \left\lfloor \frac{n}{p^k} \right\rfloor.
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  对每个 $k \geq 1$，$1, 2, \dots, n$ 中能被 $p^k$ 整除的整数恰好有 $\left\lfloor n / p^k \right\rfloor$ 个。每个整数 $m \in \left\{1, \dots, n\right\}$ 恰好出现在 $k = 1, 2, \dots, v_p\left(m\right)$ 对应的计数中，因此总和等于 $\sum_{m=1}^{n} v_p\left(m\right) = v_p\left(n!\right)$。该级数仅有有限个非零项。
+\end{proof}
+
+例如 $v_5\left(100!\right) = \left\lfloor 100 / 5 \right\rfloor + \left\lfloor 100 / 25 \right\rfloor = 20 + 4 = 24$，而 $v_2\left(100!\right) = 97 > 24$，故 $100!$ 在十进制下末尾恰有 $24$ 个零。进一步处理高次幂差的赋值时，升幂引理（Lifting the Exponent Lemma，简称 LTE）指出：设 $p$ 为奇素数，$p \mid \left(a - b\right)$ 且 $p \nmid a, p \nmid b$，则对任意正整数 $n$ 有 $v_p\left(a^n - b^n\right) = v_p\left(a - b\right) + v_p\left(n\right)$；当 $p = 2$、$a, b$ 为奇数且 $n$ 为偶数时，则有 $v_2\left(a^n - b^n\right) = v_2\left(a - b\right) + v_2\left(a + b\right) + v_2\left(n\right) - 1$。
+
+为系统筛出不超过 $N$ 的全部素数，埃拉托斯特尼筛法（Sieve of Eratosthenes）利用“合数必有不超过 $\sqrt{N}$ 的素因子”这一事实，依次划去每个不超过 $\sqrt{N}$ 的素数 $p$ 的所有合数倍数 $p^2, p^2 + p, \dots \leq N$。其时间复杂度为 $O\left(N \log \log N\right)$，空间复杂度为 $O\left(N\right)$。若要进一步消除合数的重复标记，可采用欧拉线性筛（Linear Sieve），保证每个合数仅被其最小素因子筛去一次，从而达到 $O\left(N\right)$ 时间复杂度；面对大范围 $N$ 时，则采用分段筛（Segmented Sieve）将空间需求降至 $O\left(\sqrt{N}\right)$。
+
+在素数研究中，若干具有特定代数形式的素数族扮演着突出角色，如~\tabref{tab:nt:special-primes}~所示。例如 $2^7 - 1 = 127$ 为梅森素数，而 $2^{11} - 1 = 2047 = 23 \times 89$ 说明指数为素数仅是梅森数为素数的必要条件而非充分条件。
+
+\begin{table}[H]
+  \centering
+  \caption{常见特殊素数类型及其定义条件}\label{tab:nt:special-primes}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{名称} & \textbf{英文名称} & \textbf{数学形式或条件} \\
+    \midrule
+    孪生素数 & Twin Primes & $p$ 与 $p + 2$ 均为素数 \\
+    梅森素数 & Mersenne Prime & $M_p = 2^p - 1$ 为素数（此时 $p$ 必为素数） \\
+    费马素数 & Fermat Prime & $F_n = 2^{2^n} + 1$ 为素数（$n \in \NN$） \\
+    索菲·热尔曼素数 & Sophie Germain Prime & $p$ 与 $2p + 1$ 均为素数 \\
+    安全素数 & Safe Prime & $p = 2q + 1$，其中 $q$ 为素数 \\
+    维费里希素数 & Wieferich Prime & 奇素数 $p$ 满足 $2^{p-1} \equiv 1 \pmod{p^2}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}

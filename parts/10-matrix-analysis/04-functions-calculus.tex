@@ -1,0 +1,230 @@
+\chapter{矩阵函数与矩阵微积分}\label{ch:ma:functions-calculus}
+
+将标量初等函数（指数、对数、平方根、三角函数）与微积分运算严格延拓至矩阵空间，是连通线性代数、微分方程、连续优化、概率统计与量子力学的核心桥梁。本章先建立矩阵函数的级数、若尔当与复积分三种等价定义，重点剖析矩阵指数、对数与平方根；随后系统发展基于迹与微分法的矩阵微积分、海森分析、非交换 Fréchet 导数以及特征值与特征向量的灵敏度求导~\cite{horn-johnson-matrix,petersen-matrix-cookbook}。
+
+\section{矩阵函数、矩阵指数与解析演算}\label{sec:ma:matrix-functions}
+
+\subsection{矩阵多项式、幂级数与解析矩阵函数}
+
+对多项式 $f\left(z\right) = \sum_{j=0}^{k} a_j z^j$，自然定义矩阵多项式 $f\left(\mathbf{A}\right) \coloneqq a_0\mathbf{I} + a_1\mathbf{A} + \dots + a_k\mathbf{A}^k$。一般地，若标量函数 $f\left(z\right)$ 在收敛圆盘 $\abs{z - z_0} < R$ 内有幂级数展开 $f\left(z\right) = \sum_{k=0}^{\infty} a_k\left(z - z_0\right)^k$，则只要谱半径满足 $\rho\left(\mathbf{A} - z_0\mathbf{I}\right) < R$，矩阵幂级数 $f\left(\mathbf{A}\right) = \sum_{k=0}^{\infty} a_k\left(\mathbf{A} - z_0\mathbf{I}\right)^k$ 便绝对收敛。
+
+当 $\mathbf{A}$ 可对角化为 $\mathbf{A} = \mathbf{P}\boldsymbol{\Lambda}\mathbf{P}^{-1}$ 时，任何在谱上良定义的矩阵函数均化简为对角元上的标量求值：
+\begin{equation}\label{eq:ma:func-diag}
+  f\left(\mathbf{A}\right) = \mathbf{P} f\left(\boldsymbol{\Lambda}\right)\mathbf{P}^{-1}, \qquad
+  f\left(\boldsymbol{\Lambda}\right) = \diag\left(f\left(\lambda_1\right), \dots, f\left(\lambda_n\right)\right).
+\end{equation}
+若 $\mathbf{A} = \mathbf{P}\mathbf{J}\mathbf{P}^{-1}$ 含非平凡若尔当块 $\mathbf{J}_m\left(\lambda\right)$，且 $f$ 在每个特征值 $\lambda$ 处至少具有 $m - 1$ 阶导数，则矩阵函数在每个若尔当块上按泰勒展开定义为上三角 Toeplitz 矩阵：
+\begin{equation}\label{eq:ma:func-jordan}
+  f\left(\mathbf{J}_m\left(\lambda\right)\right) = \begin{bmatrix}
+    f\left(\lambda\right) & f'\left(\lambda\right) & \frac{f''\left(\lambda\right)}{2!} & \cdots & \frac{f^{\left(m-1\right)}\left(\lambda\right)}{\left(m-1\right)!} \\
+    0 & f\left(\lambda\right) & f'\left(\lambda\right) & \cdots & \frac{f^{\left(m-2\right)}\left(\lambda\right)}{\left(m-2\right)!} \\
+    \vdots & \vdots & \ddots & \ddots & \vdots \\
+    0 & 0 & \cdots & f\left(\lambda\right) & f'\left(\lambda\right) \\
+    0 & 0 & \cdots & 0 & f\left(\lambda\right)
+  \end{bmatrix}.
+\end{equation}
+必须时刻牢记：数学意义上的矩阵函数 $f\left(\mathbf{A}\right)$ 绝非对矩阵每个元素逐一施用标量函数（例如数值计算库中的 \texttt{np.exp(A)} 是逐元素指数，而 \texttt{scipy.linalg.expm(A)} 才是矩阵指数 $\mathrm{e}^{\mathbf{A}}$）。
+
+复分析视角下，可借助预解式（Resolvent）$R\left(z; \mathbf{A}\right) \coloneqq \left(z\mathbf{I} - \mathbf{A}\right)^{-1}$（$z \notin \sigma\left(\mathbf{A}\right)$）建立高度统一的全纯函数演算（Holomorphic Functional Calculus）：若 $f$ 在包含 $\sigma\left(\mathbf{A}\right)$ 的开区域内解析，$\Gamma$ 为该区域内正向环绕 $\sigma\left(\mathbf{A}\right)$ 全部特征值的简单闭围道，则
+\begin{keyeq}
+  \begin{equation}\label{eq:ma:cauchy-func}
+    f\left(\mathbf{A}\right) = \frac{1}{2\pi\mathrm{i}} \oint_{\Gamma} f\left(z\right)\left(z\mathbf{I} - \mathbf{A}\right)^{-1} \dif z.
+  \end{equation}
+\end{keyeq}
+对若尔当块 $\mathbf{J}_m\left(\lambda\right)$，预解式在 $z = \lambda$ 处具有 $m$ 阶极点，逐项应用 Cauchy 积分公式即可精确还原式~\eqref{eq:ma:func-jordan}。由若尔当表示式~\eqref{eq:ma:func-jordan}~的对角元立得谱映射定理（Spectral Mapping Theorem）：对任意适当定义的矩阵函数 $f$，恒有
+\begin{equation}\label{eq:ma:spec-map}
+  \sigma\left(f\left(\mathbf{A}\right)\right) = f\left(\sigma\left(\mathbf{A}\right)\right) = \setof{f\left(\lambda\right)}{\lambda \in \sigma\left(\mathbf{A}\right)}.
+\end{equation}
+特别地，$\sigma\left(\mathbf{A}^k\right) = \setof{\lambda^k}{\lambda \in \sigma\left(\mathbf{A}\right)}$ 且 $\sigma\left(\mathrm{e}^{\mathbf{A}}\right) = \setof{\mathrm{e}^{\lambda}}{\lambda \in \sigma\left(\mathbf{A}\right)}$。
+
+\subsection{矩阵指数、矩阵对数与矩阵平方根}
+
+矩阵指数（Matrix Exponential）是所有矩阵函数中最为核心的一个，对任意有限维方阵 $\mathbf{A} \in \CC^{n \times n}$ 均由处处绝对收敛的幂级数定义：
+\begin{keyeq}
+  \begin{equation}\label{eq:ma:expm}
+    \mathrm{e}^{\mathbf{A}} = \exp\left(\mathbf{A}\right) \coloneqq \sum_{k=0}^{\infty} \frac{\mathbf{A}^k}{k!}.
+  \end{equation}
+\end{keyeq}
+
+\begin{proposition}{矩阵指数的基本性质与线性微分方程解}\label{prop:ma:expm}
+  设 $\mathbf{A}, \mathbf{B} \in \CC^{n \times n}$，则：
+  \begin{enumerate}
+    \item $\mathrm{e}^{\mathbf{0}} = \mathbf{I}$，$\left(\mathrm{e}^{\mathbf{A}}\right)^{-1} = \mathrm{e}^{-\mathbf{A}}$，且相似变换满足 $\mathrm{e}^{\mathbf{P}\mathbf{A}\mathbf{P}^{-1}} = \mathbf{P}\mathrm{e}^{\mathbf{A}}\mathbf{P}^{-1}$；
+    \item 行列式–迹恒等式：$\det\left(\mathrm{e}^{\mathbf{A}}\right) = \mathrm{e}^{\tr\left(\mathbf{A}\right)}$；
+    \item 若 $\mathbf{A}\mathbf{B} = \mathbf{B}\mathbf{A}$，则 $\mathrm{e}^{\mathbf{A} + \mathbf{B}} = \mathrm{e}^{\mathbf{A}}\mathrm{e}^{\mathbf{B}}$（一般非交换情形该等式不成立）；
+    \item 微分性质：$\dv{}{t}\mathrm{e}^{\mathbf{A}t} = \mathbf{A}\mathrm{e}^{\mathbf{A}t} = \mathrm{e}^{\mathbf{A}t}\mathbf{A}$，故齐次线性常微分方程组 $\dot{\mathbf{x}} = \mathbf{A}\mathbf{x}$（$\mathbf{x}\left(0\right) = \mathbf{x}_0$）的唯一解为 $\mathbf{x}\left(t\right) = \mathrm{e}^{\mathbf{A}t}\mathbf{x}_0$，非齐次系统 $\dot{\mathbf{x}} = \mathbf{A}\mathbf{x} + \mathbf{B}\mathbf{u}\left(t\right)$ 的常数变易解为
+    \[
+      \mathbf{x}\left(t\right) = \mathrm{e}^{\mathbf{A}t}\mathbf{x}_0 + \int_{0}^{t} \mathrm{e}^{\mathbf{A}\left(t - s\right)}\mathbf{B}\mathbf{u}\left(s\right)\dif s.
+    \]
+  \end{enumerate}
+\end{proposition}
+\begin{proof}
+  由 Schur 分解 $\mathbf{A} = \mathbf{U}\mathbf{T}\mathbf{U}^{\mathrm{H}}$ 知 $\mathrm{e}^{\mathbf{A}} = \mathbf{U}\mathrm{e}^{\mathbf{T}}\mathbf{U}^{\mathrm{H}}$，而上三角矩阵 $\mathrm{e}^{\mathbf{T}}$ 的对角元为 $\mathrm{e}^{\lambda_i}$，故 $\det\left(\mathrm{e}^{\mathbf{A}}\right) = \prod_{i=1}^{n} \mathrm{e}^{\lambda_i} = \mathrm{e}^{\sum_{i=1}^{n}\lambda_i} = \mathrm{e}^{\tr\left(\mathbf{A}\right)}$。当 $\mathbf{A}\mathbf{B} = \mathbf{B}\mathbf{A}$ 时，Cauchy 乘积与二项式展开给出
+  \[
+    \mathrm{e}^{\mathbf{A}}\mathrm{e}^{\mathbf{B}}
+    = \sum_{n=0}^{\infty} \sum_{j=0}^{n} \frac{\mathbf{A}^j}{j!}\frac{\mathbf{B}^{n-j}}{\left(n-j\right)!}
+    = \sum_{n=0}^{\infty} \frac{\left(\mathbf{A} + \mathbf{B}\right)^n}{n!} = \mathrm{e}^{\mathbf{A} + \mathbf{B}};
+  \]
+  取 $\mathbf{B} = -\mathbf{A}$ 立得 $\left(\mathrm{e}^{\mathbf{A}}\right)^{-1} = \mathrm{e}^{-\mathbf{A}}$。逐项求导级数即证微分性质与 ODE 解公式。
+\end{proof}
+
+\begin{example}[反对称矩阵的指数生成连续旋转]\label{exa:ma:exp-rot}
+  设二维反对称矩阵 $\mathbf{A} = \left[\begin{smallmatrix} 0 & -\omega \\ \omega & 0 \end{smallmatrix}\right]$，注意到 $\mathbf{A}^2 = -\omega^2\mathbf{I}$。将矩阵指数级数按偶数次幂与奇数次幂分组求和：
+  \[
+    \mathrm{e}^{\mathbf{A}t}
+    = \left(\sum_{k=0}^{\infty}\frac{\left(-1\right)^k \left(\omega t\right)^{2k}}{\left(2k\right)!}\right)\mathbf{I}
+      + \left(\sum_{k=0}^{\infty}\frac{\left(-1\right)^k \left(\omega t\right)^{2k+1}}{\left(2k+1\right)!}\right)\frac{\mathbf{A}}{\omega}
+    = \begin{bmatrix} \cos\omega t & -\sin\omega t \\ \sin\omega t & \cos\omega t \end{bmatrix}.
+  \]
+  这直观展示了李代数 $\mathfrak{so}\left(2\right)$ 经指数映射生成旋转李群 $\mathrm{SO}\left(2\right)$ 的机制。一般地，对于非交换的 $\mathbf{A} = \left[\begin{smallmatrix} 0 & 1 \\ 0 & 0 \end{smallmatrix}\right]$ 与 $\mathbf{B} = \left[\begin{smallmatrix} 0 & 0 \\ 1 & 0 \end{smallmatrix}\right]$，有 $\mathrm{e}^{\mathbf{A}}\mathrm{e}^{\mathbf{B}} = \left[\begin{smallmatrix} 2 & 1 \\ 1 & 1 \end{smallmatrix}\right]$，但 $\mathrm{e}^{\mathbf{A} + \mathbf{B}} = \left[\begin{smallmatrix} \cosh 1 & \sinh 1 \\ \sinh 1 & \cosh 1 \end{smallmatrix}\right]$，二者截然不同。
+\end{example}
+
+若 $\mathrm{e}^{\mathbf{X}} = \mathbf{A}$，则称 $\mathbf{X}$ 为 $\mathbf{A}$ 的一个矩阵对数（Matrix Logarithm）。任意复可逆矩阵均存在无穷多个矩阵对数（因对数分支多值性），但实可逆矩阵未必存在实矩阵对数。若 $\mathbf{A}$ 在非正实轴 $\left(-\infty, 0\right]$ 上无特征值，则存在唯一特征值虚部均落于 $\left(-\pi, \pi\right)$ 内的主矩阵对数（Principal Matrix Logarithm）。特别地，当 $\mathbf{A} = \mathbf{U}\boldsymbol{\Lambda}\mathbf{U}^{\mathrm{H}}$ 为埃尔米特正定矩阵时，存在唯一的埃尔米特矩阵对数
+\[
+  \log\mathbf{A} = \mathbf{U}\diag\left(\log\lambda_1, \dots, \log\lambda_n\right)\mathbf{U}^{\mathrm{H}};
+\]
+当 $\rho\left(\mathbf{X}\right) < 1$ 时，对数可展开为收敛的 Mercator 级数 $\log\left(\mathbf{I} + \mathbf{X}\right) = \sum_{k=1}^{\infty} \frac{\left(-1\right)^{k+1}}{k}\mathbf{X}^k$。
+
+\begin{proposition}{半正定矩阵的唯一平方根与白化变换}\label{prop:ma:sqrt}
+  对任意埃尔米特半正定矩阵 $\mathbf{A} = \mathbf{U}\boldsymbol{\Lambda}\mathbf{U}^{\mathrm{H}} \succeq \mathbf{0}$，存在唯一的埃尔米特半正定矩阵 $\mathbf{B} \succeq \mathbf{0}$ 满足 $\mathbf{B}^2 = \mathbf{A}$，记作
+  \begin{equation}\label{eq:ma:sqrt}
+    \mathbf{A}^{1/2} = \mathbf{U}\boldsymbol{\Lambda}^{1/2}\mathbf{U}^{\mathrm{H}}.
+  \end{equation}
+  当 $\mathbf{A} \succ \mathbf{0}$ 时，其逆平方根 $\mathbf{A}^{-1/2} = \mathbf{U}\boldsymbol{\Lambda}^{-1/2}\mathbf{U}^{\mathrm{H}}$ 亦唯一正定。若随机向量 $\mathbf{X}$ 的均值为 $\boldsymbol{\mu}$、协方差矩阵为 $\boldsymbol{\Sigma} \succ \mathbf{0}$，则白化变换（Whitening Transformation）$\mathbf{Z} \coloneqq \boldsymbol{\Sigma}^{-1/2}\left(\mathbf{X} - \boldsymbol{\mu}\right)$ 满足 $\covariance{\mathbf{Z}}{\mathbf{Z}} = \mathbf{I}$。
+\end{proposition}
+\begin{proof}
+  存在性由式~\eqref{eq:ma:sqrt}~直接验证。下证唯一性：设 $\mathbf{B} \succeq \mathbf{0}$ 且 $\mathbf{B}^2 = \mathbf{A}$，则 $\mathbf{B}$ 的特征值非负且平方为 $\mathbf{A}$ 的特征值。由于对任意 $\mathbf{B}$ 的特征向量 $\mathbf{v}$（$\mathbf{B}\mathbf{v} = \mu\mathbf{v}$，$\mu \geq 0$）必有 $\mathbf{A}\mathbf{v} = \mu^2\mathbf{v}$，故 $\mathbf{B}$ 在 $\mathbf{A}$ 的每个特征空间 $E_{\lambda}\left(\mathbf{A}\right)$ 上只能作为标量倍 $\sqrt{\lambda}\mathbf{I}$ 作用，从而 $\mathbf{B}$ 被 $\mathbf{A}$ 唯一确定。
+\end{proof}
+
+实际数值计算矩阵函数时，应依据矩阵规模与结构选取稳定算法，总结于~\tabref{tab:ma:matfunc-algo}。特别对于大型稀疏矩阵，若只需计算向量作用 $\mathrm{e}^{\mathbf{A}}\mathbf{v}$，绝不应显式构造稠密矩阵 $\mathrm{e}^{\mathbf{A}}$，而应采用 Krylov 子空间投影逼近~\cite{golub-vanloan}。
+
+\begin{table}[H]
+  \centering
+  \caption{常用矩阵函数的标准数值算法与典型应用}\label{tab:ma:matfunc-algo}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{矩阵函数} & \textbf{主流数值计算方法} & \textbf{典型应用领域} \\
+    \midrule
+    $\mathbf{A}^k$ & 二进制快速幂、Schur 或特征分解 & 离散动力系统、马尔可夫链 \\
+    $\mathrm{e}^{\mathbf{A}}$ & 缩放平方（Scaling and Squaring）与 Padé 逼近 & 线性 ODE、控制理论、量子演化 \\
+    $\log\mathbf{A}$ & Schur--Parlett 法、逆缩放平方 & SPD 矩阵流形几何、李群辨识 \\
+    $\mathbf{A}^{1/2},\; \mathbf{A}^{-1/2}$ & 谱分解（埃尔米特）、Schur 法、牛顿迭代 & 极分解、统计白化、预条件 \\
+    $f\left(\mathbf{A}\right)\mathbf{v}$ & Arnoldi / Lanczos Krylov 子空间投影 & 大规模稀疏 PDE 与图扩散 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+对于非正规稳定矩阵（所有特征值实部为负），矩阵指数范数 $\norm{\mathrm{e}^{t\mathbf{A}}}_2$ 在最终指数衰减之前仍可能经历显著的瞬态放大，这一非正规瞬态增长现象由\figref{fig:ma:exp-transient}清晰揭示。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{ma_matrix_exp_transient.pdf}
+  \caption{正规矩阵与非正规稳定矩阵的指数范数 $\norm{\mathrm{e}^{t\mathbf{A}}}_2$ 瞬态增长对比}\label{fig:ma:exp-transient}
+\end{figure}
+
+\section{矩阵微分、梯度、海森矩阵与 Fréchet 导数}\label{sec:ma:matrix-calculus}
+
+\subsection{矩阵微分法、迹技巧与常用求导公式}
+
+矩阵微积分研究标量、向量与矩阵函数对自变量的导数结构（标量对向量为梯度，向量对向量为雅可比矩阵，标量对矩阵为同形状的矩阵梯度，二阶导数为海森矩阵）。本节默认在实矩阵空间上采用 Frobenius 内积 $\inner{\mathbf{G}}{\mathbf{H}}_{\mathrm{F}} = \tr\left(\mathbf{G}^{\mathsf{T}}\mathbf{H}\right)$ 定义矩阵梯度 $\nabla_{\mathbf{X}} f$。
+
+在矩阵求导中，逐分量计算 $\pdv{f}{x_{ij}}$ 往往繁琐且极易出错；最优雅高效的方法是微分法（Differential Method）~\cite{petersen-matrix-cookbook}。它利用四条基本微分法则：
+\[
+  \dif\left(\mathbf{A} + \mathbf{B}\right) = \dif\mathbf{A} + \dif\mathbf{B}, \qquad
+  \dif\left(\mathbf{A}\mathbf{B}\right) = \left(\dif\mathbf{A}\right)\mathbf{B} + \mathbf{A}\left(\dif\mathbf{B}\right), \qquad
+  \dif\left(\mathbf{A}^{\mathsf{T}}\right) = \left(\dif\mathbf{A}\right)^{\mathsf{T}}, \qquad
+  \dif\tr\left(\mathbf{A}\right) = \tr\left(\dif\mathbf{A}\right),
+\]
+配合迹的循环不变性，将实值标量函数 $f\left(\mathbf{X}\right)$ 的一阶微分整理为标准形式
+\begin{keyeq}
+  \begin{equation}\label{eq:ma:diff-grad}
+    \dif f = \tr\left(\left(\nabla_{\mathbf{X}} f\right)^{\mathsf{T}} \dif\mathbf{X}\right),
+  \end{equation}
+\end{keyeq}
+即可直接读出矩阵梯度 $\nabla_{\mathbf{X}} f$。
+
+\begin{proposition}{逆矩阵微分公式与 Jacobi 行列式微分公式}\label{prop:ma:inv-det-diff}
+  设实方阵 $\mathbf{A}$ 非奇异（或在参数 $t$ 上可微），则成立：
+  \begin{keyeq}
+    \begin{align}
+      \dif\left(\mathbf{A}^{-1}\right) &= -\mathbf{A}^{-1}\left(\dif\mathbf{A}\right)\mathbf{A}^{-1}, \label{eq:ma:diff-inv} \\
+      \dif\det\left(\mathbf{A}\right) &= \tr\left(\adj\left(\mathbf{A}\right)\dif\mathbf{A}\right) = \det\left(\mathbf{A}\right)\tr\left(\mathbf{A}^{-1}\dif\mathbf{A}\right), \label{eq:ma:jacobi} \\
+      \dif\log\det\left(\mathbf{A}\right) &= \tr\left(\mathbf{A}^{-1}\dif\mathbf{A}\right) \qquad \left(\det\left(\mathbf{A}\right) > 0\right). \label{eq:ma:diff-logdet}
+    \end{align}
+  \end{keyeq}
+  特别地，若 $\mathbf{A} = \mathbf{A}\left(t\right)$，则 $\dv{\mathbf{A}^{-1}}{t} = -\mathbf{A}^{-1}\dv{\mathbf{A}}{t}\mathbf{A}^{-1}$。
+\end{proposition}
+\begin{proof}
+  对恒等式 $\mathbf{A}\mathbf{A}^{-1} = \mathbf{I}$ 两端取微分得 $\left(\dif\mathbf{A}\right)\mathbf{A}^{-1} + \mathbf{A}\dif\left(\mathbf{A}^{-1}\right) = \mathbf{0}$，左乘 $\mathbf{A}^{-1}$ 即证式~\eqref{eq:ma:diff-inv}（切勿调换乘法顺序）。对式~\eqref{eq:ma:jacobi}，由行列式沿第 $i$ 行的拉普拉斯展开知 $\pdv{\det\left(\mathbf{A}\right)}{a_{ij}} = C_{ij} = \left(\adj\left(\mathbf{A}\right)\right)_{ji}$，故 $\dif\det\left(\mathbf{A}\right) = \sum_{i,j} C_{ij}\dif a_{ij} = \tr\left(\adj\left(\mathbf{A}\right)\dif\mathbf{A}\right)$；可逆时由 $\adj\left(\mathbf{A}\right) = \det\left(\mathbf{A}\right)\mathbf{A}^{-1}$ 立得第二等式与对数行列式公式~\eqref{eq:ma:diff-logdet}。
+\end{proof}
+
+结合式~\eqref{eq:ma:diff-grad}~与命题~\ref{prop:ma:inv-det-diff}，可系统推导出优化与统计中最常用的矩阵梯度公式，汇总于~\tabref{tab:ma:mat-grads}。
+
+\begin{table}[H]
+  \centering
+  \caption{实矩阵空间上常用标量函数的矩阵梯度速查表（$\mathbf{A}, \mathbf{B}, \mathbf{C}$ 为维数相容常数矩阵）}\label{tab:ma:mat-grads}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{标量函数 $f\left(\mathbf{X}\right)$} & \textbf{矩阵梯度 $\nabla_{\mathbf{X}} f$} \\
+    \midrule
+    $\tr\left(\mathbf{X}\right)$ & $\mathbf{I}$ \\
+    $\tr\left(\mathbf{A}\mathbf{X}\right)$ / $\tr\left(\mathbf{A}^{\mathsf{T}}\mathbf{X}\right)$ & $\mathbf{A}^{\mathsf{T}}$ / $\mathbf{A}$ \\
+    $\tr\left(\mathbf{X}^{\mathsf{T}}\mathbf{X}\right) = \norm{\mathbf{X}}_{\mathrm{F}}^2$ & $2\mathbf{X}$ \\
+    $\norm{\mathbf{X} - \mathbf{A}}_{\mathrm{F}}^2$ & $2\left(\mathbf{X} - \mathbf{A}\right)$ \\
+    $\tr\left(\mathbf{X}^{\mathsf{T}}\mathbf{A}\mathbf{X}\right)$ & $\left(\mathbf{A} + \mathbf{A}^{\mathsf{T}}\right)\mathbf{X}$ \\
+    $\norm{\mathbf{A}\mathbf{X} - \mathbf{B}}_{\mathrm{F}}^2$ & $2\mathbf{A}^{\mathsf{T}}\left(\mathbf{A}\mathbf{X} - \mathbf{B}\right)$ \\
+    $\norm{\mathbf{X}\mathbf{A} - \mathbf{B}}_{\mathrm{F}}^2$ & $2\left(\mathbf{X}\mathbf{A} - \mathbf{B}\right)\mathbf{A}^{\mathsf{T}}$ \\
+    $\norm{\mathbf{A}\mathbf{X}\mathbf{B} - \mathbf{C}}_{\mathrm{F}}^2$ & $2\mathbf{A}^{\mathsf{T}}\left(\mathbf{A}\mathbf{X}\mathbf{B} - \mathbf{C}\right)\mathbf{B}^{\mathsf{T}}$ \\
+    $\det\left(\mathbf{X}\right)$（$\mathbf{X}$ 可逆） & $\det\left(\mathbf{X}\right)\mathbf{X}^{-\mathsf{T}}$ \\
+    $\log\det\left(\mathbf{X}\right)$（$\det\left(\mathbf{X}\right) > 0$） & $\mathbf{X}^{-\mathsf{T}}$（对称正定时为 $\mathbf{X}^{-1}$） \\
+    $\tr\left(\mathbf{X}^{-1}\right)$（$\mathbf{X}$ 可逆） & $-\mathbf{X}^{-\mathsf{T}}\mathbf{X}^{-\mathsf{T}}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{二次型优化、海森矩阵与牛顿法}
+
+对向量二次型 $f\left(\mathbf{x}\right) = \mathbf{x}^{\mathsf{T}}\mathbf{A}\mathbf{x}$，微分得 $\dif f = \left(\dif\mathbf{x}\right)^{\mathsf{T}}\mathbf{A}\mathbf{x} + \mathbf{x}^{\mathsf{T}}\mathbf{A}\dif\mathbf{x} = \left(\left(\mathbf{A} + \mathbf{A}^{\mathsf{T}}\right)\mathbf{x}\right)^{\mathsf{T}}\dif\mathbf{x}$，故梯度与海森矩阵分别为 $\nabla_{\mathbf{x}} f = \left(\mathbf{A} + \mathbf{A}^{\mathsf{T}}\right)\mathbf{x}$、$\nabla_{\mathbf{x}}^2 f = \mathbf{A} + \mathbf{A}^{\mathsf{T}}$（$\mathbf{A}$ 对称时化简为 $2\mathbf{A}\mathbf{x}$ 与 $2\mathbf{A}$）。因此严格凸二次函数 $q\left(\mathbf{x}\right) = \frac{1}{2}\mathbf{x}^{\mathsf{T}}\mathbf{A}\mathbf{x} + \mathbf{b}^{\mathsf{T}}\mathbf{x} + c$（$\mathbf{A} = \mathbf{A}^{\mathsf{T}} \succ \mathbf{0}$）的唯一全局极小值点为 $\mathbf{x}^* = -\mathbf{A}^{-1}\mathbf{b}$。对最小二乘目标 $f\left(\mathbf{x}\right) = \frac{1}{2}\norm{\mathbf{A}\mathbf{x} - \mathbf{b}}_2^2$，求导得 $\nabla_{\mathbf{x}} f = \mathbf{A}^{\mathsf{T}}\left(\mathbf{A}\mathbf{x} - \mathbf{b}\right)$ 与 $\nabla_{\mathbf{x}}^2 f = \mathbf{A}^{\mathsf{T}}\mathbf{A} \succeq \mathbf{0}$，既给出正规方程 $\mathbf{A}^{\mathsf{T}}\mathbf{A}\mathbf{x} = \mathbf{A}^{\mathsf{T}}\mathbf{b}$，也直接证明了最小二乘问题的凸性。
+
+一般地，二阶连续可微标量函数 $f \colon \RR^n \to \RR$ 的海森矩阵 $\mathbf{H}\left(\mathbf{x}\right) \coloneqq \nabla^2 f\left(\mathbf{x}\right) = \left(\frac{\partial^2 f}{\partial x_i \partial x_j}\right)$ 为对称矩阵。由二阶泰勒展开 $f\left(\mathbf{x} + \Delta\mathbf{x}\right) = f\left(\mathbf{x}\right) + \nabla f\left(\mathbf{x}\right)^{\mathsf{T}}\Delta\mathbf{x} + \frac{1}{2}\Delta\mathbf{x}^{\mathsf{T}}\mathbf{H}\left(\mathbf{x}\right)\Delta\mathbf{x} + o\left(\norm{\Delta\mathbf{x}}_2^2\right)$，驻点 $\nabla f\left(\mathbf{x}^*\right) = \mathbf{0}$ 的局部极值性质由 $\mathbf{H}\left(\mathbf{x}^*\right)$ 的定性刻画：$\mathbf{H} \succ \mathbf{0}$ 为严格局部极小，$\mathbf{H} \prec \mathbf{0}$ 为严格局部极大，$\mathbf{H}$ 不定为鞍点，而半定奇异情形则需考察更高阶项。最小化二阶泰勒模型导出牛顿法（Newton's Method）更新 $\mathbf{x}_{k+1} = \mathbf{x}_k + \mathbf{p}_k$，其中牛顿方向通过求解线性方程组 $\mathbf{H}_k \mathbf{p}_k = -\nabla f\left(\mathbf{x}_k\right)$ 获得，而非显式计算海森逆矩阵。
+
+\subsection{Fréchet 导数与特征值、特征向量灵敏度}
+
+对于矩阵值映射 $F \colon \CC^{n \times n} \to \CC^{n \times n}$，由于矩阵乘法不交换，普通链式法则不再直接成立，必须通过线性算子定义 Fréchet 导数。
+
+\begin{definition}{矩阵函数的 Fréchet 导数}\label{def:ma:frechet}
+  若存在线性算子 $L_F\left(\mathbf{A}, \cdot\right) \colon \CC^{n \times n} \to \CC^{n \times n}$，使得对所有扰动矩阵 $\mathbf{E} \in \CC^{n \times n}$ 满足
+  \begin{equation}\label{eq:ma:frechet}
+    F\left(\mathbf{A} + \mathbf{E}\right) = F\left(\mathbf{A}\right) + L_F\left(\mathbf{A}, \mathbf{E}\right) + o\left(\norm{\mathbf{E}}\right) \qquad \left(\mathbf{E} \to \mathbf{0}\right),
+  \end{equation}
+  则称 $L_F\left(\mathbf{A}, \mathbf{E}\right)$ 为 $F$ 在 $\mathbf{A}$ 处沿方向 $\mathbf{E}$ 的 Fréchet 导数（亦记作 $DF\left(\mathbf{A}\right)\left[\mathbf{E}\right]$）。
+\end{definition}
+
+例如对 $F\left(\mathbf{A}\right) = \mathbf{A}^2$，展开 $\left(\mathbf{A} + \mathbf{E}\right)^2 = \mathbf{A}^2 + \mathbf{A}\mathbf{E} + \mathbf{E}\mathbf{A} + \mathbf{E}^2$ 得 $L_{\mathbf{A}^2}\left(\mathbf{A}, \mathbf{E}\right) = \mathbf{A}\mathbf{E} + \mathbf{E}\mathbf{A}$（一般不等于 $2\mathbf{A}\mathbf{E}$）；一般 $k$ 次幂满足 $L_{\mathbf{A}^k}\left(\mathbf{A}, \mathbf{E}\right) = \sum_{j=0}^{k-1} \mathbf{A}^j \mathbf{E} \mathbf{A}^{k-1-j}$。对矩阵指数，其 Fréchet 导数具有优美的 Duhamel 积分公式与分块三角矩阵恒等式：
+\begin{keyeq}
+  \begin{equation}\label{eq:ma:frechet-exp}
+    L_{\exp}\left(\mathbf{A}, \mathbf{E}\right) = \int_{0}^{1} \mathrm{e}^{\left(1 - s\right)\mathbf{A}} \mathbf{E} \mathrm{e}^{s\mathbf{A}} \dif s, \qquad
+    \exp\begin{bmatrix} \mathbf{A} & \mathbf{E} \\ \mathbf{0} & \mathbf{A} \end{bmatrix}
+    = \begin{bmatrix} \mathrm{e}^{\mathbf{A}} & L_{\exp}\left(\mathbf{A}, \mathbf{E}\right) \\ \mathbf{0} & \mathrm{e}^{\mathbf{A}} \end{bmatrix}.
+  \end{equation}
+\end{keyeq}
+仅当 $\mathbf{A}\mathbf{E} = \mathbf{E}\mathbf{A}$ 时，式~\eqref{eq:ma:frechet-exp}~才退化为 $\mathrm{e}^{\mathbf{A}}\mathbf{E}$。Fréchet 导数是矩阵自动微分、矩阵函数条件数分析与神经网络反向传播的基础。
+
+最后考察参数化实对称矩阵族 $\mathbf{A}\left(t\right)$ 的谱灵敏度分析。
+
+\begin{proposition}{特征值与特征向量的一阶微分（Hellmann--Feynman 公式）}\label{prop:ma:eig-diff}
+  设 $\mathbf{A}\left(t\right) \in \RR^{n \times n}$ 为光滑实对称矩阵函数，其标准正交特征系为 $\mathbf{A}\left(t\right)\mathbf{v}_i\left(t\right) = \lambda_i\left(t\right)\mathbf{v}_i\left(t\right)$（$\mathbf{v}_i^{\mathsf{T}}\mathbf{v}_j = \delta_{ij}$）。若 $\lambda_i\left(t\right)$ 为单重特征值，则特征值与特征向量的一阶导数分别为
+  \begin{keyeq}
+    \begin{equation}\label{eq:ma:eig-diff}
+      \dv{\lambda_i}{t} = \mathbf{v}_i^{\mathsf{T}} \dv{\mathbf{A}}{t} \mathbf{v}_i, \qquad
+      \dv{\mathbf{v}_i}{t} = \sum_{j \neq i} \frac{\mathbf{v}_j^{\mathsf{T}} \mathbf{A}'\left(t\right) \mathbf{v}_i}{\lambda_i - \lambda_j}\mathbf{v}_j.
+    \end{equation}
+  \end{keyeq}
+\end{proposition}
+\begin{proof}
+  对 $\mathbf{A}\mathbf{v}_i = \lambda_i\mathbf{v}_i$ 关于 $t$ 求导得 $\mathbf{A}'\mathbf{v}_i + \mathbf{A}\mathbf{v}_i' = \lambda_i'\mathbf{v}_i + \lambda_i\mathbf{v}_i'$。左乘 $\mathbf{v}_i^{\mathsf{T}}$，利用 $\mathbf{v}_i^{\mathsf{T}}\mathbf{A} = \lambda_i\mathbf{v}_i^{\mathsf{T}}$ 消去含 $\mathbf{v}_i'$ 的两项，并由 $\mathbf{v}_i^{\mathsf{T}}\mathbf{v}_i = 1$ 立得 $\lambda_i' = \mathbf{v}_i^{\mathsf{T}}\mathbf{A}'\mathbf{v}_i$。对 $j \neq i$，左乘 $\mathbf{v}_j^{\mathsf{T}}$ 得 $\mathbf{v}_j^{\mathsf{T}}\mathbf{A}'\mathbf{v}_i + \lambda_j\mathbf{v}_j^{\mathsf{T}}\mathbf{v}_i' = \lambda_i\mathbf{v}_j^{\mathsf{T}}\mathbf{v}_i'$，解出 $\mathbf{v}_j^{\mathsf{T}}\mathbf{v}_i' = \frac{\mathbf{v}_j^{\mathsf{T}}\mathbf{A}'\mathbf{v}_i}{\lambda_i - \lambda_j}$；又对 $\mathbf{v}_i^{\mathsf{T}}\mathbf{v}_i = 1$ 求导知 $\mathbf{v}_i^{\mathsf{T}}\mathbf{v}_i' = 0$，将 $\mathbf{v}_i'$ 在标准正交基 $\left\{\mathbf{v}_1, \dots, \mathbf{v}_n\right\}$ 下展开即证第二式。
+\end{proof}
+
+式~\eqref{eq:ma:eig-diff}~再次印证了 Davis--Kahan 定理的微分版本：特征向量导数的分母出现谱间隔 $\lambda_i - \lambda_j$，一旦两个特征值趋于重合，特征向量方向便对微小扰动高度敏感，而特征值本身仍保持光滑可控。

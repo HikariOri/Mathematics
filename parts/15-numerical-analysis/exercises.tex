@@ -1,0 +1,1272 @@
+\chapter{数值分析综合习题与参考答案}\label{ch:na:exercises}
+
+\section{综合习题}\label{sec:na:exercises}
+
+本章收录 $200$ 道数值分析与科学计算综合习题，按 $20$ 个专题由浅入深编排，系统覆盖浮点算术与误差分析、条件数与稳定性、非线性方程求根、矩阵分解与直接求解、迭代法与稀疏系统、特征值与矩阵函数、插值与样条、函数逼近与最小二乘、数值微分与自动微分、数值积分、常微分方程与刚性/辛积分、偏微分方程有限差分/有限元/有限体积/谱方法、快速傅里叶变换、数值优化、蒙特卡洛与随机微分方程、反问题与数据同化、高性能计算以及跨学科科研综合实践。各题参考答案、推导要点与实验指导集中附于第~\ref{sec:na:solutions}~节。
+
+\subsection{浮点数与误差分析}
+
+\begin{mathexercise}[绝对误差与相对误差]\label{ex:na:1}
+  已知四组真实值与近似值依次为：$\left(3.1415926536,\; 3.1416\right)$、$\left(10000,\; 9998\right)$、$\left(10^{-6},\; 1.2 \times 10^{-6}\right)$ 与 $\left(-25,\; -24.95\right)$。分别计算各组的绝对误差、相对误差与百分比误差，并比较哪一个近似值的相对精度最高。
+\end{mathexercise}
+
+\begin{mathexercise}[二进制浮点表示]\label{ex:na:2}
+  将十进制数 $0.5$、$0.125$、$0.625$、$10.375$ 与 $0.1$ 转换为二进制表示。进一步分析：哪些实数可用有限位二进制小数精确表示？为何 $0.1$ 无法精确表示？为何在 IEEE 754 双精度算术下 \texttt{0.1 + 0.2 == 0.3} 返回假？
+\end{mathexercise}
+
+\begin{mathexercise}[机器精度]\label{ex:na:3}
+  已知 Float32 与 Float64 分别具有 $24$ 位与 $53$ 位有效二进制精度（含隐藏位）。求两种格式的机器精度 $\varepsilon_{\mathrm{mach}}$ 与单位舍入误差 $u$，结合数值实验验证（如对比 \texttt{numpy.finfo}），并解释为何机器精度不等于浮点数所能表示的最小正数。
+\end{mathexercise}
+
+\begin{mathexercise}[有限精度运算与结合律]\label{ex:na:4}
+  假设一个十进制浮点系统仅保留 $4$ 位有效数字并采用四舍五入，每次基本运算后均执行舍入。分别计算 $\left(1234 + 0.5678\right) - 1234$ 与 $1234 + \left(0.5678 - 1234\right)$，比较结果，并另举一例说明浮点加法一般不满足结合律。
+\end{mathexercise}
+
+\begin{mathexercise}[截断误差]\label{ex:na:5}
+  利用指数函数 Taylor 展开 $\mathrm{e}^x = \sum_{k=0}^{\infty} x^k / k!$，分别保留至 $1$ 次项、$2$ 次项、$3$ 次项与 $5$ 次项近似计算 $\mathrm{e}^{0.5}$，给出各近似值、绝对误差、相对误差以及 Taylor 余项的理论上界。
+\end{mathexercise}
+
+\begin{mathexercise}[灾难性消去]\label{ex:na:6}
+  考虑 $f\left(x\right) = \sqrt{x + 1} - \sqrt{x}$。分别取 $x = 10^2, 10^6, 10^{12}, 10^{16}, 10^{20}$，在 Float64 精度下对比直接公式与有理化等价公式 $f\left(x\right) = 1 / \left(\sqrt{x + 1} + \sqrt{x}\right)$ 的计算结果，解释原始公式在大 $x$ 时返回零的原因。
+\end{mathexercise}
+
+\begin{mathexercise}[稳定的二次方程求根]\label{ex:na:7}
+  求解 $x^2 - 10^8 x + 1 = 0$。分别使用传统求根公式 $x_{1,2} = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$ 与基于韦达定理的稳定求根方式~\eqref{eq:na:stable-quad}，借助任意精度参考根比较两者的相对误差，说明哪个根更易遭受消去误差。
+\end{mathexercise}
+
+\begin{mathexercise}[Log-Sum-Exp 与稳定 Softmax]\label{ex:na:8}
+  给定向量 $\mathbf{x} = \left(1000, 1001, 1002\right)^{\mathsf{T}}$，计算 $L = \ln\left(\mathrm{e}^{1000} + \mathrm{e}^{1001} + \mathrm{e}^{1002}\right)$ 及 Softmax 概率 $p_i = \mathrm{e}^{x_i} / \sum_{j=1}^{3} \mathrm{e}^{x_j}$。推导稳定的 Log-Sum-Exp 与 Softmax 公式并设计数值实现。
+\end{mathexercise}
+
+\begin{mathexercise}[Kahan 补偿求和算法]\label{ex:na:9}
+  考虑求和 $S = 10^{16} + \sum_{k=1}^{10^6} 1$。分别采用正序累加、逆序累加、成对求和（Pairwise Summation）、Kahan 补偿求和与高精度求和（如 \texttt{math.fsum}）计算 $S$，比较结果与误差，阐明补偿求和回收低位舍入误差的原理。
+\end{mathexercise}
+
+\begin{mathexercise}[浮点误差传播理论]\label{ex:na:10}
+  假设每次浮点乘法满足 $\operatorname{fl}\left(ab\right) = ab\left(1 + \delta\right)$（$\abs{\delta} \leq u$）。证明连续 $n$ 次乘法的累计误差可写作 $\widehat{P} = P\left(1 + \theta_n\right)$，并在 $n u < 1$ 时证明 $\abs{\theta_n} \leq \frac{n u}{1 - n u}$，进一步讨论为何最坏情况上界往往远大于实际统计误差。
+\end{mathexercise}
+
+\subsection{条件数、稳定性与收敛性}
+
+\begin{mathexercise}[标量函数的条件数]\label{ex:na:11}
+  计算下列标量函数的局部相对条件数：$f_1\left(x\right) = x^5$、$f_2\left(x\right) = \mathrm{e}^x$、$f_3\left(x\right) = \ln x$、$f_4\left(x\right) = \frac{1}{1 - x}$ 与 $f_5\left(x\right) = \sqrt{x}$，分析各自易于出现病态行为的输入区域。
+\end{mathexercise}
+
+\begin{mathexercise}[条件数导致的误差放大]\label{ex:na:12}
+  某线性系统的条件数 $\kappa\left(\mathbf{A}\right) = 10^8$，右端项相对扰动为 $\norm{\Delta\mathbf{b}} / \norm{\mathbf{b}} = 10^{-11}$，求解的相对误差上界。若条件数分别增至 $10^{12}$ 与 $10^{16}$，重新分析并讨论双精度浮点计算的精度极限。
+\end{mathexercise}
+
+\begin{mathexercise}[矩阵条件数计算]\label{ex:na:13}
+  计算下列矩阵的 $2$-范数条件数：
+  \[
+    \mathbf{A} = \begin{bmatrix} 4 & 0 \\ 0 & 2 \end{bmatrix}, \qquad
+    \mathbf{B} = \begin{bmatrix} 1000 & 0 \\ 0 & 0.001 \end{bmatrix}, \qquad
+    \mathbf{C} = \begin{bmatrix} 1 & 1 \\ 1 & 1.0001 \end{bmatrix},
+  \]
+  并分析当矩阵趋近奇异时最小奇异值如何主导条件数增长。
+\end{mathexercise}
+
+\begin{mathexercise}[希尔伯特矩阵病态实验]\label{ex:na:14}
+  构造 $n$ 阶希尔伯特矩阵 $\left(\mathbf{H}_n\right)_{ij} = \frac{1}{i + j - 1}$（取 $n = 2, 4, 6, 8, 10, 12, 14$），设真解 $\mathbf{x}^* = \left(1, \dots, 1\right)^{\mathsf{T}}$ 与右端项 $\mathbf{b} = \mathbf{H}_n \mathbf{x}^*$。数值求解 $\mathbf{H}_n \mathbf{x} = \mathbf{b}$，分析条件数、相对残差与相对前向误差随 $n$ 的演变规律。
+\end{mathexercise}
+
+\begin{mathexercise}[小残差与大误差]\label{ex:na:15}
+  考虑线性系统
+  \[
+    \mathbf{A} = \begin{bmatrix} 1 & 0 \\ 0 & 10^{-10} \end{bmatrix}, \qquad
+    \mathbf{b} = \begin{bmatrix} 1 \\ 10^{-10} \end{bmatrix},
+  \]
+  其真解为 $\mathbf{x}^* = \left(1, 1\right)^{\mathsf{T}}$。若某算法输出近似解 $\hat{\mathbf{x}} = \left(1, 0\right)^{\mathsf{T}}$，计算残差、相对残差、前向误差与相对前向误差，说明为何小残差不能保证高解精度。
+\end{mathexercise}
+
+\begin{mathexercise}[前向误差与后向误差关系]\label{ex:na:16}
+  设 $\mathbf{A}$ 可逆且 $\mathbf{A}\mathbf{x} = \mathbf{b}$（$\mathbf{b} \neq \mathbf{0}$）。证明对任意近似解 $\hat{\mathbf{x}}$ 成立
+  \[
+    \frac{\norm{\mathbf{x} - \hat{\mathbf{x}}}}{\norm{\mathbf{x}}} \leq \kappa\left(\mathbf{A}\right)\frac{\norm{\mathbf{b} - \mathbf{A}\hat{\mathbf{x}}}}{\norm{\mathbf{b}}},
+  \]
+  并分析不等式在何种几何方向下可取到或接近等号。
+\end{mathexercise}
+
+\begin{mathexercise}[收敛阶判别]\label{ex:na:17}
+  某迭代算法前五步误差依次为 $e_0 = 10^{-1}$、$e_1 = 10^{-2}$、$e_2 = 10^{-4}$、$e_3 = 10^{-8}$、$e_4 = 10^{-16}$，判断其收敛阶与渐近误差常数。再分别判别序列 $e_k = 2^{-k}$、$e_k = \frac{1}{k + 1}$ 与 $e_k = 10^{-3^k}$ 的收敛阶。
+\end{mathexercise}
+
+\begin{mathexercise}[实验收敛阶估计]\label{ex:na:18}
+  某数值离散格式在步长 $h = 0.1, 0.05, 0.025, 0.0125$ 下的误差依次为 $0.004$、$0.001$、$0.00025$、$0.0000625$。计算其实验收敛阶，并预测 $h = 0.00625$ 时的误差。
+\end{mathexercise}
+
+\begin{mathexercise}[正向与反向递推的数值稳定性]\label{ex:na:19}
+  定义积分序列 $I_n \coloneqq \int_0^1 \frac{x^n}{x + 5}\dif x$。证明递推关系 $I_n = \frac{1}{n} - 5 I_{n-1}$（$n \geq 1$）与初值 $I_0 = \ln\frac{6}{5}$。比较从 $I_0$ 正向递推至 $I_{30}$ 与从近似初值 $I_{100} = 0$ 反向递推 $I_{n-1} = \frac{1}{5}\left(\frac{1}{n} - I_n\right)$ 的误差放大机理，解释二者数值稳定性截然不同的原因。
+\end{mathexercise}
+
+\begin{mathexercise}[误差权衡与最优步长]\label{ex:na:20}
+  设某数值算法的总误差满足模型 $E\left(h\right) = a h^p + b u / h^q$（$a, b, p, q, u > 0$）。推导最优步长 $h_{\mathrm{opt}}$ 以及最小总误差关于 $u$ 的渐近阶，将结论具体应用于一阶前向差分、一阶中心差分与二阶导数中心差分，解释盲目缩小步长为何反而降低精度。
+\end{mathexercise}
+
+\subsection{非线性方程求根}
+
+\begin{mathexercise}[二分法手工迭代]\label{ex:na:21}
+  使用二分法求解 $x^3 - x - 2 = 0$ 在初始区间 $\left[1, 2\right]$ 内的实根。手工列出前五次迭代的区间与中点，并求使绝对误差不超过 $10^{-8}$ 所需迭代次数的理论最小上界。
+\end{mathexercise}
+
+\begin{mathexercise}[不动点迭代与压缩性验证]\label{ex:na:22}
+  求解 $x = \cos x$：取初值 $x_0 = 0.5$ 计算前五次不动点迭代值，并严格证明 $g\left(x\right) = \cos x$ 在 $\left[0, 1\right]$ 上满足 Banach 压缩映射条件。
+\end{mathexercise}
+
+\begin{mathexercise}[等价不动点形式的不同敛散性]\label{ex:na:23}
+  针对方程 $x^2 - x - 2 = 0$，考察三种等价不动点形式：$g_1\left(x\right) = x^2 - 2$、$g_2\left(x\right) = \sqrt{x + 2}$ 与 $g_3\left(x\right) = 1 + 2 / x$。分别分析三者在正根 $x^* = 2$ 附近的局部收敛性与收敛速度。
+\end{mathexercise}
+
+\begin{mathexercise}[牛顿法求立方根]\label{ex:na:24}
+  利用牛顿--拉夫森法计算 $\sqrt[3]{7}$，取初值 $x_0 = 2$。推导迭代公式，手工计算前三次迭代值并与真实值比对，验证其二次收敛特征。
+\end{mathexercise}
+
+\begin{mathexercise}[牛顿法局部二次收敛证明]\label{ex:na:25}
+  设 $f\left(x^*\right) = 0$ 且 $f'\left(x^*\right) \neq 0$。在适当光滑性假设下利用 Taylor 展开证明 $e_{k+1} = \frac{f''\left(x^*\right)}{2 f'\left(x^*\right)} e_k^2 + O\left(e_k^3\right)$（$e_k = x_k - x^*$），并进一步讨论 $f''\left(x^*\right) = 0$ 时的收敛阶提升。
+\end{mathexercise}
+
+\begin{mathexercise}[重根退化与修正牛顿法]\label{ex:na:26}
+  对 $f\left(x\right) = \left(x - 2\right)^3$ 施用标准牛顿法，推导精确误差递推公式并确定收敛阶。进而证明对任意 $m$ 重根，修正牛顿法 $x_{k+1} = x_k - m\frac{f\left(x_k\right)}{f'\left(x_k\right)}$ 可恢复至少二阶局部收敛。
+\end{mathexercise}
+
+\begin{mathexercise}[多算法求根效率比较]\label{ex:na:27}
+  求解超越方程 $\mathrm{e}^{-x} - x = 0$：分别采用二分法（$\left[0, 1\right]$）、牛顿法（$x_0 = 0.5$）、割线法（$x_0 = 0, x_1 = 1$）、Halley 法（$x_0 = 0.5$）与 Brent 法（$\left[0, 1\right]$），比较达到 $10^{-12}$ 精度所需的迭代步数、函数求值次数与导数求值次数。
+\end{mathexercise}
+
+\begin{mathexercise}[牛顿法失效与牛顿分形]\label{ex:na:28}
+  考察 $f\left(x\right) = x^3 - 2x + 2$ 从 $x_0 = 0$ 出发的牛顿迭代，分析其周期振荡行为。随后对复方程 $z^3 - 1 = 0$ 在复平面上构造牛顿分形（Newton Fractal），观察三个复根吸引域的分形边界结构。
+\end{mathexercise}
+
+\begin{mathexercise}[多元牛顿法求解非线性方程组]\label{ex:na:29}
+  求解二维非线性方程组
+  \[
+    \begin{cases}
+      x^2 + y^2 = 4, \\
+      \mathrm{e}^x + y = 1.
+    \end{cases}
+  \]
+  写出 Jacobian 矩阵与多元牛顿迭代格式，选取不同初值定位全部实解，并分析 Jacobian 接近奇异时迭代步长的病态表现。
+\end{mathexercise}
+
+\begin{mathexercise}[牛顿--二分安全混合求根器设计]\label{ex:na:30}
+  设计并实现结合牛顿法与二分法的稳健一维求根器：始终维护有效异号包围区间，当牛顿步越界或导数过小时自动切换二分步，同时支持 $\mathrm{atol} + \mathrm{rtol}$ 容限并返回迭代次数、残差与状态标志。利用单根、重根、近零导数及劣初值测试其稳健性。
+\end{mathexercise}
+
+\subsection{矩阵分解与线性方程组}
+
+\begin{mathexercise}[高斯消元法手工求解]\label{ex:na:31}
+  使用高斯消元法求解线性方程组
+  \[
+    \begin{cases}
+      2x + y - z = 8, \\
+      -3x - y + 2z = -11, \\
+      -2x + y + 2z = -3,
+    \end{cases}
+  \]
+  给出完整增广矩阵消元与回代步骤。
+\end{mathexercise}
+
+\begin{mathexercise}[部分选主元的必要性]\label{ex:na:32}
+  考虑二阶系统
+  \[
+    \begin{bmatrix} 10^{-5} & 1 \\ 1 & 1 \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}.
+  \]
+  在仅保留 $4$ 位十进制有效数字的舍入规则下，分别执行不选主元的高斯消元与部分选主元消元，对比两者与精确解之间的误差。
+\end{mathexercise}
+
+\begin{mathexercise}[LU 分解与三角代换]\label{ex:na:33}
+  对矩阵
+  \[
+    \mathbf{A} = \begin{bmatrix} 2 & 1 & 1 \\ 4 & -6 & 0 \\ -2 & 7 & 2 \end{bmatrix}
+  \]
+  求单位下三角形式的 LU 分解 $\mathbf{A} = \mathbf{L}\mathbf{U}$，并利用分解结果求解 $\mathbf{A}\mathbf{x} = \left(5, -2, 9\right)^{\mathsf{T}}$。
+\end{mathexercise}
+
+\begin{mathexercise}[Cholesky 分解与正定性验证]\label{ex:na:34}
+  给定实对称矩阵
+  \[
+    \mathbf{A} = \begin{bmatrix} 4 & 2 & 2 \\ 2 & 5 & 1 \\ 2 & 1 & 3 \end{bmatrix},
+  \]
+  证明 $\mathbf{A}$ 对称正定，计算其 Cholesky 分解 $\mathbf{A} = \mathbf{L}\mathbf{L}^{\mathsf{T}}$，并利用该分解求解 $\mathbf{A}\mathbf{x} = \left(1, 2, 3\right)^{\mathsf{T}}$。
+\end{mathexercise}
+
+\begin{mathexercise}[Gram--Schmidt 薄 QR 分解]\label{ex:na:35}
+  使用 Gram--Schmidt 正交化计算
+  \[
+    \mathbf{A} = \begin{bmatrix} 1 & 1 \\ 1 & 0 \\ 0 & 1 \end{bmatrix}
+  \]
+  的薄 QR 分解，并验证 $\mathbf{Q}^{\mathsf{T}}\mathbf{Q} = \mathbf{I}_2$ 与 $\mathbf{Q}\mathbf{R} = \mathbf{A}$。
+\end{mathexercise}
+
+\begin{mathexercise}[Householder 反射构造与符号选取]\label{ex:na:36}
+  给定 $\mathbf{x} = \left(4, 3, 0\right)^{\mathsf{T}}$，构造 Householder 反射矩阵 $\mathbf{H} = \mathbf{I} - 2\frac{\mathbf{v}\mathbf{v}^{\mathsf{T}}}{\mathbf{v}^{\mathsf{T}}\mathbf{v}}$ 使 $\mathbf{H}\mathbf{x} = \left(5, 0, 0\right)^{\mathsf{T}}$。证明一般 Householder 矩阵既对称又正交，并说明实际计算中如何选取反射目标符号 $\mp\norm{\mathbf{x}}_2\mathbf{e}_1$ 以规避灾难性消去。
+\end{mathexercise}
+
+\begin{mathexercise}[SVD、Moore--Penrose 伪逆与最小二乘]\label{ex:na:37}
+  求矩阵
+  \[
+    \mathbf{A} = \begin{bmatrix} 3 & 0 \\ 0 & 2 \\ 0 & 0 \end{bmatrix}
+  \]
+  的完整 SVD、薄 SVD 与 Moore--Penrose 伪逆 $\mathbf{A}^+$，进而求解 $\min_{\mathbf{x}} \norm{\mathbf{A}\mathbf{x} - \mathbf{b}}_2$，其中 $\mathbf{b} = \left(6, 4, 1\right)^{\mathsf{T}}$。
+\end{mathexercise}
+
+\begin{mathexercise}[秩亏最小二乘与最小范数解]\label{ex:na:38}
+  给定
+  \[
+    \mathbf{A} = \begin{bmatrix} 1 & 2 \\ 2 & 4 \\ 3 & 6 \end{bmatrix}, \qquad
+    \mathbf{b} = \begin{bmatrix} 1 \\ 2 \\ 4 \end{bmatrix},
+  \]
+  求 $\rank\left(\mathbf{A}\right)$、全体最小二乘解集以及伪逆给出的最小 $2$-范数解，解释正规方程在此失效的原因。
+\end{mathexercise}
+
+\begin{mathexercise}[低秩截断逼近与能量保留]\label{ex:na:39}
+  设某矩阵的非零奇异值为 $10, 5, 2, 0.5, 0.1$。分别计算秩-$1$、秩-$2$ 与秩-$3$ 最佳低秩逼近的谱范数误差、Frobenius 范数误差以及保留的奇异值平方能量占比。
+\end{mathexercise}
+
+\begin{mathexercise}[QR 分解算法数值稳定性对比实验]\label{ex:na:40}
+  自行实现经典 Gram--Schmidt（CGS）、修正 Gram--Schmidt（MGS）与 Householder QR，在随机矩阵、希尔伯特矩阵与近线性相关列矩阵上测试，对比正交性误差 $\norm{\mathbf{Q}^{\mathsf{T}}\mathbf{Q} - \mathbf{I}}_{\mathrm{F}}$、相对重构误差 $\norm{\mathbf{A} - \mathbf{Q}\mathbf{R}}_{\mathrm{F}} / \norm{\mathbf{A}}_{\mathrm{F}}$ 与运行时间。
+\end{mathexercise}
+
+\subsection{迭代法与稀疏线性系统}
+
+\begin{mathexercise}[Jacobi 迭代法手工计算]\label{ex:na:41}
+  考虑三对角系统
+  \[
+    \begin{bmatrix} 4 & -1 & 0 \\ -1 & 4 & -1 \\ 0 & -1 & 4 \end{bmatrix}\mathbf{x} = \begin{bmatrix} 15 \\ 10 \\ 10 \end{bmatrix}.
+  \]
+  从 $\mathbf{x}^{\left(0\right)} = \mathbf{0}$ 出发执行三次 Jacobi 迭代，并写出迭代矩阵 $\mathbf{B}_J$。
+\end{mathexercise}
+
+\begin{mathexercise}[Gauss--Seidel 迭代法对比]\label{ex:na:42}
+  对习题~\ref{ex:na:41}~中的方程组从零初值执行三次 Gauss--Seidel 迭代，与 Jacobi 迭代比较第三步残差范数。
+\end{mathexercise}
+
+\begin{mathexercise}[迭代矩阵谱半径与收敛性证明]\label{ex:na:43}
+  给定迭代矩阵
+  \[
+    \mathbf{B} = \begin{bmatrix} 0 & 0.5 \\ 0.4 & 0 \end{bmatrix},
+  \]
+  求其特征值与谱半径，判断 $\mathbf{x}_{k+1} = \mathbf{B}\mathbf{x}_k + \mathbf{c}$ 是否对任意初值收敛，并证明一般地 $\rho\left(\mathbf{B}\right) < 1 \implies \lim_{k\to\infty} \mathbf{B}^k = \mathbf{0}$。
+\end{mathexercise}
+
+\begin{mathexercise}[SOR 最优松弛参数实验]\label{ex:na:44}
+  针对一维 Poisson 离散矩阵 $\mathbf{A} = \operatorname{tridiag}\left(-1, 2, -1\right)$（维数 $n = 100$），分别取松弛参数 $\omega = 0.5, 1.0, 1.2, 1.5, 1.8, 1.95, 2.1$ 执行 SOR 迭代，对比收敛速度并确定实验最优松弛参数。
+\end{mathexercise}
+
+\begin{mathexercise}[共轭梯度法两步手工求解]\label{ex:na:45}
+  考虑对称正定系统
+  \[
+    \mathbf{A} = \begin{bmatrix} 4 & 1 \\ 1 & 3 \end{bmatrix}, \qquad
+    \mathbf{b} = \begin{bmatrix} 1 \\ 2 \end{bmatrix},
+  \]
+  取 $\mathbf{x}_0 = \left(0, 0\right)^{\mathsf{T}}$，使用共轭梯度法（CG）手工完成两步完整迭代，列出每步的 $\alpha_k, \beta_k, \mathbf{r}_k, \mathbf{p}_k, \mathbf{x}_k$ 并验证 $\mathbf{x}_2$ 恰为精确解。
+\end{mathexercise}
+
+\begin{mathexercise}[共轭梯度法的正交与共轭性质证明]\label{ex:na:46}
+  证明对实对称正定矩阵 $\mathbf{A}$，精确算术下的 CG 迭代满足 $\mathbf{r}_i^{\mathsf{T}}\mathbf{r}_j = 0$ 与 $\mathbf{p}_i^{\mathsf{T}}\mathbf{A}\mathbf{p}_j = 0$（$i \neq j$），由此阐明其至多 $n$ 步终止的理论依据。
+\end{mathexercise}
+
+\begin{mathexercise}[条件数对 CG 迭代次数的制约]\label{ex:na:47}
+  利用 CG 误差上界~\eqref{eq:na:cg-bound}，分别取 $\kappa_2\left(\mathbf{A}\right) = 10, 100, 10^4, 10^6$，计算使相对能量误差上界小于 $10^{-8}$ 所需的最少迭代次数，分析条件数对收敛效率的影响。
+\end{mathexercise}
+
+\begin{mathexercise}[Krylov 子空间与 Arnoldi 提前终止]\label{ex:na:48}
+  给定上三角矩阵与初始向量
+  \[
+    \mathbf{A} = \begin{bmatrix} 2 & 1 & 0 \\ 0 & 3 & 1 \\ 0 & 0 & 4 \end{bmatrix}, \qquad
+    \mathbf{r}_0 = \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix},
+  \]
+  计算 Krylov 子空间 $\mathcal{K}_1\left(\mathbf{A}, \mathbf{r}_0\right)$、$\mathcal{K}_2\left(\mathbf{A}, \mathbf{r}_0\right)$ 与 $\mathcal{K}_3\left(\mathbf{A}, \mathbf{r}_0\right)$，执行 Arnoldi 正交化过程，分析为何在 $m = 2$ 处出现提前终止（不变子空间分解），并验证 Arnoldi 关系式。
+\end{mathexercise}
+
+\begin{mathexercise}[非对称稀疏系统的 GMRES 与 BiCGSTAB 对比]\label{ex:na:49}
+  构造 $n = 1000$ 的非对称稀疏三对角矩阵 $\mathbf{A} = \operatorname{tridiag}\left(-2, 4, -1\right)$ 并令 $\mathbf{b} = \mathbf{A}\mathbf{1}$。比较完全 GMRES、重启动 GMRES($m$) 与 BiCGSTAB 的残差下降曲线、迭代次数、内存开销与运行时间。
+\end{mathexercise}
+
+\begin{mathexercise}[病态尺度系统的预条件器设计]\label{ex:na:50}
+  构造 $\mathbf{A} = \mathbf{D}\mathbf{T}\mathbf{D}$，其中 $\mathbf{T} = \operatorname{tridiag}\left(-1, 2, -1\right)$，正对角阵 $\mathbf{D}$ 的对角元在 $\left[10^{-2}, 10^2\right]$ 间按几何级数变化。比较无预条件 CG、Jacobi-PCG 与不完全 Cholesky 预条件（IC-PCG）的迭代步数与总耗时，讨论预条件构造与迭代加速间的权衡。
+\end{mathexercise}
+
+\subsection{特征值与矩阵函数}
+
+\begin{mathexercise}[幂迭代与瑞利商估计]\label{ex:na:51}
+  对实对称矩阵
+  \[
+    \mathbf{A} = \begin{bmatrix} 4 & 1 \\ 1 & 2 \end{bmatrix},
+  \]
+  从 $\mathbf{x}_0 = \left(1, 0\right)^{\mathsf{T}}$ 出发执行三次 $2$-范数归一化幂迭代，并用瑞利商估计主特征值，与精确值比对。
+\end{mathexercise}
+
+\begin{mathexercise}[幂迭代的收敛速度与谱间隙]\label{ex:na:52}
+  设实对称矩阵特征值为 $\lambda_1 = 10, \lambda_2 = 9.9, \lambda_3 = 2, \lambda_4 = 1$。证明在初值主分量非零时，幂迭代方向误差的渐近收敛因子由 $\abs{\lambda_2 / \lambda_1}$ 决定，并分析小谱间隙如何拖慢收敛。
+\end{mathexercise}
+
+\begin{mathexercise}[反幂法与移位反幂法]\label{ex:na:53}
+  给定 $\mathbf{A} = \left[\begin{smallmatrix} 3 & 1 \\ 1 & 3 \end{smallmatrix}\right]$ 与 $\mathbf{x}_0 = \left(1, 0\right)^{\mathsf{T}}$，使用反幂法求最小特征值；再取移位 $\mu = 3.9$ 分析移位反幂法的收敛目标与加速比。
+\end{mathexercise}
+
+\begin{mathexercise}[瑞利商迭代的三次收敛实验]\label{ex:na:54}
+  对对称三对角矩阵
+  \[
+    \mathbf{A} = \begin{bmatrix} 2 & 1 & 0 \\ 1 & 3 & 1 \\ 0 & 1 & 4 \end{bmatrix}
+  \]
+  实现瑞利商迭代，尝试不同初始向量观察收敛目标，并借助高精度参考值估计其局部收敛阶。
+\end{mathexercise}
+
+\begin{mathexercise}[QR 特征值算法的相似性与手工迭代]\label{ex:na:55}
+  证明迭代 $\mathbf{A}_k = \mathbf{Q}_k \mathbf{R}_k$、$\mathbf{A}_{k+1} = \mathbf{R}_k \mathbf{Q}_k$ 构成正交（酉）相似变换。对 $\mathbf{A} = \left[\begin{smallmatrix} 2 & 1 \\ 1 & 3 \end{smallmatrix}\right]$ 手工完成第一步 QR 迭代，再通过数值迭代观察其趋于对角阵的收敛过程。
+\end{mathexercise}
+
+\begin{mathexercise}[Lanczos 迭代提取极端特征值]\label{ex:na:56}
+  对 $n = 1000$ 的矩阵 $\mathbf{A} = \operatorname{tridiag}\left(-1, 2, -1\right)$ 实现 Lanczos 算法，计算低维三对角投影矩阵的 Ritz 值，并与解析特征值 $\lambda_j = 2 - 2\cos\frac{j\pi}{n + 1}$ 对比极端特征值的逼近精度。
+\end{mathexercise}
+
+\begin{mathexercise}[广义特征值与双自由度振动模态]\label{ex:na:57}
+  给定刚度矩阵与质量矩阵
+  \[
+    \mathbf{K} = \begin{bmatrix} 4 & -2 \\ -2 & 4 \end{bmatrix}, \qquad
+    \mathbf{M} = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix},
+  \]
+  求解广义特征值问题 $\mathbf{K}\mathbf{x} = \lambda\mathbf{M}\mathbf{x}$，并计算双自由度振动系统的固有角频率 $\omega_i = \sqrt{\lambda_i}$。
+\end{mathexercise}
+
+\begin{mathexercise}[反对称矩阵的矩阵指数与旋转群]\label{ex:na:58}
+  对 $\mathbf{A} = \left[\begin{smallmatrix} 0 & 1 \\ -1 & 0 \end{smallmatrix}\right]$，利用矩阵幂级数推导 $\mathrm{e}^{t\mathbf{A}}$，验证其表示平面旋转变换，并由此写出初值问题 $\mathbf{x}' = \mathbf{A}\mathbf{x}$、$\mathbf{x}\left(0\right) = \left(1, 0\right)^{\mathsf{T}}$ 的精确解。
+\end{mathexercise}
+
+\begin{mathexercise}[缩放与平方结合 Pad\'e 逼近计算矩阵指数]\label{ex:na:59}
+  推导恒等式 $\mathrm{e}^{\mathbf{A}} = \bigl(\mathrm{e}^{\mathbf{A}/2^s}\bigr)^{2^s}$，结合 $\left[1/1\right]$ 及更高阶对角 Pad\'e 逼近实现矩阵指数算法，并在对称矩阵、非正规矩阵与大范数矩阵上与 \texttt{scipy.linalg.expm} 对比精度。
+\end{mathexercise}
+
+\begin{mathexercise}[随机化 SVD 算法实现]\label{ex:na:60}
+  构造 $1000 \times 500$ 的近似低秩矩阵，实现随机化 SVD 的高斯随机投影、幂迭代子空间增强、QR 正交化与小矩阵 SVD 重构流程，研究过采样参数（Oversampling）与幂迭代次数对逼近精度与耗时的影响。
+\end{mathexercise}
+
+\subsection{插值与样条函数}
+
+\begin{mathexercise}[线性插值误差]\label{ex:na:61}
+  已知 $f\left(1\right) = 2$、$f\left(3\right) = 8$，求 $f\left(1.5\right)$、$f\left(2\right)$、$f\left(2.5\right)$ 的线性插值近似值；若真实函数为 $f\left(x\right) = x^2 - x + 2$，计算各点插值误差。
+\end{mathexercise}
+
+\begin{mathexercise}[Lagrange 二次插值]\label{ex:na:62}
+  已知三点 $\left(0, 1\right)$、$\left(1, 3\right)$ 与 $\left(2, 2\right)$，构造二次 Lagrange 插值多项式 $P_2\left(x\right)$，整理为标准幂级数形式并计算 $P_2\left(1.5\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[Newton 差商表与增量更新]\label{ex:na:63}
+  给定节点 $\left(0, 1\right)$、$\left(1, 2\right)$、$\left(2, 5\right)$ 与 $\left(3, 10\right)$，构造完整差商表并写出 Newton 插值多项式；随后追加节点 $\left(4, 17\right)$，在复用原有差商表的基础上更新插值多项式。
+\end{mathexercise}
+
+\begin{mathexercise}[多项式插值余项定理证明]\label{ex:na:64}
+  设 $P_n$ 是 $f$ 在互异节点 $x_0, \dots, x_n$ 上的插值多项式。利用 Rolle 定理证明余项公式~\eqref{eq:na:interp-rem}，并明确指出所需的函数光滑性条件。
+\end{mathexercise}
+
+\begin{mathexercise}[插值误差上界估计]\label{ex:na:65}
+  在节点 $x_0 = 0, x_1 = 0.5, x_2 = 1$ 上对 $f\left(x\right) = \mathrm{e}^x$ 作二次插值，计算 $x = 0.25$ 处的插值结果、实际误差与理论误差上界。
+\end{mathexercise}
+
+\begin{mathexercise}[龙格现象与节点对比实验]\label{ex:na:66}
+  在 $\left[-1, 1\right]$ 上对龙格函数 $f\left(x\right) = \frac{1}{1 + 25 x^2}$ 取次数 $n = 4, 8, 12, 16, 20$，分别采用等距节点与切比雪夫节点进行多项式插值，比较最大一致误差的演变趋势。
+\end{mathexercise}
+
+\begin{mathexercise}[切比雪夫多项式与零点分布]\label{ex:na:67}
+  利用三项递推 $T_{n+1}\left(x\right) = 2x T_n\left(x\right) - T_{n-1}\left(x\right)$ 计算 $T_0, T_1, \dots, T_5$；求 $T_5\left(x\right)$ 的全部零点，证明切比雪夫节点在区间两端更密集，并阐明其压低插值误差的机理。
+\end{mathexercise}
+
+\begin{mathexercise}[自然三次样条手工构造]\label{ex:na:68}
+  对节点 $\left(0, 0\right)$、$\left(1, 1\right)$、$\left(2, 0\right)$ 与 $\left(3, 1\right)$ 构造自然三次样条（$S''\left(0\right) = S''\left(3\right) = 0$），写出三个子区间上的显式三次多项式并验证 $C^2$ 连续性。
+\end{mathexercise}
+
+\begin{mathexercise}[三次 Hermite 插值]\label{ex:na:69}
+  已知 $f\left(0\right) = 1$、$f'\left(0\right) = 2$、$f\left(1\right) = 3$ 与 $f'\left(1\right) = 0$，构造三次 Hermite 插值多项式 $H_3\left(x\right)$，验证四个条件并计算 $H_3\left(0.5\right)$ 与 $H_3'\left(0.5\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[多种插值方法综合评测]\label{ex:na:70}
+  在 $\left[0, 5\right]$ 上对 $f\left(x\right) = \sin\left(2x\right) + 0.1 x$ 进行非均匀采样，对比分段线性插值、重心多项式插值、三次样条、PCHIP 与高斯 RBF 插值在无噪、含噪与稀疏采样下的最大误差、RMSE、单调性保持及计算耗时。
+\end{mathexercise}
+
+\subsection{函数逼近与最小二乘}
+
+\begin{mathexercise}[线性最小二乘拟合]\label{ex:na:71}
+  给定观测数据 $\left(1, 2\right)$、$\left(2, 4\right)$、$\left(3, 5\right)$、$\left(4, 4\right)$ 与 $\left(5, 5\right)$，用正规方程拟合直线 $y = ax + b$，计算残差平方和 $\mathrm{RSS}$ 与决定系数 $R^2$。
+\end{mathexercise}
+
+\begin{mathexercise}[多项式回归与过拟合权衡]\label{ex:na:72}
+  对习题~\ref{ex:na:71}~的数据分别进行 $1$ 次、$2$ 次、$3$ 次与 $4$ 次多项式最小二乘拟合，写出设计矩阵并比较训练误差与系数幅值，分析训练误差趋零为何不代表泛化预测能力最优。
+\end{mathexercise}
+
+\begin{mathexercise}[加权最小二乘拟合]\label{ex:na:73}
+  已知自变量 $\mathbf{x} = \left(1, 2, 3, 4\right)^{\mathsf{T}}$、观测值 $\mathbf{y} = \left(1.1, 2.2, 2.9, 4.5\right)^{\mathsf{T}}$ 及观测标准差 $\boldsymbol{\sigma} = \left(0.1, 0.2, 0.1, 1.0\right)^{\mathsf{T}}$。取权重 $w_i = 1 / \sigma_i^2$ 拟合直线 $y = ax + b$，并与普通最小二乘（OLS）结果比较。
+\end{mathexercise}
+
+\begin{mathexercise}[正规方程条件数平方化证明]\label{ex:na:74}
+  设 $\mathbf{A}$ 满列秩，利用 SVD 证明 $\kappa_2\left(\mathbf{A}^{\mathsf{T}}\mathbf{A}\right) = \left[\kappa_2\left(\mathbf{A}\right)\right]^2$；当 $\kappa_2\left(\mathbf{A}\right) = 10^7$ 时，分析在 Float64 下使用正规方程的精度风险。
+\end{mathexercise}
+
+\begin{mathexercise}[Legendre 正交多项式构造]\label{ex:na:75}
+  在 $\left[-1, 1\right]$ 上关于内积 $\inner{f}{g} = \int_{-1}^{1} f\left(x\right)g\left(x\right)\dif x$，对幂基 $1, x, x^2, x^3$ 实施 Gram--Schmidt 正交化并归一化至 $P_n\left(1\right) = 1$，求前四个 Legendre 多项式。
+\end{mathexercise}
+
+\begin{mathexercise}[最佳平方逼近]\label{ex:na:76}
+  在 $\left[-1, 1\right]$ 上求 $f\left(x\right) = x^4$ 的最佳二次平方逼近 $\min_{p \in \mathcal{P}_2} \int_{-1}^{1} \left[x^4 - p\left(x\right)\right]^2\dif x$，分别通过幂基正规方程与 Legendre 正交投影求解。
+\end{mathexercise}
+
+\begin{mathexercise}[最佳一致逼近与交错定理]\label{ex:na:77}
+  在 $\left[-1, 1\right]$ 上求 $f\left(x\right) = x^2$ 的最佳一次一致逼近 $\min_{a, b} \max_{x \in \left[-1, 1\right]} \abs{x^2 - ax - b}$，并利用对称性与切比雪夫交错定理严格证明其唯一最优性。
+\end{mathexercise}
+
+\begin{mathexercise}[指数函数的 Pad\'e 有理逼近]\label{ex:na:78}
+  构造 $\mathrm{e}^x$ 的 $\left[1/1\right]$、$\left[2/1\right]$ 与 $\left[2/2\right]$ Pad\'e 逼近，通过匹配 Maclaurin 系数求出全部参数，并与同自由度 Taylor 多项式在 $\left[-1, 1\right]$ 上比较最大误差。
+\end{mathexercise}
+
+\begin{mathexercise}[Horner 算法与 Clenshaw 递推]\label{ex:na:79}
+  使用 Horner 算法计算 $P\left(x\right) = 2x^5 - 3x^4 + x^3 - 5x + 7$ 在 $x = 2$ 处的值并统计乘加次数；进而推导用于计算切比雪夫级数 $S\left(x\right) = \sum_{k=0}^{n} c_k T_k\left(x\right)$ 的 Clenshaw 反向递推算法。
+\end{mathexercise}
+
+\begin{mathexercise}[Vandermonde 矩阵病态性与正交基实验]\label{ex:na:80}
+  在 $\left[-1, 1\right]$ 上取 $100$ 个等距点对 $\mathrm{e}^x$ 作 $5, 10, 15, 20, 30$ 阶多项式最小二乘拟合，对比幂基、Legendre 基与 Chebyshev 基配合正规方程、QR 与 SVD 求解时的条件数与拟合精度。
+\end{mathexercise}
+
+\subsection{数值微分与自动微分}
+
+\begin{mathexercise}[三种基本有限差分计算]\label{ex:na:81}
+  计算 $f\left(x\right) = \sin x$ 在 $x = 1$ 处的一阶导数，分别取步长 $h = 0.1, 0.01, 0.001$ 用前向、后向与中心差分求值，并与解析值 $\cos 1$ 比较误差。
+\end{mathexercise}
+
+\begin{mathexercise}[二阶导数中心差分验证]\label{ex:na:82}
+  使用式~\eqref{eq:na:second-diff}~计算 $f\left(x\right) = \mathrm{e}^x$ 在 $x = 0$ 处的二阶导数，选取一系列折半步长验证其二阶收敛率。
+\end{mathexercise}
+
+\begin{mathexercise}[四阶一阶导数差分公式推导]\label{ex:na:83}
+  利用 Taylor 展开与待定系数法推导四阶中心差分公式
+  \[
+    f'\left(x\right) \approx \frac{f\left(x - 2h\right) - 8 f\left(x - h\right) + 8 f\left(x + h\right) - f\left(x + 2h\right)}{12 h},
+  \]
+  并写出其主导截断误差项。
+\end{mathexercise}
+
+\begin{mathexercise}[非均匀三点差分格式]\label{ex:na:84}
+  在非均匀三节点 $x - h_1$、$x$、$x + h_2$（$h_1, h_2 > 0$）上构造最高阶近似 $f'\left(x\right) \approx a f\left(x - h_1\right) + b f\left(x\right) + c f\left(x + h_2\right)$，推导 $a, b, c$ 的闭式表达式并求其主导截断误差。
+\end{mathexercise}
+
+\begin{mathexercise}[最优差分步长双对数实验]\label{ex:na:85}
+  对 $f\left(x\right) = \mathrm{e}^x$ 在 $x = 1$ 处取 $h = 10^{-1}, 10^{-2}, \dots, 10^{-18}$，在双精度下对比前向差分与中心差分的实际误差曲线，定位实验最优步长并与理论尺度 $u^{1/2}$、$u^{1/3}$ 比较。
+\end{mathexercise}
+
+\begin{mathexercise}[Richardson 外推四阶求导]\label{ex:na:86}
+  设 $D\left(h\right) = \frac{f\left(x + h\right) - f\left(x - h\right)}{2h}$，证明外推公式 $D_{\mathrm{R}}\left(h\right) = \frac{4 D\left(h/2\right) - D\left(h\right)}{3}$ 具有 $O\left(h^4\right)$ 精度，并应用于 $f\left(x\right) = \ln x$ 在 $x = 2$ 处（取 $h = 0.2$）检验加速效果。
+\end{mathexercise}
+
+\begin{mathexercise}[复步长微分的优势与边界]\label{ex:na:87}
+  利用复步长公式~\eqref{eq:na:complex-step}~计算 $f\left(x\right) = \mathrm{e}^x \sin x$ 在 $x = 1$ 处的导数，对比中心差分与复步长在 $h = 10^{-16} \text{--} 10^{-30}$ 时的误差表现，讨论含绝对值、实部截断或复共轭运算的程序为何不适用该方法。
+\end{mathexercise}
+
+\begin{mathexercise}[多元映射的解析与数值 Jacobian]\label{ex:na:88}
+  给定 $\mathbf{F}\left(x, y, z\right) = \left(xy + z^2,\; \mathrm{e}^x + \sin y,\; xz + y^2\right)^{\mathsf{T}}$，求 $\mathbf{F}$ 在 $\left(1, 0, 2\right)$ 处的解析 Jacobian 矩阵，并与中心差分数值 Jacobian 比较精度。
+\end{mathexercise}
+
+\begin{mathexercise}[自动微分计算图与正反向模式]\label{ex:na:89}
+  考虑 $f\left(x, y\right) = \ln\left(1 + \mathrm{e}^{xy}\right) + \sin\left(x^2 + y\right)$。画出其有向无环计算图，分别按正向模式 AD 与反向模式 AD 手工计算在 $\left(x, y\right) = \left(1, 2\right)$ 处的偏导数 $\pdv{f}{x}$ 与 $\pdv{f}{y}$。
+\end{mathexercise}
+
+\begin{mathexercise}[无显式矩阵的 Hessian--向量积]\label{ex:na:90}
+  给定目标函数 $f\left(\mathbf{x}\right) = \frac{1}{2}\norm{\mathbf{A}\mathbf{x} - \mathbf{b}}_2^2 + \lambda\sum_{i=1}^{n} \ln\left(1 + \mathrm{e}^{x_i}\right)$。推导其梯度、Hessian 矩阵以及 Hessian--向量积 $\mathbf{H}\left(\mathbf{x}\right)\mathbf{v}$ 的无矩阵快速计算公式，并用自动微分验证。
+\end{mathexercise}
+
+\subsection{数值积分}
+
+\begin{mathexercise}[五种基本求积公式对比]\label{ex:na:91}
+  计算定积分 $I = \int_0^1 x^2\dif x = \frac{1}{3}$，统一取 $n = 4$ 分别用左端点矩形法、右端点矩形法、中点法、复合梯形法与复合辛普森法求值，比较各自精度。
+\end{mathexercise}
+
+\begin{mathexercise}[梯形公式截断误差推导]\label{ex:na:92}
+  利用线性插值余项定理推导单区间梯形公式误差 $I - T = -\frac{\left(b - a\right)^3}{12} f''\left(\xi\right)$，进而导出复合梯形公式的全局误差公式~\eqref{eq:na:trapezoid}。
+\end{mathexercise}
+
+\begin{mathexercise}[辛普森公式推导与三次代数精度]\label{ex:na:93}
+  利用区间 $\left[a, b\right]$ 上三等距节点 $a, \frac{a+b}{2}, b$ 的二次 Lagrange 插值多项式积分推导单区间辛普森公式，并证明它对一切三次及以下多项式严格精确。
+\end{mathexercise}
+
+\begin{mathexercise}[二点高斯--勒让德求积构造]\label{ex:na:94}
+  用待定系数法确定 $\int_{-1}^{1} f\left(x\right)\dif x \approx w_1 f\left(x_1\right) + w_2 f\left(x_2\right)$ 的节点与权重使其对 $\mathcal{P}_3$ 精确，并应用于计算 $\int_{-1}^{1} \mathrm{e}^x\dif x$，与精确值比较。
+\end{mathexercise}
+
+\begin{mathexercise}[三点高斯--勒让德求积]\label{ex:na:95}
+  借助三阶 Legendre 多项式 $P_3\left(x\right) = \frac{1}{2}\left(5x^3 - 3x\right)$ 构造三点 Gauss--Legendre 公式，求出全部节点与权重，并验证其精确积分 $1, x, \dots, x^5$ 而对 $x^6$ 存在误差。
+\end{mathexercise}
+
+\begin{mathexercise}[Romberg 积分三角表计算]\label{ex:na:96}
+  使用 Romberg 积分计算 $I = \int_0^1 \frac{1}{1 + x^2}\dif x$，构造直至 $R_{3,3}$ 的完整外推三角表，并与精确值 $\pi / 4$ 比较。
+\end{mathexercise}
+
+\begin{mathexercise}[自适应辛普森积分器与尖峰漏检]\label{ex:na:97}
+  基于局部误差估计 $E \approx \frac{S\left(h/2\right) - S\left(h\right)}{15}$ 实现自适应辛普森积分器，计算尖峰积分 $\int_0^1 \mathrm{e}^{-1000\left(x - 0.37\right)^2}\dif x$，统计函数求值次数并与均匀网格对比；同时分析粗初始网格恰好跳过狭窄尖峰时自适应估计器失效的风险。
+\end{mathexercise}
+
+\begin{mathexercise}[无穷区间与端点奇异积分]\label{ex:na:98}
+  计算广义积分 $I_1 = \int_0^{\infty} \mathrm{e}^{-x^2}\dif x$、$I_2 = \int_0^1 \frac{1}{\sqrt{x}}\dif x$ 与 $I_3 = \int_0^1 \ln x\dif x$，研究区间截断、变量替换（如 $x = t^2$ 或 $x = \mathrm{e}^{-u}$）、Gauss--Hermite 与双指数 Tanh--Sinh 求积的效果。
+\end{mathexercise}
+
+\begin{mathexercise}[高频振荡积分]\label{ex:na:99}
+  考虑 $I\left(\omega\right) = \int_0^1 \mathrm{e}^{-x}\cos\left(\omega x\right)\dif x$。先求其闭式解析解，再取 $\omega = 10, 100, 1000, 10000$ 比较复合梯形法、自适应求积与 Filon 型求积的计算量与精度。
+\end{mathexercise}
+
+\begin{mathexercise}[高维积分与维数灾难]\label{ex:na:100}
+  计算 $d$ 维超立方体上的积分 $I_d = \int_{\left[0, 1\right]^d} \exp\bigl(-\sum_{i=1}^{d} x_i\bigr)\dif\mathbf{x}$（取 $d = 2, 5, 10, 20$）。先推导精确解析值，再对比张量积求积、稀疏网格、Monte Carlo 与 Quasi-Monte Carlo 的计算效率，量化分析维数灾难。
+\end{mathexercise}
+
+\subsection{常微分方程数值解}
+
+\begin{mathexercise}[显式欧拉法手工计算]\label{ex:na:101}
+  对初值问题 $y' = y$、$y\left(0\right) = 1$ 取步长 $h = 0.1$，用显式欧拉法手工计算 $y_1, y_2, y_3$ 作为 $y\left(0.1\right), y\left(0.2\right), y\left(0.3\right)$ 的近似，并与解析解 $\mathrm{e}^t$ 比较。
+\end{mathexercise}
+
+\begin{mathexercise}[显式与隐式欧拉法稳定性对比]\label{ex:na:102}
+  考虑衰减方程 $y' = -5y$、$y\left(0\right) = 1$。分别用显式欧拉法与隐式欧拉法取 $h = 0.1, 0.2, 0.5$，推导两者的离散通项公式，比较数值稳定性与误差行为。
+\end{mathexercise}
+
+\begin{mathexercise}[Heun 改进欧拉法]\label{ex:na:103}
+  使用改进欧拉法（Heun 方法）求解 $y' = t + y$、$y\left(0\right) = 1$，取步长 $h = 0.2$ 手工计算前两步近似值，并与解析解对比误差。
+\end{mathexercise}
+
+\begin{mathexercise}[经典 RK4 方法]\label{ex:na:104}
+  考虑 $y' = y - t^2 + 1$、$y\left(0\right) = 0.5$，取步长 $h = 0.2$。手工写出 RK4 第一步的 $k_1, k_2, k_3, k_4$ 及 $y_1$，进而通过数值迭代求至 $y\left(2\right)$ 并与解析解 $y\left(t\right) = \left(t + 1\right)^2 - 0.5\mathrm{e}^t$ 比较。
+\end{mathexercise}
+
+\begin{mathexercise}[ODE 数值格式收敛阶实验]\label{ex:na:105}
+  求解 $y' = -2y$、$y\left(0\right) = 1$（$t \in \left[0, 2\right]$），分别用显式 Euler、Heun 与 RK4 取 $h = 0.2, 0.1, 0.05, 0.025, 0.0125$ 计算终点误差，在双对数坐标下验证三者的一阶、二阶与四阶全局收敛性。
+\end{mathexercise}
+
+\begin{mathexercise}[两阶段二阶 Runge--Kutta 阶条件推导]\label{ex:na:106}
+  对一般两阶段显式 RK 格式 $k_1 = f\left(t_n, y_n\right)$、$k_2 = f\left(t_n + c h,\; y_n + a h k_1\right)$、$y_{n+1} = y_n + h\left(b_1 k_1 + b_2 k_2\right)$，利用二元 Taylor 展开推导二阶精度条件，并列出 Heun、中点（Midpoint）与 Ralston 三种经典方法的参数。
+\end{mathexercise}
+
+\begin{mathexercise}[嵌入式自适应步长 ODE 求解]\label{ex:na:107}
+  实现嵌入式 RK23 或 RK45 自适应步长算法，求解 $y' = -50\left(y - \cos t\right) - \sin t$、$y\left(0\right) = 0$（$t \in \left[0, 5\right]$），在容限 $10^{-3}, 10^{-6}, 10^{-9}$ 下分析初始边界层快速过渡段与后续平稳段的步长演化。
+\end{mathexercise}
+
+\begin{mathexercise}[Adams--Bashforth 显式多步法推导]\label{ex:na:108}
+  通过在 $\left[t_n, t_{n+1}\right]$ 上对历史导数值作线性与二次多项式插值并积分，推导二阶 AB2 公式 $y_{n+1} = y_n + \frac{h}{2}\left(3 f_n - f_{n-1}\right)$ 与三阶 AB3 公式，并通过数值实验检验收敛阶。
+\end{mathexercise}
+
+\begin{mathexercise}[零稳定性与 Dahlquist 根条件判别]\label{ex:na:109}
+  检验以下三个多步格式的相容性与零稳定性：
+  \begin{enumerate}
+    \item $y_{n+2} - y_{n+1} = h f_{n+1}$；
+    \item $y_{n+2} - 2 y_{n+1} + y_n = h^2 f_{n+1}$；
+    \item $y_{n+2} - y_n = 2 h f_{n+1}$。
+  \end{enumerate}
+  求各自第一特征多项式的根，判别它们作为一阶 ODE 求解格式是否收敛。
+\end{mathexercise}
+
+\begin{mathexercise}[Lorenz 混沌吸引子与敏感依赖]\label{ex:na:110}
+  求解三维 Lorenz 系统
+  \[
+    \dot{x} = 10\left(y - x\right), \qquad
+    \dot{y} = x\left(28 - z\right) - y, \qquad
+    \dot{z} = xy - \frac{8}{3} z,
+  \]
+  比较初值 $\left(1, 1, 1\right)$ 与微扰初值 $\left(1.000001, 1, 1\right)$ 在 RK4 与 RK45 下的轨道分离过程，辨析短期数值截断精度与混沌系统长期可预测性极限。
+\end{mathexercise}
+
+\subsection{刚性方程、辛积分与边值问题}
+
+\begin{mathexercise}[常用单步法的绝对稳定域]\label{ex:na:111}
+  对测试方程 $y' = \lambda y$（$z = h\lambda$），推导显式 Euler、隐式 Euler、Heun、经典 RK4 与梯形法的稳定函数 $R\left(z\right)$，并刻画各自在复平面上的绝对稳定域 $\setof{z \in \CC}{\abs{R\left(z\right)} \leq 1}$。
+\end{mathexercise}
+
+\begin{mathexercise}[A 稳定性与 L 稳定性证明]\label{ex:na:112}
+  证明隐式欧拉法同时具有 A 稳定性与 L 稳定性，而梯形法仅具有 A 稳定性但不具有 L 稳定性，并分析两者在强刚性高频衰减模态上的数值差异。
+\end{mathexercise}
+
+\begin{mathexercise}[线性刚性系统的求解器效率对比]\label{ex:na:113}
+  考虑系统 $y_1' = -y_1$、$y_2' = -1000 y_2$，初值 $\left(1, 1\right)$。求解析解与刚性比，对比 RK45、Radau 与 BDF 求解器在 $t \in \left[0, 10\right]$ 上的时间步数、函数求值次数与精度。
+\end{mathexercise}
+
+\begin{mathexercise}[Robertson 刚性化学动力学基准]\label{ex:na:114}
+  求解 Robertson 刚性 ODE 组
+  \[
+    \begin{cases}
+      y_1' = -0.04 y_1 + 10^4 y_2 y_3, \\
+      y_2' = 0.04 y_1 - 10^4 y_2 y_3 - 3 \times 10^7 y_2^2, \\
+      y_3' = 3 \times 10^7 y_2^2,
+    \end{cases}
+    \qquad \mathbf{y}\left(0\right) = \left(1, 0, 0\right)^{\mathsf{T}}.
+  \]
+  证明总质量守恒 $y_1 + y_2 + y_3 \equiv 1$，并使用刚性求解器积分至 $t = 10^5$，检验守恒误差与解的非负性。
+\end{mathexercise}
+
+\begin{mathexercise}[BDF2 公式推导与性质检验]\label{ex:na:115}
+  对三点 $\left(t_{n-1}, y_{n-1}\right)$、$\left(t_n, y_n\right)$、$\left(t_{n+1}, y_{n+1}\right)$ 作二次插值并在 $t_{n+1}$ 处求导，推导二阶后向差分格式 $\frac{3 y_{n+1} - 4 y_n + y_{n-1}}{2h} = f_{n+1}$，验证其二阶精度与零稳定性。
+\end{mathexercise}
+
+\begin{mathexercise}[简谐振子的长期能量与相空间演化]\label{ex:na:116}
+  对哈密顿系统 $q' = p$、$p' = -q$（$H = \frac{1}{2}\left(p^2 + q^2\right)$，$q\left(0\right) = 1, p\left(0\right) = 0$），分别使用显式 Euler、RK4、辛欧拉与 St\"ormer--Verlet 方法积分 $1000$ 个周期，对比相轨迹、相位漂移与长期能量误差。
+\end{mathexercise}
+
+\begin{mathexercise}[辛欧拉法的辛结构保持证明]\label{ex:na:117}
+  对一维哈密顿量 $H\left(q, p\right) = \frac{1}{2}p^2 + V\left(q\right)$，考虑辛欧拉映射 $p_{n+1} = p_n - h V'\left(q_n\right)$、$q_{n+1} = q_n + h p_{n+1}$。计算该离散映射的 Jacobian 矩阵 $\mathbf{J}$，证明 $\mathbf{J}^{\mathsf{T}}\boldsymbol{\Omega}\mathbf{J} = \boldsymbol{\Omega}$（其中 $\boldsymbol{\Omega} = \left[\begin{smallmatrix} 0 & 1 \\ -1 & 0 \end{smallmatrix}\right]$），并区分保辛性与精确保能性。
+\end{mathexercise}
+
+\begin{mathexercise}[打靶法求解两点边值问题]\label{ex:na:118}
+  对边值问题 $y'' = -y$、$y\left(0\right) = 0, y\left(\pi / 2\right) = 1$ 引入未知初斜率 $s = y'\left(0\right)$，将其转化为初值问题与标量求根问题，利用 RK4 与 Brent 法求解并与解析解 $y\left(x\right) = \sin x$ 比对。
+\end{mathexercise}
+
+\begin{mathexercise}[Bratu 非线性边值问题与解分支]\label{ex:na:119}
+  考虑 Bratu 方程 $y'' + \lambda\mathrm{e}^y = 0$、$y\left(0\right) = y\left(1\right) = 0$。采用二阶有限差分与多元牛顿法求解，考察 $\lambda = 1, 2, 3, 3.5, 4$ 下不同初值对应的下支解、上支解以及超过临界值 $\lambda_c \approx 3.51383$ 后的解消失（折分岔）现象。
+\end{mathexercise}
+
+\begin{mathexercise}[指标-$1$ 微分代数方程离散求解]\label{ex:na:120}
+  考虑 DAE 系统 $\dot{x} = -x + z$、$0 = x + z - 1$，给定 $x\left(0\right) = 0$。确定一致初始条件 $z\left(0\right)$，消元求出解析解，构造隐式欧拉耦合离散系统，并讨论若对代数约束求导转为纯 ODE 直接积分可能产生的约束漂移现象。
+\end{mathexercise}
+
+\subsection{偏微分方程与有限差分法}
+
+\begin{mathexercise}[一维 Poisson 方程中心差分手工求解]\label{ex:na:121}
+  求解 $-u''\left(x\right) = 2$（$x \in \left(0, 1\right)$），$u\left(0\right) = u\left(1\right) = 0$。取网格步长 $h = 0.25$ 构造三个内部节点的中心差分线性方程组，手工求解并与解析解 $u\left(x\right) = x\left(1 - x\right)$ 比较。
+\end{mathexercise}
+
+\begin{mathexercise}[二维五点差分格式求解 Poisson 方程]\label{ex:na:122}
+  考虑正方形区域 $\left(0, 1\right)^2$ 上的 $-\Delta u = 1$（边界 $u = 0$），取 $h = 1 / 3$。写出四个内部未知节点对应的 $4 \times 4$ 线性方程组并求其精确数值解。
+\end{mathexercise}
+
+\begin{mathexercise}[一维热传导方程 FTCS 显式推进]\label{ex:na:123}
+  考虑 $u_t = u_{xx}$，$u\left(x, 0\right) = \sin\left(\pi x\right)$，$u\left(0, t\right) = u\left(1, t\right) = 0$。取 $\Delta x = 0.25$、$\Delta t = 0.025$，计算稳定参数 $r$，用 FTCS 显式格式手工算出第一时间层数值解并判定格式稳定性。
+\end{mathexercise}
+
+\begin{mathexercise}[热方程 FTCS 的冯·诺依曼稳定性分析]\label{ex:na:124}
+  对一维热方程 FTCS 格式 $u_j^{n+1} = u_j^n + r\left(u_{j+1}^n - 2 u_j^n + u_{j-1}^n\right)$ 代入傅里叶模态 $u_j^n = G^n \mathrm{e}^{\mathrm{i} k j \Delta x}$，推导放大因子 $G = 1 - 4r\sin^2\frac{k\Delta x}{2}$ 并证明稳定性条件为 $0 \leq r \leq \frac{1}{2}$。
+\end{mathexercise}
+
+\begin{mathexercise}[显式热方程失稳与高频放大实验]\label{ex:na:125}
+  针对习题~\ref{ex:na:123}~的热传导问题，在固定空间网格下取 $r = 0.2, 0.49, 0.5, 0.51, 1.0$ 进行模拟，并在初值叠加微小高频扰动，对比各 $r$ 值下的温度演化与网格尺度锯齿状失稳增长。
+\end{mathexercise}
+
+\begin{mathexercise}[Crank--Nicolson 格式推导与稳定性]\label{ex:na:126}
+  推导一维热传导方程的 Crank--Nicolson 差分格式及其三对角矩阵形式，证明其具有时间二阶、空间二阶局部截断误差及无条件线性稳定性，并与 FTCS、BTCS 对比效率与误差。
+\end{mathexercise}
+
+\begin{mathexercise}[一维线性输运方程多格式对比]\label{ex:na:127}
+  在周期边界条件与初值 $u\left(x, 0\right) = \sin\left(2\pi x\right)$ 下求解 $u_t + u_x = 0$，比较 FTCS、一阶迎风（Upwind）、Lax--Friedrichs 与二阶 Lax--Wendroff 格式的 CFL 稳定性、数值耗散与数值色散特征。
+\end{mathexercise}
+
+\begin{mathexercise}[一维波动方程显式中心差分]\label{ex:na:128}
+  求解 $u_{tt} = c^2 u_{xx}$，$u\left(0, t\right) = u\left(1, t\right) = 0$，$u\left(x, 0\right) = \sin\left(\pi x\right)$，$u_t\left(x, 0\right) = 0$。推导时空中心差分显式格式与启动步，证明 CFL 条件 $\frac{c\Delta t}{\Delta x} \leq 1$，并分析库朗数等于 $1$ 与小于 $1$ 时的相速度色散误差。
+\end{mathexercise}
+
+\begin{mathexercise}[四类边界条件的二阶有限差分处理]\label{ex:na:129}
+  对 $-u'' + u = f\left(x\right)$ 分别构造 Dirichlet、Neumann（虚节点或单侧二阶差分）、Robin 与 Periodic 边界条件下的差分格式，利用制造解 $u\left(x\right) = \mathrm{e}^x + \sin\left(\pi x\right)$（周期边界另取 $\sin\left(2\pi x\right)$）验证是否均保持二阶收敛。
+\end{mathexercise}
+
+\begin{mathexercise}[黏性 Burgers 方程的非线性陡峭化]\label{ex:na:130}
+  在周期域 $\left[0, 2\pi\right]$ 上求解 $u_t + u u_x = \nu u_{xx}$、$u\left(x, 0\right) = \sin x$，取 $\nu = 0.1, 0.01, 0.001$ 采用守恒迎风对流加中心扩散格式，研究低黏性下激波状陡峭梯度的形成及网格雷诺数限制。
+\end{mathexercise}
+
+\subsection{有限元、有限体积与谱方法}
+
+\begin{mathexercise}[二阶椭圆边值问题的弱形式与强制性]\label{ex:na:131}
+  对 $-\dv{}{x}\bigl(a\left(x\right)\dv{u}{x}\bigr) + c\left(x\right) u = f\left(x\right)$、$u\left(0\right) = u\left(1\right) = 0$ 推导变分弱形式，写出双线性形式 $a\left(u, v\right)$ 与线性泛函 $L\left(v\right)$，给出保证连续性与强制性（Lax--Milgram 条件）的系数充分条件。
+\end{mathexercise}
+
+\begin{mathexercise}[一维分片线性有限元手工组装]\label{ex:na:132}
+  对 $-u'' = 1$、$u\left(0\right) = u\left(1\right) = 0$ 将区间 $\left[0, 1\right]$ 均匀分为 $4$ 个线性单元。推导单元刚度矩阵 $\mathbf{K}_e = \frac{1}{h}\left[\begin{smallmatrix} 1 & -1 \\ -1 & 1 \end{smallmatrix}\right]$，组装全局刚度矩阵与载荷向量，并手工解出三个内部节点值。
+\end{mathexercise}
+
+\begin{mathexercise}[单元质量矩阵与半离散有限元]\label{ex:na:133}
+  推导一维线性有限元的单元质量矩阵 $\mathbf{M}_e = \frac{h}{6}\left[\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right]$，对热方程建立半离散 ODE 组 $\mathbf{M}\dot{\mathbf{U}} + \mathbf{K}\mathbf{U} = \mathbf{F}$，并分别写出显式 Euler、隐式 Euler 与 Crank--Nicolson 时间离散格式。
+\end{mathexercise}
+
+\begin{mathexercise}[C\'ea 引理证明]\label{ex:na:134}
+  设变分问题 $a\left(u, v\right) = L\left(v\right)$（$\forall v \in V$）的双线性形式连续（常数 $M$）且强制（常数 $\alpha$），$u_h \in V_h \subset V$ 为 Galerkin 有限元解。利用 Galerkin 正交性证明 C\'ea 引理 $\norm{u - u_h}_V \leq \frac{M}{\alpha}\inf_{v_h \in V_h}\norm{u - v_h}_V$。
+\end{mathexercise}
+
+\begin{mathexercise}[线性有限元的 $L^2$ 与 $H^1$ 误差阶实验]\label{ex:na:135}
+  使用分片线性有限元求解 $-u'' = \pi^2\sin\left(\pi x\right)$、$u\left(0\right) = u\left(1\right) = 0$，依次取 $10, 20, 40, 80, 160$ 个单元计算 $\norm{u - u_h}_{L^2}$ 与 $\abs{u - u_h}_{H^1}$，验证其分别具有二阶与一阶收敛阶。
+\end{mathexercise}
+
+\begin{mathexercise}[有限体积法的离散全局守恒性]\label{ex:na:136}
+  对一维守恒律 $u_t + \left(f\left(u\right)\right)_x = 0$ 在控制单元 $\left[x_{i-1/2}, x_{i+1/2}\right]$ 上积分导出有限体积格式 $U_i^{n+1} = U_i^n - \frac{\Delta t}{\Delta x}\left(F_{i+1/2} - F_{i-1/2}\right)$，证明周期边界下总守恒量 $\sum_i U_i^n \Delta x$ 严格不变。
+\end{mathexercise}
+
+\begin{mathexercise}[无黏 Burgers 方程的黎曼问题与 Godunov 通量]\label{ex:na:137}
+  对 $u_t + \left(u^2 / 2\right)_x = 0$ 分别考虑四组左右初值状态 $\left(u_L, u_R\right) = \left(1, 0\right)$、$\left(0, 1\right)$、$\left(1, -1\right)$ 与 $\left(-1, 1\right)$。求各自熵解（激波速度或稀疏波扇）及界面 $x = 0$ 处的 Godunov 数值通量。
+\end{mathexercise}
+
+\begin{mathexercise}[Fourier 谱微分与有限差分精度对比]\label{ex:na:138}
+  在 $\left[0, 2\pi\right)$ 上采样周期函数 $u\left(x\right) = \sin\left(3x\right) + 0.5\cos\left(7x\right)$，取 $N = 16, 32, 64, 128$ 比较二阶中心差分与 Fourier 谱微分计算一、二阶导数的误差变化，阐明谱精度的由来。
+\end{mathexercise}
+
+\begin{mathexercise}[Chebyshev 谱配置法求解边值问题]\label{ex:na:139}
+  在 Chebyshev--Lobatto 节点 $x_j = \cos\left(j\pi / N\right)$ 上构造一阶微分矩阵 $\mathbf{D}$，利用 $\mathbf{D}^2$ 求解 $-u'' + u = \mathrm{e}^x + \cos\left(\pi x\right)$、$u\left(-1\right) = u\left(1\right) = 0$，分析误差随 $N$ 的指数衰减以及 $\mathbf{D}^2$ 的条件数增长（$O\left(N^4\right)$）。
+\end{mathexercise}
+
+\begin{mathexercise}[一维 Poisson 方程的几何多重网格 V-cycle]\label{ex:na:140}
+  实现一维 Poisson 方程的几何多重网格求解器（包含 Gauss--Seidel 平滑、残差限制、粗网格直接求解、线性延拓插值与递归 V-cycle），分别用高频与低频初始误差检验平滑器与粗网格校正的互补机理，并与 Jacobi 及 CG 对比复杂度。
+\end{mathexercise}
+
+\subsection{Fourier 变换与快速算法}
+
+\begin{mathexercise}[四点 DFT 与 IDFT 手工计算]\label{ex:na:141}
+  对离散序列 $\mathbf{x} = \left(1, 2, 3, 4\right)$ 按定义~\eqref{eq:na:dft}~手工计算全部四个 DFT 系数 $X_0, X_1, X_2, X_3$，再用逆 DFT 验证可精确还原原序列。
+\end{mathexercise}
+
+\begin{mathexercise}[DFT 矩阵酉正交性与离散 Parseval 恒等式]\label{ex:na:142}
+  定义 $N$ 阶 DFT 矩阵 $F_{kn} \coloneqq \mathrm{e}^{-2\pi\mathrm{i} k n / N}$（$0 \leq k, n \leq N - 1$）。证明 $\mathbf{F}^{\mathrm{H}}\mathbf{F} = N\mathbf{I}_N$，进而推导离散 Parseval 恒等式 $\sum_{n=0}^{N-1} \abs{x_n}^2 = \frac{1}{N}\sum_{k=0}^{N-1} \abs{X_k}^2$。
+\end{mathexercise}
+
+\begin{mathexercise}[基-$2$ Cooley--Tukey FFT 蝶形分解与复杂度证明]\label{ex:na:143}
+  将长度为 $N = 2^m$ 的 DFT 按偶数与奇数下标拆分，推导蝶形运算关系式，并由递推 $T\left(N\right) = 2 T\left(N / 2\right) + O\left(N\right)$ 证明时间复杂度为 $O\left(N\log N\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[手写递归 Radix-2 FFT 与性能基准]\label{ex:na:144}
+  不调用现成库函数，实现递归基-$2$ Cooley--Tukey FFT 与 IFFT，在 $N = 2^5, 2^8, 2^{10}, 2^{12}$ 处与直接 $O\left(N^2\right)$ DFT 及 \texttt{numpy.fft.fft} 比较精度、浮点运算量与耗时。
+\end{mathexercise}
+
+\begin{mathexercise}[线性卷积、循环卷积与零填充]\label{ex:na:145}
+  给定 $\mathbf{x} = \left(1, 2, 3\right)$ 与 $\mathbf{h} = \left(1, -1, 2\right)$，手工计算其线性卷积；再说明如何通过零填充至长度至少 $5$（或 $2$ 的幂次 $8$）借助 FFT 计算相同结果，并辨析循环卷积的卷绕混叠。
+\end{mathexercise}
+
+\begin{mathexercise}[奈奎斯特采样定理与频率混叠计算]\label{ex:na:146}
+  对连续信号 $f\left(t\right) = \sin\left(20\pi t\right) + 0.5\sin\left(80\pi t\right)$ 分别以 $30\,\mathrm{Hz}$、$60\,\mathrm{Hz}$ 与 $100\,\mathrm{Hz}$ 采样。求三种采样率下离散频谱中观测到的主频位置，分析混叠（Aliasing）成因。
+\end{mathexercise}
+
+\begin{mathexercise}[频谱泄漏与经典窗函数权衡]\label{ex:na:147}
+  以 $128\,\mathrm{Hz}$ 采样率截取时长 $1\,\mathrm{s}$ 的 $10.5\,\mathrm{Hz}$ 非整周期正弦波，对比矩形窗、Hann 窗、Hamming 窗与 Blackman 窗的幅值谱，总结主瓣宽度（频率分辨率）与旁瓣衰减（动态范围）之间的权衡。
+\end{mathexercise}
+
+\begin{mathexercise}[基于 FFT 的周期 Poisson 方程谱求解]\label{ex:na:148}
+  在周期区间 $\left[0, 2\pi\right]$ 上求解 $-u'' = \sin\left(3x\right) + \cos\left(5x\right)$（附加零均值条件 $\int_0^{2\pi} u\dif x = 0$）。推导频域闭式代数公式，说明零频模态 $\hat{u}_0$ 的处理方法，并用 FFT 验证精确解。
+\end{mathexercise}
+
+\begin{mathexercise}[周期方波的 Gibbs 过冲现象]\label{ex:na:149}
+  将周期 $2\pi$ 方波（$\left(0, \pi\right)$ 取 $1$，$\left(-\pi, 0\right)$ 取 $-1$）展开为傅里叶级数，分别截断至 $5, 15, 50, 100$ 项，观察间断点附近的过冲幅度为何始终趋近约 $8.95\%$ 的 Wilbraham--Gibbs 常数而不随项数消失。
+\end{mathexercise}
+
+\begin{mathexercise}[非线性谱方法中的去混叠规则]\label{ex:na:150}
+  在周期网格上构造两个含高频模态的三角函数之乘积，对比直接点乘后 FFT、解析频域卷积、$2/3$ 频域截断法与 $3/2$ 零填充法，说明如何消除二次非线性项的高频折叠混叠误差。
+\end{mathexercise}
+
+\subsection{数值优化}
+
+\begin{mathexercise}[梯度下降手工迭代]\label{ex:na:151}
+  对严格凸二次函数 $f\left(x, y\right) = \left(x - 2\right)^2 + 3\left(y + 1\right)^2$，取初值 $\left(0, 0\right)$ 与固定学习率 $\alpha = 0.1$，手工计算前三步梯度下降迭代点并给出精确极小点。
+\end{mathexercise}
+
+\begin{mathexercise}[二次函数梯度下降的稳定步长与最优步长]\label{ex:na:152}
+  设 $f\left(\mathbf{x}\right) = \frac{1}{2}\mathbf{x}^{\mathsf{T}}\mathbf{A}\mathbf{x} - \mathbf{b}^{\mathsf{T}}\mathbf{x}$（$\mathbf{A}$ 对称正定）。证明固定步长梯度下降全局收敛的充要条件为 $0 < \alpha < \frac{2}{\lambda_{\max}\left(\mathbf{A}\right)}$，并证明极小化谱半径的最优固定步长为 $\alpha^* = \frac{2}{\lambda_{\max} + \lambda_{\min}}$。
+\end{mathexercise}
+
+\begin{mathexercise}[多元牛顿优化法]\label{ex:na:153}
+  考虑 $f\left(x, y\right) = x^4 + y^4 + x^2 + y^2 - 2x - 4y$。写出梯度向量与 Hessian 矩阵，证明函数严格凸，从 $\left(0, 0\right)$ 出发用牛顿法求极小值并与梯度下降对比收敛步数。
+\end{mathexercise}
+
+\begin{mathexercise}[Rosenbrock 香蕉谷函数优化基准]\label{ex:na:154}
+  针对经典非凸测试函数 $f\left(x, y\right) = \left(1 - x\right)^2 + 100\left(y - x^2\right)^2$，从初值 $\left(-1.2, 1\right)$ 出发分别测试梯度下降、牛顿法、BFGS、L-BFGS 与信赖域方法，解释狭长弯曲抛物谷导致一阶方法震荡缓慢的几何机理。
+\end{mathexercise}
+
+\begin{mathexercise}[BFGS 更新的割线条件与正定性保持]\label{ex:na:155}
+  证明 BFGS 更新公式~\eqref{eq:na:bfgs}~严格满足割线条件 $\mathbf{B}_{k+1}\mathbf{s}_k = \mathbf{y}_k$，且当 $\mathbf{B}_k \succ \mathbf{0}$ 及曲率条件 $\mathbf{y}_k^{\mathsf{T}}\mathbf{s}_k > 0$ 成立时必保持 $\mathbf{B}_{k+1} \succ \mathbf{0}$。
+\end{mathexercise}
+
+\begin{mathexercise}[Armijo 回溯线搜索的存在性证明与实现]\label{ex:na:156}
+  实现回溯线搜索（初步长 $1$，缩减因子 $0.5$，$c_1 = 10^{-4}$）并应用于 Rosenbrock 函数的梯度下降；严格证明对光滑函数和任意严格下降方向 $\nabla f\left(\mathbf{x}_k\right)^{\mathsf{T}}\mathbf{p}_k < 0$，充分小的步长 $\alpha > 0$ 必满足 Armijo 条件。
+\end{mathexercise}
+
+\begin{mathexercise}[指数衰减模型的非线性最小二乘拟合]\label{ex:na:157}
+  对观测点 $\left(0, 5.1\right)$、$\left(1, 3.4\right)$、$\left(2, 2.5\right)$、$\left(3, 1.9\right)$、$\left(4, 1.5\right)$ 与 $\left(5, 1.3\right)$ 拟合非线性模型 $y = a\mathrm{e}^{-bt} + c$。写出残差向量与 Jacobian 矩阵，对比 Gauss--Newton 与 Levenberg--Marquardt 在良/劣初值下的收敛稳健性。
+\end{mathexercise}
+
+\begin{mathexercise}[不等式约束二次规划与 KKT 条件]\label{ex:na:158}
+  求解约束优化问题 $\min_{x, y} \left(x - 2\right)^2 + \left(y - 3\right)^2$，约束为 $x + y \leq 3$、$x \geq 0$、$y \geq 0$。写出拉格朗日函数与全部 KKT 条件，求出唯一全局最优解与全部拉格朗日乘子。
+\end{mathexercise}
+
+\begin{mathexercise}[Lasso 问题的近端算子与 ISTA / FISTA]\label{ex:na:159}
+  对 $\min_{\mathbf{x}} \frac{1}{2}\norm{\mathbf{A}\mathbf{x} - \mathbf{b}}_2^2 + \lambda\norm{\mathbf{x}}_1$ 推导 $\ell_1$ 范数的闭式软阈值近端算子 $\left(S_\tau\left(\mathbf{v}\right)\right)_i = \sgn\left(v_i\right)\max\left(\abs{v_i} - \tau, 0\right)$，实现 ISTA 与 Nesterov 加速版 FISTA 并对比目标收敛率（$O\left(1/k\right)$ 与 $O\left(1/k^2\right)$）及解的稀疏性。
+\end{mathexercise}
+
+\begin{mathexercise}[大规模 Logistic 回归随机优化对比]\label{ex:na:160}
+  在 $10^5$ 样本、$100$ 特征的二分类逻辑回归任务上，对比批量梯度下降、小批量 SGD、动量法、Adam 与 L-BFGS 在相同数据划分下的训练损失、验证损失、运行时间及批大小对噪声与泛化的影响。
+\end{mathexercise}
+
+\subsection{Monte Carlo 与随机微分方程}
+
+\begin{mathexercise}[蒙特卡洛积分的期望、方差与收敛率]\label{ex:na:161}
+  用均匀采样估计 $I = \int_0^1 x^2\dif x$。推导样本均值估计量 $\hat{I}_N$ 的期望、精确方差与标准误，并通过 $N = 100, 1000, 10000$ 的重复实验验证均方根误差的 $O\left(N^{-1/2}\right)$ 衰减规律。
+\end{mathexercise}
+
+\begin{mathexercise}[投点法估计圆周率的样本量规划]\label{ex:na:162}
+  在单位正方形 $\left[0, 1\right]^2$ 均匀投点以 $\hat{\pi} = 4 N_{\mathrm{inside}} / N$ 估计 $\pi$。证明 $\variance{\hat{\pi}} = \frac{\pi\left(4 - \pi\right)}{N}$，并计算使近似 $95\%$ 置信区间半宽不超过 $10^{-3}$ 所需的最小样本量 $N$。
+\end{mathexercise}
+
+\begin{mathexercise}[对偶变量方差缩减的精确解析]\label{ex:na:163}
+  计算 $I = \int_0^1 \mathrm{e}^x\dif x$，比较普通蒙特卡洛与利用对偶变量 $\left(U, 1 - U\right)$ 构造的无偏估计量在相同函数求值次数下的精确理论方差与方差缩减比例。
+\end{mathexercise}
+
+\begin{mathexercise}[控制变量最优系数推导]\label{ex:na:164}
+  估计 $I = \EE\left[\mathrm{e}^U\right]$（$U \sim \operatorname{Uniform}\left(0, 1\right)$），取控制变量 $Y = U$（已知 $\EE\left[Y\right] = 1/2$）构造 $\hat{I}_{\mathrm{CV}} = \frac{1}{N}\sum_{i=1}^{N}\left[\mathrm{e}^{U_i} - \beta\left(U_i - 1/2\right)\right]$。推导使方差最小的最优系数 $\beta^*$ 与理论方差缩减比例。
+\end{mathexercise}
+
+\begin{mathexercise}[稀有尾概率的重要性采样]\label{ex:na:165}
+  估计标准正态极端尾概率 $\PP\left(Z > 5\right)$（$Z \sim \mathcal{N}\left(0, 1\right)$）。对比朴素蒙特卡洛与平移提议分布 $q = \mathcal{N}\left(5, 1\right)$ 下的重要性采样，推导似然比权重并解释提议分布过窄（轻尾）导致方差无穷大的风险。
+\end{mathexercise}
+
+\begin{mathexercise}[五维积分的拟蒙特卡洛评测]\label{ex:na:166}
+  计算 $I = \int_{\left[0, 1\right]^5} \prod_{j=1}^{5}\left(1 + x_j^2\right)\dif\mathbf{x}$ 的精确值，在样本数 $N = 2^k$ 下对比伪随机 Monte Carlo、Halton 序列与 Sobol 序列（以及随机化 QMC）的误差收敛曲线。
+\end{mathexercise}
+
+\begin{mathexercise}[双峰分布的 Metropolis--Hastings 采样]\label{ex:na:167}
+  对未归一化双峰目标密度 $p\left(x\right) \propto \exp\bigl(-\frac{1}{2}\left(x^2 - 4\right)^2\bigr)$ 采用高斯随机游走提议 $x' = x + \sigma Z$ 实现 Metropolis--Hastings 算法，比较 $\sigma = 0.1, 1, 3, 10$ 时的接受率、跨峰转移能力、自相关函数与有效样本量 $N_{\mathrm{eff}}$。
+\end{mathexercise}
+
+\begin{mathexercise}[几何布朗运动的离散格式比较]\label{ex:na:168}
+  对几何布朗运动 $\mathrm{d}X_t = \mu X_t\dif t + \sigma X_t\dif W_t$（$X_0 = 100, \mu = 0.05, \sigma = 0.3, T = 1$），推导精确对数正态转移公式，比较 Euler--Maruyama、Milstein 与精确采样的离散误差，并说明大步长下 Euler 格式可能出现负值的原因。
+\end{mathexercise}
+
+\begin{mathexercise}[SDE 强收敛阶与弱收敛阶验证]\label{ex:na:169}
+  沿习题~\ref{ex:na:168}~的几何布朗运动，在步长 $h = 2^{-3}, \dots, 2^{-10}$ 且共享同一布朗路径的条件下估计强误差 $\EE\abs{X_T - \hat{X}_T}$ 与二阶矩弱误差 $\abs{\EE\left[X_T^2\right] - \EE\left[\hat{X}_T^2\right]}$，验证 Euler--Maruyama（强 $0.5$ / 弱 $1$）与 Milstein（强 $1$ / 弱 $1$）的收敛阶。
+\end{mathexercise}
+
+\begin{mathexercise}[多层蒙特卡洛（MLMC）期权定价]\label{ex:na:170}
+  针对几何布朗运动驱动的欧式看涨期权收益 $P = \max\left(X_T - K, 0\right)$，在层级步长 $h_\ell = T 2^{-\ell}$ 上通过累加细网格相邻布朗增量构造粗细路径耦合，实现 MLMC 并比较达到相同均方根误差时相对标准 MC 的计算加速比。
+\end{mathexercise}
+
+\subsection{反问题、正则化与数据同化}
+
+\begin{mathexercise}[病态反问题的噪声剧烈放大]\label{ex:na:171}
+  给定 $\mathbf{A} = \diag\left(1, 10^{-5}\right)$ 与 $\mathbf{b} = \left(1, 10^{-5}\right)^{\mathsf{T}}$，若对第二个观测分量叠加 $10^{-4}$ 的噪声扰动，计算扰动前后的解并量化相对误差放大倍数，进一步辨析病态与不适定概念。
+\end{mathexercise}
+
+\begin{mathexercise}[Tikhonov 正则化的闭式解与 SVD 滤波分析]\label{ex:na:172}
+  对目标 $\min_{\mathbf{x}} \left(\norm{\mathbf{A}\mathbf{x} - \mathbf{b}}_2^2 + \lambda\norm{\mathbf{x}}_2^2\right)$（$\lambda > 0$），推导闭式解 $\mathbf{x}_\lambda = \left(\mathbf{A}^{\mathsf{T}}\mathbf{A} + \lambda\mathbf{I}\right)^{-1}\mathbf{A}^{\mathsf{T}}\mathbf{b}$ 及其 SVD 展开式~\eqref{eq:na:tikhonov}，解释各奇异值方向上的平滑滤波作用。
+\end{mathexercise}
+
+\begin{mathexercise}[正则化参数选择与 L-曲线权衡]\label{ex:na:173}
+  对习题~\ref{ex:na:171}~的带噪数据取 $\lambda = 10^{-12}, 10^{-10}, 10^{-8}, 10^{-6}, 10^{-4}, 10^{-2}$，计算对应的 Tikhonov 解、数据残差、真实解误差与解范数，借助 L-曲线分析偏差--方差权衡。
+\end{mathexercise}
+
+\begin{mathexercise}[截断 SVD（TSVD）抗噪重建]\label{ex:na:174}
+  设算子奇异值为 $\left(1, 0.1, 0.01, 0.001, 0.0001\right)$，真实系数向量为 $\left(1, 1, 1, 1, 1\right)^{\mathsf{T}}$，带噪投影观测为 $\mathbf{u}_i^{\mathsf{T}}\mathbf{b} = \sigma_i + 10^{-3}$。分别计算完整伪逆及秩-$2$、秩-$3$、秩-$4$ 截断 SVD 的重建解与误差范数，讨论截断阈值的选择准则。
+\end{mathexercise}
+
+\begin{mathexercise}[二维图像去模糊反演实验]\label{ex:na:175}
+  对 $128 \times 128$ 几何灰度图施加高斯卷积模糊与加性高斯噪声，分别采用直接频域逆滤波、Tikhonov 正则化、Wiener 滤波与全变分（TV）正则化恢复图像，对比 RMSE、PSNR 与阶跃边缘保持能力。
+\end{mathexercise}
+
+\begin{mathexercise}[第一类 Fredholm 积分方程离散反演]\label{ex:na:176}
+  考虑 Laplace 逆变换型积分方程 $g\left(s\right) = \int_0^1 \mathrm{e}^{-st} f\left(t\right)\dif t$（$s \in \left[0, 5\right]$，真解 $f\left(t\right) = \sin\left(\pi t\right)$）。经数值求积离散为 $\mathbf{K}\mathbf{f} = \mathbf{g}$ 并加入噪声，对比直接求解、TSVD 与 Tikhonov 反演，解释加密离散网格反而加剧直接求解病态性的根源。
+\end{mathexercise}
+
+\begin{mathexercise}[标量卡尔曼滤波手工递推]\label{ex:na:177}
+  考虑标量状态空间模型 $x_k = x_{k-1} + w_k$、$z_k = x_k + v_k$，过程噪声方差 $Q = 0.1$、观测噪声方差 $R = 0.5$，初值 $\hat{x}_0 = 0, P_0 = 1$。依次接收观测 $z_1 = 1.2, z_2 = 0.8, z_3 = 1.5$，手工计算每步的先验估计、卡尔曼增益、后验均值与后验方差。
+\end{mathexercise}
+
+\begin{mathexercise}[非线性滤波：EKF、UKF 与粒子滤波对比]\label{ex:na:178}
+  针对非线性二次观测模型 $x_{k+1} = 0.8 x_k + w_k$（$w_k \sim \mathcal{N}\left(0, 0.1\right)$）、$z_k = x_k^2 / 10 + v_k$（$v_k \sim \mathcal{N}\left(0, 0.05\right)$，先验 $\mathcal{N}\left(2, 1\right)$），实现 EKF、UKF 与粒子滤波，比较状态估计精度并分析 $x_k^2$ 引发的符号双峰不确定性。
+\end{mathexercise}
+
+\begin{mathexercise}[线性 PDE 约束下的伴随梯度推导]\label{ex:na:179}
+  设状态 $\mathbf{u}$ 满足参数化线性系统 $\mathbf{A}\left(\boldsymbol{\theta}\right)\mathbf{u} = \mathbf{b}$，目标为 $J\left(\boldsymbol{\theta}\right) = \frac{1}{2}\norm{\mathbf{C}\mathbf{u} - \mathbf{d}}_2^2$（$\mathbf{b}, \mathbf{C}, \mathbf{d}$ 与 $\boldsymbol{\theta}$ 无关）。推导直接敏感度方程与伴随方程 $\mathbf{A}^{\mathsf{T}}\boldsymbol{\lambda} = \mathbf{C}^{\mathsf{T}}\left(\mathbf{C}\mathbf{u} - \mathbf{d}\right)$，证明 $\pdv{J}{\theta_i} = -\boldsymbol{\lambda}^{\mathsf{T}}\pdv{\mathbf{A}}{\theta_i}\mathbf{u}$，并比较高维参数下的计算复杂度。
+\end{mathexercise}
+
+\begin{mathexercise}[热导率分布的 PDE 参数反演]\label{ex:na:180}
+  考虑一维稳态热传导 $-\dv{}{x}\bigl(k\left(x\right)\dv{u}{x}\bigr) = 1$、$u\left(0\right) = u\left(1\right) = 0$，其中未知热导率参数化为 $k\left(x\right) = \exp\bigl(\sum_{j=0}^{m} \theta_j \phi_j\left(x\right)\bigr)$。基于离散正问题与带正则项的观测拟合目标，结合伴随梯度与 L-BFGS 反演 $\boldsymbol{\theta}$，研究传感器稀疏度与噪声对可辨识性的制约。
+\end{mathexercise}
+
+\subsection{高性能计算与高级数值技术}
+
+\begin{mathexercise}[超大规模矩阵的存储与运算量估算]\label{ex:na:181}
+  考虑 $10^5 \times 10^5$ 方阵：分别计算 Float32 与 Float64 稠密存储所需字节数，以及稠密矩阵--向量乘法和 LU 分解的浮点运算量级；若每行仅有 $5$ 个非零元且索引为 $32$ 位整数，估算其 CSR 稀疏存储空间。
+\end{mathexercise}
+
+\begin{mathexercise}[稀疏矩阵 COO、CSR 与 CSC 存储构造]\label{ex:na:182}
+  对稀疏矩阵
+  \[
+    \mathbf{A} = \begin{bmatrix}
+      4 & 0 & 2 & 0 \\
+      0 & 3 & 0 & 0 \\
+      1 & 0 & 0 & 5 \\
+      0 & 0 & 6 & 7
+    \end{bmatrix},
+  \]
+  手工写出 $0$-基索引下的 COO、CSR 与 CSC 三个核心存储数组，并给出基于 CSR 的矩阵--向量乘法遍历逻辑。
+\end{mathexercise}
+
+\begin{mathexercise}[Thomas 三对角追赶算法推导]\label{ex:na:183}
+  推导三对角线性方程组 $a_i x_{i-1} + b_i x_i + c_i x_{i+1} = d_i$（$i = 1, \dots, n$，$a_1 = c_n = 0$）的 Thomas 前向消元与回代递推公式，证明时间与额外空间复杂度均为 $O\left(n\right)$，并给出无选主元可能失效的反例条件。
+\end{mathexercise}
+
+\begin{mathexercise}[无矩阵二维拉普拉斯算子与 CG 求解]\label{ex:na:184}
+  针对二维五点拉普拉斯离散算子实现仅定义矩阵作用 $\mathbf{v} \mapsto \mathbf{A}\mathbf{v}$ 的无矩阵线性算子，嵌入共轭梯度法求解二维 Poisson 方程，并与显式 CSR 稀疏矩阵实现对比峰值内存与运行速度。
+\end{mathexercise}
+
+\begin{mathexercise}[混合精度 LU 分解与迭代改进]\label{ex:na:185}
+  生成条件数 $\kappa_2\left(\mathbf{A}\right) \approx 10^2, 10^4, 10^6, 10^8, 10^{10}$ 的稠密矩阵，用 Float32 执行 LU 分解、Float64 计算残差与累加修正，测试混合精度迭代改进在何种条件数阈值内可恢复双精度解以及何时发生停滞。
+\end{mathexercise}
+
+\begin{mathexercise}[Amdahl 定律与并行效率分析]\label{ex:na:186}
+  设某科学计算程序的可并行比例为 $f = 95\%$。依据 Amdahl 定律计算处理器数 $P = 2, 4, 8, 16, 32, 64, 128$ 时的理论加速比与并行效率 $S\left(P\right)/P$，求 $P \to \infty$ 的极限加速比，并说明实际并行加速更低的硬件原因。
+\end{mathexercise}
+
+\begin{mathexercise}[稠密矩阵乘法优化与内存层级基准]\label{ex:na:187}
+  对不同尺寸方阵实现并评测五种矩阵乘法：朴素三重循环、分块缓存优化（Tiling）、JIT 编译（Numba）、优化 BLAS（NumPy）及 GPU 加速版本，分析算术强度、缓存命中率与主存--显存传输开销。
+\end{mathexercise}
+
+\begin{mathexercise}[一维局部尖峰问题的自适应网格加密]\label{ex:na:188}
+  针对 $-u'' = f\left(x\right)$ 构造具局部陡峭尖峰的制造解 $u\left(x\right) = x\left(1 - x\right)\mathrm{e}^{-100\left(x - 0.3\right)^2}$。比较均匀有限元网格与基于单元后验残差指示器的自适应 $h$-加密网格在相同自由度下的误差下降效率。
+\end{mathexercise}
+
+\begin{mathexercise}[本征正交分解（POD）降阶模型]\label{ex:na:189}
+  对一维热传导方程收集多时刻状态快照构造快照矩阵 $\mathbf{X} = \begin{bmatrix}\mathbf{u}\left(t_1\right) & \cdots & \mathbf{u}\left(t_m\right)\end{bmatrix}$，经 SVD 提取前 $r = 1, 2, 5, 10$ 个 POD 模态构造 Galerkin 降阶模型，并在未见初值上检验重构精度与加速比。
+\end{mathexercise}
+
+\begin{mathexercise}[不确定性量化与一阶 Sobol 敏感性指标]\label{ex:na:190}
+  设随机输出 $Y = X_1^2 + X_2 + \sin X_3$，三个独立输入分别服从 $X_1 \sim \mathcal{N}\left(0, 1\right)$、$X_2 \sim \operatorname{Uniform}\left(-1, 1\right)$ 与 $X_3 \sim \operatorname{Uniform}\left(0, \pi\right)$。求 $\EE\left[Y\right]$、$\variance{Y}$ 以及全部一阶 Sobol 敏感性指标 $S_1, S_2, S_3$，并与 Monte Carlo、高斯求积及多项式混沌展开结果比对。
+\end{mathexercise}
+
+\subsection{综合应用与科研实践}
+
+\begin{mathexercise}[模块化通用数值分析工具库构建]\label{ex:na:191}
+  使用 Python 或 C++ 独立设计实现涵盖十大模块（浮点补偿与稳定 Softmax、一维求根、稠密分解、稀疏迭代、插值与样条、微分与外推、数值求积、ODE 步进、无约束优化、随机模拟）的轻量级数值计算库，配备统一容限接口、异常处理、单元测试与参考库基准测试。
+\end{mathexercise}
+
+\begin{mathexercise}[牛顿引力多体问题与长期守恒模拟]\label{ex:na:192}
+  对牛顿 $N$ 体引力系统 $\dv[2]{\mathbf{r}_i}{t} = G\sum_{j \neq i} m_j \frac{\mathbf{r}_j - \mathbf{r}_i}{\norm{\mathbf{r}_j - \mathbf{r}_i}_2^3}$，分别用 Euler、RK4、Verlet 与自适应 RK 模拟二体开普勒轨道与混沌三体轨道，监控总能量、总动量与角动量长期漂移，并分析大规模情形下 Barnes--Hut 四叉/八叉树将复杂度由 $O\left(N^2\right)$ 降至 $O\left(N\log N\right)$ 的思想。
+\end{mathexercise}
+
+\begin{mathexercise}[二维热传导与交替方向隐式（ADI）仿真]\label{ex:na:193}
+  在单位正方形上求解二维热方程 $u_t = \alpha\left(u_{xx} + u_{yy}\right)$（零 Dirichlet 边界，高斯热源初值），推导二维显式稳定性条件 $r_x + r_y \leq \frac{1}{2}$，实现并对比显式 FDM、隐式 FDM、Crank--Nicolson 与将二维分解为一维三对角求解的 Peaceman--Rachford ADI 方法。
+\end{mathexercise}
+
+\begin{mathexercise}[顶盖驱动方腔不可压缩 Navier--Stokes 流动]\label{ex:na:194}
+  针对二维不可压缩 Navier--Stokes 方程 $\pdv{\mathbf{u}}{t} + \left(\mathbf{u}\cdot\nabla\right)\mathbf{u} = -\frac{1}{\rho}\nabla p + \nu\Delta\mathbf{u}$ 与 $\nabla\cdot\mathbf{u} = 0$，采用交错网格与 Chorin 投影法（包含压力 Poisson 方程求解）实现顶盖驱动方腔流动仿真，研究雷诺数 $\mathrm{Re} = 100, 400, 1000$ 下的主涡与角涡演化及网格独立性验证。
+\end{mathexercise}
+
+\begin{mathexercise}[一维定态 Schr\"odinger 方程数值本征谱]\label{ex:na:195}
+  在无量纲单位 $\hbar = m = 1$ 下求解 $-\frac{1}{2}\psi''\left(x\right) + V\left(x\right)\psi\left(x\right) = E\psi\left(x\right)$，分别研究谐振子势 $\frac{1}{2}x^2$（基准能级 $E_n = n + \frac{1}{2}$）、非谐四次势 $x^4$ 与双势阱 $\left(x^2 - 1\right)^2$。对比二阶有限差分与谱方法计算低阶能级与归一化波函数的精度及截断域影响。
+\end{mathexercise}
+
+\begin{mathexercise}[Black--Scholes 期权多方法数值定价基准]\label{ex:na:196}
+  在 $S_0 = 100, K = 100, r = 0.05, \sigma = 0.2, T = 1$ 参数下，综合采用 Black--Scholes 解析式、二叉树、Monte Carlo、Quasi-Monte Carlo、Crank--Nicolson 有限差分与特征函数 FFT 定价欧式看涨期权，计算全部希腊字母敏感度，反演隐含波动率，并探讨向美式与亚洲期权的扩展。
+\end{mathexercise}
+
+\begin{mathexercise}[Heston 随机波动率模型数值模拟]\label{ex:na:197}
+  研究耦合相关布朗运动（相关系数 $\rho = -0.7$）的 Heston 模型 $\mathrm{d}S_t = \mu S_t\dif t + \sqrt{v_t}S_t\dif W_t^{\left(1\right)}$、$\mathrm{d}v_t = \kappa\left(\theta - v_t\right)\dif t + \xi\sqrt{v_t}\dif W_t^{\left(2\right)}$（$S_0 = 100, v_0 = \theta = 0.04, \kappa = 2, \xi = 0.3$）。分析相关布朗增量生成（Cholesky）、普通 Euler 产生负方差的原因、全截断（Full Truncation）修正、CIR 精确非中心卡方转移以及方差缩减策略。
+\end{mathexercise}
+
+\begin{mathexercise}[可微物理与阻尼振子参数识别]\label{ex:na:198}
+  对阻尼振动系统 $\ddot{x} + c\dot{x} + k x = 0$（真值 $c = 0.5, k = 4$），基于带噪位移观测构造非线性最小二乘目标，对比有限差分、自动微分、直接敏感度 ODE 与连续/离散伴随方法计算参数梯度，配合 Gauss--Newton、Levenberg--Marquardt 与 L-BFGS 完成参数识别。
+\end{mathexercise}
+
+\begin{mathexercise}[PINN 与经典数值 PDE 方法对比评估]\label{ex:na:199}
+  对 $-u'' = \pi^2\sin\left(\pi x\right)$、$u\left(0\right) = u\left(1\right) = 0$ 构造包含方程残差与软边界惩罚的物理信息神经网络（PINN），与 FDM、FEM、Chebyshev 谱方法对比精度、训练耗时与边界满足度，并进一步在高频振荡右端项下观察 PINN 的谱偏差（Spectral Bias）与优化瓶颈。
+\end{mathexercise}
+
+\begin{mathexercise}[百万自由度大规模 Poisson 求解器工程报告]\label{ex:na:200}
+  在二维或三维均匀网格上离散 $-\Delta u = f$，将总自由度规模由 $N = 10^3$ 逐步扩展至 $10^6$，系统评测稀疏直接法、Jacobi/Gauss--Seidel、CG、预条件 CG、GMRES、几何/代数多重网格、无矩阵 Krylov、混合精度迭代改进及 GPU 并行加速的可扩展性，撰写完整规范的科学计算实验报告。
+\end{mathexercise}
+
+\section{习题参考答案与提示}\label{sec:na:solutions}
+
+\subsection{浮点数与误差分析解答}
+
+\solitem{ex:na:1}{各组绝对误差、相对误差与百分比误差依次为：（1）$7.3464 \times 10^{-6}$，$2.3384 \times 10^{-6}$（$2.3384 \times 10^{-4}\%$）；（2）$2$，$2 \times 10^{-4}$（$0.02\%$）；（3）$2 \times 10^{-7}$，$0.2$（$20\%$）；（4）$0.05$，$2 \times 10^{-3}$（$0.2\%$）。第一组相对精度最高。}
+\solitem{ex:na:2}{$0.5 = \left(0.1\right)_2$，$0.125 = \left(0.001\right)_2$，$0.625 = \left(0.101\right)_2$，$10.375 = \left(1010.011\right)_2$，$0.1 = \left(0.0\overline{0011}\right)_2$。仅有形如 $k / 2^m$（$k \in \ZZ, m \in \NN$）的二进有理数可有限位精确表示；$0.1 = 1/10$ 含奇素因子 $5$ 故无限循环，导致 $0.1, 0.2, 0.3$ 均被舍入，最终 $\operatorname{fl}\left(\operatorname{fl}\left(0.1\right) + \operatorname{fl}\left(0.2\right)\right) \approx 0.30000000000000004 \neq \operatorname{fl}\left(0.3\right)$。}
+\solitem{ex:na:3}{Float32：$\varepsilon_{\mathrm{mach}} = 2^{-23} \approx 1.1921 \times 10^{-7}$，$u = 2^{-24} \approx 5.9605 \times 10^{-8}$；Float64：$\varepsilon_{\mathrm{mach}} = 2^{-52} \approx 2.2204 \times 10^{-16}$，$u = 2^{-53} \approx 1.1102 \times 10^{-16}$。机器精度刻画 $1$ 附近的相对分辨率，而最小正数由指数下限及次正规尾数决定（Float64 最小正规范化数约 $2.225 \times 10^{-308}$）。}
+\solitem{ex:na:4}{按四位有效数字逐次舍入：$\operatorname{fl}\left(1234 + 0.5678\right) = 1235$，再减 $1234$ 得 $1$；$\operatorname{fl}\left(0.5678 - 1234\right) = -1233$，再加 $1234$ 亦得 $1$（本题两式恰好同为 $1$，相对误差均高达 $76.1\%$）。一般不满足结合律的反例：在 Float64 中 $\left(10^{16} + 1\right) - 10^{16} = 0 \neq 1 = 10^{16} + \left(1 - 10^{16}\right)$。}
+\solitem{ex:na:5}{精确值 $\mathrm{e}^{0.5} \approx 1.64872127$。$n = 1$：$1.5$（绝对误差 $0.148721$，相对误差 $9.02\%$）；$n = 2$：$1.625$（绝对误差 $0.023721$，相对误差 $1.44\%$）；$n = 3$：$1.645833$（绝对误差 $2.888 \times 10^{-3}$，相对误差 $0.175\%$）；$n = 5$：$1.648698$（绝对误差 $2.335 \times 10^{-5}$，相对误差 $1.42 \times 10^{-3}\%$）。拉格朗日余项上界为 $\frac{\mathrm{e}^{0.5}\, 0.5^{n+1}}{\left(n+1\right)!}$。}
+\solitem{ex:na:6}{当 $x \geq 10^{16}$ 时，在 Float64 下 $1 < u \cdot x$，故 $\operatorname{fl}\left(x + 1\right) = x$，直接公式输出 $0$（相对误差 $100\%$）；有理化公式在全部测试点均给出近 $16$ 位精确值（例如 $x = 10^{16}$ 时约 $5 \times 10^{-9}$，$x = 10^{20}$ 时约 $5 \times 10^{-11}$）。}
+\solitem{ex:na:7}{较大根 $x_1 \approx 10^8$ 两法均准确；较小根真值 $x_2 \approx 10^{-8}$，传统公式中 $-b - \sqrt{b^2 - 4}$ 出现严重消去（Float64 仅剩约 $1$ 位甚至失去全部精度，计算得约 $7.45 \times 10^{-9}$），而韦达公式 $x_2 = 1 / x_1 = 10^{-8}$ 达满双精度。}
+\solitem{ex:na:8}{取 $m = 1002$，由式~\eqref{eq:na:lse}~得 $L = 1002 + \ln\left(\mathrm{e}^{-2} + \mathrm{e}^{-1} + 1\right) \approx 1002.407606$，Softmax 概率向量为 $\left(0.090031,\; 0.244728,\; 0.665241\right)^{\mathsf{T}}$。}
+\solitem{ex:na:9}{精确和 $S = 10^{16} + 10^6$。在 Float64 中 $10^{16}$ 的相邻间距为 $2$，故正序从 $10^{16}$ 起逐个加 $1$ 时所有 $1$ 均被舍入吞噬，结果错为 $10^{16}$（误差 $10^6$）；逆序、成对求和、Kahan 补偿求和与 \texttt{math.fsum} 均准确得到 $10^{16} + 10^6$。Kahan 通过 $c = \left(t - s\right) - y$ 显式追踪每次加法丢失的低位尾数并在下步补回。}
+\solitem{ex:na:10}{见引理~\ref{lem:na:gamma-n}~的完整归纳证明。最坏上界假设所有舍入误差同号且均达极值 $u$；实际计算中舍入误差近似独立零均值随机变量，由中心极限定理其典型累积量级为 $O\left(\sqrt{n}\,u\right)$。}
+
+\subsection{条件数、稳定性与收敛性解答}
+
+\solitem{ex:na:11}{依次为 $\kappa_{f_1}\left(x\right) = 5$、$\kappa_{f_2}\left(x\right) = \abs{x}$、$\kappa_{f_3}\left(x\right) = \frac{1}{\abs{\ln x}}$、$\kappa_{f_4}\left(x\right) = \frac{\abs{x}}{\abs{1 - x}}$ 与 $\kappa_{f_5}\left(x\right) = \frac{1}{2}$。故 $\mathrm{e}^x$ 在 $\abs{x} \gg 1$ 时病态，$\ln x$ 在 $x \to 1$ 时病态，$\frac{1}{1 - x}$ 在 $x \to 1$ 时病态，而 $x^5$ 与 $\sqrt{x}$ 处处良态。}
+\solitem{ex:na:12}{由式~\eqref{eq:na:rhs-pert}，相对误差上界依次为 $10^{-3}$、$10$（已超 $100\%$）与 $10^5$。双精度输入舍入已达 $O\left(10^{-16}\right)$，故当 $\kappa\left(\mathbf{A}\right) \gtrsim 10^{16}$ 时即使算法后向稳定，双精度解也可能毫无有效数字。}
+\solitem{ex:na:13}{$\kappa_2\left(\mathbf{A}\right) = 4 / 2 = 2$；$\kappa_2\left(\mathbf{B}\right) = 10^3 / 10^{-3} = 10^6$；$\mathbf{C}$ 实对称，特征值满足 $\lambda_1 + \lambda_2 = 2.0001$、$\lambda_1\lambda_2 = 10^{-4}$，故 $\lambda_1 \approx 2.00005$、$\lambda_2 \approx 5 \times 10^{-5}$，$\kappa_2\left(\mathbf{C}\right) \approx 4.0002 \times 10^4$。矩阵距奇异矩阵集的距离恰等于 $\sigma_{\min}$，故接近奇异时 $\sigma_{\min} \to 0$ 使 $\kappa_2 = \sigma_{\max}/\sigma_{\min} \to \infty$。}
+\solitem{ex:na:14}{随着 $n$ 由 $2$ 增至 $14$，$\kappa_2\left(\mathbf{H}_n\right)$ 从约 $19.3$ 指数暴增至超过 $10^{17}$；采用部分选主元 LU 求解时，相对残差始终保持在 $O\left(10^{-16}\right)$，而相对前向误差按 $\kappa_2\left(\mathbf{H}_n\right) u$ 增长，在 $n \geq 12$ 后彻底失真（误差达 $O\left(1\right)$）。}
+\solitem{ex:na:15}{残差 $\mathbf{r} = \left(0, 10^{-10}\right)^{\mathsf{T}}$，相对残差 $\norm{\mathbf{r}}_2 / \norm{\mathbf{b}}_2 \approx 10^{-10}$；但前向误差 $\mathbf{e} = \left(0, 1\right)^{\mathsf{T}}$，相对前向误差 $\norm{\mathbf{e}}_2 / \norm{\mathbf{x}^*}_2 = 1 / \sqrt{2} \approx 70.7\%$。原因在于 $\kappa_2\left(\mathbf{A}\right) = 10^{10}$ 将极小残差完全放大。}
+\solitem{ex:na:16}{令 $\Delta\mathbf{b} \coloneqq \mathbf{A}\hat{\mathbf{x}} - \mathbf{b} = -\mathbf{r}$，则 $\hat{\mathbf{x}} - \mathbf{x} = \mathbf{A}^{-1}\Delta\mathbf{b}$，仿定理~\ref{thm:na:rhs-pert}~即证。当 $\mathbf{b}$ 沿 $\mathbf{A}$ 的最大奇异向量方向且残差 $\mathbf{r}$ 沿最小奇异向量方向时，不等式取到等号。}
+\solitem{ex:na:17}{给定表格满足 $e_{k+1} = e_k^2$，为二次收敛（$p = 2, C = 1$）。其余三序列依次为：线性收敛（$p = 1, C = 1/2$）；次线性收敛（$e_{k+1}/e_k \to 1$）；三次收敛（$p = 3, C = 1$）。}
+\solitem{ex:na:18}{每折半步长误差缩为 $1 / 4$，故实验收敛阶 $p_{\mathrm{obs}} = \log_2 4 = 2$（准确满足 $E\left(h\right) = 0.4 h^2$）；预测 $h = 0.00625$ 时误差为 $1.5625 \times 10^{-5}$。}
+\solitem{ex:na:19}{因 $I_n + 5 I_{n-1} = \int_0^1 \frac{x^{n-1}\left(x + 5\right)}{x + 5}\dif x = \frac{1}{n}$，递推立得。正向递推将初始舍入误差 $\varepsilon_0$ 每步乘以 $-5$，至 $n = 30$ 放大 $5^{30} \approx 9.3 \times 10^{20}$ 倍而彻底崩溃；反向递推将终端误差每步除以 $5$，误差指数衰减，从 $I_{100} = 0$ 回推即可恢复全部双精度有效数字。}
+\solitem{ex:na:20}{令 $E'\left(h\right) = 0$ 得 $h_{\mathrm{opt}} = \bigl(\frac{b q u}{a p}\bigr)^{1/\left(p+q\right)} \sim u^{1/\left(p+q\right)}$，$E\left(h_{\mathrm{opt}}\right) \sim u^{p/\left(p+q\right)}$。前向差分（$p = 1, q = 1$）得 $u^{1/2}$；中心差分（$p = 2, q = 1$）得 $u^{1/3}$；二阶导数中心差分（$p = 2, q = 2$）得 $u^{1/4}$。步长小于 $h_{\mathrm{opt}}$ 后舍入项 $u / h^q$ 主导使总误差反升。}
+
+\subsection{非线性方程求根解答}
+
+\solitem{ex:na:21}{前五次中点与新包围区间：$c_1 = 1.5 \to \left[1.5, 2\right]$；$c_2 = 1.75 \to \left[1.5, 1.75\right]$；$c_3 = 1.625 \to \left[1.5, 1.625\right]$；$c_4 = 1.5625 \to \left[1.5, 1.5625\right]$；$c_5 = 1.53125 \to \left[1.5, 1.53125\right]$（真根约 $1.521380$）。由 $2^{-\left(n+1\right)} \leq 10^{-8}$ 得 $n \geq \lceil 8\log_2 10 - 1\rceil = 26$ 次折半（对应 $27$ 次中点评估）。}
+\solitem{ex:na:22}{前五次迭代：$x_1 \approx 0.877583$、$x_2 \approx 0.639012$、$x_3 \approx 0.802685$、$x_4 \approx 0.694778$、$x_5 \approx 0.768196$（趋近 Dottie 数 $0.739085$）。在 $\left[0, 1\right]$ 上 $\cos x \in \left[\cos 1, 1\right] \subset \left[0, 1\right]$ 且 $\abs{g'\left(x\right)} = \sin x \leq \sin 1 \approx 0.8415 < 1$，满足压缩映射条件。}
+\solitem{ex:na:23}{在 $x^* = 2$ 处：$g_1'\left(2\right) = 4$（$\abs{g_1'} > 1$，局部发散）；$g_2'\left(2\right) = \frac{1}{4}$（$\abs{g_2'} < 1$，单调线性收敛，速率 $1/4$）；$g_3'\left(2\right) = -\frac{1}{2}$（$\abs{g_3'} < 1$，振荡线性收敛，速率 $1/2$）。}
+\solitem{ex:na:24}{对 $f\left(x\right) = x^3 - 7$，牛顿迭代为 $x_{k+1} = \frac{1}{3}\left(2 x_k + 7 / x_k^2\right)$。由 $x_0 = 2$ 得 $x_1 = 23 / 12 \approx 1.91666667$（误差 $3.74 \times 10^{-3}$），$x_2 \approx 1.91293846$（误差 $7.28 \times 10^{-6}$），$x_3 \approx 1.91293118$（误差 $2.77 \times 10^{-11}$），与 $\sqrt[3]{7} \approx 1.9129311828$ 比对清晰展示二次收敛。}
+\solitem{ex:na:25}{见定理~\ref{thm:na:newton-conv}~的证明。若进一步满足 $f''\left(x^*\right) = 0$ 且 $f \in C^3$，二次项系数为零，展开至三阶可得 $e_{k+1} = \frac{f'''\left(x^*\right)}{3 f'\left(x^*\right)} e_k^3 + O\left(e_k^4\right)$，至少三次收敛。}
+\solitem{ex:na:26}{对 $f\left(x\right) = \left(x - 2\right)^3$，标准牛顿法得 $x_{k+1} - 2 = \frac{2}{3}\left(x_k - 2\right)$，精确线性收敛（$p = 1, C = 2/3$）。一般 $m$ 重根修正牛顿法的证明见定理~\ref{thm:na:newton-conv}。}
+\solitem{ex:na:27}{真根 $x^* \approx 0.567143290410$。达到 $10^{-12}$ 精度所需典型迭代步数：Halley 约 $3$ 步、牛顿法约 $4$ 步、割线法约 $6$ 步、Brent 法约 $6 \text{--} 7$ 步、二分法需 $40$ 步；综合导数求值代价时，Brent 与割线法往往函数求值最少且无需导数。}
+\solitem{ex:na:28}{对 $f\left(x\right) = x^3 - 2x + 2$，$x_0 = 0 \implies x_1 = 1 \implies x_2 = 0$，陷入 $0 \leftrightarrow 1$ 的 $2$-周期循环永不收敛（唯一实根约 $-1.7693$）。对 $z^3 - 1 = 0$，三个复根 $1, \mathrm{e}^{\pm 2\pi\mathrm{i}/3}$ 的吸引域边界任意一点的任意邻域内均同时包含三个根的吸引域（Wada 湖性质）。}
+\solitem{ex:na:29}{Jacobian 矩阵为 $\mathbf{J}\left(x, y\right) = \left[\begin{smallmatrix} 2x & 2y \\ \mathrm{e}^x & 1 \end{smallmatrix}\right]$，每步求解 $\mathbf{J}\left(x_k, y_k\right)\Delta\mathbf{x}_k = -\mathbf{F}\left(x_k, y_k\right)$。方程组共有两组实解：$\left(-1.816264,\; 0.837368\right)$ 与 $\left(1.004169,\; -1.729637\right)$。当 $\det\mathbf{J} = 2x - 2y\mathrm{e}^x \approx 0$ 时（两曲线近相切方向）线性子系统病态，牛顿步长剧烈发散。}
+\solitem{ex:na:30}{混合求根器应先检查 $f\left(a\right)f\left(b\right) < 0$；每步评估试探牛顿点 $x_{\mathrm{N}} = x - f\left(x\right)/f'\left(x\right)$，仅当 $x_{\mathrm{N}} \in \left(a, b\right)$ 且步长缩减满足要求（防循环）时接受之，否则回退中点 $x_{\mathrm{B}} = a + \left(b - a\right)/2$ 并更新包围区间。它在单根处保二次速度、在重根与平缓导数处借二分兜底保证全局收敛。}
+
+\subsection{矩阵分解与线性方程组解答}
+
+\solitem{ex:na:31}{经行消元化为上三角阵 $\left[\begin{smallmatrix} 2 & 1 & -1 & \mid & 8 \\ 0 & 1/2 & 1/2 & \mid & 1 \\ 0 & 0 & -1 & \mid & 1 \end{smallmatrix}\right]$，回代得唯一解 $x = 2,\; y = 3,\; z = -1$。}
+\solitem{ex:na:32}{精确解为 $x = \frac{1}{1 - 10^{-5}} \approx 1.000010$、$y = \frac{1 - 2 \times 10^{-5}}{1 - 10^{-5}} \approx 0.999990$。不选主元在 $4$ 位有效数字下：乘数 $10^5$ 得 $\left(1 - 10^5\right)y = 2 - 10^5 \to -10^5 y = -10^5 \implies y = 1.000$，回代 $10^{-5}x = 1 - 1 = 0 \implies x = 0$（误差 $100\%$！）。部分选主元交换两行后乘数 $10^{-5}$，得 $y = 1.000$、$x = 1.000$，与真解吻合全部 $4$ 位有效数字。}
+\solitem{ex:na:33}{分解结果为
+\[
+  \mathbf{L} = \begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ -1 & -1 & 1 \end{bmatrix}, \qquad
+  \mathbf{U} = \begin{bmatrix} 2 & 1 & 1 \\ 0 & -8 & -2 \\ 0 & 0 & 1 \end{bmatrix}.
+\]
+前代 $\mathbf{L}\mathbf{y} = \left(5, -2, 9\right)^{\mathsf{T}}$ 得 $\mathbf{y} = \left(5, -12, 2\right)^{\mathsf{T}}$，回代 $\mathbf{U}\mathbf{x} = \mathbf{y}$ 得 $\mathbf{x} = \left(1, 1, 2\right)^{\mathsf{T}}$。}
+\solitem{ex:na:34}{$\mathbf{A}$ 实对称且各顺序主子式为 $4 > 0$、$16 > 0$、$32 > 0$，由 Sylvester 判据正定。Cholesky 因子为
+\[
+  \mathbf{L} = \begin{bmatrix} 2 & 0 & 0 \\ 1 & 2 & 0 \\ 1 & 0 & \sqrt{2} \end{bmatrix},
+\]
+前代与回代求得 $\mathbf{x} = \left(-\frac{9}{16},\; \frac{3}{8},\; \frac{5}{4}\right)^{\mathsf{T}}$。}
+\solitem{ex:na:35}{薄 QR 分解为
+\[
+  \mathbf{Q} = \begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{6} \\ 1/\sqrt{2} & -1/\sqrt{6} \\ 0 & 2/\sqrt{6} \end{bmatrix}, \qquad
+  \mathbf{R} = \begin{bmatrix} \sqrt{2} & 1/\sqrt{2} \\ 0 & \sqrt{6}/2 \end{bmatrix},
+\]
+直接乘积验证满足 $\mathbf{Q}^{\mathsf{T}}\mathbf{Q} = \mathbf{I}_2$ 且 $\mathbf{Q}\mathbf{R} = \mathbf{A}$。}
+\solitem{ex:na:36}{取 $\mathbf{v} = \mathbf{x} - \left(5, 0, 0\right)^{\mathsf{T}} = \left(-1, 3, 0\right)^{\mathsf{T}}$（$\mathbf{v}^{\mathsf{T}}\mathbf{v} = 10$），得
+\[
+  \mathbf{H} = \frac{1}{5}\begin{bmatrix} 4 & 3 & 0 \\ 3 & -4 & 0 \\ 0 & 0 & 5 \end{bmatrix},
+\]
+满足 $\mathbf{H}\mathbf{x} = \left(5, 0, 0\right)^{\mathsf{T}}$。由定义显然 $\mathbf{H}^{\mathsf{T}} = \mathbf{H}$ 且 $\mathbf{H}^2 = \mathbf{I} - 4\frac{\mathbf{v}\mathbf{v}^{\mathsf{T}}}{\mathbf{v}^{\mathsf{T}}\mathbf{v}} + 4\frac{\mathbf{v}\left(\mathbf{v}^{\mathsf{T}}\mathbf{v}\right)\mathbf{v}^{\mathsf{T}}}{\left(\mathbf{v}^{\mathsf{T}}\mathbf{v}\right)^2} = \mathbf{I}$。实际算法中应选 $\mathbf{v} = \mathbf{x} + \sgn\left(x_1\right)\norm{\mathbf{x}}_2\mathbf{e}_1$ 令 $\mathbf{H}\mathbf{x} = -\sgn\left(x_1\right)\norm{\mathbf{x}}_2\mathbf{e}_1$，避免当 $x_1 \approx \norm{\mathbf{x}}_2$ 时 $v_1$ 发生灾难性消去。}
+\solitem{ex:na:37}{完整 SVD 取 $\mathbf{U} = \mathbf{I}_3$、$\boldsymbol{\Sigma} = \left[\begin{smallmatrix} 3 & 0 \\ 0 & 2 \\ 0 & 0 \end{smallmatrix}\right]$、$\mathbf{V} = \mathbf{I}_2$；薄 SVD 取 $\mathbf{U}_1 = \left[\begin{smallmatrix} 1 & 0 \\ 0 & 1 \\ 0 & 0 \end{smallmatrix}\right]$、$\boldsymbol{\Sigma}_1 = \diag\left(3, 2\right)$、$\mathbf{V} = \mathbf{I}_2$；伪逆 $\mathbf{A}^+ = \left[\begin{smallmatrix} 1/3 & 0 & 0 \\ 0 & 1/2 & 0 \end{smallmatrix}\right]$；最小二乘解 $\hat{\mathbf{x}} = \mathbf{A}^+\mathbf{b} = \left(2, 2\right)^{\mathsf{T}}$，最小残差范数为 $1$。}
+\solitem{ex:na:38}{$\rank\left(\mathbf{A}\right) = 1$（第二列是第一列的 $2$ 倍），故 $\mathbf{A}^{\mathsf{T}}\mathbf{A}$ 奇异、正规方程无唯一解。令 $t \coloneqq x_1 + 2 x_2$，最小化 $\norm{t\left(1, 2, 3\right)^{\mathsf{T}} - \mathbf{b}}_2^2$ 得 $t = \frac{17}{14}$，故全体最小二乘解为直线 $x_1 + 2 x_2 = \frac{17}{14}$；最小范数伪逆解为 $\mathbf{x}^+ = \left(\frac{17}{70},\; \frac{17}{35}\right)^{\mathsf{T}}$。}
+\solitem{ex:na:39}{总平方能量 $\sum \sigma_i^2 = 129.26$。秩-$1$：$E_2 = 5$、$E_{\mathrm{F}} = \sqrt{29.26} \approx 5.4093$、能量占比 $77.36\%$；秩-$2$：$E_2 = 2$、$E_{\mathrm{F}} = \sqrt{4.26} \approx 2.0640$、占比 $96.70\%$；秩-$3$：$E_2 = 0.5$、$E_{\mathrm{F}} = \sqrt{0.26} \approx 0.5099$、占比 $99.80\%$。}
+\solitem{ex:na:40}{三者相对重构误差均接近机器精度 $O\left(u\right)$；但在希尔伯特等病态矩阵上，正交误差呈现显著分层：CGS 迅速恶化至 $O\bigl(\kappa_2\left(\mathbf{A}\right)^2 u\bigr)$ 乃至完全丧失正交性，MGS 控制在 $O\bigl(\kappa_2\left(\mathbf{A}\right) u\bigr)$，而 Householder QR 无论矩阵多病态始终维持机器精度 $O\left(u\right)$。}
+
+\subsection{迭代法与稀疏线性系统解答}
+
+\solitem{ex:na:41}{迭代矩阵 $\mathbf{B}_J = \frac{1}{4}\left[\begin{smallmatrix} 0 & 1 & 0 \\ 1 & 0 & 1 \\ 0 & 1 & 0 \end{smallmatrix}\right]$。前三步依次为 $\mathbf{x}^{\left(1\right)} = \left(3.75,\; 2.5,\; 2.5\right)^{\mathsf{T}}$，$\mathbf{x}^{\left(2\right)} = \left(4.375,\; 4.0625,\; 3.125\right)^{\mathsf{T}}$，$\mathbf{x}^{\left(3\right)} = \left(4.765625,\; 4.375,\; 3.515625\right)^{\mathsf{T}}$（真解 $\left(5, 5, 3.75\right)^{\mathsf{T}}$）。}
+\solitem{ex:na:42}{Gauss--Seidel 前三步依次为 $\mathbf{x}^{\left(1\right)} = \left(3.75,\; 3.4375,\; 3.359375\right)^{\mathsf{T}}$，$\mathbf{x}^{\left(2\right)} = \left(4.609375,\; 4.4921875,\; 3.62304688\right)^{\mathsf{T}}$，$\mathbf{x}^{\left(3\right)} = \left(4.87304688,\; 4.62402344,\; 3.65600586\right)^{\mathsf{T}}$；第三步残差范数显著小于 Jacobi。}
+\solitem{ex:na:43}{特征值为 $\lambda = \pm\sqrt{0.2} \approx \pm 0.4472$，谱半径 $\rho\left(\mathbf{B}\right) = \sqrt{0.2} < 1$，故对任意初值均收敛。一般证明见定理~\ref{thm:na:spectral-conv}。}
+\solitem{ex:na:44}{一维 Poisson 三对角矩阵的 Jacobi 谱半径为 $\rho_J = \cos\frac{\pi}{n + 1}$，理论最优 SOR 参数为 $\omega_{\mathrm{opt}} = \frac{2}{1 + \sin\frac{\pi}{n + 1}}$；当 $n = 100$ 时 $\omega_{\mathrm{opt}} \approx 1.9397$，在测试值中 $\omega = 1.95$ 收敛最快，而 $\omega = 2.1 \geq 2$ 发散。}
+\solitem{ex:na:45}{初值 $\mathbf{r}_0 = \mathbf{p}_0 = \left(1, 2\right)^{\mathsf{T}}$。第 $1$ 步：$\alpha_0 = \frac{5}{20} = \frac{1}{4}$，$\mathbf{x}_1 = \left(\frac{1}{4}, \frac{1}{2}\right)^{\mathsf{T}}$，$\mathbf{r}_1 = \left(-\frac{1}{2}, \frac{1}{4}\right)^{\mathsf{T}}$，$\beta_0 = \frac{1}{16}$，$\mathbf{p}_1 = \left(-\frac{7}{16}, \frac{3}{8}\right)^{\mathsf{T}}$。第 $2$ 步：$\alpha_1 = \frac{4}{11}$，$\mathbf{x}_2 = \left(\frac{1}{11}, \frac{7}{11}\right)^{\mathsf{T}}$，$\mathbf{r}_2 = \mathbf{0}$，恰为精确解。}
+\solitem{ex:na:46}{对 $k$ 施强数学归纳法：利用递推式~\eqref{eq:na:cg-alg}~中 $\alpha_k$ 与 $\beta_k$ 的选取直接消去 $\mathbf{r}_{k+1}^{\mathsf{T}}\mathbf{r}_k = 0$ 与 $\mathbf{p}_{k+1}^{\mathsf{T}}\mathbf{A}\mathbf{p}_k = 0$，再由对称性及 $\mathbf{A}\mathbf{p}_j \in \Span\left\{\mathbf{r}_j, \mathbf{r}_{j+1}\right\}$ 证得对一切 $j < k$ 正交与共轭。因 $\RR^n$ 中至多存在 $n$ 个非零两两正交残差，故最迟在 $k \leq n$ 步必出现 $\mathbf{r}_k = \mathbf{0}$。}
+\solitem{ex:na:47}{令 $2\left(\frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}\right)^k < 10^{-8}$ 解得最少步数依次为 $k = 30$（$\kappa = 10$）、$k = 96$（$\kappa = 100$）、$k = 956$（$\kappa = 10^4$）与 $k = 9557$（$\kappa = 10^6$），可见步数近似正比于 $\sqrt{\kappa}$。}
+\solitem{ex:na:48}{计算得 $\mathbf{r}_0 = \left(1, 1, 1\right)^{\mathsf{T}}$，$\mathbf{A}\mathbf{r}_0 = \left(3, 4, 4\right)^{\mathsf{T}}$，$\mathbf{A}^2\mathbf{r}_0 = \left(10, 16, 16\right)^{\mathsf{T}} = 6\mathbf{A}\mathbf{r}_0 - 8\mathbf{r}_0$。因第二、三分量在 $\mathbf{A}$ 作用下始终相等，$\mathcal{K}_2\left(\mathbf{A}, \mathbf{r}_0\right)$ 已是二维 $\mathbf{A}$-不变子空间，故 $\mathcal{K}_3 = \mathcal{K}_2$（维数为 $2$）。Arnoldi 正交基为 $\mathbf{v}_1 = \frac{1}{\sqrt{3}}\left(1, 1, 1\right)^{\mathsf{T}}$、$\mathbf{v}_2 = \frac{1}{\sqrt{6}}\left(-2, 1, 1\right)^{\mathsf{T}}$，第 $2$ 步 $h_{3,2} = 0$ 发生提前终止（Happy Breakdown），满足 $\mathbf{A}\mathbf{V}_2 = \mathbf{V}_2\mathbf{H}_2$，其中 $\mathbf{H}_2 = \frac{1}{3}\left[\begin{smallmatrix} 11 & \sqrt{2} \\ \sqrt{2} & 7 \end{smallmatrix}\right]$，其特征值 $2$ 与 $4$ 恰为 $\mathbf{A}$ 的精确特征值。}
+\solitem{ex:na:49}{完全 GMRES 残差单调下降且步数最少，但存储与正交化随步数增长；重启动 GMRES($m$) 内存固定为 $O\left(m n\right)$，但过小的 $m$ 易减缓收敛；BiCGSTAB 每步仅需固定内存与两次 SpMV，残差虽非单调但整体速度常优于小重启动 GMRES。}
+\solitem{ex:na:50}{无预条件 CG 因 $\mathbf{D}$ 引入 $10^8$ 倍尺度差而收敛极慢；对角 Jacobi-PCG 瞬间精确抵消对角尺度 $\mathbf{D}$，将系统还原为良态的 $\mathbf{T}$；IC-PCG 进一步压缩 $\mathbf{T}$ 的谱宽，在几乎最低总耗时下实现最少迭代步数。}
+
+\subsection{特征值与矩阵函数解答}
+
+\solitem{ex:na:51}{三次归一化幂迭代结果及瑞利商依次为：$\mathbf{x}_1 \approx \left(0.970143,\; 0.242536\right)^{\mathsf{T}}$（$\lambda_1^{\left(1\right)} \approx 4.352941$）；$\mathbf{x}_2 \approx \left(0.942990,\; 0.332820\right)^{\mathsf{T}}$（$\lambda_1^{\left(2\right)} \approx 4.406154$）；$\mathbf{x}_3 \approx \left(0.931057,\; 0.364874\right)^{\mathsf{T}}$（$\lambda_1^{\left(3\right)} \approx 4.413171$），迅速逼近精确主特征值 $3 + \sqrt{2} \approx 4.414214$。}
+\solitem{ex:na:52}{将初值按正交特征基展开 $\mathbf{x}_0 = \sum c_i \mathbf{v}_i$（$c_1 \neq 0$），则 $\mathbf{A}^k\mathbf{x}_0 = \lambda_1^k\bigl[c_1\mathbf{v}_1 + \sum_{i=2}^{n} c_i\left(\lambda_i/\lambda_1\right)^k\mathbf{v}_i\bigr]$，次主分量衰减因子为 $\abs{\lambda_2 / \lambda_1}$。本题该比值高达 $0.99$，衰减至 $10^{-6}$ 约需 $\ln\left(10^{-6}\right)/\ln\left(0.99\right) \approx 1375$ 步。}
+\solitem{ex:na:53}{$\mathbf{A}$ 的特征值为 $4$ 与 $2$。无移位反幂法对应 $\mathbf{A}^{-1}$ 的特征值 $1/2$ 与 $1/4$，以速率 $1/2$ 收敛至最小特征值 $2$；取 $\mu = 3.9$ 时 $\left(\mathbf{A} - \mu\mathbf{I}\right)^{-1}$ 的特征值为 $10$ 与 $-1/1.9$，以极高速率 $0.1 / 1.9 \approx 0.0526$ 迅速收敛至目标特征值 $4$。}
+\solitem{ex:na:54}{$\mathbf{A}$ 的三个精确特征值为 $3$ 与 $3 \pm \sqrt{2}$。因瑞利商迭代具有局部三次收敛性，从任意非正交初值出发通常在 $3 \text{--} 4$ 步内即达双精度极限，初值落入不同特征向量的吸引域决定收敛目标。}
+\solitem{ex:na:55}{由 $\mathbf{A}_k = \mathbf{Q}_k\mathbf{R}_k$ 得 $\mathbf{R}_k = \mathbf{Q}_k^{\mathrm{H}}\mathbf{A}_k$，故 $\mathbf{A}_{k+1} = \mathbf{R}_k\mathbf{Q}_k = \mathbf{Q}_k^{\mathrm{H}}\mathbf{A}_k\mathbf{Q}_k$，必为酉相似变换。对 $\mathbf{A} = \left[\begin{smallmatrix} 2 & 1 \\ 1 & 3 \end{smallmatrix}\right]$，QR 分解得 $\mathbf{Q}_0 = \frac{1}{\sqrt{5}}\left[\begin{smallmatrix} 2 & -1 \\ 1 & 2 \end{smallmatrix}\right]$、$\mathbf{R}_0 = \sqrt{5}\left[\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\right]$，故 $\mathbf{A}_1 = \mathbf{R}_0\mathbf{Q}_0 = \left[\begin{smallmatrix} 3 & 1 \\ 1 & 2 \end{smallmatrix}\right]$；继续迭代将收敛至 $\diag\bigl(\frac{5 + \sqrt{5}}{2},\; \frac{5 - \sqrt{5}}{2}\bigr)$。}
+\solitem{ex:na:56}{Lanczos 迭代步数 $m \ll n$（例如 $m = 40 \text{--} 80$）即可使投影三对角矩阵的极端 Ritz 值逼近精确最大/最小特征值达机器精度；不重正交化时因有限精度丧失正交性可能出现虚假重根（Ghost Eigenvalues），配合完全或选择性重正交化可消除之。}
+\solitem{ex:na:57}{由 $\det\left(\mathbf{K} - \lambda\mathbf{M}\right) = \left(4 - 2\lambda\right)\left(4 - \lambda\right) - 4 = 2\lambda^2 - 12\lambda + 12 = 0$ 解得广义特征值 $\lambda_{1,2} = 3 \mp \sqrt{3}$（约 $1.2679$ 与 $4.7321$），固有角频率为 $\omega_1 = \sqrt{3 - \sqrt{3}} \approx 1.1260$、$\omega_2 = \sqrt{3 + \sqrt{3}} \approx 2.1753$。}
+\solitem{ex:na:58}{因 $\mathbf{A}^2 = -\mathbf{I}$，按奇偶幂拆分泰勒级数立得
+\[
+  \mathrm{e}^{t\mathbf{A}} = \left(\cos t\right)\mathbf{I} + \left(\sin t\right)\mathbf{A} = \begin{bmatrix} \cos t & \sin t \\ -\sin t & \cos t \end{bmatrix},
+\]
+满足 $\left(\mathrm{e}^{t\mathbf{A}}\right)^{\mathsf{T}}\mathrm{e}^{t\mathbf{A}} = \mathbf{I}$ 与 $\det = 1$，为顺时针旋转 $t$ 弧度。初值解为 $\mathbf{x}\left(t\right) = \left(\cos t,\; -\sin t\right)^{\mathsf{T}}$。}
+\solitem{ex:na:59}{因 $\mathbf{A}/2^s$ 与自身交换，反复应用 $\mathrm{e}^{\mathbf{X}}\mathrm{e}^{\mathbf{X}} = \mathrm{e}^{2\mathbf{X}}$ 即证恒等式。选 $s = \max\left(0, \lceil\log_2\norm{\mathbf{A}}_1\rceil\right)$ 使缩放后矩阵范数不超过 $1$ 再套用高阶对角 Pad\'e（如 $\left[6/6\right]$ 或 $\left[13/13\right]$），可在各类矩阵上接近 \texttt{expm} 精度；注意大范数非正规矩阵需防平方阶段舍入放大。}
+\solitem{ex:na:60}{增加过采样 $p \approx 5 \text{--} 10$ 可极大压低随机投影失败概率；当奇异值衰减缓慢时，引入 $q = 1 \text{--} 2$ 次幂迭代（即对 $\left(\mathbf{A}\mathbf{A}^{\mathsf{T}}\right)^q \mathbf{A}\boldsymbol{\Omega}$ 做 QR 正交化）能把奇异值谱间隙提升至 $\left(\sigma_{k+1}/\sigma_k\right)^{2q+1}$，大幅改善低秩逼近精度。}
+
+\subsection{插值与样条函数解答}
+
+\solitem{ex:na:61}{线性插值函数 $P_1\left(x\right) = 3x - 1$，给出 $P_1\left(1.5\right) = 3.5$、$P_1\left(2\right) = 5$、$P_1\left(2.5\right) = 6.5$。真值依次为 $2.75, 4, 5.75$，绝对误差依次为 $0.75, 1, 0.75$。}
+\solitem{ex:na:62}{由拉格朗日公式展开并化简得 $P_2\left(x\right) = -\frac{3}{2}x^2 + \frac{7}{2}x + 1$，代入得 $P_2\left(1.5\right) = \frac{23}{8} = 2.875$。}
+\solitem{ex:na:63}{一阶差商为 $1, 3, 5$，二阶差商全为 $1$，三阶差商为 $0$，故 $P_3\left(x\right) = 1 + x + x\left(x - 1\right) = x^2 + 1$。新增 $\left(4, 17\right)$ 后新斜列差商依次为 $7, 1, 0, 0$，多项式仍为 $x^2 + 1$。}
+\solitem{ex:na:64}{完整证明见定理~\ref{thm:na:interp-rem}，所需光滑性条件为 $f \in C^{n+1}\left[a, b\right]$（更弱地，$f \in C^n\left[a, b\right]$ 且在 $\left(a, b\right)$ 上 $n + 1$ 阶可微）。}
+\solitem{ex:na:65}{二次插值多项式在 $x = 0.25$ 处的值为 $P_2\left(0.25\right) = \frac{3}{8} + \frac{3}{4}\mathrm{e}^{0.5} - \frac{1}{8}\mathrm{e} \approx 1.271756$；真值 $\mathrm{e}^{0.25} \approx 1.284025$，实际绝对误差约 $0.012270$；理论余项上界为 $\frac{\mathrm{e}}{6}\abs{0.25\left(-0.25\right)\left(-0.75\right)} = \frac{3\mathrm{e}}{384} \approx 0.021237$。}
+\solitem{ex:na:66}{等距节点插值的最大误差随 $n$ 增大先微降后急剧发散（$n = 20$ 时高达约 $59.8$）；切比雪夫节点插值的最大误差随 $n$ 单调指数下降（$n = 20$ 时已降至约 $0.015$）。}
+\solitem{ex:na:67}{$T_0 = 1$，$T_1 = x$，$T_2 = 2x^2 - 1$，$T_3 = 4x^3 - 3x$，$T_4 = 8x^4 - 8x^2 + 1$，$T_5 = 16x^5 - 20x^3 + 5x$。$T_5$ 的零点为 $x_k = \cos\frac{\left(2k + 1\right)\pi}{10}$（$k = 0, 1, 2, 3, 4$），即 $0$、$\pm\sqrt{\frac{5 \pm \sqrt{5}}{8}}$。因 $\dv{x}{\theta} = -\sin\theta$ 在端点 $\theta \to 0, \pi$ 趋零，故均匀角分布投影至 $x$ 轴后在两端聚集，从而使 $\max_{x \in \left[-1, 1\right]}\abs{\prod\left(x - x_k\right)}$ 达到理论最小值 $2^{-n}$。}
+\solitem{ex:na:68}{由自然样条三对角方程组 $4 M_1 + M_2 = -12$、$M_1 + 4 M_2 = 12$ 解得 $M_1 = -4, M_2 = 4$（$M_0 = M_3 = 0$）。三段多项式依次为：$S_0\left(x\right) = \frac{5}{3}x - \frac{2}{3}x^3$（$\left[0, 1\right]$）；$S_1\left(x\right) = 1 - \frac{1}{3}\left(x - 1\right) - 2\left(x - 1\right)^2 + \frac{4}{3}\left(x - 1\right)^3$（$\left[1, 2\right]$）；$S_2\left(x\right) = -\frac{1}{3}\left(x - 2\right) + 2\left(x - 2\right)^2 - \frac{2}{3}\left(x - 2\right)^3$（$\left[2, 3\right]$）。}
+\solitem{ex:na:69}{三次 Hermite 多项式为 $H_3\left(x\right) = 1 + 2x + 2x^2 - 2x^3$。易验四个条件均满足，且 $H_3\left(0.5\right) = 2.25$、$H_3'\left(0.5\right) = 2.5$。}
+\solitem{ex:na:70}{无噪光滑数据下三次样条与重心多项式精度最高；当数据含局部突变或要求保单调时 PCHIP 无过冲表现最佳；含观测噪声时严格插值会放大高频噪声，应改用平滑样条或最小二乘拟合。}
+
+\subsection{函数逼近与最小二乘解答}
+
+\solitem{ex:na:71}{正规方程解得 $a = 0.6$、$b = 2.2$，即 $y = 0.6 x + 2.2$；残差平方和 $\mathrm{RSS} = 2.4$，总离差平方和 $\mathrm{TSS} = 6$，故 $R^2 = 1 - 2.4 / 6 = 0.6$。}
+\solitem{ex:na:72}{$d$ 次拟合的设计矩阵为 $5 \times \left(d + 1\right)$ Vandermonde 阵；当 $d = 4$ 时模型含 $5$ 个参数恰好严格插值全部 $5$ 个点（训练误差为 $0$），但高次多项式剧烈波动拟合了随机噪声，在样本外预测方差剧增（过拟合）。}
+\solitem{ex:na:73}{权重向量 $\mathbf{w} = \left(100, 25, 100, 1\right)^{\mathsf{T}}$。WLS 拟合结果为 $y \approx 0.9066 x + 0.2119$，而 OLS 为 $y = 1.09 x - 0.05$；由于第四个点标准差极大（权重仅为第一、三点的 $1\%$），WLS 有效抑制了离群高噪观测对斜率的拉偏。}
+\solitem{ex:na:74}{证明见命题~\ref{prop:na:normal-cond}。当 $\kappa_2\left(\mathbf{A}\right) = 10^7$ 时，$\kappa_2\left(\mathbf{A}^{\mathsf{T}}\mathbf{A}\right) = 10^{14}$，在 Float64 下正规方程会损失约 $14$ 位有效数字（仅余约 $2$ 位），而 Householder QR 仍可保留约 $9$ 位有效数字。}
+\solitem{ex:na:75}{经 Gram--Schmidt 正交化与归一化 $P_n\left(1\right) = 1$ 得：$P_0\left(x\right) = 1$、$P_1\left(x\right) = x$、$P_2\left(x\right) = \frac{1}{2}\left(3x^2 - 1\right)$、$P_3\left(x\right) = \frac{1}{2}\left(5x^3 - 3x\right)$。}
+\solitem{ex:na:76}{由 $P_4\left(x\right) = \frac{1}{8}\left(35 x^4 - 30 x^2 + 3\right) \perp \mathcal{P}_2$ 立得 $x^4 = \frac{8}{35}P_4\left(x\right) + \frac{6}{7}x^2 - \frac{3}{35}$，故最佳二次平方逼近多项式为 $p^*\left(x\right) = \frac{6}{7}x^2 - \frac{3}{35}$。}
+\solitem{ex:na:77}{由偶对称性知 $a^* = 0$。令 $x^2 - b$ 在 $\left[-1, 1\right]$ 上最大与最小偏差绝对值相等：$1 - b = b \implies b^* = \frac{1}{2}$。误差 $e\left(x\right) = x^2 - \frac{1}{2}$ 在三点 $-1, 0, 1$ 处依次取交错极值 $+\frac{1}{2}, -\frac{1}{2}, +\frac{1}{2}$，恰满足 $n + 2 = 3$ 个交错偏差点，由切比雪夫交错定理知 $p^*\left(x\right) = \frac{1}{2}$ 唯一最优。}
+\solitem{ex:na:78}{三个 Pad\'e 逼近依次为：$R_{1/1}\left(x\right) = \frac{1 + x/2}{1 - x/2}$，$R_{2/1}\left(x\right) = \frac{1 + 2x/3 + x^2/6}{1 - x/3}$，$R_{2/2}\left(x\right) = \frac{1 + x/2 + x^2/12}{1 - x/2 + x^2/12}$。在 $\left[-1, 1\right]$ 上 $R_{2/2}$ 最大误差约 $4.2 \times 10^{-3}$，显著优于同阶截断 Taylor 多项式。}
+\solitem{ex:na:79}{Horner 嵌套：$P\left(2\right) = \left(\left(\left(\left(2 \cdot 2 - 3\right)\cdot 2 + 1\right)\cdot 2 + 0\right)\cdot 2 - 5\right)\cdot 2 + 7 = 21$，共需 $5$ 次乘法与 $5$ 次加法（含零系数项可省 $1$ 次加法）。Clenshaw 递推：置 $b_{n+1} = b_{n+2} = 0$，自 $k = n$ 逆推至 $1$ 计算 $b_k = c_k + 2x b_{k+1} - b_{k+2}$，最后输出 $S\left(x\right) = c_0 + x b_1 - b_2$。}
+\solitem{ex:na:80}{幂基 Vandermonde 阵的条件数随阶数呈指数增长（$n = 30$ 时远超 $10^{10}$），正规方程迅速崩溃；改用正交 Legendre / Chebyshev 基配合 Householder QR 或 SVD 后，条件数维持在 $O\left(1\right) \text{--} O\left(10\right)$，可稳定达到机器精度拟合。}
+
+\subsection{数值微分与自动微分解答}
+
+\solitem{ex:na:81}{真值 $\cos 1 \approx 0.54030231$。前向差分：$0.497364$（$h = 0.1$）、$0.536086$（$0.01$）、$0.539881$（$0.001$）；后向差分：$0.581441$、$0.544501$、$0.540723$；中心差分：$0.53940225$、$0.54029330$、$0.54030222$，清晰体现一阶与二阶收敛差异。}
+\solitem{ex:na:82}{真值 $f''\left(0\right) = 1$。因 $\frac{\mathrm{e}^h - 2 + \mathrm{e}^{-h}}{h^2} = 1 + \frac{h^2}{12} + O\left(h^4\right)$，步长每次折半误差精确缩小至约 $1 / 4$（直至 $h \lesssim 10^{-4}$ 受舍入误差制约）。}
+\solitem{ex:na:83}{展开 $f\left(x \pm h\right)$ 与 $f\left(x \pm 2h\right)$ 至 $h^5$ 项并消去 $f'''$ 项，得线性组合系数 $\left(1, -8, 8, -1\right) / \left(12h\right)$，主导截断误差项为 $+\frac{h^4}{30} f^{\left(5\right)}\left(x\right)$（即公式值减去真值等于 $-\frac{h^4}{30}f^{\left(5\right)}\left(x\right) + O\left(h^6\right)$）。}
+\solitem{ex:na:84}{在 $x$ 处作二阶 Taylor 展开令 $f, f', f''$ 系数匹配，解得
+\[
+  a = -\frac{h_2}{h_1\left(h_1 + h_2\right)}, \qquad
+  b = \frac{h_2 - h_1}{h_1 h_2}, \qquad
+  c = \frac{h_1}{h_2\left(h_1 + h_2\right)},
+\]
+主导截断误差为 $+\frac{h_1 h_2}{6} f'''\left(x\right)$（当 $h_1 = h_2 = h$ 时退化为标准中心差分）。}
+\solitem{ex:na:85}{双对数误差曲线呈典型 V 形：在 Float64 下，前向差分在 $h \approx 10^{-8}$（约 $u^{1/2}$）处达到最小误差约 $10^{-8}$；中心差分在 $h \approx 6 \times 10^{-6}$（约 $u^{1/3}$）处达到最小误差约 $10^{-11}$；当 $h \leq 10^{-16}$ 时 $x + h$ 舍入为 $x$，差分导数崩塌为零。}
+\solitem{ex:na:86}{由 $D\left(h\right) = f'\left(x\right) + c_2 h^2 + c_4 h^4 + O\left(h^6\right)$ 消去 $c_2 h^2$ 立得 $D_{\mathrm{R}}\left(h\right) = f'\left(x\right) + O\left(h^4\right)$。对 $\ln x$ 在 $x = 2$ 处（真值 $0.5$），取 $h = 0.2$ 得 $D\left(0.2\right) \approx 0.5016734$、$D\left(0.1\right) \approx 0.5004173$，外推得 $D_{\mathrm{R}}\left(0.2\right) \approx 0.4999986$，误差由 $1.67 \times 10^{-3}$ 骤降至 $1.4 \times 10^{-6}$。}
+\solitem{ex:na:87}{解析导数 $\mathrm{e}\left(\sin 1 + \cos 1\right) \approx 3.75604923$。复步长在 $h = 10^{-20}$ 时误差仍达 $O\left(10^{-16}\right)$ 机器精度，而中心差分早已归零。复步长依赖 Cauchy--Riemann 全纯解析延拓，而绝对值、共轭、取实部或基于比较的分支操作均非复可微，会破坏虚部携导机制。}
+\solitem{ex:na:88}{在 $\left(1, 0, 2\right)$ 处解析 Jacobian 矩阵为
+\[
+  \mathbf{J}\left(1, 0, 2\right) = \begin{bmatrix}
+    0 & 1 & 4 \\
+    \mathrm{e} & 1 & 0 \\
+    2 & 0 & 1
+  \end{bmatrix},
+\]
+中心差分对二次多项式分量（第 $1, 3$ 行）理论上无截断误差，对第 $2$ 行在 $h \approx 10^{-5}$ 时误差约 $10^{-11}$。}
+\solitem{ex:na:89}{引入中间节点 $v_1 = xy = 2$，$v_2 = \mathrm{e}^{v_1} = \mathrm{e}^2$，$v_3 = \ln\left(1 + v_2\right)$，$v_4 = x^2 + y = 3$，$v_5 = \sin v_4$，$f = v_3 + v_5$。正反向 AD 均精确给出
+\[
+  \pdv{f}{x}\left(1, 2\right) = \frac{2\mathrm{e}^2}{1 + \mathrm{e}^2} + 2\cos 3 \approx -0.218391, \qquad
+  \pdv{f}{y}\left(1, 2\right) = \frac{\mathrm{e}^2}{1 + \mathrm{e}^2} + \cos 3 \approx -0.109196.
+\]}
+\solitem{ex:na:90}{记逐元素 Sigmoid 向量 $\boldsymbol{\sigma} \coloneqq \left(1 + \mathrm{e}^{-\mathbf{x}}\right)^{-1}$。梯度 $\nabla f\left(\mathbf{x}\right) = \mathbf{A}^{\mathsf{T}}\left(\mathbf{A}\mathbf{x} - \mathbf{b}\right) + \lambda\boldsymbol{\sigma}$；Hessian $\mathbf{H}\left(\mathbf{x}\right) = \mathbf{A}^{\mathsf{T}}\mathbf{A} + \lambda\diag\bigl(\boldsymbol{\sigma} \odot \left(\mathbf{1} - \boldsymbol{\sigma}\right)\bigr)$；无矩阵 HVP 为 $\mathbf{H}\left(\mathbf{x}\right)\mathbf{v} = \mathbf{A}^{\mathsf{T}}\left(\mathbf{A}\mathbf{v}\right) + \lambda\,\boldsymbol{\sigma} \odot \left(\mathbf{1} - \boldsymbol{\sigma}\right) \odot \mathbf{v}$，单次仅需两次矩阵--向量乘法。}
+
+\subsection{数值积分解答}
+
+\solitem{ex:na:91}{$n = 4$（$h = 0.25$）下五法结果与绝对误差（真值 $1/3 \approx 0.333333$）依次为：左矩形 $7/32 = 0.21875$（误差 $0.114583$）；右矩形 $15/32 = 0.46875$（$0.135417$）；中点法 $21/64 = 0.328125$（$0.005208$）；复合梯形 $11/32 = 0.34375$（$0.010417$）；复合辛普森 $1/3$（精确无误差）。}
+\solitem{ex:na:92}{在 $\left[a, b\right]$ 上由插值余项得 $f\left(x\right) - P_1\left(x\right) = \frac{1}{2}f''\left(\xi\left(x\right)\right)\left(x - a\right)\left(x - b\right)$。因 $\left(x - a\right)\left(x - b\right) \leq 0$ 不变号，由积分第一中值定理提取 $f''\left(\xi\right)$ 并积分 $\int_a^b \left(x - a\right)\left(x - b\right)\dif x = -\frac{\left(b - a\right)^3}{6}$，立得单区间误差 $-\frac{\left(b - a\right)^3}{12}f''\left(\xi\right)$；在 $n$ 个子区间求和并对 $f''\left(\xi_i\right)$ 应用介值定理即得复合误差 $-\frac{b - a}{12}h^2 f''\left(\eta\right)$。}
+\solitem{ex:na:93}{对三点二次 Lagrange 基函数积分直接给出权重 $\frac{b-a}{6}\left(1, 4, 1\right)$。平移缩放至 $\left[-1, 1\right]$ 后，由于奇函数 $x^3$ 在对称区间及对称求积公式下积分均为 $0$，故代数精度自动由 $2$ 升至 $3$。}
+\solitem{ex:na:94}{对 $1, x, x^2, x^3$ 联立方程组解得 $w_1 = w_2 = 1$、$x_{1,2} = \mp 1 / \sqrt{3}$。应用于 $\int_{-1}^{1} \mathrm{e}^x\dif x = \mathrm{e} - \mathrm{e}^{-1} \approx 2.350402$ 得近似值 $\mathrm{e}^{-1/\sqrt{3}} + \mathrm{e}^{1/\sqrt{3}} \approx 2.342696$（相对误差仅 $0.33\%$）。}
+\solitem{ex:na:95}{$P_3\left(x\right) = 0$ 给节点 $x_{1,3} = \mp\sqrt{3/5}$、$x_2 = 0$，插值积分权重为 $w_{1,3} = 5 / 9$、$w_2 = 8 / 9$。直接代入知对 $1, x, \dots, x^5$ 均精确，而对 $x^6$ 公式给出 $\frac{10}{9}\cdot\frac{27}{125} = \frac{6}{25} = 0.24 \neq \frac{2}{7} \approx 0.2857$。}
+\solitem{ex:na:96}{梯形列 $R_{0,0} = 0.75$、$R_{1,0} = 0.775$、$R_{2,0} \approx 0.78279412$、$R_{3,0} \approx 0.78474712$；经式~\eqref{eq:na:romberg}~外推得 $R_{1,1} \approx 0.78333333$、$R_{2,1} \approx 0.78539216$、$R_{3,1} \approx 0.78539813$；$R_{2,2} \approx 0.78552941$、$R_{3,2} \approx 0.78539852$；最终 $R_{3,3} \approx 0.78539645$（与 $\pi/4 \approx 0.78539816$ 误差仅 $1.7 \times 10^{-6}$）。}
+\solitem{ex:na:97}{精确值约 $\sqrt{\pi / 1000} \approx 0.05604991$。自适应辛普森将绝大多数节点集中于 $0.37$ 附近，仅需数十次求值即可达 $10^{-10}$ 精度；但若初始采样点均落于高斯峰尾部（近零处），粗细辛普森差值皆为零会触发提前误停，工程中须预先细分初始区间或结合随机采样探测。}
+\solitem{ex:na:98}{精确值依次为 $I_1 = \frac{\sqrt{\pi}}{2}$、$I_2 = 2$、$I_3 = -1$。对 $I_1$ 可用对称延拓结合 Gauss--Hermite 求积；对 $I_2$ 作换元 $x = t^2$ 化为光滑常数积分 $\int_0^1 2\dif t$；对 $I_3$ 作换元 $x = \mathrm{e}^{-u}$ 化为 $-\int_0^{\infty} u\mathrm{e}^{-u}\dif u$（Gauss--Laguerre）或直接用 Tanh--Sinh 克服对数奇点。}
+\solitem{ex:na:99}{分部积分两次得闭式解 $I\left(\omega\right) = \frac{1 + \mathrm{e}^{-1}\left(\omega\sin\omega - \cos\omega\right)}{1 + \omega^2}$。当 $\omega = 10^4$ 时常规复合梯形需 $O\left(\omega\right)$ 个节点才能分辨振荡周期，而 Filon 型求积对非振荡振幅 $\mathrm{e}^{-x}$ 作低次分段插值后精确积分三角核，计算量独立于 $\omega$ 且 $\omega$ 越大误差反而越小。}
+\solitem{ex:na:100}{由变量可分离性得精确值 $I_d = \left(1 - \mathrm{e}^{-1}\right)^d$。每维取 $m$ 点的张量积求积需 $m^d$ 次求值（$d = 20, m = 4$ 已超 $10^{12}$ 次，遭遇维数灾难）；稀疏网格在 $d \leq 10$ 显著节省节点；高维下 Monte Carlo 与 QMC（Sobol）不受指数维数制约。}
+
+\subsection{常微分方程数值解解答}
+
+\solitem{ex:na:101}{显式欧拉公式 $y_{n+1} = 1.1 y_n$，得 $y_1 = 1.1$（真值 $\mathrm{e}^{0.1} \approx 1.10517$）、$y_2 = 1.21$（真值 $\mathrm{e}^{0.2} \approx 1.22140$）、$y_3 = 1.331$（真值 $\mathrm{e}^{0.3} \approx 1.34986$），误差随时间逐步累积。}
+\solitem{ex:na:102}{显式欧拉：$y_n = \left(1 - 5h\right)^n$；隐式欧拉：$y_n = \left(1 + 5h\right)^{-n}$。当 $h = 0.5$ 时显式步因子 $1 - 5h = -1.5$，解剧烈交替发散；当 $h = 0.2$ 时显式一步归零；而隐式欧拉对一切 $h > 0$ 恒满足 $0 < \left(1 + 5h\right)^{-1} < 1$，无条件单调衰减稳定。}
+\solitem{ex:na:103}{解析解 $y\left(t\right) = 2\mathrm{e}^t - t - 1$。Heun 前两步（$h = 0.2$）：第 $1$ 步 $\tilde{y}_1 = 1 + 0.2\left(0 + 1\right) = 1.2$，$y_1 = 1 + 0.1\left(1 + 0.2 + 1.2\right) = 1.24$（真值 $1.242806$，误差 $2.81 \times 10^{-3}$）；第 $2$ 步 $\tilde{y}_2 = 1.24 + 0.2\left(0.2 + 1.24\right) = 1.528$，$y_2 = 1.24 + 0.1\left(1.44 + 0.4 + 1.528\right) = 1.5768$（真值 $1.583649$，误差 $6.85 \times 10^{-3}$）。}
+\solitem{ex:na:104}{第一步（$t_0 = 0, y_0 = 0.5, h = 0.2$）：$k_1 = 1.5$，$k_2 = 1.64$，$k_3 = 1.654$，$k_4 = 1.7908$，故 $y_1 = 0.5 + \frac{0.2}{6}\left(1.5 + 3.28 + 3.308 + 1.7908\right) \approx 0.82929333$（解析真值 $y\left(0.2\right) = 1.44 - 0.5\mathrm{e}^{0.2} \approx 0.82929862$，单步误差仅 $5.3 \times 10^{-6}$）；推进至 $t = 2$ 得 $y\left(2\right) \approx 5.305472$。}
+\solitem{ex:na:105}{双对数坐标下，终点误差 $\abs{y_N - \mathrm{e}^{-4}}$ 关于步长 $h$ 的直线斜率依次约为 $1.0$（Euler）、$2.0$（Heun）与 $4.0$（RK4），分别对应全局 $O\left(h\right)$、$O\left(h^2\right)$ 与 $O\left(h^4\right)$ 收敛。}
+\solitem{ex:na:106}{将 $k_2 = f + h\left(c f_t + a f f_y\right) + O\left(h^2\right)$ 代入并与精确展开 $y\left(t_n + h\right) = y_n + h f + \frac{h^2}{2}\left(f_t + f f_y\right) + O\left(h^3\right)$ 比对，得二阶条件：$b_1 + b_2 = 1$、$b_2 c = \frac{1}{2}$、$b_2 a = \frac{1}{2}$（故 $a = c$）。Heun 法取 $c = a = 1, b_1 = b_2 = \frac{1}{2}$；中点法取 $c = a = \frac{1}{2}, b_1 = 0, b_2 = 1$；Ralston 法取 $c = a = \frac{2}{3}, b_1 = \frac{1}{4}, b_2 = \frac{3}{4}$。}
+\solitem{ex:na:107}{解析解为 $y\left(t\right) = \cos t - \mathrm{e}^{-50 t}$。在初始边界层 $t \in \left[0, 0.2\right]$ 内快变项 $\mathrm{e}^{-50 t}$ 主导，自适应算法自动压低步长追踪陡峭过渡；随后解平滑沿 $\cos t$ 演化，但受显式 RK45 绝对稳定域（$\abs{h\lambda} \lesssim 3.3$）制约，步长仍被锁在 $h \lesssim 0.066$ 而无法大幅放大（轻度刚性表现）。}
+\solitem{ex:na:108}{在 $\left[t_n, t_{n+1}\right]$ 上用 $\left(t_{n-1}, f_{n-1}\right)$ 与 $\left(t_n, f_n\right)$ 线性插值积分即得 AB2；用三点 $t_{n-2}, t_{n-1}, t_n$ 二次插值积分得三阶 AB3 公式 $y_{n+1} = y_n + \frac{h}{12}\left(23 f_n - 16 f_{n-1} + 5 f_{n-2}\right)$，局部截断误差为 $O\left(h^4\right)$，全局三阶收敛。}
+\solitem{ex:na:109}{（1）$\rho\left(\zeta\right) = \zeta^2 - \zeta = \zeta\left(\zeta - 1\right)$，根为 $0, 1$（单根），相容且零稳定，故收敛（即平移行标的显式 Euler）；（2）$\rho\left(\zeta\right) = \left(\zeta - 1\right)^2$ 在 $\zeta = 1$ 处为二重根，违反 Dahlquist 根条件（非零稳定）且作为一阶 ODE 格式不相容，不收敛；（3）$\rho\left(\zeta\right) = \zeta^2 - 1$，根为 $\pm 1$（均为单根），相容且零稳定（中点/蛙跳格式），故作为一阶 ODE 收敛（但绝对稳定域仅含虚轴线段，弱稳定）。}
+\solitem{ex:na:110}{Lorenz 系统的最大 Lyapunov 指数 $\lambda_1 \approx 0.906 > 0$，初始相差 $10^{-6}$ 的两条轨道按 $\mathrm{e}^{\lambda_1 t}$ 指数分离，约至 $t \approx 15 \text{--} 20$ 后两条轨道在双翼吸引子上完全去相关。这表明混沌系统的长期逐点预测受初值与舍入敏感性固有限制，但高精度数值解仍可忠实捕捉吸引子的几何结构与统计不变测度（影子轨道定理）。}
+
+\subsection{刚性方程、辛积分与边值问题解答}
+
+\solitem{ex:na:111}{稳定函数依次为：显式 Euler 为 $1 + z$；隐式 Euler 为 $\frac{1}{1 - z}$；Heun 为 $1 + z + \frac{z^2}{2}$；RK4 为 $1 + z + \frac{z^2}{2} + \frac{z^3}{6} + \frac{z^4}{24}$；梯形法为 $\frac{1 + z/2}{1 - z/2}$。前三种与 RK4 的稳定域均为复平面有界闭集；隐式 Euler 稳定域为圆盘 $\abs{z - 1} \geq 1$ 外部；梯形法稳定域恰为闭左半平面 $\operatorname{Re}z \leq 0$。}
+\solitem{ex:na:112}{对 $\operatorname{Re}z \leq 0$，隐式 Euler 满足 $\abs{1 - z} \geq 1 \implies \abs{R\left(z\right)} \leq 1$（A 稳定），且 $\lim_{\operatorname{Re}z\to-\infty} \frac{1}{1 - z} = 0$（L 稳定）。梯形法满足 $\abs{1 + z/2}^2 - \abs{1 - z/2}^2 = 2\operatorname{Re}z \leq 0 \implies \abs{R\left(z\right)} \leq 1$（A 稳定），但 $\lim_{z\to-\infty} \frac{1 + z/2}{1 - z/2} = -1 \neq 0$（非 L 稳定），故大步长下对极快衰减模态产生幅度近 $1$ 的符号交替振荡。}
+\solitem{ex:na:113}{解析解 $y_1 = \mathrm{e}^{-t}$、$y_2 = \mathrm{e}^{-1000 t}$，刚性比 $1000$。显式 RK45 在整个 $\left[0, 10\right]$ 内均被步长上限 $h \lesssim 0.0033$ 束缚，需数千步；而隐式 Radau 与 BDF 在快速穿过初始层后步长迅速放宽至 $O\left(1\right)$，仅需数十步即可完成。}
+\solitem{ex:na:114}{将三个方程直接相加得 $\left(y_1 + y_2 + y_3\right)' = 0$，结合初值即证 $y_1 + y_2 + y_3 \equiv 1$。系统时间尺度跨越超过 $9$ 个数量级，必须选用 Radau 或 BDF 配合严格相对/绝对容限（如 $\mathrm{atol} = 10^{-10}$ 以分辨峰值仅约 $3.6 \times 10^{-5}$ 的中间产物 $y_2$），才能在 $t = 10^5$ 内保持高精度守恒与非负性。}
+\solitem{ex:na:115}{对三点二次拉格朗日插值在 $t_{n+1}$ 处求导即得系数 $\frac{3, -4, 1}{2h}$；由 Taylor 展开得局部截断误差为 $-\frac{1}{3}h^2 y'''\left(t_{n+1}\right) + O\left(h^3\right)$（二阶精度）；第一特征多项式 $\rho\left(\zeta\right) = 3\zeta^2 - 4\zeta + 1 = \left(\zeta - 1\right)\left(3\zeta - 1\right)$，根为 $1$ 与 $1/3$，满足 Dahlquist 根条件故零稳定（且 A 稳定、L 稳定）。}
+\solitem{ex:na:116}{千周期长期模拟中：显式 Euler 的相轨迹呈螺旋向外发散，能量指数膨胀；RK4 虽精度高但存在单调数值耗散，能量随时间缓慢衰减；辛欧拉与 St\"ormer--Verlet 的能量仅在真实值附近作 $O\left(h\right)$ 或 $O\left(h^2\right)$ 有界周期振荡，千周期后无任何系统性能量漂移。}
+\solitem{ex:na:117}{映射的 Jacobian 矩阵为
+\[
+  \mathbf{J} = \begin{bmatrix} \pdv{q_{n+1}}{q_n} & \pdv{q_{n+1}}{p_n} \\ \pdv{p_{n+1}}{q_n} & \pdv{p_{n+1}}{p_n} \end{bmatrix}
+  = \begin{bmatrix} 1 - h^2 V''\left(q_n\right) & h \\ -h V''\left(q_n\right) & 1 \end{bmatrix},
+\]
+直接计算 $\det\mathbf{J} = 1$，对二维矩阵恒有 $\mathbf{J}^{\mathsf{T}}\boldsymbol{\Omega}\mathbf{J} = \left(\det\mathbf{J}\right)\boldsymbol{\Omega} = \boldsymbol{\Omega}$，故严格保辛（保相面积）。保辛性保证离散映射精确对应某个修正哈密顿量 $\widetilde{H} = H + O\left(h\right)$ 的真实流，因而原能量 $H$ 长期有界但不逐点精确守恒。}
+\solitem{ex:na:118}{初值问题解析解为 $y\left(x; s\right) = s\sin x$，令终端残差 $F\left(s\right) = y\left(\pi/2; s\right) - 1 = s - 1 = 0$，求根即得 $s^* = 1$（解析解 $\sin x$）。因原方程线性，割线法或 Brent 法几乎一步即可收敛至真斜率 $s^* = 1$。}
+\solitem{ex:na:119}{临界分岔参数为 $\lambda_c \approx 3.51383$：当 $0 < \lambda < \lambda_c$ 时存在两个正解（低幅值稳定下支解与高幅值上支解），从零初值出发牛顿法收敛至下支解，从大振幅拱形初值（如 $4\sin\left(\pi x\right)$）出发收敛至上支解；当 $\lambda = 4 > \lambda_c$ 时实解消失，牛顿法不收敛。}
+\solitem{ex:na:120}{由代数约束 $x\left(0\right) + z\left(0\right) = 1$ 唯一确定一致初始条件 $z\left(0\right) = 1$。消去 $z = 1 - x$ 得 $\dot{x} = 1 - 2x$，解析解为 $x\left(t\right) = \frac{1}{2}\left(1 - \mathrm{e}^{-2t}\right)$、$z\left(t\right) = \frac{1}{2}\left(1 + \mathrm{e}^{-2t}\right)$。隐式 Euler 联立求解 $\left(1 + h\right)x_{n+1} - h z_{n+1} = x_n$ 与 $x_{n+1} + z_{n+1} = 1$，每步严格保持代数约束；若改为对约束求导积分 $\dot{z} = -\dot{x}$，截断与舍入误差会累积导致 $x_n + z_n - 1$ 逐渐偏离零（约束漂移）。}
+
+\subsection{偏微分方程与有限差分法解答}
+
+\solitem{ex:na:121}{$h = 1/4$ 时内部三节点线性方程组为 $16\left(2 u_i - u_{i-1} - u_{i+1}\right) = 2$（$i = 1, 2, 3$），解得 $u_1 = \frac{3}{16}$、$u_2 = \frac{1}{4}$、$u_3 = \frac{3}{16}$。因真解 $u\left(x\right) = x\left(1 - x\right)$ 为二次多项式，二阶中心差分截断误差为零，数值解与精确解完全重合。}
+\solitem{ex:na:122}{将四个内部节点 $\left(\frac{1}{3}, \frac{1}{3}\right), \left(\frac{2}{3}, \frac{1}{3}\right), \left(\frac{1}{3}, \frac{2}{3}\right), \left(\frac{2}{3}, \frac{2}{3}\right)$ 排成向量 $\mathbf{u}$，系数矩阵为 $9\left[\begin{smallmatrix} 4 & -1 & -1 & 0 \\ -1 & 4 & 0 & -1 \\ -1 & 0 & 4 & -1 \\ 0 & -1 & -1 & 4 \end{smallmatrix}\right]$，右端为 $\left(1, 1, 1, 1\right)^{\mathsf{T}}$。由对称性四个节点值相等：$9\left(4u - 2u\right) = 1 \implies u = \frac{1}{18}$。}
+\solitem{ex:na:123}{$r = \frac{\Delta t}{\left(\Delta x\right)^2} = \frac{0.025}{0.0625} = 0.4 \leq 0.5$，故格式稳定。初值 $u_1^0 = u_3^0 = \frac{\sqrt{2}}{2}$、$u_2^0 = 1$；推进一步得 $u_1^1 = u_3^1 = 0.2\sqrt{2} + 0.4 \approx 0.68284$，$u_2^1 = 0.2 + 0.4\sqrt{2} \approx 0.76569$（真解 $\mathrm{e}^{-0.025\pi^2}\sin\left(\pi x\right)$ 在中点约 $0.78135$）。}
+\solitem{ex:na:124}{代入 $u_j^n = G^n \mathrm{e}^{\mathrm{i} k j \Delta x}$ 并消去公因子得 $G = 1 + r\left(\mathrm{e}^{\mathrm{i} k\Delta x} - 2 + \mathrm{e}^{-\mathrm{i} k\Delta x}\right) = 1 + 2r\left(\cos\left(k\Delta x\right) - 1\right) = 1 - 4r\sin^2\frac{k\Delta x}{2}$。要求对所有波数满足 $-1 \leq G \leq 1$，取最苛刻高频模态 $\sin^2 = 1$ 即得 $1 - 4r \geq -1 \iff 0 \leq r \leq \frac{1}{2}$。}
+\solitem{ex:na:125}{$r = 0.2, 0.49, 0.5$ 时解稳定衰减；当 $r = 0.51$ 或 $r = 1.0$ 时，奈奎斯特高频锯齿模态对应的放大因子 $G = 1 - 4r < -1$，初始微小高频扰动呈正负交替指数爆发，迅速淹没真实温度场。}
+\solitem{ex:na:126}{矩阵形式为 $\bigl(\mathbf{I} + \frac{r}{2}\mathbf{T}\bigr)\mathbf{u}^{n+1} = \bigl(\mathbf{I} - \frac{r}{2}\mathbf{T}\bigr)\mathbf{u}^n$（$\mathbf{T} = \operatorname{tridiag}\left(-1, 2, -1\right)$）。绕中点 $\left(x_j, t_{n+1/2}\right)$ 作 Taylor 展开易证截断误差为 $O\bigl(\left(\Delta t\right)^2 + \left(\Delta x\right)^2\bigr)$；冯·诺依曼放大因子 $G = \frac{1 - 2r\sin^2\left(k\Delta x / 2\right)}{1 + 2r\sin^2\left(k\Delta x / 2\right)}$ 恒满足 $\abs{G} \leq 1$，故无条件线性稳定。}
+\solitem{ex:na:127}{FTCS 对纯输运方程无条件不稳定（$\abs{G}^2 = 1 + C^2\sin^2\theta > 1$）；一阶迎风与 Lax--Friedrichs 在 $C \leq 1$ 下稳定，但均引入二阶人造黏性（数值耗散，波幅衰减）；二阶 Lax--Wendroff 在 $C \leq 1$ 下耗散极小但引入三阶色散项（相速度滞后并在间断附近产生尾随振荡）。}
+\solitem{ex:na:128}{显式格式 $u_j^{n+1} = 2 u_j^n - u_j^{n-1} + \nu^2\left(u_{j+1}^n - 2 u_j^n + u_{j-1}^n\right)$（$\nu \coloneqq \frac{c\Delta t}{\Delta x}$），启动步由 $u_t\left(x, 0\right) = 0$ 得 $u_j^1 = u_j^0 + \frac{\nu^2}{2}\left(u_{j+1}^0 - 2 u_j^0 + u_{j-1}^0\right)$。冯·诺依曼分析得稳定条件 $\nu \leq 1$；当 $\nu = 1$ 时格式沿特征线精确传播（零数值色散），$\nu < 1$ 时短波数值相速度略慢于真实波速 $c$。}
+\solitem{ex:na:129}{Dirichlet 与 Periodic 边界天然保持二阶精度；Neumann（$u'\left(0\right) = g_0$）与 Robin 边界若采用一阶单侧差分会把全局精度拖降至一阶，而引入边界外虚节点并联合边界处控制方程消去虚节点，可严格保持全局二阶收敛 $O\left(h^2\right)$。}
+\solitem{ex:na:130}{随黏性 $\nu$ 减小，正弦波在 $x = \pi$ 处因非线性对流自陡峭形成宽度 $O\left(\nu\right)$ 的窄激波过渡层。若网格间距过大导致网格雷诺数 $\mathrm{Re}_h = \abs{u}\Delta x / \nu > 2$，纯中心对流格式会引发剧烈伪振荡，而守恒迎风格式可保持单调但附加 $O\left(\Delta x\right)$ 数值耗散。}
+
+\subsection{有限元、有限体积与谱方法解答}
+
+\solitem{ex:na:131}{在 $V = H_0^1\left(0, 1\right)$ 上，双线性形式 $a\left(u, v\right) = \int_0^1 \left(a\left(x\right) u' v' + c\left(x\right) u v\right)\dif x$，线性泛函 $L\left(v\right) = \int_0^1 f v\dif x$。若 $a, c \in L^{\infty}\left(0, 1\right)$ 且存在 $a_0 > 0$ 使 $a\left(x\right) \geq a_0$、$c\left(x\right) \geq 0$ 几乎处处成立，则由 Cauchy--Schwarz 与 Poincar\'e 不等式保证 $a$ 连续且强制。}
+\solitem{ex:na:132}{线性单元形函数导数为 $\pm 1 / h$，积分 $\int_{x_e}^{x_{e+1}} \phi_i'\phi_j'\dif x$ 立得 $\mathbf{K}_e$。$4$ 单元（$h = 1/4$）组装消去两端点后得 $4\left[\begin{smallmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{smallmatrix}\right]\mathbf{U} = \frac{1}{4}\left(1, 1, 1\right)^{\mathsf{T}}$，解得 $U_1 = \frac{3}{32}$、$U_2 = \frac{1}{8}$、$U_3 = \frac{3}{32}$，恰等于解析解 $u\left(x\right) = \frac{1}{2}x\left(1 - x\right)$ 的精确节点值。}
+\solitem{ex:na:133}{由 $\int_0^h \left(1 - \xi/h\right)^2\dif\xi = \frac{h}{3}$ 与 $\int_0^h \frac{\xi}{h}\left(1 - \frac{\xi}{h}\right)\dif\xi = \frac{h}{6}$ 得 $\mathbf{M}_e = \frac{h}{6}\left[\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right]$。三种时间格式依次为：$\mathbf{M}\mathbf{U}^{n+1} = \left(\mathbf{M} - \Delta t\,\mathbf{K}\right)\mathbf{U}^n + \Delta t\,\mathbf{F}^n$；$\left(\mathbf{M} + \Delta t\,\mathbf{K}\right)\mathbf{U}^{n+1} = \mathbf{M}\mathbf{U}^n + \Delta t\,\mathbf{F}^{n+1}$；$\bigl(\mathbf{M} + \frac{\Delta t}{2}\mathbf{K}\bigr)\mathbf{U}^{n+1} = \bigl(\mathbf{M} - \frac{\Delta t}{2}\mathbf{K}\bigr)\mathbf{U}^n + \frac{\Delta t}{2}\left(\mathbf{F}^n + \mathbf{F}^{n+1}\right)$。}
+\solitem{ex:na:134}{两式相减得 Galerkin 正交性 $a\left(u - u_h, v_h\right) = 0$（$\forall v_h \in V_h$）。于是对任意 $w_h \in V_h$，由强制性与连续性有 $\alpha\norm{u - u_h}_V^2 \leq a\left(u - u_h, u - u_h\right) = a\left(u - u_h, u - w_h\right) \leq M\norm{u - u_h}_V\norm{u - w_h}_V$，约去 $\norm{u - u_h}_V$ 并对 $w_h \in V_h$ 取下确界即证。}
+\solitem{ex:na:135}{解析解 $u\left(x\right) = \sin\left(\pi x\right)$。随着单元数加倍，$\norm{u - u_h}_{L^2}$ 每次缩小为 $1 / 4$（二阶 $O\left(h^2\right)$，可由 Aubin--Nitsche 对偶技巧证明），而能量半范数 $\abs{u - u_h}_{H^1}$ 每次缩小为 $1 / 2$（一阶 $O\left(h\right)$）。}
+\solitem{ex:na:136}{在时空单元 $\left[x_{i-1/2}, x_{i+1/2}\right] \times \left[t_n, t_{n+1}\right]$ 上积分即得有限体积更新。对全部单元求和，相邻界面通量 $F_{i+1/2}$ 逐项正负相消，结合周期边界条件 $F_{N+1/2} = F_{1/2}$ 得 $\sum_{i=1}^{N} U_i^{n+1}\Delta x = \sum_{i=1}^{N} U_i^n\Delta x$。}
+\solitem{ex:na:137}{通量 $f\left(u\right) = u^2 / 2$。（1）$\left(1, 0\right)$：右行激波 $s = 0.5$，界面状态 $1$，$F_{\mathrm{G}} = 0.5$；（2）$\left(0, 1\right)$：右行稀疏波，界面状态 $0$，$F_{\mathrm{G}} = 0$；（3）$\left(1, -1\right)$：驻定激波 $s = 0$，左右通量均为 $0.5$，故 $F_{\mathrm{G}} = 0.5$；（4）$\left(-1, 1\right)$：跨音速稀疏波，界面状态 $u = 0$，故 $F_{\mathrm{G}} = 0$。}
+\solitem{ex:na:138}{函数最高波数为 $k = 7$。只要采样点数 $N \geq 16 > 2 \times 7$，Fourier 谱微分对一、二阶导数一步即达双精度机器误差 $O\left(10^{-14} \text{--} 10^{-15}\right)$；而二阶中心差分即使取 $N = 128$ 误差仍在 $O\left(10^{-2}\right)$ 量级。}
+\solitem{ex:na:139}{随 $N$ 增大，Chebyshev 谱配置法误差呈指数级衰减，约 $N = 16 \text{--} 20$ 即达双精度机器极限；但稠密二阶微分矩阵 $\mathbf{D}^2$ 的条件数按 $O\left(N^4\right)$ 急剧增长，极大 $N$ 下须配合预条件或 Ultraspherical 谱方法控制舍入误差。}
+\solitem{ex:na:140}{Gauss--Seidel 仅需 $2 \text{--} 3$ 次迭代便将高频误差衰减一个数量级以上，但对低频正弦误差几乎停滞；限制到粗网格后原低频误差变为相对高频而被迅速消除。因此 V-cycle 每次迭代收敛因子独立于网格规模 $N$，总复杂度为最优 $O\left(N\right)$，远胜 Jacobi 的 $O\left(N^2\right)$ 与无预条件 CG 的 $O\left(N^{3/2}\right)$。}
+
+\subsection{Fourier 变换与快速算法解答}
+
+\solitem{ex:na:141}{直接代入 $N = 4$（$\mathrm{e}^{-\mathrm{i}\pi/2} = -\mathrm{i}$）得 $X_0 = 10$，$X_1 = -2 + 2\mathrm{i}$，$X_2 = -2$，$X_3 = -2 - 2\mathrm{i}$；代入逆变换公式验证精确复原 $\left(1, 2, 3, 4\right)$。}
+\solitem{ex:na:142}{$\left(\mathbf{F}^{\mathrm{H}}\mathbf{F}\right)_{mn} = \sum_{k=0}^{N-1} \mathrm{e}^{2\pi\mathrm{i} k\left(m - n\right)/N}$：当 $m = n$ 时和为 $N$，当 $m \neq n$ 时由等比数列求和得 $\frac{1 - \mathrm{e}^{2\pi\mathrm{i}\left(m-n\right)}}{1 - \mathrm{e}^{2\pi\mathrm{i}\left(m-n\right)/N}} = 0$，故 $\mathbf{F}^{\mathrm{H}}\mathbf{F} = N\mathbf{I}_N$。于是 $\norm{\mathbf{X}}_2^2 = \mathbf{x}^{\mathrm{H}}\mathbf{F}^{\mathrm{H}}\mathbf{F}\mathbf{x} = N\norm{\mathbf{x}}_2^2$，即 Parseval 恒等式。}
+\solitem{ex:na:143}{记 $E_k, O_k$ 分别为偶、奇子序列的 $N / 2$ 点 DFT，$W_N^k \coloneqq \mathrm{e}^{-2\pi\mathrm{i} k / N}$，则 $X_k = E_k + W_N^k O_k$、$X_{k + N/2} = E_k - W_N^k O_k$（$0 \leq k < N/2$）。每层递归代价 $O\left(N\right)$、树深 $\log_2 N$，由主定理（Master Theorem）立得 $T\left(N\right) = O\left(N\log N\right)$。}
+\solitem{ex:na:144}{手写递归 Radix-2 FFT 与 \texttt{numpy.fft.fft} 的最大偏差处于 $O\left(10^{-13} \text{--} 10^{-15}\right)$；当 $N = 4096$ 时相比 $O\left(N^2\right)$ 直接 DFT 提速百倍以上，但受 Python 函数递归开销限制仍慢于底层 C/FFTW 或 PocketFFT 实现。}
+\solitem{ex:na:145}{手工线性卷积结果为 $\mathbf{x} \ast \mathbf{h} = \left(1, 1, 3, 1, 6\right)$（长度 $3 + 3 - 1 = 5$）。若不做零填充直接做 $3$ 点循环卷积，尾部两项 $\left(1, 6\right)$ 会卷绕叠加到头部得 $\left(2, 7, 3\right)$；将两序列各零填充至长度 $L \geq 5$（如 $L = 8$）再借 FFT 点乘逆变换，即可精确恢复线性卷积。}
+\solitem{ex:na:146}{原信号含 $10\,\mathrm{Hz}$ 与 $40\,\mathrm{Hz}$ 两个频率成分。（1）$f_s = 100\,\mathrm{Hz}$（奈奎斯特频率 $50\,\mathrm{Hz}$）：无混叠，观测到 $10\,\mathrm{Hz}$ 与 $40\,\mathrm{Hz}$；（2）$f_s = 60\,\mathrm{Hz}$（奈奎斯特 $30\,\mathrm{Hz}$）：$40\,\mathrm{Hz}$ 折叠至 $\abs{60 - 40} = 20\,\mathrm{Hz}$，观测到 $10\,\mathrm{Hz}$ 与 $20\,\mathrm{Hz}$；（3）$f_s = 30\,\mathrm{Hz}$（奈奎斯特 $15\,\mathrm{Hz}$）：$40\,\mathrm{Hz}$ 折叠至 $\abs{40 - 30} = 10\,\mathrm{Hz}$，与原有 $10\,\mathrm{Hz}$ 成分彻底混叠在一起。}
+\solitem{ex:na:147}{因 $10.5\,\mathrm{Hz}$ 落于两个离散频率栅格 $10\,\mathrm{Hz}$ 与 $11\,\mathrm{Hz}$ 正中，矩形窗虽主瓣最窄（频率分辨率最高），但第一旁瓣高达 $-13\,\mathrm{dB}$ 导致严重能量泄漏；Hann、Hamming 与 Blackman 窗以加宽主瓣为代价，将旁瓣分别压低至 $-31\,\mathrm{dB}$、$-43\,\mathrm{dB}$ 与 $-58\,\mathrm{dB}$。}
+\solitem{ex:na:148}{在频域方程化为 $k^2 \hat{u}_k = \hat{f}_k$，对一切 $k \neq 0$ 取 $\hat{u}_k = \hat{f}_k / k^2$；零频模态对应常数平移自由度，由零均值条件强制置 $\hat{u}_0 = 0$。解析与 FFT 数值解均为 $u\left(x\right) = \frac{1}{9}\sin\left(3x\right) + \frac{1}{25}\cos\left(5x\right)$。}
+\solitem{ex:na:149}{截断至 $N$ 项时，间断点 $x = 0^+$ 附近第一个极大值位于 $x \approx \pi / \left(2N\right)$ 处，其峰值趋近 $\frac{2}{\pi}\int_0^{\pi} \frac{\sin t}{t}\dif t \approx 1.17898$，超出跳跃幅值 $2$ 的比例恒定约 $8.95\%$。增加项数仅把过冲尖峰向间断点压缩，却无法降低其一致范数高度。}
+\solitem{ex:na:150}{两含最大波数 $K$ 的三角函数相乘最高产生 $2K$ 波数，在 $N$ 点网格上若 $2K > N / 2$ 就会产生高频折叠混叠。将保留模态限制在 $\abs{k} \leq N / 3$（$2/3$ 规则）或计算乘积前先在频域补零至 $M \geq \frac{3}{2} N$ 点做 IFFT 点乘再 FFT 截回，均可彻底消除二次项混叠误差。}
+
+\subsection{数值优化解答}
+
+\solitem{ex:na:151}{梯度 $\nabla f = \left(2\left(x - 2\right),\; 6\left(y + 1\right)\right)^{\mathsf{T}}$，迭代更新 $x_{k+1} = 0.8 x_k + 0.4$、$y_{k+1} = 0.4 y_k - 0.6$。前三步依次为：$\left(0.4,\; -0.6\right)$、$\left(0.72,\; -0.84\right)$、$\left(0.976,\; -0.936\right)$；全局唯一极小点为 $\left(2, -1\right)$。}
+\solitem{ex:na:152}{误差满足 $\mathbf{e}_{k+1} = \left(\mathbf{I} - \alpha\mathbf{A}\right)\mathbf{e}_k$。因 $\mathbf{A}$ 对称正定，$\mathbf{I} - \alpha\mathbf{A}$ 的特征值为 $1 - \alpha\lambda_i$，谱半径小于 $1$ 当且仅当对所有特征值 $\abs{1 - \alpha\lambda_i} < 1 \iff 0 < \alpha < \frac{2}{\lambda_{\max}}$。令两端特征值绝对值相等 $1 - \alpha\lambda_{\min} = \alpha\lambda_{\max} - 1$，解得最优步长 $\alpha^* = \frac{2}{\lambda_{\max} + \lambda_{\min}}$。}
+\solitem{ex:na:153}{梯度 $\nabla f = \left(4x^3 + 2x - 2,\; 4y^3 + 2y - 4\right)^{\mathsf{T}}$，Hessian $\mathbf{H} = \diag\left(12x^2 + 2,\; 12y^2 + 2\right) \succeq 2\mathbf{I} \succ \mathbf{0}$，故全局强凸且两变量解耦。牛顿法约 $5$ 步即达双精度极小点 $\left(0.682328,\; 0.835122\right)$，远快于梯度下降。}
+\solitem{ex:na:154}{全局极小点 $\left(1, 1\right)$ 处 Hessian 条件数高达约 $2500$ 且沿抛物线 $y = x^2$ 剧烈弯曲。梯度下降在谷壁间反复锯齿震荡需数千步；牛顿法、信赖域与 BFGS / L-BFGS 利用曲率信息对齐谷底切向，通常在 $20 \text{--} 40$ 步内高精度收敛。}
+\solitem{ex:na:155}{直接右乘 $\mathbf{s}_k$ 得 $\mathbf{B}_{k+1}\mathbf{s}_k = \mathbf{B}_k\mathbf{s}_k - \mathbf{B}_k\mathbf{s}_k + \mathbf{y}_k = \mathbf{y}_k$。对任意 $\mathbf{z} \neq \mathbf{0}$，由 $\mathbf{B}_k \succ \mathbf{0}$ 记内积 $\inner{\mathbf{u}}{\mathbf{v}}_{\mathbf{B}_k} = \mathbf{u}^{\mathsf{T}}\mathbf{B}_k\mathbf{v}$，应用 Cauchy--Schwarz 不等式有 $\mathbf{z}^{\mathsf{T}}\mathbf{B}_k\mathbf{z} - \frac{\left(\mathbf{z}^{\mathsf{T}}\mathbf{B}_k\mathbf{s}_k\right)^2}{\mathbf{s}_k^{\mathsf{T}}\mathbf{B}_k\mathbf{s}_k} \geq 0$ 且仅当 $\mathbf{z} \parallel \mathbf{s}_k$ 取零；此时第二项 $\frac{\left(\mathbf{y}_k^{\mathsf{T}}\mathbf{z}\right)^2}{\mathbf{y}_k^{\mathsf{T}}\mathbf{s}_k} > 0$（因 $\mathbf{y}_k^{\mathsf{T}}\mathbf{s}_k > 0$），故恒有 $\mathbf{z}^{\mathsf{T}}\mathbf{B}_{k+1}\mathbf{z} > 0$。}
+\solitem{ex:na:156}{设 $\phi\left(\alpha\right) \coloneqq f\left(\mathbf{x}_k + \alpha\mathbf{p}_k\right)$，则 $\phi'\left(0\right) = \nabla f\left(\mathbf{x}_k\right)^{\mathsf{T}}\mathbf{p}_k < 0$。由一阶 Taylor 展开，$\frac{\phi\left(\alpha\right) - \phi\left(0\right)}{\alpha} \to \phi'\left(0\right) < c_1\phi'\left(0\right)$（因为 $0 < c_1 < 1$ 且 $\phi'\left(0\right) < 0$），故存在 $\bar{\alpha} > 0$ 使对一切 $\alpha \in \left(0, \bar{\alpha}\right]$ 满足 Armijo 条件，有限次折半必终止。}
+\solitem{ex:na:157}{残差 $r_i\left(a, b, c\right) = a\mathrm{e}^{-b t_i} + c - y_i$，Jacobian 第 $i$ 行为 $\bigl(\mathrm{e}^{-b t_i},\; -a t_i\mathrm{e}^{-b t_i},\; 1\bigr)$。最优拟合参数约为 $a \approx 4.21,\; b \approx 0.49,\; c \approx 0.90$。初值偏离较远时 Gauss--Newton 因 $\mathbf{J}^{\mathsf{T}}\mathbf{J}$ 病态易步长过大发散，而 Levenberg--Marquardt 借自适应阻尼 $\lambda$ 平滑插值于梯度下降与 Gauss--Newton 之间，稳健收敛。}
+\solitem{ex:na:158}{无约束极小点 $\left(2, 3\right)$ 违反 $x + y \leq 3$，故该约束必起作用（紧约束），而非负约束松弛（$\mu_2 = \mu_3 = 0$）。由 KKT 驻点条件 $2\left(x - 2\right) + \mu_1 = 0$、$2\left(y - 3\right) + \mu_1 = 0$ 与 $x + y = 3$ 联立解得最优解 $\left(x^*, y^*\right) = \left(1, 2\right)$，乘子 $\mu_1 = 2, \mu_2 = 0, \mu_3 = 0$，最优目标值 $2$。}
+\solitem{ex:na:159}{近端问题按分量可分离：$\min_x \left(\tau\abs{x} + \frac{1}{2}\left(x - v\right)^2\right)$，利用次微分 $0 \in \tau\partial\abs{x} + x - v$ 分 $v > \tau$、$\abs{v} \leq \tau$ 与 $v < -\tau$ 三段讨论立得软阈值公式 $S_\tau\left(v\right)$。FISTA 引入动量外推点，将次线性收敛速率从 ISTA 的 $O\left(1/k\right)$ 提升至最优的 $O\left(1/k^2\right)$。}
+\solitem{ex:na:160}{在光滑强凸（带正则）的 $100$ 维逻辑回归上，L-BFGS 利用全批量曲率信息往往以最少总时间达到机器精度；小批量 SGD 与 Adam 在早期阶段以极低单步开销迅速压低验证损失，但固定学习率下受梯度噪声限制仅在最优解邻域内振荡，增大批大小可降低方差却牺牲单步吞吐。}
+
+\subsection{Monte Carlo 与随机微分方程解答}
+
+\solitem{ex:na:161}{对 $U \sim \operatorname{Uniform}\left(0, 1\right)$，$\EE\left[U^2\right] = \frac{1}{3}$，$\EE\left[U^4\right] = \frac{1}{5}$，故 $\EE\bigl[\hat{I}_N\bigr] = \frac{1}{3}$，$\variance{\hat{I}_N} = \frac{1/5 - 1/9}{N} = \frac{4}{45 N}$，标准误 $\frac{2}{3\sqrt{5 N}} \approx \frac{0.2981}{\sqrt{N}}$。样本量增至 $100$ 倍时 RMSE 缩至 $1 / 10$。}
+\solitem{ex:na:162}{单点落入四分之一圆服从 $\operatorname{Bernoulli}\left(p\right)$（$p = \pi / 4$），故 $\variance{\hat{\pi}} = 16 \cdot \frac{p\left(1 - p\right)}{N} = \frac{\pi\left(4 - \pi\right)}{N} \approx \frac{2.696766}{N}$。令 $1.96\sqrt{\frac{\pi\left(4 - \pi\right)}{N}} \leq 10^{-3}$，得 $N \geq 1.036 \times 10^7$（超过一千万次投点！）。}
+\solitem{ex:na:163}{普通估计单次方差 $\sigma^2 = \frac{\mathrm{e}^2 - 1}{2} - \left(\mathrm{e} - 1\right)^2 \approx 0.242036$，$N$ 次求值方差 $\frac{0.242036}{N}$。对偶估计每对用 $2$ 次求值，由 $\covariance{\mathrm{e}^U}{\mathrm{e}^{1 - U}} = \mathrm{e} - \left(\mathrm{e} - 1\right)^2 \approx -0.234211$，得同等 $N$ 次求值（$N/2$ 对）的方差为 $\frac{\sigma^2 + \operatorname{Cov}}{N} \approx \frac{0.007825}{N}$，方差锐减 $96.77\%$。}
+\solitem{ex:na:164}{最优系数 $\beta^* = \frac{\covariance{\mathrm{e}^U}{U}}{\variance{U}} = \frac{1 - \left(\mathrm{e} - 1\right)/2}{1/12} = 18 - 6\mathrm{e} \approx 1.690309$，理论方差缩减比例为相关系数平方 $\rho^2 = \frac{\left(3 - \mathrm{e}\right)^2 / 4}{\left(1/12\right)\left(\left(\mathrm{e}^2 - 1\right)/2 - \left(\mathrm{e} - 1\right)^2\right)} \approx 98.37\%$。}
+\solitem{ex:na:165}{真值 $\PP\left(Z > 5\right) \approx 2.8665 \times 10^{-7}$，朴素 MC 需数千万样本才能偶遇少量命中。取 $q = \mathcal{N}\left(5, 1\right)$ 得似然比 $w\left(x\right) = \frac{\phi\left(x\right)}{\phi\left(x - 5\right)} = \exp\left(-5x + 12.5\right)$，估计量 $\hat{p}_{\mathrm{IS}} = \frac{1}{N}\sum_{i=1}^{N} \mathbf{1}_{X_i > 5}\mathrm{e}^{-5 X_i + 12.5}$ 仅用几千样本即可把相对误差压至 $1\%$ 以内。若提议分布尾部比目标更轻，似然比平方期望 $\int \frac{p^2}{q}\dif x$ 发散导致无穷方差。}
+\solitem{ex:na:166}{精确值 $I = \left(\int_0^1 \left(1 + x^2\right)\dif x\right)^5 = \left(\frac{4}{3}\right)^5 = \frac{1024}{243} \approx 4.213992$。在五维光滑函数上，Sobol 与 Halton 等低差异 QMC 序列呈现出近似 $O\left(N^{-1}\right)$ 的误差收敛，较伪随机 MC 的 $O\left(N^{-1/2}\right)$ 提升数个数量级。}
+\solitem{ex:na:167}{目标密度双峰位于 $x = \pm 2$。步长 $\sigma = 0.1$ 接受率极高但链被困在单峰内无法跨谷（极低 $N_{\mathrm{eff}}$）；$\sigma = 10$ 提议落点多在尾部导致接受率极低、链长期停滞；$\sigma \approx 2 \text{--} 3$ 可跨越双峰势垒同时保持适中接受率，获得最高有效样本量。}
+\solitem{ex:na:168}{对 $\ln X_t$ 应用 It\^o 引理得精确转移 $X_{t+\Delta t} = X_t \exp\bigl[\left(\mu - \frac{1}{2}\sigma^2\right)\Delta t + \sigma\sqrt{\Delta t}\,Z\bigr]$，天然保持严格正性且无时间离散误差。Euler--Maruyama 更新因子为 $1 + \mu\Delta t + \sigma\sqrt{\Delta t}\,Z$，因正态增量 $Z$ 无下界，总存在非零概率使因子为负从而产生非物理负资产价格。}
+\solitem{ex:na:169}{在双对数坐标下，强误差斜率验证 Euler--Maruyama 为 $0.5$、Milstein 为 $1.0$；利用精确二阶矩 $\EE\left[X_T^2\right] = X_0^2 \mathrm{e}^{\left(2\mu + \sigma^2\right)T}$ 对比，两者弱误差斜率均为 $1.0$。}
+\solitem{ex:na:170}{相邻层级按 $\Delta W_n^{\left(\ell - 1\right)} = \Delta W_{2n}^{\left(\ell\right)} + \Delta W_{2n+1}^{\left(\ell\right)}$ 共享同一布朗驱动路径，使层间方差 $V_\ell = \variance{P_\ell - P_{\ell - 1}}$ 随 $\ell$ 指数衰减（Euler 离散下 $V_\ell = O\left(h_\ell\right)$，Milstein 下 $O\left(h_\ell^2\right)$）。由此达到目标均方根误差 $\varepsilon$ 的总复杂度由标准 MC 的 $O\left(\varepsilon^{-3}\right)$ 降至 MLMC 的 $O\left(\varepsilon^{-2}\left(\ln\varepsilon\right)^2\right)$ 乃至 $O\left(\varepsilon^{-2}\right)$。}
+
+\subsection{反问题、正则化与数据同化解答}
+
+\solitem{ex:na:171}{无噪真解 $\mathbf{x}^* = \left(1, 1\right)^{\mathsf{T}}$；加入 $10^{-4}$ 噪声后观测为 $\left(1, 1.1 \times 10^{-4}\right)^{\mathsf{T}}$，直接求逆解暴增为 $\hat{\mathbf{x}} = \left(1, 11\right)^{\mathsf{T}}$，输入相对扰动仅 $10^{-4}$ 却引发高达 $7.07$ 倍（$707\%$）的解相对误差（放大倍数约 $7 \times 10^4 \leq \kappa_2\left(\mathbf{A}\right) = 10^5$）。本题解存在唯一且连续（故非严格不适定），但高度病态。}
+\solitem{ex:na:172}{令梯度 $2\left(\mathbf{A}^{\mathsf{T}}\mathbf{A} + \lambda\mathbf{I}\right)\mathbf{x} - 2\mathbf{A}^{\mathsf{T}}\mathbf{b} = \mathbf{0}$，因 $\mathbf{A}^{\mathsf{T}}\mathbf{A} + \lambda\mathbf{I} \succeq \lambda\mathbf{I} \succ \mathbf{0}$ 必可逆，立得闭式解。代入 SVD $\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^{\mathsf{T}}$ 得 $\left(\mathbf{V}\left(\boldsymbol{\Sigma}^2 + \lambda\mathbf{I}\right)\mathbf{V}^{\mathsf{T}}\right)^{-1}\mathbf{V}\boldsymbol{\Sigma}\mathbf{U}^{\mathsf{T}}\mathbf{b} = \sum_i \frac{\sigma_i}{\sigma_i^2 + \lambda}\left(\mathbf{u}_i^{\mathsf{T}}\mathbf{b}\right)\mathbf{v}_i$，对 $\sigma_i \ll \sqrt{\lambda}$ 的小奇异值分量施加平滑衰减滤波。}
+\solitem{ex:na:173}{对角系统给出 $x_{\lambda, 1} = \frac{1}{1 + \lambda}$、$x_{\lambda, 2} = \frac{1.1 \times 10^{-9}}{10^{-10} + \lambda}$。当 $\lambda = 10^{-12}$ 时近乎无正则化，$x_{\lambda, 2} \approx 10.89$（过拟合噪声）；当 $\lambda = 10^{-8}$ 时 $x_{\lambda, 2} \approx 0.109$、总解误差骤降；当 $\lambda = 10^{-2}$ 时正则过度使 $x_{\lambda, 1} \approx 0.990$ 且 $x_{\lambda, 2} \approx 0$。L-曲线拐角位于 $\lambda \approx 10^{-9} \text{--} 10^{-8}$ 附近。}
+\solitem{ex:na:174}{各分量重建值为 $1 + 10^{-3}/\sigma_i$，依次为 $1.001,\; 1.01,\; 1.1,\; 2.0,\; 11.0$。相对真解 $\left(1, 1, 1, 1, 1\right)^{\mathsf{T}}$ 的 $2$-范数误差：完整伪逆为 $\sqrt{101.0101} \approx 10.05$；秩-$4$ 截断为 $\sqrt{2.0101} \approx 1.418$；秩-$3$ 截断为 $\sqrt{2.0101} \approx 1.418$；秩-$2$ 截断为 $\sqrt{3.0001} \approx 1.732$。保留满足 $\sigma_i \gtrsim \varepsilon$ 的前 $3 \text{--} 4$ 个奇异值在偏差与噪声放大间取得最佳平衡。}
+\solitem{ex:na:175}{直接逆滤波将高频噪声除以极小模糊核频谱而彻底毁坏图像；Tikhonov 与 Wiener 滤波有效抑制噪声但略微平滑锐利边界；全变分（TV）正则化惩罚梯度 $\ell_1$ 范数，能在去噪的同时最清晰地保持几何阶跃边缘，取得最高 PSNR。}
+\solitem{ex:na:176}{积分核 $\mathrm{e}^{-st}$ 光滑解析，其算子奇异值呈超指数衰减。离散网格加密仅引入更多趋近机器零的小奇异值，使离散矩阵条件数急剧恶化，因此直接求逆反而在更细网格上崩溃；而 TSVD 与 Tikhonov 通过在噪声水平处截断/阻尼奇异谱，在网格加密下保持稳定重建。}
+\solitem{ex:na:177}{三步递推依次为：（1）$P_1^- = 1.1$，$K_1 = \frac{1.1}{1.6} = 0.6875$，$\hat{x}_1 = 0.825$，$P_1 = 0.34375$；（2）$P_2^- = 0.44375$，$K_2 \approx 0.470199$，$\hat{x}_2 \approx 0.813245$，$P_2 \approx 0.235099$；（3）$P_3^- \approx 0.335099$，$K_3 \approx 0.401269$，$\hat{x}_3 \approx 1.088818$，$P_3 \approx 0.200634$。}
+\solitem{ex:na:178}{因观测 $z_k = x_k^2 / 10 + v_k$ 关于符号对称，当状态穿越零点附近时后验分布分裂为正负双峰。EKF 局部线性化在 $x = 0$ 处梯度为零易发散，UKF 仅以单峰高斯近似亦难刻画双峰，唯有粒子滤波通过多粒子权重表征完整非线性非高斯多峰后验。}
+\solitem{ex:na:179}{对 $\mathbf{A}\mathbf{u} = \mathbf{b}$ 关于 $\theta_i$ 求偏导得直接敏感度方程 $\mathbf{A}\pdv{\mathbf{u}}{\theta_i} = -\pdv{\mathbf{A}}{\theta_i}\mathbf{u}$。代入链式法则 $\pdv{J}{\theta_i} = \left(\mathbf{C}\mathbf{u} - \mathbf{d}\right)^{\mathsf{T}}\mathbf{C}\pdv{\mathbf{u}}{\theta_i} = -\left(\mathbf{C}^{\mathsf{T}}\left(\mathbf{C}\mathbf{u} - \mathbf{d}\right)\right)^{\mathsf{T}}\mathbf{A}^{-1}\pdv{\mathbf{A}}{\theta_i}\mathbf{u} = -\boldsymbol{\lambda}^{\mathsf{T}}\pdv{\mathbf{A}}{\theta_i}\mathbf{u}$，其中 $\mathbf{A}^{\mathsf{T}}\boldsymbol{\lambda} = \mathbf{C}^{\mathsf{T}}\left(\mathbf{C}\mathbf{u} - \mathbf{d}\right)$。对 $p$ 个参数，直接敏感度法需解 $p$ 次线性系统，而伴随法仅需解 $1$ 次。}
+\solitem{ex:na:180}{将 $k\left(x\right) > 0$ 通过指数参数化天然保证椭圆强制性；引入 $\frac{\lambda}{2}\norm{\boldsymbol{\theta}}_2^2$ 或光滑性先验 $\frac{\lambda}{2}\int \left(k'\right)^2\dif x$ 正则化，每次 L-BFGS 迭代仅需一次正问题求解与一次伴随求解即可获得精确梯度；观测越稀疏、噪声越大，高频热导率模态越不可辨识。}
+
+\subsection{高性能计算与高级数值技术解答}
+
+\solitem{ex:na:181}{稠密元素总数 $10^{10}$：Float32 占 $40\,\mathrm{GB}$，Float64 占 $80\,\mathrm{GB}$；稠密矩阵--向量乘约 $2 \times 10^{10}$ 次浮点运算，LU 分解约 $\frac{2}{3} \times 10^{15}$ 次（约 $667$ 万亿次）。每行 $5$ 非零元时 $\mathrm{nnz} = 5 \times 10^5$：Float64 CSR 需 \texttt{data}（$4\,\mathrm{MB}$）$+$ \texttt{indices}（$2\,\mathrm{MB}$）$+$ \texttt{indptr}（$0.4\,\mathrm{MB}$），总计仅约 $6.4\,\mathrm{MB}$，压缩超一万倍。}
+\solitem{ex:na:182}{按 $0$-基索引：COO 为 \texttt{row=[0,0,1,2,2,3,3]}、\texttt{col=[0,2,1,0,3,2,3]}、\texttt{data=[4,2,3,1,5,6,7]}；CSR 为 \texttt{data=[4,2,3,1,5,6,7]}、\texttt{indices=[0,2,1,0,3,2,3]}、\texttt{indptr=[0,2,3,5,7]}；CSC 为 \texttt{data=[4,1,3,2,6,5,7]}、\texttt{indices=[0,2,1,0,3,2,3]}、\texttt{indptr=[0,2,3,5,7]}。CSR 矩阵--向量乘对每行 $i$ 遍历 $p \in \left[\mathrm{indptr}\left[i\right], \mathrm{indptr}\left[i+1\right]\right)$ 累加 $\mathrm{data}\left[p\right] \cdot x\left[\mathrm{indices}\left[p\right]\right]$。}
+\solitem{ex:na:183}{前向消元（$i = 2, \dots, n$）：$m_i = a_i / \tilde{b}_{i-1}$，$\tilde{b}_i = b_i - m_i c_{i-1}$，$\tilde{d}_i = d_i - m_i \tilde{d}_{i-1}$；回代：$x_n = \tilde{d}_n / \tilde{b}_n$，$x_i = \left(\tilde{d}_i - c_i x_{i+1}\right) / \tilde{b}_i$。每步仅常数次运算（约 $8n$ 次浮点运算），时间和空间均为 $O\left(n\right)$。若矩阵非对角占优且非正定（如 $\left[\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\right]$ 或 $\tilde{b}_i \approx 0$），无选主元 Thomas 算法会除以零或剧烈失稳。}
+\solitem{ex:na:184}{无矩阵算子将一维向量重塑为二维网格并用数组切片直接计算 $4 u_{i,j} - u_{i\pm 1,j} - u_{i,j\pm 1}$，省去矩阵组装与稀疏索引存储，在大规模网格下内存占用显著低于 CSR 并减少访存带宽压力。}
+\solitem{ex:na:185}{在 Float32 分解（$u_s \approx 6 \times 10^{-8}$）与 Float64 残差（$u_d \approx 1.1 \times 10^{-16}$）组合下，理论收敛条件约为 $\kappa_2\left(\mathbf{A}\right) u_s \lesssim 1$（即 $\kappa_2\left(\mathbf{A}\right) \lesssim 10^6 \text{--} 10^7$）：对 $10^2, 10^4, 10^6$ 可在数次迭代内恢复满双精度，而当 $\kappa_2\left(\mathbf{A}\right) \geq 10^8$ 时单精度 LU 因子失去有效方向信息，迭代改进停滞或发散（改用 GMRES-IR 可将容忍度进一步拓宽）。}
+\solitem{ex:na:186}{由 $S\left(P\right) = \left(0.05 + 0.95 / P\right)^{-1}$ 得理论加速比与并行效率依次为：$P = 2$（$1.905,\; 95.2\%$）、$4$（$3.478,\; 87.0\%$）、$8$（$5.926,\; 74.1\%$）、$16$（$9.143,\; 57.1\%$）、$32$（$12.549,\; 39.2\%$）、$64$（$15.422,\; 24.1\%$）、$128$（$17.415,\; 13.6\%$）；极限加速比 $\lim_{P\to\infty} S\left(P\right) = 20$。现实中还受进程同步、缓存伪共享、通信延迟与内存带宽瓶颈拖累。}
+\solitem{ex:na:187}{朴素 Python 循环受解释器开销制约最慢；分块 Tiling 通过提升 L1/L2 缓存空间局部性将计算转化为高算术强度 BLAS-3 模式；NumPy 调用高度调优的多线程 OpenBLAS/MKL 可比朴素循环提速数千倍；GPU 在大矩阵尺寸（如 $n \geq 1024$）下可掩盖主机--显存 PCIe 传输开销并实现数量级吞吐优势。}
+\solitem{ex:na:188}{单元后验残差指示器 $\eta_K = h_K \norm{f + u_h''}_{L^2\left(K\right)}$ 精准锁定 $x = 0.3$ 附近高曲率尖峰并执行 D\"orfler 标记加密。在相同自由度数下，自适应加密网格将误差压低一至两个数量级，并迅速恢复最优收敛阶。}
+\solitem{ex:na:189}{热传导方程具有强耗散性，快照矩阵奇异值呈指数衰减，仅保留 $r = 5 \text{--} 10$ 个主 POD 模态即可捕获超过 $99.99\%$ 的能量，将高维空间离散压缩至十维以下常微分方程组，在相似初值族上获得数十至数百倍加速。}
+\solitem{ex:na:190}{由独立性分别求各分量期望与方差：$\EE\left[X_1^2\right] = 1, \variance{X_1^2} = 2$；$\EE\left[X_2\right] = 0, \variance{X_2} = \frac{1}{3}$；$\EE\left[\sin X_3\right] = \frac{2}{\pi}, \variance{\sin X_3} = \frac{1}{2} - \frac{4}{\pi^2} \approx 0.094715$。故 $\EE\left[Y\right] = 1 + \frac{2}{\pi} \approx 1.636620$，$\variance{Y} = \frac{17}{6} - \frac{4}{\pi^2} \approx 2.428049$。因模型纯加性无交互项，一阶 Sobol 指标精确为 $S_1 \approx 0.8237$、$S_2 \approx 0.1373$、$S_3 \approx 0.0390$（三者之和恰为 $1$），表明 $X_1$ 贡献超过 $82\%$ 的输出不确定性。}
+
+\subsection{综合应用与科研实践指导}
+
+\solitem{ex:na:191}{工程架构建议：以统一结果数据结构封装解向量、迭代步数、残差、收敛标志与异常信息；为每类算法编写针对已知解析解、边界退化情形与病态矩阵（如 Hilbert、Rosenbrock）的自动化单元测试，并以 \texttt{scipy} 为基准校验误差与耗时。}
+\solitem{ex:na:192}{二体开普勒椭圆轨道中，Verlet 辛积分器虽具局部二阶精度，但在千圈演化中角动量精确守恒且能量仅作有界小幅振荡，而 RK4 能量单调漂移；三体系统表现出高度初值敏感混沌。大规模 $N$ 体模拟通过 Barnes--Hut 树状空间划分把远场星团近似为质心多极子，将单步受力计算由 $O\left(N^2\right)$ 降至 $O\left(N\log N\right)$。}
+\solitem{ex:na:193}{二维显式 FTCS 的冯·诺依曼稳定性要求 $r_x + r_y \leq \frac{1}{2}$（等距网格即 $r \leq \frac{1}{4}$）。Peaceman--Rachford ADI 将单时间步拆为两个半步，每半步仅沿单一坐标方向隐式求解一系列互不耦合的一维三对角系统（Thomas 算法），兼具无条件稳定性、时空二阶精度与 $O\left(N\right)$ 单步复杂度。}
+\solitem{ex:na:194}{Chorin 投影法在每步先忽略压力梯度求解中间速度 $\mathbf{u}^*$，再求解压力 Poisson 方程 $\Delta p^{n+1} = \frac{\rho}{\Delta t}\nabla\cdot\mathbf{u}^*$，最后投影修正 $\mathbf{u}^{n+1} = \mathbf{u}^* - \frac{\Delta t}{\rho}\nabla p^{n+1}$ 强制满足不可压缩条件 $\nabla\cdot\mathbf{u}^{n+1} = 0$。随 $\mathrm{Re}$ 由 $100$ 增至 $1000$，主涡中心向腔体几何中心移动，底角二次涡显著增强，须加密网格满足网格独立性检验。}
+\solitem{ex:na:195}{对谐振子势在截断域 $\left[-L, L\right]$（如 $L = 8$）离散，二阶有限差分能级误差按 $O\left(h^2\right)$ 收敛，而 Chebyshev 或 Fourier 谱方法在仅数十节点下即给出前十能级 $12 \text{--} 14$ 位精确数字；双势阱中基态与第一激发态因量子隧穿效应出现极小对称/反对称能级劈裂。}
+\solitem{ex:na:196}{给定参数下欧式看涨期权 Black--Scholes 精确价格约为 $10.450584$（$\Delta \approx 0.6368$，$\Gamma \approx 0.0188$，$\mathrm{Vega} \approx 37.524$）。Crank--Nicolson 有限差分与特征函数 FFT 可迅速达 $10^{-6}$ 以上精度；美式看跌期权可在差分时间倒推每步引入投影 SOR（PSOR）处理提前行权自由边界，亚洲期权可借几何平均控制变量大幅加速 MC。}
+\solitem{ex:na:197}{构造相关布朗增量：取独立标准正态 $Z_1, Z_2$，令 $\Delta W^{\left(1\right)} = \sqrt{\Delta t}\,Z_1$、$\Delta W^{\left(2\right)} = \sqrt{\Delta t}\bigl(\rho Z_1 + \sqrt{1 - \rho^2}\,Z_2\bigr)$。即使满足 Feller 条件 $2\kappa\theta = 0.16 > \xi^2 = 0.09$，普通 Euler 仍可能令 $v_n$ 越过零点导致 $\sqrt{v_n}$ 无定义；全截断格式在漂移与扩散中均以 $v_n^+ = \max\left(v_n, 0\right)$ 替代，而 Broadie--Kaya 或 QE 格式利用 CIR 非中心卡方精确转移彻底消除负方差偏差。}
+\solitem{ex:na:198}{离散伴随梯度（即对 RK4 步进链实施反向模式 AD）与连续伴随 ODE 均给出精确且复杂度独立于参数维数的梯度；配合 Levenberg--Marquardt 可在十步以内高精度反演出 $\left(c, k\right)$，同时可由 $\mathbf{J}^{\mathsf{T}}\mathbf{J}$ 特征值评估不同采样时长下参数的可辨识性与置信椭球。}
+\solitem{ex:na:199}{光滑单频问题上，Chebyshev 谱方法与 FEM 仅需毫秒级即可达 $10^{-12} \text{--} 10^{-6}$ 精度且严格满足边界条件；PINN 需经数千步 Adam/L-BFGS 优化，精度通常停留在 $10^{-3} \text{--} 10^{-5}$ 且软惩罚边界存在微弱偏差。加入高频源项后，多层感知机优先拟合低频成分的谱偏差现象使 PINN 收敛急剧恶化，需引入傅里叶特征映射或域分解方能缓解。}
+\solitem{ex:na:200}{百万自由度三维 Poisson 问题中，稀疏直接法受三维嵌套剖分填充所限内存与时间激增；Jacobi/GS 迭代次数按 $O\left(N^{2/3}\right)$ 暴涨；无预条件 CG 按 $O\left(N^{1/3}\right)$ 增长；几何/代数多重网格（或以多重网格作预条件的 PCG）配合无矩阵算子与 GPU 并行，能够以近 $O\left(N\right)$ 复杂度与极低内存稳健求解百万乃至千万级自由度系统。}

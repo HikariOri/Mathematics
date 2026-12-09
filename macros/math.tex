@@ -3,6 +3,9 @@
 % =========================================================================
 
 \usepackage{mathtools}
+\usepackage{mleftright}
+\mleftright
+\usepackage{esint}
 \usepackage{bm}
 \usepackage{stmaryrd}
 \SetSymbolFont{stmry}{bold}{U}{stmry}{m}{n}
@@ -25,6 +28,9 @@
 \newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
 \newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
 \newcommand{\inner}[2]{\left\langle #1, #2 \right\rangle}
+\newcommand{\ket}[1]{\left\lvert #1 \right\rangle}
+\newcommand{\bra}[1]{\left\langle #1 \right\rvert}
+\newcommand{\braket}[2]{\left\langle #1 \middle\vert #2 \right\rangle}
 
 % 概率与数理统计
 \newcommand{\prob}[1]{\mathbb{P}\left(#1\right)}
@@ -57,6 +63,25 @@
 \DeclareMathOperator{\interior}{int}
 \DeclareMathOperator{\lcm}{lcm}
 \DeclareMathOperator{\BN}{BN}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\Char}{char}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\GF}{GF}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\prox}{prox}
+\DeclareMathOperator{\divop}{div}
+\DeclareMathOperator{\curl}{curl}
+\DeclareMathOperator{\grad}{grad}
+\DeclareMathOperator{\VaR}{VaR}
+\DeclareMathOperator{\CVaR}{CVaR}
+\DeclareMathOperator{\NPV}{NPV}
+\DeclareMathOperator{\IRR}{IRR}
 
 % 微分算子（支持任意阶数 \dv[n]{f}{x} 与 \pdv[n]{f}{x}）
 \newcommand{\dif}{\,\mathrm{d}}

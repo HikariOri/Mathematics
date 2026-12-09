@@ -1,0 +1,215 @@
+\chapter{同余理论、经典定理与模乘法群}\label{ch:nt:congruences}
+
+高斯（Carl Friedrich Gauss）在《算术研究》（\textit{Disquisitiones Arithmeticae}）中创立的同余记号，将整除关系转化为类似等式的代数运算，使初等数论步入结构化时代~\cite{hardy-wright, ireland-rosen}。本章系统建立同余算术、中国剩余定理、三大经典同余定理、模乘法群与原根理论，并自然延伸至有限域的代数结构。
+
+\section{同余关系、模逆元与中国剩余定理}\label{sec:nt:congruence}
+
+\subsection{同余算术与剩余类环}
+
+\begin{definition}{同余关系与剩余类环}\label{def:nt:congruence}
+  设正整数 $m \in \NN^+$。若 $m \mid \left(a - b\right)$，则称整数 $a$ 与 $b$ 关于模 $m$ 同余（Congruent Modulo $m$），记作
+  \begin{equation}\label{eq:nt:congruence}
+    a \equiv b \pmod{m}.
+  \end{equation}
+  同余关系是 $\ZZ$ 上的等价关系，它将 $\ZZ$ 划分为 $m$ 个互不相交的剩余类（Residue Classes），记作
+  \[
+    \ZZ / m\ZZ = \left\{\left[0\right], \left[1\right], \dots, \left[m - 1\right]\right\}, \qquad \left[a\right] = \setof{a + km}{k \in \ZZ}.
+  \]
+\end{definition}
+
+例如 $17 \equiv 5 \pmod{12}$，因为 $17 - 5 = 12$；在模 $5$ 下，剩余类 $\left[2\right] = \left\{\dots, -8, -3, 2, 7, 12, \dots\right\}$。在自然诱导的加法 $\left[a\right] + \left[b\right] = \left[a + b\right]$ 与乘法 $\left[a\right]\left[b\right] = \left[ab\right]$ 下，$\ZZ / m\ZZ$ 构成交换幺环，称为模 $m$ 剩余类环。具体而言，若 $a \equiv b \pmod{m}$ 且 $c \equiv d \pmod{m}$，则对任意 $k \in \NN^+$ 恒有
+\[
+  a \pm c \equiv b \pm d \pmod{m}, \qquad ac \equiv bd \pmod{m}, \qquad a^k \equiv b^k \pmod{m}.
+\]
+
+然而同余式两端不能随意消去公因子。例如 $2 \times 3 \equiv 2 \times 1 \pmod{4}$，但 $3 \not\equiv 1 \pmod{4}$。正确的消去律由下述命题刻画。
+
+\begin{proposition}{同余约分律}\label{prop:nt:cancellation}
+  若 $ac \equiv bc \pmod{m}$，则
+  \begin{equation}\label{eq:nt:cancellation}
+    a \equiv b \pmod{\frac{m}{\gcd\left(c, m\right)}}.
+  \end{equation}
+  特别地，当 $\gcd\left(c, m\right) = 1$ 时，可直接消去 $c$ 而保持模数 $m$ 不变。
+\end{proposition}
+\begin{proof}
+  令 $d = \gcd\left(c, m\right)$，$c = d c'$，$m = d m'$，则 $\gcd\left(c', m'\right) = 1$。由 $m \mid c\left(a - b\right)$ 约去 $d$ 得 $m' \mid c'\left(a - b\right)$，据欧几里得引理（引理~\ref{lem:nt:euclid-lemma}）立得 $m' \mid \left(a - b\right)$。
+\end{proof}
+
+\subsection{模乘法逆元与线性同余方程}
+
+\begin{definition}{模乘法逆元}\label{def:nt:mod-inverse}
+  设 $a \in \ZZ$，$m \in \NN^+$。若存在整数 $x$ 满足 $ax \equiv 1 \pmod{m}$，则称 $x$（及其剩余类）为 $a$ 模 $m$ 的乘法逆元，记作 $a^{-1} \pmod{m}$。
+\end{definition}
+
+由裴蜀定理（定理~\ref{thm:nt:bezout}），$a$ 模 $m$ 存在乘法逆元的充要条件为 $\gcd\left(a, m\right) = 1$；此时逆元在模 $m$ 意义下唯一，可由扩展欧几里得算法在 $O\left(\log m\right)$ 步内求得。例如 $3 \times 7 = 21 \equiv 1 \pmod{10}$，故 $3^{-1} \equiv 7 \pmod{10}$。特别地，当 $p$ 为素数时，每个非零剩余类均存在逆元，从而 $\ZZ / p\ZZ \cong \FF_p$ 构成含有 $p$ 个元素的有限域（素域）。
+
+\begin{proposition}{线性同余方程的可解性}\label{prop:nt:linear-congruence}
+  设 $a, b \in \ZZ$，$m \in \NN^+$，$d = \gcd\left(a, m\right)$。线性同余方程
+  \begin{equation}\label{eq:nt:linear-congruence}
+    ax \equiv b \pmod{m}
+  \end{equation}
+  有整数解的充要条件为 $d \mid b$。当 $d \mid b$ 时，方程在模 $m$ 下恰有 $d$ 个互不同余的解：若 $x_0$ 为约化方程 $\left(a / d\right) x \equiv b / d \pmod{m / d}$ 的唯一模 $m / d$ 解，则全部解为 $x \equiv x_0 + k\left(m / d\right) \pmod{m}$（$k = 0, 1, \dots, d - 1$）。
+\end{proposition}
+\begin{proof}
+  方程~\eqref{eq:nt:linear-congruence}~等价于线性不定方程 $ax - my = b$。若 $d \nmid b$，由 $d \mid \left(ax - my\right)$ 知无解。若 $d \mid b$，除以 $d$ 后化为 $\left(a / d\right) x \equiv b / d \pmod{m / d}$；因 $\gcd\left(a / d, m / d\right) = 1$，乘以 $\left(a / d\right)^{-1} \pmod{m / d}$ 即得模 $m / d$ 唯一解 $x_0$，提升至模 $m$ 恰对应 $d$ 个剩余类。
+\end{proof}
+
+例如求解 $6x \equiv 8 \pmod{14}$：因 $\gcd\left(6, 14\right) = 2 \mid 8$，约化为 $3x \equiv 4 \pmod{7}$，由 $3^{-1} \equiv 5 \pmod{7}$ 得 $x \equiv 20 \equiv 6 \pmod{7}$，故模 $14$ 下的全部解为 $x \equiv 6, 13 \pmod{14}$。
+
+\subsection{中国剩余定理及其环同构刻画}
+
+\begin{theorem}{中国剩余定理（CRT，孙子定理）}\label{thm:nt:crt}
+  设正整数 $m_1, m_2, \dots, m_k$ 两两互素，令 $M = \prod_{i=1}^{k} m_i$。对任意整数 $a_1, \dots, a_k$，同余方程组
+  \begin{equation}\label{eq:nt:crt-system}
+    \begin{cases}
+      x \equiv a_1 \pmod{m_1}, \\
+      x \equiv a_2 \pmod{m_2}, \\
+      \quad\vdots \\
+      x \equiv a_k \pmod{m_k}
+    \end{cases}
+  \end{equation}
+  在模 $M$ 意义下存在唯一解。令 $M_i \coloneqq M / m_i$ 并取 $t_i \equiv M_i^{-1} \pmod{m_i}$，则该唯一解显式给出为
+  \begin{keyeq}
+  \begin{equation}\label{eq:nt:crt-formula}
+    x \equiv \sum_{i=1}^{k} a_i M_i t_i \pmod{M}.
+  \end{equation}
+  \end{keyeq}
+\end{theorem}
+\begin{proof}
+  因 $m_1, \dots, m_k$ 两两互素，对每个 $i$ 有 $\gcd\left(M_i, m_i\right) = 1$，故逆元 $t_i$ 存在。对任意 $j \neq i$ 均有 $m_j \mid M_i$，于是式~\eqref{eq:nt:crt-formula}~对模 $m_j$ 仅保留第 $j$ 项：$x \equiv a_j M_j t_j \equiv a_j \pmod{m_j}$，存在性得证。若 $x, x'$ 均为解，则每个 $m_i$ 皆整除 $x - x'$；由两两互素性得 $M \mid \left(x - x'\right)$，唯一性得证。
+\end{proof}
+
+\begin{example}[《孙子算经》“物不知数”问题]\label{exa:nt:sunzi}
+  求解同余方程组 $x \equiv 2 \pmod{3}$，$x \equiv 3 \pmod{5}$，$x \equiv 2 \pmod{7}$。这里 $M = 105$，$M_1 = 35$，$M_2 = 21$，$M_3 = 15$。易求逆元 $35^{-1} \equiv 2 \pmod{3}$，$21^{-1} \equiv 1 \pmod{5}$，$15^{-1} \equiv 1 \pmod{7}$。代入式~\eqref{eq:nt:crt-formula}~得
+  \[
+    x \equiv 2 \times 35 \times 2 + 3 \times 21 \times 1 + 2 \times 15 \times 1 = 233 \equiv 23 \pmod{105}.
+  \]
+\end{example}
+
+若模数 $m_1, \dots, m_k$ 未必两两互素，则广义中国剩余定理指出：方程组~\eqref{eq:nt:crt-system}~有解当且仅当对一切 $1 \leq i < j \leq k$ 满足相容条件 $a_i \equiv a_j \pmod{\gcd\left(m_i, m_j\right)}$；此时解在模 $\lcm\left(m_1, \dots, m_k\right)$ 下唯一，可通过逐对合并方程组求得。
+
+从抽象代数观点看~\cite{dummit-foote}，当 $\gcd\left(m, n\right) = 1$ 时，自然投影 $f \colon \left[x\right]_{mn} \mapsto \left(\left[x\right]_m, \left[x\right]_n\right)$ 给出环同构
+\begin{equation}\label{eq:nt:crt-iso}
+  \ZZ / mn\ZZ \cong \ZZ / m\ZZ \times \ZZ / n\ZZ,
+\end{equation}
+进而限制到可逆元群亦诱导出群同构 $\left(\ZZ / mn\ZZ\right)^\times \cong \left(\ZZ / m\ZZ\right)^\times \times \left(\ZZ / n\ZZ\right)^\times$。这一结构分解不仅直接证明了欧拉函数的积性，也在 RSA 解密加速、大整数算术与秘密共享中发挥着核心作用。
+
+\section{费马小定理、欧拉定理与威尔逊定理}\label{sec:nt:classic-theorems}
+
+在模素数与一般模数的乘法结构中，费马小定理、欧拉定理与威尔逊定理构成了初等数论的三根支柱。
+
+\begin{theorem}{欧拉定理}\label{thm:nt:euler-theorem}
+  设 $n \in \NN^+$，记 $\varphi\left(n\right) \coloneqq \card{\setof{k \in \left\{1, \dots, n\right\}}{\gcd\left(k, n\right) = 1}}$ 为欧拉函数（Euler's Totient Function）。对任意满足 $\gcd\left(a, n\right) = 1$ 的整数 $a$，恒有
+  \begin{keyeq}
+  \begin{equation}\label{eq:nt:euler-theorem}
+    a^{\varphi\left(n\right)} \equiv 1 \pmod{n}.
+  \end{equation}
+  \end{keyeq}
+\end{theorem}
+\begin{proof}
+  设 $r_1, r_2, \dots, r_{\varphi\left(n\right)}$ 为模 $n$ 的一个既约剩余系（即全体与 $n$ 互素的剩余类代表）。因 $\gcd\left(a, n\right) = 1$，由同余约分律（命题~\ref{prop:nt:cancellation}）可知 $a r_1, a r_2, \dots, a r_{\varphi\left(n\right)}$ 仍两两互不同余且与 $n$ 互素，故它们只是原既约剩余系的一个重排。将所有元素相乘，得
+  \[
+    a^{\varphi\left(n\right)} \prod_{i=1}^{\varphi\left(n\right)} r_i \equiv \prod_{i=1}^{\varphi\left(n\right)} \left(a r_i\right) \equiv \prod_{i=1}^{\varphi\left(n\right)} r_i \pmod{n}.
+  \]
+  由于 $\gcd\bigl(\prod_i r_i, n\bigr) = 1$，两边约去 $\prod_i r_i$ 即得式~\eqref{eq:nt:euler-theorem}。
+\end{proof}
+
+当 $n = p$ 为素数时，$\varphi\left(p\right) = p - 1$，欧拉定理退化为费马小定理。
+
+\begin{corollary}{费马小定理}\label{cor:nt:fermat-little}
+  设 $p$ 为素数。若 $p \nmid a$，则 $a^{p-1} \equiv 1 \pmod{p}$；对任意整数 $a \in \ZZ$，恒有
+  \begin{equation}\label{eq:nt:fermat-little}
+    a^p \equiv a \pmod{p}.
+  \end{equation}
+\end{corollary}
+
+利用费马小定理可大幅化简高次模幂。例如求 $3^{100} \bmod 7$：因 $3^6 \equiv 1 \pmod{7}$ 且 $100 = 6 \times 16 + 4$，立得 $3^{100} \equiv 3^4 = 81 \equiv 4 \pmod{7}$。需要警觉的是，费马小定理的逆命题不成立——存在满足 $a^{n-1} \equiv 1 \pmod{n}$ 的合数（伪素数与卡迈克尔数，详见第~\ref{sec:nt:computational-crypto}~节）。
+
+\begin{theorem}{威尔逊定理}\label{thm:nt:wilson}
+  对于整数 $p > 1$，$p$ 为素数当且仅当
+  \begin{equation}\label{eq:nt:wilson}
+    \left(p - 1\right)! \equiv -1 \pmod{p}.
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  当 $p = 2$ 或 $p = 3$ 时直接验算成立。设 $p \geq 5$ 为素数。在有限域 $\FF_p$ 中，方程 $x^2 \equiv 1 \pmod{p}$ 等价于 $\left(x - 1\right)\left(x + 1\right) \equiv 0 \pmod{p}$，仅有 $x \equiv \pm 1$ 两解。因此集合 $\left\{2, 3, \dots, p - 2\right\}$ 中的每个元素均与其不同的乘法逆元两两配对，每对乘积同余于 $1$，从而
+  \[
+    \left(p - 1\right)! \equiv 1 \cdot \left(p - 1\right) \cdot 1^{\left(p-3\right)/2} \equiv -1 \pmod{p}.
+  \]
+  反之，若 $p > 1$ 为合数，则存在真因子 $1 < d < p$ 满足 $d \mid p$ 且 $d \mid \left(p - 1\right)!$。若同时有 $\left(p - 1\right)! \equiv -1 \pmod{p}$，则 $d \mid \left(\left(p - 1\right)! + 1\right)$，推出 $d \mid 1$，矛盾。
+\end{proof}
+
+\begin{table}[H]
+  \centering
+  \caption{数论三大经典同余定理对照}\label{tab:nt:classic-theorems}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{定理名称} & \textbf{核心同余式} & \textbf{适用条件与逻辑性质} \\
+    \midrule
+    费马小定理 & $a^{p-1} \equiv 1 \pmod{p}$ & $p$ 为素数且 $p \nmid a$（必要条件，存在伪素数） \\
+    欧拉定理 & $a^{\varphi\left(n\right)} \equiv 1 \pmod{n}$ & $n \in \NN^+$ 且 $\gcd\left(a, n\right) = 1$ \\
+    威尔逊定理 & $\left(p - 1\right)! \equiv -1 \pmod{p}$ & 与 $p > 1$ 为素数充要等价（计算代价高） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{模乘法群、原根与有限域结构}\label{sec:nt:primitive-roots}
+
+本节搭建初等数论与抽象代数之间的桥梁：以群论语言刻画既约剩余类的乘法结构，并由此引出有限域的完整分类~\cite{ireland-rosen, dummit-foote}。
+
+\subsection{模乘法群、乘法阶与原根}
+
+模 $n$ 剩余类环中全部可逆元构成集合
+\[
+  \left(\ZZ / n\ZZ\right)^\times \coloneqq \setof{\left[a\right] \in \ZZ / n\ZZ}{\gcd\left(a, n\right) = 1},
+\]
+它在模乘法下形成一个 $\varphi\left(n\right)$ 阶有限阿贝尔群，称为模 $n$ 乘法群。例如 $\left(\ZZ / 10\ZZ\right)^\times = \left\{1, 3, 7, 9\right\}$，其阶为 $\varphi\left(10\right) = 4$，易验证 $3^1 \equiv 3, 3^2 \equiv 9, 3^3 \equiv 7, 3^4 \equiv 1 \pmod{10}$，故该群同构于 $4$ 阶循环群 $C_4$。
+
+\begin{definition}{乘法阶与原根}\label{def:nt:order-primitive-root}
+  设 $\gcd\left(a, n\right) = 1$。称满足 $a^k \equiv 1 \pmod{n}$ 的最小正整数 $k$ 为 $a$ 模 $n$ 的乘法阶（Multiplicative Order），记作
+  \begin{equation}\label{eq:nt:ord}
+    \ord_n\left(a\right) \coloneqq \min\setof{k \in \NN^+}{a^k \equiv 1 \pmod{n}}.
+  \end{equation}
+  若存在整数 $g$ 满足 $\ord_n\left(g\right) = \varphi\left(n\right)$，则称 $g$ 为模 $n$ 的一个原根（Primitive Root），此时 $\left(\ZZ / n\ZZ\right)^\times$ 为以 $g$ 生成的循环群。
+\end{definition}
+
+由带余除法与拉格朗日定理可知，$a^m \equiv 1 \pmod{n}$ 当且仅当 $\ord_n\left(a\right) \mid m$；特别地，恒有 $\ord_n\left(a\right) \mid \varphi\left(n\right)$。若 $g$ 的阶为 $m$，则对任意正整数 $k$ 有 $\ord_n\left(g^k\right) = m / \gcd\left(m, k\right)$；由此推知，当模 $n$ 存在原根时，模 $n$ 恰有 $\varphi\left(\varphi\left(n\right)\right)$ 个不同的原根。例如在模 $7$ 下，$\ord_7\left(2\right) = 3$ 而 $\ord_7\left(3\right) = 6 = \varphi\left(7\right)$，故 $3$ 与 $5$ 为模 $7$ 的全部原根。
+
+\begin{theorem}{原根存在定理（高斯）}\label{thm:nt:primitive-root-thm}
+  对整数 $n \geq 2$，模乘法群 $\left(\ZZ / n\ZZ\right)^\times$ 是循环群（即模 $n$ 存在原根），当且仅当
+  \begin{equation}\label{eq:nt:primitive-root-moduli}
+    n \in \left\{2,\, 4,\, p^k,\, 2p^k\right\},
+  \end{equation}
+  其中 $p$ 为奇素数，$k \in \NN^+$。
+\end{theorem}
+
+特别地，任意素数模 $p$ 均存在原根，即 $\FF_p^\times \cong C_{p-1}$。更一般地，任何有限域 $\FF_q$ 的非零乘法群 $\FF_q^\times$ 必为 $q - 1$ 阶循环群。
+
+借助原根 $g$，模 $p$ 的每个非零元素 $h \in \FF_p^\times$ 均可唯一表示为 $h \equiv g^x \pmod{p}$（$0 \leq x < p - 1$）。给定 $p, g, h$ 反求指数 $x$ 称为离散对数问题（Discrete Logarithm Problem，简称 DLP）。例如 $3^x \equiv 6 \pmod{7}$ 的解为 $x \equiv 3 \pmod{6}$。在大规模循环群中，正向模幂可借助二进制快速幂在多项式时间内完成，而逆向离散对数求解极为困难，这一计算不对称性支撑了 Diffie-Hellman、ElGamal 与椭圆曲线密码体制~\cite{katz-lindell}。
+
+\subsection{有限域的构造与弗罗贝尼乌斯自同构}
+
+有限域（Finite Field，又称伽罗瓦域 $\GF\left(q\right)$ 或 $\FF_q$）是数论、抽象代数、编码理论与密码学的交汇核心。
+
+\begin{theorem}{有限域的存在唯一性}\label{thm:nt:finite-field}
+  含 $q$ 个元素的有限域存在，当且仅当 $q = p^n$（其中 $p$ 为素数，$n \in \NN^+$）；而且对每个素数幂 $q = p^n$，阶为 $q$ 的有限域在域同构意义下唯一，记作 $\FF_q$。
+\end{theorem}
+
+当 $n = 1$ 时，$\FF_p = \ZZ / p\ZZ$ 称为素域。当 $n \geq 2$ 时，务必注意 $\FF_{p^n} \not\cong \ZZ / p^n\ZZ$——后者含有零因子 $p$ 因而并非域。构造扩域 $\FF_{p^n}$ 的标准方法是任取 $\FF_p\left[x\right]$ 上一个 $n$ 次不可约多项式 $f\left(x\right)$，作商环
+\begin{equation}\label{eq:nt:ff-construction}
+  \FF_{p^n} \cong \FF_p\left[x\right] / \left(f\left(x\right)\right).
+\end{equation}
+
+\begin{example}[四元域 $\FF_4$ 的显式构造]\label{exa:nt:f4}
+  多项式 $f\left(x\right) = x^2 + x + 1 \in \FF_2\left[x\right]$ 在 $\FF_2 = \left\{0, 1\right\}$ 中无根，因而在 $\FF_2$ 上不可约。令 $\alpha \coloneqq \left[x\right]$ 为商环 $\FF_2\left[x\right] / \left(x^2 + x + 1\right)$ 中 $x$ 的剩余类，则 $\alpha^2 + \alpha + 1 = 0$，即 $\alpha^2 = \alpha + 1$。于是 $\FF_4 = \left\{0, 1, \alpha, \alpha + 1\right\}$，且乘法群 $\FF_4^\times = \left\{1, \alpha, \alpha^2\right\} \cong C_3$ 由 $\alpha$ 生成。
+\end{example}
+
+在任意特征为 $p$ 的有限域 $\FF_{p^n}$ 中，因中间二项式系数 $\binom{p}{k}$（$1 \leq k \leq p - 1$）均被 $p$ 整除，恒有 $\left(a + b\right)^p = a^p + b^p$。由此定义的映射
+\begin{equation}\label{eq:nt:frobenius}
+  \operatorname{Frob} \colon \FF_{p^n} \to \FF_{p^n}, \qquad \operatorname{Frob}\left(x\right) = x^p
+\end{equation}
+称为弗罗贝尼乌斯自同构（Frobenius Automorphism）。它是保持素域 $\FF_p$ 不动的域自同构，且因一切 $x \in \FF_{p^n}$ 满足 $x^{p^n} = x$（从而 $x^{p^n} - x = \prod_{a \in \FF_{p^n}} \left(x - a\right)$），$\operatorname{Frob}$ 的阶恰为 $n$，生成整个伽罗瓦群：
+\[
+  \Gal\left(\FF_{p^n} / \FF_p\right) = \left\langle \operatorname{Frob} \right\rangle \cong C_n.
+\]
+有限域上的不可约多项式、本原多项式、迹与范数映射以及多项式分解与拉格朗日插值，构成了纠错码（如 Reed-Solomon 码）和现代零知识证明的代数基础设施。

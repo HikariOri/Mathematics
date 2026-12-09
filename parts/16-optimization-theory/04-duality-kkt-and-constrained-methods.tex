@@ -1,0 +1,210 @@
+\chapter{拉格朗日对偶、KKT 条件与约束优化}\label{ch:opt:duality}
+
+当优化问题带有等式或不等式约束时，无约束一阶驻点条件 $\nabla f\left(\mathbf{x}^*\right) = \mathbf{0}$ 通常不再成立，因为最优解往往落在可行域的边界上。拉格朗日对偶理论与卡鲁什--库恩--塔克（Karush--Kuhn--Tucker, KKT）条件将约束以乘子形式吸收进目标函数，既给出了约束最优解的几何与代数刻画，又导出了极具威力的对偶下界与原始--对偶算法框架~\cite{boyd-vandenberghe-convex,nocedal-wright}。
+
+\section{拉格朗日乘数法与对偶理论}\label{sec:opt:lagrange-duality}
+
+\subsection{等式约束与拉格朗日乘数法}
+
+首先考察仅含等式约束的光滑优化问题：
+\[
+  \min_{\mathbf{x} \in \RR^n} \; f\left(\mathbf{x}\right)
+  \qquad \text{s.t.} \quad h_j\left(\mathbf{x}\right) = 0,\quad j = 1, \dots, p.
+\]
+引入乘子向量 $\boldsymbol{\nu} = \left(\nu_1, \dots, \nu_p\right)^{\mathsf{T}} \in \RR^p$（单约束情形亦常记作 $\lambda$），构造拉格朗日函数（Lagrangian）：
+\[
+  \mathcal{L}\left(\mathbf{x}, \boldsymbol{\nu}\right) = f\left(\mathbf{x}\right) + \sum_{j=1}^p \nu_j h_j\left(\mathbf{x}\right).
+\]
+在满足正则性条件（如约束梯度 $\nabla h_1\left(\mathbf{x}^*\right), \dots, \nabla h_p\left(\mathbf{x}^*\right)$ 线性无关，即 LICQ）的局部最优点 $\mathbf{x}^*$ 处，存在唯一乘子向量 $\boldsymbol{\nu}^*$ 使得
+\begin{equation}\label{eq:opt:lagrange-mult}
+  \nabla_{\mathbf{x}} \mathcal{L}\left(\mathbf{x}^*, \boldsymbol{\nu}^*\right)
+  = \nabla f\left(\mathbf{x}^*\right) + \sum_{j=1}^p \nu_j^* \nabla h_j\left(\mathbf{x}^*\right) = \mathbf{0},
+  \qquad
+  \nabla_{\boldsymbol{\nu}} \mathcal{L}\left(\mathbf{x}^*, \boldsymbol{\nu}^*\right) = \mathbf{h}\left(\mathbf{x}^*\right) = \mathbf{0}.
+\end{equation}
+式~\eqref{eq:opt:lagrange-mult}~具有鲜明的几何直观：在单等式约束 $h\left(\mathbf{x}\right) = 0$ 下，最优点处目标函数的梯度 $\nabla f\left(\mathbf{x}^*\right)$ 与约束曲面的法向量 $\nabla h\left(\mathbf{x}^*\right)$ 共线，意味着目标函数的等值面与约束曲面恰好相切；若不相切，则沿约束曲面切线方向总存在使 $f$ 进一步下降的可行位移。例如在约束 $x + y - 4 = 0$ 下最小化 $x^2 + y^2$，同心圆等值线 $x^2 + y^2 = r^2$ 与直线 $x + y = 4$ 在点 $\left(2, 2\right)$ 处相切，对应乘子 $\lambda^* = -4$，最优值为 $8$。
+
+\subsection{拉格朗日对偶问题、弱对偶与强对偶}
+
+考虑一般标准约束优化问题（称为原始问题，Primal Problem）：
+\begin{equation}\label{eq:opt:primal}
+  \begin{aligned}
+    p^* \coloneqq \inf_{\mathbf{x} \in \mathcal{D}} \quad & f\left(\mathbf{x}\right) \\
+    \text{s.t.} \quad & g_i\left(\mathbf{x}\right) \leq 0, \qquad i = 1, \dots, m, \\
+    & h_j\left(\mathbf{x}\right) = 0, \qquad j = 1, \dots, p,
+  \end{aligned}
+\end{equation}
+其中 $\mathcal{D} = \dom\left(f\right) \cap \bigcap_{i=1}^m \dom\left(g_i\right) \cap \bigcap_{j=1}^p \dom\left(h_j\right)$ 为公共定义域。
+
+\begin{definition}{拉格朗日函数、对偶函数与对偶问题}\label{def:opt:dual}
+  为原始问题~\eqref{eq:opt:primal}~引入不等式约束乘子 $\boldsymbol{\lambda} \in \RR^m$（要求 $\boldsymbol{\lambda} \geq \mathbf{0}$）与等式约束乘子 $\boldsymbol{\nu} \in \RR^p$（无符号限制），定义拉格朗日函数：
+  \begin{equation}\label{eq:opt:lagrangian}
+    \mathcal{L}\left(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu}\right)
+    \coloneqq f\left(\mathbf{x}\right) + \sum_{i=1}^m \lambda_i g_i\left(\mathbf{x}\right) + \sum_{j=1}^p \nu_j h_j\left(\mathbf{x}\right).
+  \end{equation}
+  对 $\mathbf{x} \in \mathcal{D}$ 取下确界，定义拉格朗日对偶函数（Lagrange Dual Function）：
+  \begin{equation}\label{eq:opt:dual-func}
+    q\left(\boldsymbol{\lambda}, \boldsymbol{\nu}\right) \coloneqq \inf_{\mathbf{x} \in \mathcal{D}} \mathcal{L}\left(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu}\right).
+  \end{equation}
+  在非负约束 $\boldsymbol{\lambda} \geq \mathbf{0}$ 下最大化对偶函数，称为拉格朗日对偶问题（Lagrange Dual Problem）：
+  \begin{equation}\label{eq:opt:dual-problem}
+    d^* \coloneqq \sup_{\boldsymbol{\lambda} \geq \mathbf{0},\; \boldsymbol{\nu} \in \RR^p} q\left(\boldsymbol{\lambda}, \boldsymbol{\nu}\right).
+  \end{equation}
+\end{definition}
+
+对偶函数 $q\left(\boldsymbol{\lambda}, \boldsymbol{\nu}\right)$ 具有一项极为优美的普适性质：无论原始问题~\eqref{eq:opt:primal}~是否为凸，由于对每个固定的 $\mathbf{x} \in \mathcal{D}$，$\left(\boldsymbol{\lambda}, \boldsymbol{\nu}\right) \mapsto \mathcal{L}\left(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu}\right)$ 都是仿射函数，而一族仿射函数的逐点下确界必然是凹函数，因此对偶问题~\eqref{eq:opt:dual-problem}~永远是一个凸优化问题（最大化凹函数）。
+
+\begin{theorem}{弱对偶定理（Weak Duality）}\label{thm:opt:weak-duality}
+  对任意优化问题~\eqref{eq:opt:primal}~（无论其是否凸），任意原始可行解 $\mathbf{x} \in \mathcal{F}$ 与任意对偶可行乘子 $\left(\boldsymbol{\lambda}, \boldsymbol{\nu}\right)$（满足 $\boldsymbol{\lambda} \geq \mathbf{0}$）均满足
+  \[
+    q\left(\boldsymbol{\lambda}, \boldsymbol{\nu}\right) \leq f\left(\mathbf{x}\right),
+  \]
+  从而对偶最优值恒不超过原始最优值：
+  \begin{equation}\label{eq:opt:weak-duality}
+    d^* \leq p^*.
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  由原始可行性，$g_i\left(\mathbf{x}\right) \leq 0$ 且 $h_j\left(\mathbf{x}\right) = 0$；结合对偶可行性 $\lambda_i \geq 0$，有 $\sum_{i=1}^m \lambda_i g_i\left(\mathbf{x}\right) \leq 0$ 且 $\sum_{j=1}^p \nu_j h_j\left(\mathbf{x}\right) = 0$。于是
+  \[
+    q\left(\boldsymbol{\lambda}, \boldsymbol{\nu}\right)
+    = \inf_{\mathbf{z} \in \mathcal{D}} \mathcal{L}\left(\mathbf{z}, \boldsymbol{\lambda}, \boldsymbol{\nu}\right)
+    \leq \mathcal{L}\left(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu}\right)
+    = f\left(\mathbf{x}\right) + \sum_{i=1}^m \lambda_i g_i\left(\mathbf{x}\right) + \sum_{j=1}^p \nu_j h_j\left(\mathbf{x}\right)
+    \leq f\left(\mathbf{x}\right).
+  \]
+  左端对 $\boldsymbol{\lambda} \geq \mathbf{0},\; \boldsymbol{\nu} \in \RR^p$ 取上确界，右端对 $\mathbf{x} \in \mathcal{F}$ 取下确界，即得 $d^* \leq p^*$。整个推导完全不依赖 $f, g_i, h_j$ 的凸性。
+\end{proof}
+
+非负差值 $\operatorname{Gap} \coloneqq p^* - d^* \geq 0$ 称为对偶间隙（Duality Gap）。对于一般非凸问题（如组合整数规划），对偶问题可为难解的原始问题提供可计算的全局下界。若恰好满足
+\begin{equation}\label{eq:opt:strong-duality}
+  d^* = p^*,
+\end{equation}
+则称强对偶（Strong Duality）成立，此时对偶间隙为零。在凸优化中，强对偶通常成立，但仍需施加温和的约束资格条件（Constraint Qualification）以排除病态边界情形，其中最著名的是 Slater 条件~\cite{boyd-vandenberghe-convex}。
+
+\begin{theorem}{Slater 条件}\label{thm:opt:slater}
+  考虑标准凸优化问题~\eqref{eq:opt:convex-problem}。若在公共定义域的相对内部 $\operatorname{relint}\left(\mathcal{D}\right)$ 中存在严格可行点 $\tilde{\mathbf{x}}$，使得
+  \begin{equation}\label{eq:opt:slater}
+    g_i\left(\tilde{\mathbf{x}}\right) < 0\;\left(i = 1, \dots, m\right), \qquad \mathbf{A}\tilde{\mathbf{x}} = \mathbf{b},
+  \end{equation}
+  则强对偶成立，即 $d^* = p^*$；进一步若 $p^* > -\infty$，则对偶最优值必可由某个有限对偶解 $\left(\boldsymbol{\lambda}^*, \boldsymbol{\nu}^*\right)$ 取得。在精细版本的 Slater 条件中，若前 $k$ 个不等式约束 $g_1, \dots, g_k$ 为仿射函数，则只需对仿射约束满足 $g_i\left(\tilde{\mathbf{x}}\right) \leq 0$，仅要求其余非线性凸不等式约束严格成立 $g_i\left(\tilde{\mathbf{x}}\right) < 0$。
+\end{theorem}
+
+\begin{remark}
+  强对偶成立并不自动保证对偶最优解能够由有限乘子取得。例如凸问题 $\min_x x\;\text{s.t.}\; x^2 \leq 0$ 唯一可行点为 $x = 0$，不满足严格可行形式 $x^2 < 0$；直接计算可得 $p^* = 0$，而当 $\lambda > 0$ 时 $q\left(\lambda\right) = \inf_x \left(x + \lambda x^2\right) = -\frac{1}{4\lambda}$，故 $d^* = \sup_{\lambda \geq 0} q\left(\lambda\right) = 0 = p^*$（强对偶成立），但该上确界只能在 $\lambda \to +\infty$ 时渐近逼近，不存在有限的最优对偶乘子。
+\end{remark}
+
+\section{KKT 最优性条件}\label{sec:opt:kkt}
+
+将拉格朗日乘数法推广至同时包含等式与不等式约束的优化问题，便得到约束优化最核心的判别准则——KKT 条件（Karush--Kuhn--Tucker Conditions）。对可微优化问题~\eqref{eq:opt:primal}，KKT 条件由四组联立关系组成，汇总于~\tabref{tab:opt:kkt}。
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Karush--Kuhn--Tucker（KKT）四组最优性条件}\label{tab:opt:kkt}
+  \begin{tabular}{lp{5.8cm}p{4.4cm}}
+    \toprule
+    \textbf{条件名称} & \textbf{数学表达式} & \textbf{几何与优化含义} \\
+    \midrule
+    驻点条件 & $\nabla f\left(\mathbf{x}^*\right) + \sum_i \lambda_i^* \nabla g_i\left(\mathbf{x}^*\right) + \sum_j \nu_j^* \nabla h_j\left(\mathbf{x}^*\right) = \mathbf{0}$ & 拉格朗日函数关于 $\mathbf{x}$ 的梯度为零 \\
+    原始可行性 & $g_i\left(\mathbf{x}^*\right) \leq 0,\quad h_j\left(\mathbf{x}^*\right) = 0$ & $\mathbf{x}^*$ 满足全部原始约束 \\
+    对偶可行性 & $\lambda_i^* \geq 0\quad \left(i = 1, \dots, m\right)$ & 不等式乘子非负，保证目标梯度指向约束外法向锥 \\
+    互补松弛 & $\lambda_i^* g_i\left(\mathbf{x}^*\right) = 0\quad \left(i = 1, \dots, m\right)$ & 非活跃约束乘子必为零；正乘子对应约束必取等号 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+互补松弛条件 $\lambda_i^* g_i\left(\mathbf{x}^*\right) = 0$ 深刻揭示了不等式约束在最优点处的激活机制：若第 $i$ 个约束在 $\mathbf{x}^*$ 处严格非活跃（$g_i\left(\mathbf{x}^*\right) < 0$），则它局部上不起阻挡作用，其对应“影子价格”乘子必满足 $\lambda_i^* = 0$；反之，若 $\lambda_i^* > 0$，则该约束必被压紧至边界（$g_i\left(\mathbf{x}^*\right) = 0$）。
+
+\begin{theorem}{KKT 条件的必要性与充分性}\label{thm:opt:kkt-nec-suf}
+  设原始问题~\eqref{eq:opt:primal}~中的函数 $f, g_i, h_j$ 均连续可微：
+  \begin{enumerate}
+    \item （一般问题的必要性）若 $\mathbf{x}^*$ 为局部最优解且在 $\mathbf{x}^*$ 处满足适当的约束资格条件（如 LICQ 或 MFCQ），则必然存在乘子 $\left(\boldsymbol{\lambda}^*, \boldsymbol{\nu}^*\right)$ 使 $\left(\mathbf{x}^*, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*\right)$ 满足~\tabref{tab:opt:kkt}~的全部 KKT 条件；但对非凸问题，KKT 点未必是全局甚至局部最优点。
+    \item （凸问题的充分性与充要性）若问题~\eqref{eq:opt:primal}~为可微凸优化问题，则任何满足 KKT 条件的点 $\left(\mathbf{x}^*, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*\right)$ 必然给出原始全局最优解 $\mathbf{x}^*$、对偶全局最优解 $\left(\boldsymbol{\lambda}^*, \boldsymbol{\nu}^*\right)$ 且强对偶成立。进一步，若凸问题满足 Slater 条件~\eqref{eq:opt:slater}，则 KKT 条件成为 $\mathbf{x}^*$ 为全局最优解的充要条件。
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  此处证明凸优化情形的充分性。设 $\left(\mathbf{x}^*, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*\right)$ 满足全部 KKT 条件。由于 $f, g_i$ 为凸函数、$\lambda_i^* \geq 0$ 且 $h_j$ 为仿射函数，拉格朗日函数 $\mathbf{x} \mapsto \mathcal{L}\left(\mathbf{x}, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*\right)$ 为凸函数。由驻点条件 $\nabla_{\mathbf{x}} \mathcal{L}\left(\mathbf{x}^*, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*\right) = \mathbf{0}$ 可知 $\mathbf{x}^*$ 是 $\mathcal{L}\left(\cdot, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*\right)$ 的全局极小点，故
+  \[
+    q\left(\boldsymbol{\lambda}^*, \boldsymbol{\nu}^*\right)
+    = \inf_{\mathbf{x}} \mathcal{L}\left(\mathbf{x}, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*\right)
+    = \mathcal{L}\left(\mathbf{x}^*, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*\right)
+    = f\left(\mathbf{x}^*\right) + \sum_{i=1}^m \underbrace{\lambda_i^* g_i\left(\mathbf{x}^*\right)}_{=\,0}
+    + \sum_{j=1}^p \nu_j^* \underbrace{h_j\left(\mathbf{x}^*\right)}_{=\,0}
+    = f\left(\mathbf{x}^*\right).
+  \]
+  结合弱对偶定理 $q\left(\boldsymbol{\lambda}^*, \boldsymbol{\nu}^*\right) \leq d^* \leq p^* \leq f\left(\mathbf{x}^*\right)$，立得 $q\left(\boldsymbol{\lambda}^*, \boldsymbol{\nu}^*\right) = d^* = p^* = f\left(\mathbf{x}^*\right)$，从而 $\mathbf{x}^*$ 为原始全局最优解且对偶间隙为零。
+\end{proof}
+
+\begin{example}[利用 KKT 条件求解带不等式约束的二次优化]\label{exa:opt:kkt-1d}
+  求解一维凸优化问题 $\min_x \left(x - 2\right)^2\;\text{s.t.}\; x \leq 1$。将约束改写为标准形式 $g\left(x\right) = x - 1 \leq 0$，构造拉格朗日函数：
+  \[
+    \mathcal{L}\left(x, \lambda\right) = \left(x - 2\right)^2 + \lambda\left(x - 1\right).
+  \]
+  四组 KKT 条件分别为：驻点条件 $2\left(x - 2\right) + \lambda = 0$，原始可行性 $x \leq 1$，对偶可行性 $\lambda \geq 0$，以及互补松弛 $\lambda\left(x - 1\right) = 0$。分类讨论互补松弛：
+  \begin{enumerate}
+    \item 若 $\lambda = 0$，驻点条件给出 $x = 2$，违反原始可行性 $x \leq 1$，舍去；
+    \item 若 $x - 1 = 0$，即 $x = 1$，代入驻点条件解得 $\lambda = 2\left(2 - 1\right) = 2 \geq 0$，满足全部 KKT 条件。
+  \end{enumerate}
+  因原问题为可微凸优化，由定理~\ref{thm:opt:kkt-nec-suf}~知唯一全局最优解为 $x^* = 1$，对应最优乘子 $\lambda^* = 2$，最优目标值为 $1$。
+\end{example}
+
+\section{约束优化数值算法与分解方法}\label{sec:opt:constrained-alg}
+
+除少数低维问题可直接解析求解 KKT 系统外，大规模约束优化需要借助数值方法将约束逐步转化为可求解的无约束或结构化子问题~\cite{nocedal-wright}。
+
+\subsection{罚函数法、障碍函数法与内点法}
+
+外点罚函数法（Penalty Method）通过在目标函数中添加违反约束的二次惩罚项，将约束问题转化为一系列无约束问题：
+\begin{equation}\label{eq:opt:penalty}
+  F_\rho\left(\mathbf{x}\right) = f\left(\mathbf{x}\right)
+  + \rho \sum_{i=1}^m \left[\max\left(0, g_i\left(\mathbf{x}\right)\right)\right]^2
+  + \rho \sum_{j=1}^p h_j\left(\mathbf{x}\right)^2,
+\end{equation}
+其中惩罚系数 $\rho > 0$ 逐轮递增。当 $\rho \to +\infty$ 时，子问题解 $\mathbf{x}_\rho^*$ 从可行域外部逐步逼近原问题最优解。但罚函数法存在固有缺陷：在有限 $\rho$ 下通常无法精确满足约束，而过大的 $\rho$ 又会导致 $F_\rho$ 的海森矩阵高度病态，严重拖慢无约束子问题的求解。
+
+内点障碍函数法（Barrier Method）则将迭代点始终保持在严格可行域 $\setof{\mathbf{x}}{g_i\left(\mathbf{x}\right) < 0}$ 内部，在目标函数中加入于边界处趋向 $+\infty$ 的对数障碍项：
+\begin{equation}\label{eq:opt:barrier}
+  F_\mu\left(\mathbf{x}\right) = f\left(\mathbf{x}\right) - \mu \sum_{i=1}^m \log\left(-g_i\left(\mathbf{x}\right)\right),
+\end{equation}
+其中障碍参数 $\mu > 0$ 逐轮衰减。随着 $\mu \to 0^+$，式~\eqref{eq:opt:barrier}~的最优解 $\mathbf{x}_\mu^*$ 沿着光滑的中心路径（Central Path）从可行域内部逼近原问题最优解，且其对偶间隙满足精确界 $f\left(\mathbf{x}_\mu^*\right) - p^* \leq m\mu$。基于对数障碍与牛顿步发展的原始--对偶内点法（Interior Point Method, IPM）构成了现代 LP、凸 QP、SOCP 与 SDP 高精度求解器的核心引擎~\cite{boyd-vandenberghe-convex}。
+
+\subsection{增广拉格朗日法与交替方向乘子法（ADMM）}
+
+为克服纯二次罚函数法对 $\rho \to +\infty$ 的病态依赖，增广拉格朗日法（Augmented Lagrangian Method, ALM，亦称乘子法）将拉格朗日线性项与二次罚项相结合。对等式约束问题 $\min_{\mathbf{x}} f\left(\mathbf{x}\right)\;\text{s.t.}\;\mathbf{h}\left(\mathbf{x}\right) = \mathbf{0}$，定义增广拉格朗日函数：
+\begin{equation}\label{eq:opt:alm}
+  \mathcal{L}_\rho\left(\mathbf{x}, \boldsymbol{\lambda}\right)
+  = f\left(\mathbf{x}\right) + \boldsymbol{\lambda}^{\mathsf{T}} \mathbf{h}\left(\mathbf{x}\right)
+  + \frac{\rho}{2}\norm{\mathbf{h}\left(\mathbf{x}\right)}_2^2.
+\end{equation}
+算法交替执行原始极小化 $\mathbf{x}_{k+1} = \argmin_{\mathbf{x}} \mathcal{L}_\rho\left(\mathbf{x}, \boldsymbol{\lambda}_k\right)$ 与对偶上升更新 $\boldsymbol{\lambda}_{k+1} = \boldsymbol{\lambda}_k + \rho \mathbf{h}\left(\mathbf{x}_{k+1}\right)$。由于乘子 $\boldsymbol{\lambda}_k$ 不断逼近真实最优乘子 $\boldsymbol{\lambda}^*$，即使保持适中的有限惩罚系数 $\rho$，迭代也能精确收敛至原问题最优解，显著改善数值条件数。
+
+当大规模优化问题具有可分目标与线性耦合约束时：
+\begin{equation}\label{eq:opt:admm-prob}
+  \min_{\mathbf{x}, \mathbf{z}} \; f\left(\mathbf{x}\right) + g\left(\mathbf{z}\right)
+  \qquad \text{s.t.} \quad \mathbf{A}\mathbf{x} + \mathbf{B}\mathbf{z} = \mathbf{c},
+\end{equation}
+联合极小化 $\left(\mathbf{x}, \mathbf{z}\right)$ 往往破坏了可分结构。交替方向乘子法（Alternating Direction Method of Multipliers, ADMM）将原始步拆分为对 $\mathbf{x}$ 与 $\mathbf{z}$ 的高斯--赛德尔式交替最小化。引入缩放对偶变量 $\mathbf{u} \coloneqq \frac{1}{\rho}\boldsymbol{\lambda}$，缩放形式（Scaled Form）ADMM 的三步迭代极为简洁：
+\begin{align}
+  \mathbf{x}_{k+1} &= \argmin_{\mathbf{x}} \left(f\left(\mathbf{x}\right) + \frac{\rho}{2}\norm{\mathbf{A}\mathbf{x} + \mathbf{B}\mathbf{z}_k - \mathbf{c} + \mathbf{u}_k}_2^2\right), \label{eq:opt:admm-x} \\
+  \mathbf{z}_{k+1} &= \argmin_{\mathbf{z}} \left(g\left(\mathbf{z}\right) + \frac{\rho}{2}\norm{\mathbf{A}\mathbf{x}_{k+1} + \mathbf{B}\mathbf{z} - \mathbf{c} + \mathbf{u}_k}_2^2\right), \label{eq:opt:admm-z} \\
+  \mathbf{u}_{k+1} &= \mathbf{u}_k + \mathbf{A}\mathbf{x}_{k+1} + \mathbf{B}\mathbf{z}_{k+1} - \mathbf{c}. \label{eq:opt:admm-u}
+\end{align}
+当 $\mathbf{A} = \mathbf{I},\; \mathbf{B} = -\mathbf{I},\; \mathbf{c} = \mathbf{0}$（即一致性分裂约束 $\mathbf{x} = \mathbf{z}$）时，式~\eqref{eq:opt:admm-x}--\eqref{eq:opt:admm-z}~分别退化为 $f$ 与 $g$ 的近端算子计算，这使得 ADMM 成为稀疏回归、全变分图像去噪、凸二次规划（如 OSQP）及分布式机器学习的主力分解框架。主流约束优化算法的定位对比归纳于~\tabref{tab:opt:constrained-algs}。
+
+\begin{table}[H]
+  \centering
+  \caption{主流约束优化数值算法及其主要用途}\label{tab:opt:constrained-algs}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{算法名称} & \textbf{中文名称} & \textbf{核心机制与主要应用场景} \\
+    \midrule
+    Interior Point Method & 内点法 & 沿中心路径穿过可行域内部，LP、QP、SOCP、SDP 的高精度标杆 \\
+    Active Set Method & 活跃集法 & 动态增删工作集以识别最优活跃约束，擅长中小规模 QP 与热启动 \\
+    SQP & 序列二次规划 & 每步以局部 QP 子问题逼近 KKT 系统，一般光滑非线性约束优化主力 \\
+    Projected Gradient & 投影梯度法 & 梯度更新后投影至简单闭凸集（盒约束、单纯形、欧氏球） \\
+    ADMM & 交替方向乘子法 & 结合变量分裂与增广拉格朗日，适合大规模可分与分布式优化 \\
+    Primal--Dual Method & 原始--对偶方法 & 同步更新原始与对偶变量，广泛用于非光滑鞍点与锥规划问题 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

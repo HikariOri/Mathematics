@@ -1,0 +1,275 @@
+\chapter{乘积测度、多重积分与 \texorpdfstring{$L^p$}{Lp} 空间}\label{ch:mt:product-lp}
+
+从一维积分迈向高维多重积分与无限维函数空间，是测度论走向分析学核心腹地的关键跨越。本章由两大主题构成：前半部分构造乘积测度空间，系统阐明 Tonelli 定理、Fubini 定理、推前测度与高维变量替换公式，并延伸至动力系统中的测度保持变换~\cite{folland-real,billingsley-pm}；后半部分全面建立勒贝格函数空间 $L^p\left(\mu\right)$ 的范数理论、经典积分不等式（Young、H\"older、Minkowski 与 Jensen 不等式）、Banach 完备性（Riesz--Fischer 定理）、Hilbert 正交结构、对偶空间刻画以及超越控制收敛定理的一致可积性与 Vitali 收敛定理~\cite{stein-shakarchi-real,durrett-probability}。
+
+\section{乘积测度与 Fubini--Tonelli 定理}\label{sec:mt:product-fubini}
+
+\subsection{乘积 \texorpdfstring{$\sigma$}{sigma}-代数、乘积测度与截面}
+
+\begin{definition}{乘积 $\sigma$-代数与乘积测度}\label{def:mt:product-measure}
+  设 $\left(X, \mathcal{F}\right)$ 与 $\left(Y, \mathcal{G}\right)$ 为两个可测空间。称 $A \times B$（$A \in \mathcal{F},\ B \in \mathcal{G}$）为可测矩形，由全体可测矩形生成的 $\sigma$-代数称为乘积 $\sigma$-代数（Product $\sigma$-Algebra）：
+  \begin{equation}\label{eq:mt:product-sigma}
+    \mathcal{F} \otimes \mathcal{G} \coloneqq \sigma\bigl(\setof{A \times B}{A \in \mathcal{F},\ B \in \mathcal{G}}\bigr).
+  \end{equation}
+  进一步，设 $\left(X, \mathcal{F}, \mu\right)$ 与 $\left(Y, \mathcal{G}, \nu\right)$ 为两个 $\sigma$-有限测度空间。则在 $\left(X \times Y, \mathcal{F} \otimes \mathcal{G}\right)$ 上存在唯一的测度 $\mu \otimes \nu$（称为乘积测度，Product Measure），使得对一切可测矩形 $A \times B$ 满足
+  \begin{equation}\label{eq:mt:product-measure}
+    \left(\mu \otimes \nu\right)\left(A \times B\right) = \mu\left(A\right) \nu\left(B\right)
+  \end{equation}
+  （约定 $0 \cdot \infty = 0$）。
+\end{definition}
+
+由于可分度量空间的乘积拓扑具有可数开矩形基，在欧氏空间中有 $\mathcal{B}\left(\RR^2\right) = \mathcal{B}\left(\RR\right) \otimes \mathcal{B}\left(\RR\right)$，且二维勒贝格测度 $\lambda^2$ 恰好是一维 Borel 长度测度乘积 $\lambda\big|_{\mathcal{B}\left(\RR\right)} \otimes \lambda\big|_{\mathcal{B}\left(\RR\right)}$ 的完备化。
+
+为将高维测度归约为低维切片，对任意子集 $E \subseteq X \times Y$ 及函数 $f \colon X \times Y \to \overline{\RR}$，分别定义其 $x$-截面与 $y$-截面（Sections）：
+\[
+  E_x \coloneqq \setof{y \in Y}{\left(x, y\right) \in E}, \qquad
+  E^y \coloneqq \setof{x \in X}{\left(x, y\right) \in E},
+\]
+以及截面函数 $f_x\left(y\right) \coloneqq f\left(x, y\right)$ 与 $f^y\left(x\right) \coloneqq f\left(x, y\right)$。借助单调类定理（定理~\ref{thm:mt:monotone-class}）可证：若 $E \in \mathcal{F} \otimes \mathcal{G}$，则对每个 $x \in X$ 有 $E_x \in \mathcal{G}$、对每个 $y \in Y$ 有 $E^y \in \mathcal{F}$；在 $\sigma$-有限前提下，切片测度函数 $x \mapsto \nu\left(E_x\right)$ 与 $y \mapsto \mu\left(E^y\right)$ 分别 $\mathcal{F}$-可测与 $\mathcal{G}$-可测，且满足切片体积公式
+\begin{equation}\label{eq:mt:cavalieri}
+  \left(\mu \otimes \nu\right)\left(E\right) = \int_X \nu\left(E_x\right) \dif\mu\left(x\right) = \int_Y \mu\left(E^y\right) \dif\nu\left(y\right).
+\end{equation}
+
+\subsection{Tonelli 定理与 Fubini 定理}
+
+由截面体积公式~\eqref{eq:mt:cavalieri}~出发，经由简单函数与单调收敛定理，立即导出多重积分化累次积分的两大基石定理~\cite{folland-real,stein-shakarchi-real}。
+
+\begin{theorem}{Tonelli 定理与 Fubini 定理}\label{thm:mt:fubini-tonelli}
+  设 $\left(X, \mathcal{F}, \mu\right)$ 与 $\left(Y, \mathcal{G}, \nu\right)$ 为 $\sigma$-有限测度空间，$f \colon X \times Y \to \overline{\RR}$（或 $\CC$）为 $\mathcal{F} \otimes \mathcal{G}$-可测函数。
+  \begin{enumerate}
+    \item （Tonelli 定理）若 $f \geq 0$，则 $x \mapsto \int_Y f\left(x, y\right) \dif\nu\left(y\right)$ 为 $\mathcal{F}$-可测，$y \mapsto \int_X f\left(x, y\right) \dif\mu\left(x\right)$ 为 $\mathcal{G}$-可测，且（两侧均允许取 $+\infty$）：
+    \begin{equation}\label{eq:mt:tonelli}
+      \int_{X \times Y} f \dif\left(\mu \otimes \nu\right)
+      = \int_X \left(\int_Y f\left(x, y\right) \dif\nu\left(y\right)\right) \dif\mu\left(x\right)
+      = \int_Y \left(\int_X f\left(x, y\right) \dif\mu\left(x\right)\right) \dif\nu\left(y\right).
+    \end{equation}
+    \item （Fubini 定理）若 $f \in L^1\left(\mu \otimes \nu\right)$（即 $\int_{X \times Y} \abs{f} \dif\left(\mu \otimes \nu\right) < \infty$），则对 $\mu$-a.e. 的 $x$ 有 $f_x \in L^1\left(\nu\right)$、对 $\nu$-a.e. 的 $y$ 有 $f^y \in L^1\left(\mu\right)$，相应的内层积分函数分别属于 $L^1\left(\mu\right)$ 与 $L^1\left(\nu\right)$，且式~\eqref{eq:mt:tonelli}~在有限值意义下成立。
+  \end{enumerate}
+\end{theorem}
+
+实战中通常先对非负函数 $\abs{f}$ 应用 Tonelli 定理计算任一累次积分以验证 $\int_{X \times Y} \abs{f} \dif\left(\mu \otimes \nu\right) < \infty$，再调用 Fubini 定理合法交换 $f$ 的积分次序。表~\ref{tab:mt:fubini-vs-tonelli}~概括了二者的适用边界。
+
+\begin{table}[H]
+  \centering
+  \caption{Tonelli 定理与 Fubini 定理的条件与结论对比}\label{tab:mt:fubini-vs-tonelli}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{定理} & \textbf{函数条件（$\sigma$-有限空间）} & \textbf{结论特点} \\
+    \midrule
+    Tonelli 定理 & 非负 $\mathcal{F} \otimes \mathcal{G}$-可测函数 $f \geq 0$ & 必可交换次序，积分值允许为 $+\infty$ \\
+    Fubini 定理 & 绝对可积函数 $f \in L^1\left(\mu \otimes \nu\right)$ & 积分有限，两累次积分几乎处处有定义且相等 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{example}[Fubini 定理绝对可积条件不可省略]\label{exa:mt:fubini-counter}
+  在单位开正方形 $\left(0, 1\right)^2$ 上考虑 $f\left(x, y\right) = \left(x^2 - y^2\right) / \left(x^2 + y^2\right)^2$。注意到 $\pdv{}{y}\bigl(y / \left(x^2 + y^2\right)\bigr) = \left(x^2 - y^2\right) / \left(x^2 + y^2\right)^2$，直接计算两个累次积分得
+  \[
+    \int_0^1 \left(\int_0^1 f\left(x, y\right) \dif y\right) \dif x = \int_0^1 \frac{1}{1 + x^2} \dif x = \frac{\pi}{4}, \qquad
+    \int_0^1 \left(\int_0^1 f\left(x, y\right) \dif x\right) \dif y = -\int_0^1 \frac{1}{1 + y^2} \dif y = -\frac{\pi}{4}.
+  \]
+  两个有限累次积分并不相等，原因恰在于 $\int_{\left(0, 1\right)^2} \abs{f\left(x, y\right)} \dif x \dif y = +\infty$，不满足 Fubini 定理的绝对可积前提。
+\end{example}
+
+\subsection{推前测度、变量替换公式与测度保持变换}
+
+\begin{definition}{推前测度与测度保持变换}\label{def:mt:pushforward}
+  设 $T \colon \left(X, \mathcal{F}\right) \to \left(Y, \mathcal{G}\right)$ 为可测映射，$\mu$ 为 $\left(X, \mathcal{F}\right)$ 上的测度。
+  \begin{enumerate}
+    \item 定义 $Y$ 上的推前测度（Pushforward Measure / 像测度）$T_*\mu \colon \mathcal{G} \to \left[0, +\infty\right]$ 为
+    \begin{equation}\label{eq:mt:pushforward}
+      \left(T_*\mu\right)\left(B\right) \coloneqq \mu\left(T^{-1}\left(B\right)\right), \qquad \forall B \in \mathcal{G},
+    \end{equation}
+    亦记为 $T_*\mu = \mu \circ T^{-1}$。
+    \item 当 $\left(Y, \mathcal{G}\right) = \left(X, \mathcal{F}\right)$ 时，若满足 $T_*\mu = \mu$（即对一切 $A \in \mathcal{F}$ 有 $\mu\left(T^{-1}\left(A\right)\right) = \mu\left(A\right)$），则称 $T$ 为测度保持变换（Measure-Preserving Transformation），同时称 $\mu$ 为 $T$ 的不变测度（Invariant Measure）。
+  \end{enumerate}
+\end{definition}
+
+对指示函数立即验证 $\int_Y \ind{B} \dif\left(T_*\mu\right) = \mu\left(T^{-1}\left(B\right)\right) = \int_X \left(\ind{B} \circ T\right) \dif\mu$；经由简单函数逼近与单调收敛定理，立得极为一般的推前测度积分公式：对任意非负可测函数或 $T_*\mu$-可积函数 $g \colon Y \to \overline{\RR}$，均有
+\begin{equation}\label{eq:mt:pushforward-int}
+  \int_Y g\left(y\right) \dif\left(T_*\mu\right)\left(y\right) = \int_X g\left(T\left(x\right)\right) \dif\mu\left(x\right).
+\end{equation}
+在概率论中，随机变量 $X$ 的概率分布即概率测度 $\PP$ 经 $X$ 诱导的推前测度 $X_*\PP$，而式~\eqref{eq:mt:pushforward-int}~正是“无意识统计学家法则” $\EE\left[g\left(X\right)\right] = \int_{\RR} g\left(x\right) \dif\left(X_*\PP\right)\left(x\right)$ 的严格测度论表述。在欧氏空间 $\RR^n$ 中，若 $U, V \subseteq \RR^n$ 为开集且 $T \colon U \to V$ 为 $C^1$ 微分同胚，则勒贝格测度下的变量替换公式（Change of Variables）表现为
+\begin{equation}\label{eq:mt:change-of-var}
+  \int_V f\left(y\right) \dif y = \int_U f\left(T\left(x\right)\right) \abs{\det \mathbf{J}_T\left(x\right)} \dif x,
+\end{equation}
+其中 $\mathbf{J}_T\left(x\right) = \left[\pdv{T_i}{x_j}\left(x\right)\right]$ 为雅可比矩阵，行列式绝对值 $\abs{\det \mathbf{J}_T\left(x\right)}$ 刻画局部体积缩放因子（如二维极坐标 $x = r\cos\theta, y = r\sin\theta$ 对应 $\dif x \dif y = r \dif r \dif\theta$）。此外，在动力系统与马尔可夫链中，平稳分布满足 $\pi \mathbf{P} = \pi$ 正是概率测度在随机转移演化下保持不变的离散体现。
+
+\section{\texorpdfstring{$L^p$}{Lp} 空间与经典积分不等式}\label{sec:mt:lp-inequalities}
+
+\subsection{\texorpdfstring{$L^p$}{Lp} 空间与本质上确界}
+
+为赋予可测函数空间以严格的范数结构，必须将仅在零测集上不同的函数视作同一元素（否则 $\int_X \abs{f}^p \dif\mu = 0$ 仅能推出 $f = 0$ $\mu$-a.e. 而非处处为零，破坏范数的正定性）。
+
+\begin{definition}{$L^p$ 空间与 $L^\infty$ 空间}\label{def:mt:lp-space}
+  设 $\left(X, \mathcal{F}, \mu\right)$ 为测度空间。
+  \begin{enumerate}
+    \item 对 $1 \leq p < \infty$，定义 $L^p\left(X, \mathcal{F}, \mu\right)$（简记 $L^p\left(\mu\right)$）为全体满足 $\int_X \abs{f}^p \dif\mu < \infty$ 的可测函数关于“$\mu$-a.e. 相等”所构成的等价类 $\left[f\right]$ 的集合（通常略去方括号记作 $f$），其 $L^p$ 范数定义为
+    \begin{equation}\label{eq:mt:lp-norm}
+      \norm{f}_p \coloneqq \left(\int_X \abs{f}^p \dif\mu\right)^{1 / p}.
+    \end{equation}
+    \item 对 $p = \infty$，定义可测函数 $f$ 的本质上确界（Essential Supremum）与 $L^\infty$ 范数为
+    \begin{equation}\label{eq:mt:linf-norm}
+      \norm{f}_\infty \coloneqq \operatorname{ess\,sup}_{x \in X} \abs{f\left(x\right)} \coloneqq \inf\setof{M \geq 0}{\abs{f\left(x\right)} \leq M\ \mu\text{-a.e.}},
+    \end{equation}
+    称满足 $\norm{f}_\infty < \infty$ 的等价类全体为本质有界函数空间 $L^\infty\left(X, \mathcal{F}, \mu\right)$。
+  \end{enumerate}
+\end{definition}
+
+本质上确界自动忽略零测集上的孤立异常值：例如在 $\left[0, 1\right]$ 上取 $f\left(0\right) = 100$ 而对 $x \in \left(0, 1\right]$ 取 $f\left(x\right) = 1$，则普通上确界 $\sup f = 100$，但 $\norm{f}_\infty = \operatorname{ess\,sup} f = 1$。表~\ref{tab:mt:lp-types}~列举了分析与概率论中最常见的五类 $L^p$ 空间，其中序列空间 $\ell^p$ 本质上是自然数集 $\NN$ 配备计数测度所生成的 $L^p$ 空间。
+
+\begin{table}[H]
+  \centering
+  \caption{常见 $L^p$ 函数空间与序列空间概览}\label{tab:mt:lp-types}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{空间记号} & \textbf{范数有限条件} & \textbf{典型应用领域} \\
+    \midrule
+    $L^1\left(\mu\right)$ & $\int_X \abs{f} \dif\mu < \infty$ & 勒贝格可积函数、概率密度、条件期望 \\
+    $L^2\left(\mu\right)$ & $\int_X \abs{f}^2 \dif\mu < \infty$ & 希尔伯特空间、方差、傅里叶分析、量子力学 \\
+    $L^p\left(\mu\right)$ & $\int_X \abs{f}^p \dif\mu < \infty$（$1 < p < \infty$） & 自反巴拿赫空间、偏微分方程与调和分析 \\
+    $L^\infty\left(\mu\right)$ & $\operatorname{ess\,sup} \abs{f} < \infty$ & 本质有界控制、对偶估计、随机控制 \\
+    $\ell^p$ & $\sum_{n=1}^{\infty} \abs{x_n}^p < \infty$ & 计数测度特例、离散信号与序列分析 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Young、H\"older、Minkowski 与 Jensen 不等式}
+
+确立 $L^p$ 成为赋范线性空间的核心在于证明三角不等式（Minkowski 不等式），而其背后的基石是共轭指数下的 Young 不等式与 H\"older 不等式~\cite{folland-real,rudin-pma}。称 $p, q \in \left[1, \infty\right]$ 为一对共轭指数（Conjugate Exponents），若它们满足 $1 / p + 1 / q = 1$（约定 $1 / \infty = 0$，即 $p = 1$ 与 $q = \infty$ 共轭）。
+
+\begin{lemma}{Young 不等式}\label{lem:mt:young}
+  设 $1 < p, q < \infty$ 且 $1 / p + 1 / q = 1$。则对任意非负实数 $a, b \geq 0$，均有
+  \begin{equation}\label{eq:mt:young}
+    ab \leq \frac{a^p}{p} + \frac{b^q}{q},
+  \end{equation}
+  等号成立当且仅当 $a^p = b^q$。
+\end{lemma}
+
+\begin{proof}
+  若 $a = 0$ 或 $b = 0$ 则显然成立。当 $a, b > 0$ 时，由自然对数函数的严格凹性得
+  \[
+    \ln\left(ab\right) = \frac{1}{p}\ln\left(a^p\right) + \frac{1}{q}\ln\left(b^q\right) \leq \ln\left(\frac{a^p}{p} + \frac{b^q}{q}\right),
+  \]
+  两边取指数即得式~\eqref{eq:mt:young}，且等号当且仅当 $a^p = b^q$ 时成立。
+\end{proof}
+
+\begin{theorem}{H\"older 不等式与 Minkowski 不等式}\label{thm:mt:holder-minkowski}
+  设 $p, q \in \left[1, \infty\right]$ 满足 $1 / p + 1 / q = 1$，$f, g$ 为 $\left(X, \mathcal{F}, \mu\right)$ 上的可测函数。
+  \begin{enumerate}
+    \item （H\"older 不等式）若 $f \in L^p\left(\mu\right)$ 且 $g \in L^q\left(\mu\right)$，则 $fg \in L^1\left(\mu\right)$ 且
+    \begin{equation}\label{eq:mt:holder}
+      \int_X \abs{fg} \dif\mu \leq \norm{f}_p \norm{g}_q.
+    \end{equation}
+    特别地，当 $p = q = 2$ 时退化为 Cauchy--Schwarz 不等式 $\abs{\int_X fg \dif\mu} \leq \norm{f}_2 \norm{g}_2$。
+    \item （Minkowski 不等式）对任意 $1 \leq p \leq \infty$ 与 $f, g \in L^p\left(\mu\right)$，均有 $f + g \in L^p\left(\mu\right)$ 且
+    \begin{equation}\label{eq:mt:minkowski}
+      \norm{f + g}_p \leq \norm{f}_p + \norm{g}_p.
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  对 (1)，端点情形 $p = 1, q = \infty$ 由 $\abs{f\left(x\right) g\left(x\right)} \leq \abs{f\left(x\right)} \norm{g}_\infty$ $\mu$-a.e. 两边积分立得。对 $1 < p < \infty$，若 $\norm{f}_p = 0$ 或 $\norm{g}_q = 0$，则 $fg = 0$ $\mu$-a.e.，不等式平凡成立。否则令 $a = \abs{f\left(x\right)} / \norm{f}_p$、$b = \abs{g\left(x\right)} / \norm{g}_q$ 代入引理~\ref{lem:mt:young}~得
+  \[
+    \frac{\abs{f\left(x\right) g\left(x\right)}}{\norm{f}_p \norm{g}_q} \leq \frac{1}{p} \frac{\abs{f\left(x\right)}^p}{\norm{f}_p^p} + \frac{1}{q} \frac{\abs{g\left(x\right)}^q}{\norm{g}_q^q}.
+  \]
+  两边关于 $\mu$ 积分，右侧恰等于 $1 / p + 1 / q = 1$，乘以 $\norm{f}_p \norm{g}_q$ 即得~\eqref{eq:mt:holder}。
+
+  对 (2)，$p = 1$ 与 $p = \infty$ 直接由实数三角不等式得出。当 $1 < p < \infty$ 时，由 $\abs{f + g}^p \leq 2^p \left(\abs{f}^p + \abs{g}^p\right)$ 知 $f + g \in L^p\left(\mu\right)$。若 $\norm{f + g}_p = 0$ 则平凡；否则利用 $\abs{f + g}^p \leq \left(\abs{f} + \abs{g}\right) \abs{f + g}^{p-1}$ 并对右侧两项分别应用 H\"older 不等式（注意 $\left(p - 1\right) q = p$）：
+  \[
+    \int_X \abs{f + g}^p \dif\mu
+    \leq \left(\norm{f}_p + \norm{g}_p\right) \left(\int_X \abs{f + g}^{\left(p-1\right) q} \dif\mu\right)^{1 / q}
+    = \left(\norm{f}_p + \norm{g}_p\right) \norm{f + g}_p^{p / q}.
+  \]
+  两边除以 $\norm{f + g}_p^{p / q}$ 并利用 $p - p / q = 1$ 即证得式~\eqref{eq:mt:minkowski}。
+\end{proof}
+
+需要指出，当 $0 < p < 1$ 时虽仍可定义集合 $L^p\left(\mu\right)$，但式~\eqref{eq:mt:lp-norm}~不再满足三角不等式，仅构成拟范数（Quasi-norm）。此外，在概率测度空间上，凸函数与积分的交换遵循詹森不等式。
+
+\begin{theorem}{詹森不等式（Jensen's Inequality）}\label{thm:mt:jensen}
+  设 $\left(X, \mathcal{F}, \mu\right)$ 为概率测度空间（$\mu\left(X\right) = 1$），$f \in L^1\left(\mu\right)$ 为实值函数，$\varphi \colon \RR \to \RR$ 为凸函数。若 $\varphi \circ f \in L^1\left(\mu\right)$（或在非负意义下积分存在），则
+  \begin{equation}\label{eq:mt:jensen}
+    \varphi\left(\int_X f \dif\mu\right) \leq \int_X \varphi\left(f\right) \dif\mu.
+  \end{equation}
+\end{theorem}
+
+\begin{proof}
+  记 $c \coloneqq \int_X f \dif\mu \in \RR$。由凸函数的支撑线性质，存在斜率 $k \in \RR$（次梯度），使得对一切 $t \in \RR$ 有 $\varphi\left(t\right) \geq \varphi\left(c\right) + k\left(t - c\right)$。令 $t = f\left(x\right)$ 并对两侧关于概率测度 $\mu$ 积分，利用 $\mu\left(X\right) = 1$ 与 $\int_X \left(f - c\right) \dif\mu = 0$，即得 $\int_X \varphi\left(f\right) \dif\mu \geq \varphi\left(c\right)$。
+\end{proof}
+
+在概率论中，式~\eqref{eq:mt:jensen}~写作 $\varphi\left(\EE\left[X\right]\right) \leq \EE\left[\varphi\left(X\right)\right]$；取 $\varphi\left(t\right) = t^2$ 立得 $\left(\EE\left[X\right]\right)^2 \leq \EE\left[X^2\right]$，即方差非负 $\variance{X} \geq 0$。
+
+\subsection{有限测度空间上的 \texorpdfstring{$L^p$}{Lp} 包含关系}
+
+若测度空间有限（$\mu\left(X\right) < \infty$）且 $1 \leq p < q \leq \infty$，则必有包含关系 $L^q\left(\mu\right) \subseteq L^p\left(\mu\right)$ 及范数控制
+\begin{equation}\label{eq:mt:lp-inclusion}
+  \norm{f}_p \leq \mu\left(X\right)^{1 / p - 1 / q} \norm{f}_q.
+\end{equation}
+事实上，当 $q < \infty$ 时对 $\abs{f}^p$ 与常数 $1$ 施加共轭指数 $r = q / p$ 与 $r' = q / \left(q - p\right)$ 的 H\"older 不等式即得 $\int \abs{f}^p \dif\mu \leq \bigl(\int \abs{f}^q \dif\mu\bigr)^{p / q} \mu\left(X\right)^{1 - p / q}$，两边取 $p$ 次方根即证；$q = \infty$ 情形直接由 $\abs{f} \leq \norm{f}_\infty$ $\mu$-a.e. 积分可得。特别地，在概率空间上 $\norm{X}_p$ 关于 $p$ 单调不减，高阶矩有限必蕴含低阶矩有限。然而在无限测度空间中不存在普遍包含关系：例如 $f\left(x\right) = x^{-1} \ind{\left[1, \infty\right)}\left(x\right)$ 属于 $L^2\left(\RR\right) \setminus L^1\left(\RR\right)$，而 $g\left(x\right) = x^{-1 / 2} \ind{\left(0, 1\right)}\left(x\right)$ 属于 $L^1\left(\RR\right) \setminus L^2\left(\RR\right)$。
+
+\section{完备性、对偶性与一致可积性}\label{sec:mt:lp-completeness}
+
+\subsection{Riesz--Fischer 定理与 \texorpdfstring{$L^2$}{L2} 希尔伯特空间}
+
+由 Minkowski 不等式知 $\left(L^p\left(\mu\right), \norm{\cdot}_p\right)$ 是赋范向量空间。经典黎曼可积函数空间在 $L^p$ 范数下并不完备，而勒贝格函数空间则克服了这一根本缺陷，成为完备的 Banach 空间。
+
+\begin{theorem}{Riesz--Fischer 定理}\label{thm:mt:riesz-fischer}
+  对任意测度空间 $\left(X, \mathcal{F}, \mu\right)$ 与任意 $1 \leq p \leq \infty$，空间 $L^p\left(X, \mathcal{F}, \mu\right)$ 都是 Banach 空间（即每个柯西序列均在 $L^p$ 范数下收敛于空间内某个元素）。
+\end{theorem}
+
+\begin{proof}
+  先证 $1 \leq p < \infty$。设 $\left\{f_n\right\}$ 是 $L^p\left(\mu\right)$ 中的柯西序列，则可严格递增选取子列指标 $\left\{n_k\right\}_{k=1}^{\infty}$ 使得 $\norm{f_{n_{k+1}} - f_{n_k}}_p \leq 2^{-k}$。定义单调递增的非负函数列 $g_m \coloneqq \sum_{k=1}^{m} \abs{f_{n_{k+1}} - f_{n_k}}$ 及其极限 $g \coloneqq \sum_{k=1}^{\infty} \abs{f_{n_{k+1}} - f_{n_k}}$。由 Minkowski 不等式，$\norm{g_m}_p \leq \sum_{k=1}^{m} 2^{-k} < 1$；对 $g_m^p \uparrow g^p$ 应用单调收敛定理~\ref{thm:mt:mct}~得 $\norm{g}_p \leq 1 < \infty$，故 $g\left(x\right) < \infty$ $\mu$-a.e.。从而级数 $f_{n_1}\left(x\right) + \sum_{k=1}^{\infty} \left(f_{n_{k+1}}\left(x\right) - f_{n_k}\left(x\right)\right)$ 在几乎处处绝对收敛于某可测函数 $f\left(x\right)$（在零测集上置为 $0$），即 $f_{n_k} \to f$ $\mu$-a.e.。进一步，对一切 $k$ 有 $\abs{f_{n_k} - f} \leq g \in L^p\left(\mu\right)$，因此 $\abs{f_{n_k} - f}^p \leq g^p \in L^1\left(\mu\right)$；应用控制收敛定理~\ref{thm:mt:dct}~得 $\norm{f_{n_k} - f}_p \to 0$，且 $f \in L^p\left(\mu\right)$。最后，一个存在收敛子列的柯西序列自身必收敛于同一极限，故 $\norm{f_n - f}_p \to 0$。
+
+  对于 $p = \infty$，设 $\left\{f_n\right\}$ 为 $L^\infty$ 柯西列。对每对 $m, n$ 存在零测集 $N_{m, n}$ 使 $N_{m, n}^c$ 上 $\abs{f_m - f_n} \leq \norm{f_m - f_n}_\infty$，且对每个 $n$ 存在零测集 $M_n$ 使 $M_n^c$ 上 $\abs{f_n} \leq \norm{f_n}_\infty$。记 $N \coloneqq \bigl(\bigcup_{m, n} N_{m, n}\bigr) \cup \bigl(\bigcup_n M_n\bigr)$，则 $\mu\left(N\right) = 0$，且 $\left\{f_n\right\}$ 在 $X \setminus N$ 上一致柯西，从而一致收敛于有界可测函数 $f$（在 $N$ 上置 $0$），即 $\norm{f_n - f}_\infty \to 0$。
+\end{proof}
+
+在 $p = 2$ 时，复值（或实值）空间 $L^2\left(\mu\right)$ 不仅完备，还装备有内积结构
+\begin{equation}\label{eq:mt:l2-inner}
+  \inner{f}{g} \coloneqq \int_X f\left(x\right) \overline{g\left(x\right)} \dif\mu\left(x\right), \qquad \norm{f}_2 = \sqrt{\inner{f}{f}},
+\end{equation}
+因而构成希尔伯特空间（Hilbert Space）。希尔伯特空间中的正交投影定理表明：对任意闭线性子空间 $V \subseteq L^2\left(\mu\right)$ 与任意 $f \in L^2\left(\mu\right)$，存在唯一的正交投影 $P_V f \in V$ 使得 $\norm{f - P_V f}_2 = \min_{h \in V} \norm{f - h}_2$，且残差满足正交条件 $f - P_V f \perp V$。这不仅将傅里叶级数展开置于严格几何框架之下，更是第~\ref{ch:mt:signed-diff-apps}~章证明条件期望与 Radon--Nikodym 定理的核心武器。
+
+\subsection{\texorpdfstring{$L^p$}{Lp} 空间的对偶刻画}
+
+由 H\"older 不等式，若 $1 / p + 1 / q = 1$，则每个 $g \in L^q\left(\mu\right)$ 均可诱导 $L^p\left(\mu\right)$ 上的有界线性泛函
+\begin{equation}\label{eq:mt:lp-dual}
+  T_g\left(f\right) \coloneqq \int_X f g \dif\mu, \qquad \norm{T_g} \leq \norm{g}_q.
+\end{equation}
+在 $\sigma$-有限测度空间上，Riesz 表示定理的 $L^p$ 版本确立了上述对应对一切 $1 \leq p < \infty$ 均为等距同构~\cite{folland-real}：
+\[
+  \left(L^p\left(\mu\right)\right)^* \cong L^q\left(\mu\right) \qquad \left(1 \leq p < \infty,\ \frac{1}{p} + \frac{1}{q} = 1\right).
+\]
+由此推知，当 $1 < p < \infty$ 时 $L^p\left(\mu\right)$ 是自反巴拿赫空间（Reflexive Space，即 $\left(L^p\right)^{**} \cong L^p$）。但需特别留意端点情形：当 $p = \infty$ 时，在一般无限维测度空间上 $\left(L^\infty\left(\mu\right)\right)^* \not\cong L^1\left(\mu\right)$，其对偶空间严格大于 $L^1\left(\mu\right)$（包含仅有限可加的有界集合函数）；同理 $L^1\left(\mu\right)$ 与 $L^\infty\left(\mu\right)$ 一般均非自反空间。
+
+\subsection{一致可积性与 Vitali 收敛定理}
+
+控制收敛定理要求存在单一控制函数 $g \in L^1\left(\mu\right)$ 逐点压制整个序列，这一充分条件在概率论与鞅论中往往过于严格。寻求有限测度空间上“依测度收敛推出 $L^1$ 收敛”的精确充要条件，自然引出一致可积性。
+
+\begin{definition}{一致可积性（Uniform Integrability）}\label{def:mt:ui}
+  测度空间 $\left(X, \mathcal{F}, \mu\right)$ 上的一族可测函数 $\mathcal{H} \subseteq L^1\left(\mu\right)$ 称为一致可积（Uniformly Integrable，简记 UI）的，如果大值尾部积分可被一致控制，即
+  \begin{equation}\label{eq:mt:ui}
+    \lim_{K \to \infty} \sup_{f \in \mathcal{H}} \int_{\left\{\abs{f} > K\right\}} \abs{f} \dif\mu = 0.
+  \end{equation}
+\end{definition}
+
+需要注意，$L^1$ 有界并不蕴含一致可积：尖峰函数列 $f_n = n \ind{\left(0, 1 / n\right)}$ 在 $\left[0, 1\right]$ 上恒有 $\norm{f_n}_1 = 1$，但对任意 $K > 0$，只要 $n > K$ 就有 $\int_{\left\{\abs{f_n} > K\right\}} \abs{f_n} \dif\lambda = 1$，故不一致可积。反之，在有限测度空间上，检验一致可积性有两项极为常用的充分判据：(i) 被单个可积函数控制（$\abs{f} \leq g \in L^1$）；(ii) 存在 $p > 1$ 使高阶矩一致有界（$\sup_{f \in \mathcal{H}} \int_X \abs{f}^p \dif\mu \leq C < \infty$），其证明显然，因 $\int_{\left\{\abs{f} > K\right\}} \abs{f} \dif\mu \leq K^{1 - p} \int_X \abs{f}^p \dif\mu \leq C K^{1 - p} \to 0$。
+
+\begin{theorem}{Vitali 收敛定理}\label{thm:mt:vitali-conv}
+  设 $\left(X, \mathcal{F}, \mu\right)$ 为有限测度空间（$\mu\left(X\right) < \infty$），$\left\{f_n\right\}_{n=1}^{\infty} \subseteq L^1\left(\mu\right)$，$f$ 为有限实值可测函数。则 $\norm{f_n - f}_1 \to 0$（从而 $f \in L^1\left(\mu\right)$ 且 $\int_X f_n \dif\mu \to \int_X f \dif\mu$）当且仅当以下两条件同时成立：
+  \begin{enumerate}
+    \item $f_n \xrightarrow{\mu} f$（依测度收敛）；
+    \item $\left\{f_n\right\}_{n=1}^{\infty}$ 是一致可积的。
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  此处概述充分性证明。由 $f_n \xrightarrow{\mu} f$ 及 Riesz 子列定理~\ref{thm:mt:riesz-subseq}~可取子列 $f_{n_k} \xrightarrow{\text{a.e.}} f$；由一致可积性与有限测度知 $\sup_n \norm{f_n}_1 < \infty$，再由 Fatou 引理得 $f \in L^1\left(\mu\right)$。对任意 $K > 0$ 引入截断函数 $\tau_K\left(y\right) \coloneqq \max\left(-K, \min\left(y, K\right)\right)$，则 $\abs{\tau_K\left(f_n\right) - \tau_K\left(f\right)} \leq \abs{f_n - f}$ 且被 $2K$ 控制。利用三角不等式：
+  \[
+    \int_X \abs{f_n - f} \dif\mu
+    \leq \int_{\left\{\abs{f_n} > K\right\}} \abs{f_n} \dif\mu + \int_{\left\{\abs{f} > K\right\}} \abs{f} \dif\mu + \int_X \abs{\tau_K\left(f_n\right) - \tau_K\left(f\right)} \dif\mu.
+  \]
+  任给 $\varepsilon > 0$，由 $\left\{f_n\right\}$ 一致可积与 $f \in L^1\left(\mu\right)$，可先选定足够大的 $K$ 使前两项之和对一切 $n$ 均小于 $\varepsilon / 2$。固定此 $K$，将第三项按 $\left\{\abs{f_n - f} \leq \delta\right\}$ 与 $\left\{\abs{f_n - f} > \delta\right\}$ 拆分（取 $\delta = \varepsilon / \bigl(4\mu\left(X\right) + 1\bigr)$），得第三项不超过 $\delta\mu\left(X\right) + 2K\mu\left(\left\{\abs{f_n - f} > \delta\right\}\right)$；由 $f_n \xrightarrow{\mu} f$，当 $n$ 充分大时第三项小于 $\varepsilon / 2$，故 $\norm{f_n - f}_1 < \varepsilon$。
+\end{proof}

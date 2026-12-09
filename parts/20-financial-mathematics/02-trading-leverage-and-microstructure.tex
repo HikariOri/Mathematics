@@ -1,0 +1,83 @@
+\chapter{交易数学、杠杆保证金与市场微观结构}\label{ch:fin-trading-microstructure}
+
+从理论资产定价走向实际二级市场、期货衍生品与数字资产交易，必须精确刻画头寸盈亏、保证金杠杆、强平边界、资金费率、订单簿价差、执行滑点以及市场冲击成本~\cite{hull-derivatives}。本章建立线性与反向合约交易的完整数学模型，并讨论风险预算仓位管理与交易期望分析。
+
+\section{头寸盈亏、杠杆与强制平仓数学}\label{sec:fin-leverage-liq}
+
+记交易方向指示变量 $s = +1$（做多，Long）或 $s = -1$（做空，Short），开仓价为 $P_0$，当前价为 $P_t$，持仓合约张数为 $Q$，合约乘数为 $M$。对于以报价货币结算的线性合约，名义敞口价值与毛/净盈亏分别为
+\begin{align}
+  N_t &= \abs{Q} M P_t, \qquad \mathrm{PnL}_{\mathrm{gross}} = s Q M (P_t - P_0), \label{eq:fin-linear-pnl} \\
+  \mathrm{PnL}_{\mathrm{net}} &= \mathrm{PnL}_{\mathrm{gross}} - \mathrm{Fees} - \mathrm{FundingCost} - \mathrm{BorrowCost}. \label{eq:fin-net-pnl}
+\end{align}
+对于币本位反向合约（每张面值 $M$ 美元，以标的币结算），多头盈亏为非线性双曲函数 $\mathrm{PnL}_{\mathrm{coin}} = s Q M \left(\frac{1}{P_0} - \frac{1}{P_t}\right)$，呈现显著凸凹不对称性。账户总盈亏拆分为平仓确认的已实现盈亏与持仓盯市的未实现盈亏；计算投资回报率（$\mathrm{ROI}$）时须严格区分分母是初始保证金还是账户总权益。
+
+设杠杆倍数为 $L = N_0 / \mathrm{IM} = 1 / \mathrm{IMR}$，其中 $\mathrm{IM}$ 为初始保证金、$\mathrm{IMR}$ 为初始保证金率。忽略费用时，保证金收益率放大为 $\mathrm{ROI}_{\mathrm{margin}} \approx s L R_{\mathrm{asset}}$。交易所通常按维持保证金率 $m = \mathrm{MMR}$ 监控风险：当持仓权益跌至当前名义价值对应的维持保证金 $\mathrm{MM} = N_t m$ 时触发强制平仓。
+
+\begin{proposition}{逐仓线性合约的破产价格与强平价格}\label{prop:fin-liquidation}
+在逐仓模式、固定维持保证金率 $m \in (0, 1/L)$、忽略手续费与资金费用的理想线性合约模型中（取 $M = 1$）：
+\begin{enumerate}
+  \item 破产价格（保证金权益恰好归零）：
+  \begin{equation}\label{eq:fin-bankruptcy}
+    P_{B,\mathrm{long}} = P_0\left(1 - \frac{1}{L}\right), \qquad
+    P_{B,\mathrm{short}} = P_0\left(1 + \frac{1}{L}\right).
+  \end{equation}
+  \item 强制平仓价格（保证金权益等于当前维持保证金 $Q P_L m$）：
+  \begin{equation}\label{eq:fin-liquidation}
+    P_{L,\mathrm{long}} = \frac{P_0\left(1 - 1/L\right)}{1 - m}, \qquad
+    P_{L,\mathrm{short}} = \frac{P_0\left(1 + 1/L\right)}{1 + m}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+对多头仓位，价格为 $P_L$ 时的持仓权益为 $\frac{Q P_0}{L} + Q(P_L - P_0)$，令其等于维持保证金 $Q P_L m$，约去 $Q$ 并整理得 $P_L(1 - m) = P_0(1 - 1/L)$，即得式~\eqref{eq:fin-liquidation}第一式；空头权益为 $\frac{Q P_0}{L} + Q(P_0 - P_L) = Q P_L m$，解得第二式。令 $m = 0$ 即退化为破产价格~\eqref{eq:fin-bankruptcy}。显然 $P_{L,\mathrm{long}} > P_{B,\mathrm{long}}$ 且 $P_{L,\mathrm{short}} < P_{B,\mathrm{short}}$，强平机制在保证金耗尽前预留缓冲以防穿仓并保护交易所保险基金。
+\end{proof}
+
+实际风控中还区分逐仓保证金（风险隔离）、全仓保证金（多头寸共享账户权益）与组合保证金，并以外部多所指数合成的标记价格（Mark Price）而非单一最新成交价触发强平，避免瞬时插针操纵。
+
+\section{资金费率、基差与期限结构}\label{sec:fin-funding-basis}
+
+永续期货合约无到期交割日，通过周期性（常见每 $8$ 小时）结算的资金费率（Funding Rate）$f$ 锚定现货指数：当合约溢价时 $f > 0$，多头向空头支付 $\mathrm{FundingCost} = s N f$；当合约折价时 $f < 0$，空头向多头支付。
+
+对于有到期日的标准期货，定义基差（Basis，取期货减现货约定）与相对基差率为
+\begin{equation}\label{eq:fin-basis}
+  \mathrm{Basis} \coloneqq F - S, \qquad \mathrm{BasisRate} \coloneqq \frac{F - S}{S}.
+\end{equation}
+当远期价格高于近期价格（$F > S$）时称期货升水（Contango），反之称期货贴水（Backwardation）。类似地，ETF 或锚定稳定币的市场价相对净资产价值（$\mathrm{NAV}$）或锚定价的偏离称为溢价率或折价率 $(\mathrm{Price} - \mathrm{NAV}) / \mathrm{NAV}$。
+
+\section{订单簿微观结构、滑点与市场冲击}\label{sec:fin-orderbook-impact}
+
+在限价订单簿（Limit Order Book）中，记最高买价为 $\mathrm{BestBid}$、最低卖价为 $\mathrm{BestAsk}$，则中间价、绝对价差与相对价差为
+\begin{equation}\label{eq:fin-spread}
+  P_{\mathrm{mid}} = \frac{\mathrm{BestBid} + \mathrm{BestAsk}}{2}, \qquad
+  \mathrm{Spread} = \mathrm{BestAsk} - \mathrm{BestBid}, \qquad
+  \mathrm{RelSpread} = \frac{\mathrm{Spread}}{P_{\mathrm{mid}}}.
+\end{equation}
+大额市价单逐档击穿订单簿导致实际成交均价偏离基准价，称为执行滑点（Slippage）。多笔成交的成交量加权平均价（$\mathrm{VWAP}$）定义为
+\begin{equation}\label{eq:fin-vwap}
+  \mathrm{VWAP} \coloneqq \frac{\sum_{i=1}^{n} P_i Q_i}{\sum_{i=1}^{n} Q_i}.
+\end{equation}
+实证市场微观结构研究表明，大额订单引发的价格偏移近似遵循平方根市场冲击定律（Square-Root Law）：
+\begin{equation}\label{eq:fin-sqrt-impact}
+  I \approx Y \sigma \sqrt{\frac{Q}{V}},
+\end{equation}
+其中 $Y$ 为量纲一校准常数，$\sigma$ 为对应时间尺度的波动率，$Q$ 为下单量，$V$ 为同期市场总成交量。由于冲击关于 $Q$ 呈凹增长，机构执行通常采用 TWAP、VWAP、成交量参与率（POV）或阿尔姆格伦--克里斯（Almgren--Chriss）最优执行模型，在临时/永久冲击成本与未执行库存的波动风险之间取得最优平衡。
+
+\section{盈亏平衡价格、仓位管理与交易期望}\label{sec:fin-sizing-expectancy}
+
+设线性合约开仓费率为 $f_o$、平仓费率为 $f_c$，其他固定净费用（如累计资金费）为 $C$。令净盈亏 $s Q(P - P_0) - Q P_0 f_o - Q P f_c - C = 0$，解得做多与做空的精确盈亏平衡价格：
+\begin{equation}\label{eq:fin-breakeven}
+  P_{\mathrm{BE},\mathrm{long}} = \frac{P_0(1 + f_o) + C/Q}{1 - f_c}, \qquad
+  P_{\mathrm{BE},\mathrm{short}} = \frac{P_0(1 - f_o) - C/Q}{1 + f_c}.
+\end{equation}
+
+在固定风险预算仓位管理中，若单笔最大可承受亏损为账户权益的比例 $f$，入场价 $P_{\mathrm{entry}}$ 与计划止损价 $P_{\mathrm{stop}}$ 确定单份风险，则忽略跳空与费用时的目标持仓数量为
+\begin{equation}\label{eq:fin-position-size}
+  Q = \frac{\mathrm{AccountEquity} \times f}{\abs{P_{\mathrm{entry}} - P_{\mathrm{stop}}}}.
+\end{equation}
+衡量交易系统长期统计优势的核心指标是单笔交易期望（Expectancy）与利润因子（Profit Factor）。设胜率为 $p$，平均盈利 $W > 0$，平均亏损绝对值 $L > 0$，盈亏比 $b \coloneqq W/L$，单笔均摊成本 $C$，则
+\begin{equation}\label{eq:fin-expectancy}
+  \mathbb{E}[\mathrm{PnL}_{\mathrm{net}}] = pW - (1 - p)L - C, \qquad
+  \mathrm{ProfitFactor} = \frac{\mathrm{GrossProfit}}{\abs{\mathrm{GrossLoss}}}.
+\end{equation}
+忽略费用时，正期望要求胜率超过盈亏平衡阈值 $p_{\mathrm{BE}} = \frac{1}{1 + b}$。高胜率并非盈利的必要条件：只要盈亏比足够大，低于 $50\%$ 胜率的趋势策略依然可以产生显著正期望。

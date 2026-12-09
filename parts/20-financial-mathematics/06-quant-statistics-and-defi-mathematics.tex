@@ -1,0 +1,69 @@
+\chapter{量化统计、回测与去中心化金融数学}\label{ch:fin-quant-defi}
+
+现代金融数学在两个前沿维度迅速延伸：一是融合时间序列计量、截面因子统计与严谨回测验证的量化交易工程，二是以智能合约算法取代传统订单簿中介的去中心化金融（DeFi）协议数学。本章系统梳理量化统计评价与最优执行模型，并深入推导恒定乘积自动做市商（AMM）、无常损失与链上抵押借贷清算机制的精确数学性质。
+
+\section{量化因子评价、策略回测与最优执行}\label{sec:fin-quant-stats}
+
+金融收益率的平稳性、自回归（AR）、条件异方差（GARCH）以及配对交易依赖的协整与误差修正模型已在第~\ref{part:ts}~篇详细展开。在统计套利与截面多因子选股中，最常用的信号标准化与有效性评价指标包括：
+\begin{enumerate}
+  \item 标准化分数（Z-score）：$Z_t = (X_t - \mu)/\sigma$，用于刻画平稳协整价差偏离长期均衡的标准差倍数；
+  \item 信息系数（$\mathrm{IC}$）与信息比率（$\mathrm{ICIR}$）：衡量当期因子截面值与下期资产收益率的相关性，分为皮尔逊 $\mathrm{IC}_t = \operatorname{Corr}(\mathrm{Factor}_t, R_{t+1})$ 与抗异常值的斯皮尔曼秩相关 $\mathrm{RankIC}_t$，其稳定性由 $\mathrm{ICIR} = \operatorname{Mean}(\mathrm{IC}) / \operatorname{Std}(\mathrm{IC})$ 度量。
+\end{enumerate}
+
+策略回测（Backtesting）通过历史数据仿真净值轨迹 $V_t = V_{t-1}\left(1 + \mathbf{w}_{t-1}^{\mathsf{T}}\mathbf{r}_t\right) - \mathrm{Cost}_t$。严谨的实证研究必须彻底防范前视偏差（Look-ahead Bias，错用未来信息决定当期仓位）、幸存者偏差（忽略退市资产）、多重假设检验引发的数据窥探（Data Snooping）与样本内过拟合，通常借助滚动向前分析（Walk-Forward Analysis）、换手率与滑点成本建模以及去偏夏普比率（Deflated Sharpe Ratio）检验样本外稳健性。
+
+在算法执行层面，考虑在 $n$ 个时段内卖出总数量 $Q$ 的离散化阿尔姆格伦--克里斯无库存风险模型：设第 $i$ 时段市场二次冲击成本为 $a_i q_i^2$（$a_i > 0$），最小化总成本 $\sum_{i=1}^{n} a_i q_i^2$ 受限于 $\sum_{i=1}^{n} q_i = Q$。由拉格朗日乘数法立得最优拆单量与最小成本：
+\begin{equation}\label{eq:fin-opt-exec}
+  q_i^* = \frac{Q / a_i}{\sum_{j=1}^{n} (1 / a_j)}, \qquad
+  C_{\min} = \frac{Q^2}{\sum_{i=1}^{n} (1 / a_i)}.
+\end{equation}
+即冲击系数越低（流动性越好）的时段分配越高的成交量；若进一步引入剩余持仓的方差惩罚项 $\lambda \sum_{i=1}^{n} x_i^2$，则执行轨迹从均匀 TWAP 向前置加速（Front-loading）倾斜。
+
+\section{恒定乘积自动做市商（AMM）与无常损失}\label{sec:fin-amm-il}
+
+去中心化交易所（如 Uniswap v2）摒弃传统限价订单簿，改以确定性数学不变量曲线自动报价。最经典的恒定乘积自动做市商（Constant Product AMM）维持池内两种代币储备量 $(x, y)$ 满足
+\begin{equation}\label{eq:fin-amm-invariant}
+  x y = k, \qquad k > 0.
+\end{equation}
+对 $y = k/x$ 求导得 $-\frac{\dif y}{\dif x} = \frac{k}{x^2} = \frac{y}{x}$，故以代币 $Y$ 计价的代币 $X$ 瞬时边际价格为 $P_X = y/x$。若交易者向池中注入 $\Delta x > 0$（交易费率为 $f \in [0, 1)$，手续费留存池内），则有效输入为 $(1 - f)\Delta x$，由 $(x + (1 - f)\Delta x)(y - \Delta y) = xy$ 解得输出数量：
+\begin{equation}\label{eq:fin-amm-swap}
+  \Delta y = \frac{y(1 - f)\Delta x}{x + (1 - f)\Delta x}.
+\end{equation}
+由于全额 $\Delta x$ 实际留在池中，交易后新储备乘积 $(x + \Delta x)(y - \Delta y) = k + f\Delta x (y - \Delta y) > k$ 严格递增，增量即为流动性提供者（LP）累积的交易手续费收益。此外，二阶导数 $\frac{\dif^2 y}{\dif x^2} = \frac{2k}{x^3} > 0$ 表明恒定乘积曲线严格凸，大额交易必然承受递增的价格滑点，且理论上永不耗尽任一资产。
+
+\begin{theorem}{恒定乘积池的无常损失公式与非正性}\label{thm:fin-impermanent-loss}
+在标准 $50/50$ 恒定乘积流动性池中，忽略手续费并假设外部套利使池内边际价格与外部市场价一致。若代币 $X$ 相对计价代币 $Y$ 的价格变为初始价格的 $r \coloneqq P_1 / P_0 > 0$ 倍，则流动性提供者持仓价值相对于初始直接持有（HODL）价值的相对变化——无常损失（Impermanent Loss，IL）——为
+\begin{equation}\label{eq:fin-il}
+  \mathrm{IL}(r) = \frac{2\sqrt{r}}{1 + r} - 1.
+\end{equation}
+该损失满足倒数对称性 $\mathrm{IL}(r) = \mathrm{IL}(1/r)$，且对一切 $r > 0$ 恒有 $\mathrm{IL}(r) \leq 0$（当且仅当 $r = 1$ 时取等号）。
+\end{theorem}
+
+\begin{proof}
+设初始储备为 $(x_0, y_0)$，初始价 $P_0 = y_0 / x_0$，恒定乘积 $k = x_0 y_0$，初始总价值 $V_0 = x_0 P_0 + y_0 = 2 y_0$。当外部价格变为 $P_1 = r P_0$ 时，套利均衡满足 $y_1 / x_1 = r P_0$ 且 $x_1 y_1 = k$，解得 $x_1 = x_0 / \sqrt{r}$、$y_1 = y_0 \sqrt{r}$。因此 LP 期末总价值为 $V_{\mathrm{LP}} = x_1 P_1 + y_1 = 2 y_0 \sqrt{r}$，而直接持有策略的期末价值为 $V_{\mathrm{HODL}} = x_0 P_1 + y_0 = y_0(1 + r)$。于是
+\begin{equation*}
+  \mathrm{IL}(r) = \frac{V_{\mathrm{LP}} - V_{\mathrm{HODL}}}{V_{\mathrm{HODL}}} = \frac{2\sqrt{r}}{1 + r} - 1.
+\end{equation*}
+直接代入 $1/r$ 立见 $\mathrm{IL}(1/r) = \mathrm{IL}(r)$。由算术--几何平均不等式 $1 + r \geq 2\sqrt{r}$，得 $\mathrm{IL}(r) \leq 0$，且仅当 $r = 1$ 时为零。
+\end{proof}
+
+从金融工程视角看，LP 向池子持续高抛低吸实质上相当于隐性卖空了标的资产的波动率（负 Gamma 头寸），需依靠足够的手续费收入弥补无常损失。
+
+\section{去中心化抵押借贷、健康因子与利率曲线}\label{sec:fin-defi-lending}
+
+链上超额抵押借贷协议（如 Aave、Compound）通过实时抵押率与分段利率模型自动管控信用与流动性风险。设用户存入多种抵押资产价值 $V_i$（对应清算阈值 $\mathrm{LT}_i \in (0, 1)$），总债务价值为 $D > 0$，定义贷款价值比（$\mathrm{LTV}$）与健康因子（Health Factor，$\mathrm{HF}$）：
+\begin{equation}\label{eq:fin-ltv-hf}
+  \mathrm{LTV} \coloneqq \frac{D}{\sum_i V_i}, \qquad
+  \mathrm{HF} \coloneqq \frac{\sum_i V_i\,\mathrm{LT}_i}{D}.
+\end{equation}
+当抵押品价格下跌或复利计息导致 $\mathrm{HF} < 1$ 时，仓位进入可清算状态，外部清算人偿还部分债务并折价获取抵押品（清算罚金）。若单一抵押资产数量为 $Q$、价格服从 GBM $S_t$，债务按连续复利 $D_t = D_0 \mathrm{e}^{r_b t}$ 累积，则动态清算边界为指数上升曲线 $S_{\mathrm{liq}}(t) = \frac{D_0}{Q\cdot\mathrm{LT}}\mathrm{e}^{r_b t}$，期限 $T$ 内触发清算的风险本质上是布朗运动首次触及移动边界的首次到达时间概率问题 $\mathbb{P}(\inf_{0\leq t\leq T} (S_t - S_{\mathrm{liq}}(t)) \leq 0)$。
+
+借贷池的利率由资金利用率 $U \coloneqq \mathrm{TotalBorrowed} / \mathrm{TotalLiquidity} \in [0, 1]$ 动态调节，典型采用在最优利用率 $U^*$ 处折弯的分段线性利率曲线（Kinked Interest Rate Model）：
+\begin{equation}\label{eq:fin-kink-rate}
+  r_b(U) =
+  \begin{cases}
+    r_0 + k_1 U, & 0 \leq U \leq U^*, \\
+    r_0 + k_1 U^* + k_2(U - U^*), & U^* < U \leq 1,
+  \end{cases}
+\end{equation}
+其中 $k_2 \gg k_1 > 0$。该函数在 $U = U^*$ 处连续但不可导：一旦利用率突破阈值 $U^*$，借款利率陡增以倒逼还款并吸引新存款，防范挤兑导致的流动性枯竭；扣除协议储备因子 $\phi$ 后，存款人的名义年化收益率为 $r_s(U) = r_b(U)\,U\,(1 - \phi)$。

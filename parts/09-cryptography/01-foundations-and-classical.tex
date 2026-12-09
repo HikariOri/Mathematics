@@ -1,0 +1,370 @@
+\chapter{密码学基础、数学难题与古典密码}\label{ch:crypto:foundations}
+
+密码学（Cryptography）是一门深度融合数论、抽象代数、概率论、信息论、计算复杂性理论与算法设计的交叉学科（现代密码学系统理论参见~\cite{katz-lindell,boneh-shoup}）。当代密码学早已超越传统的加密与解密范畴，拓展至身份认证、数字签名、零知识证明、同态加密、安全多方计算、区块链与后量子格密码等广阔领域。从数学视角审视，密码学围绕若干根本问题展开：如何令合法接收者恢复信息而敌手无法获知；如何验证消息未被篡改；如何在不泄露秘密的前提下证明自身持有秘密；如何在密文态直接完成计算；如何让互不信任的参与者协同求解函数；以及如何依托严谨的数学困难问题构造可证明安全的协议体系。本章首先确立密码学的概念框架与安全目标，继而系统梳理支撑现代密码学的数论、代数、概率论、信息论及计算复杂性基础与核心困难问题，最后剖析古典密码体制与信息论意义下的完美保密理论。
+
+\section{密码学的核心概念与安全框架}\label{sec:crypto:framework}
+
+现代密码学涵盖从古典替换到后量子格构造的完整谱系，其主要研究分支与代表性原语汇总于~\tabref{tab:crypto:taxonomy}。在构建任何密码系统之前，必须明确界定待实现的安全属性，避免将单一原语的能力误推广至整个系统。
+
+\begin{table}[H]
+  \centering
+  \caption{密码学核心研究分支与代表性原语}\label{tab:crypto:taxonomy}
+  \small
+  \begin{tabular}{p{2.6cm}p{4.3cm}p{7.4cm}}
+    \toprule
+    \textbf{研究方向} & \textbf{英文名称} & \textbf{代表性构造与核心概念} \\
+    \midrule
+    古典密码学 & Classical Cryptography & 凯撒密码、仿射密码、维吉尼亚密码、希尔密码 \\
+    对称密码学 & Symmetric Cryptography & 分组密码 AES、流密码 ChaCha20、AEAD \\
+    非对称密码学 & Asymmetric Cryptography & RSA、ElGamal、椭圆曲线密码 ECC、KEM \\
+    哈希函数 & Cryptographic Hash & SHA-256、SHA-3、BLAKE2/3、默克尔树 \\
+    消息认证 & Message Authentication & MAC、HMAC、CMAC、GMAC、Poly1305 \\
+    数字签名 & Digital Signature & RSA-PSS、ECDSA、EdDSA、Schnorr、BLS \\
+    密钥交换 & Key Exchange & Diffie-Hellman、ECDH、ECDHE \\
+    密码分析 & Cryptanalysis & 差分分析、线性分析、中间相遇、侧信道攻击 \\
+    可证明安全 & Provable Security & IND-CPA、IND-CCA、EUF-CMA、安全归约 \\
+    零知识证明 & Zero-Knowledge Proof & $\Sigma$-协议、Fiat-Shamir、zk-SNARK、zk-STARK \\
+    同态加密 & Homomorphic Encryption & Paillier、BFV、BGV、CKKS、TFHE \\
+    安全多方计算 & Secure Multi-Party Computation & 秘密分享、不经意传输、混淆电路、Beaver 三元组 \\
+    格密码学 & Lattice-based Cryptography & SVP、CVP、LWE、SIS、Ring-LWE、Module-LWE \\
+    后量子密码学 & Post-Quantum Cryptography & ML-KEM、ML-DSA、SLH-DSA \\
+    量子密码学 & Quantum Cryptography & 量子密钥分发 QKD、BB84 协议 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{核心安全目标与基本加密模型}
+
+在实际信息系统中，安全需求往往由多个相互独立又彼此配合的目标共同组成。如~\tabref{tab:crypto:goals}~所归纳，加密机制本身仅旨在保障机密性，并不天然提供完整性或真实性：一个隐藏了明文内容的加密算法，仍可能允许敌手恶意篡改密文而使解密输出发生可控变化。
+
+\begin{table}[H]
+  \centering
+  \caption{密码学的核心安全目标与典型实现机制}\label{tab:crypto:goals}
+  \small
+  \begin{tabular}{p{2.2cm}p{3.0cm}p{5.0cm}p{4.1cm}}
+    \toprule
+    \textbf{安全目标} & \textbf{英文名称} & \textbf{核心含义} & \textbf{典型实现机制} \\
+    \midrule
+    机密性 & Confidentiality & 未授权者无法获取信息内容 & 对称加密、公钥加密 \\
+    完整性 & Integrity & 信息在传输或存储中被篡改可被检测 & MAC、数字签名、AEAD \\
+    真实性 & Authenticity & 确认消息来源或通信实体身份 & MAC、数字签名、认证协议 \\
+    不可否认性 & Non-repudiation & 为签名行为提供面向第三方的可验证证据 & 数字签名与可信证书体系 \\
+    前向保密性 & Forward Secrecy & 长期密钥泄露后，历史会话仍保持机密 & 临时 DH、ECDHE \\
+    隐私性 & Privacy & 在协同或验证中最小化敏感信息暴露 & ZKP、MPC、FHE \\
+    不可链接性 & Unlinkability & 难以判定多个行为是否源于同一主体 & 匿名凭证、环签名 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{definition}{加密体制的形式化构成}\label{def:crypto:encryption-scheme}
+  一个加密体制由五个要素 $\left(\mathcal{M}, \mathcal{C}, \mathcal{K}, E, D\right)$ 组成，其中 $\mathcal{M}$ 为明文空间（Plaintext Space），$\mathcal{C}$ 为密文空间（Ciphertext Space），$\mathcal{K}$ 为密钥空间（Key Space），加密算法 $E$ 与解密算法 $D$ 分别实现映射
+  \begin{equation}\label{eq:crypto:enc-dec}
+    c = E_k\left(m\right), \qquad m = D_k\left(c\right),
+  \end{equation}
+  且对一切合法密钥 $k \in \mathcal{K}$ 与明文 $m \in \mathcal{M}$，须满足正确性条件
+  \begin{equation}\label{eq:crypto:correctness}
+    D_k\left(E_k\left(m\right)\right) = m.
+  \end{equation}
+\end{definition}
+
+现代加密算法通常在加密过程中引入新鲜随机数或一次性数值（Nonce），使得同一明文在相同密钥下多次加密时产生彼此不可关联的不同密文，从而避免泄露明文重复等统计模式。依据加密密钥与解密密钥是否相同，加密体制可分为对称加密（Symmetric Encryption）与非对称加密（Asymmetric Encryption），二者的核心特征对比如~\tabref{tab:crypto:sym-vs-asym}~所示。对称加密双方共享同一秘密密钥 $k$，计算效率极高但面临密钥分发难题；非对称加密使用公开的公钥 $pk$ 加密、保密的私钥 $sk$ 解密，解决了公开信道密钥建立问题，却带来公钥身份验证与较高代数运算开销的挑战。因此，实际工程系统普遍采用混合加密（Hybrid Encryption）：先以非对称密码建立或封装短期共享会话密钥，再交由高效对称加密处理海量业务数据。
+
+\begin{table}[H]
+  \centering
+  \caption{对称加密与非对称加密的核心特征对比}\label{tab:crypto:sym-vs-asym}
+  \small
+  \begin{tabular}{p{2.4cm}p{5.8cm}p{6.0cm}}
+    \toprule
+    \textbf{对比维度} & \textbf{对称加密（Symmetric）} & \textbf{非对称加密（Asymmetric）} \\
+    \midrule
+    密钥结构 & 通信双方共享同一秘密密钥 & 公钥 $pk$ 公开，私钥 $sk$ 保密 \\
+    计算效率 & 运算速度极快，适合硬件与软件加速 & 涉及大整数、曲线点或格运算，相对较慢 \\
+    主要管理挑战 & 密钥的安全分发与海量密钥对管理 & 公钥与真实身份的绑定与认证（PKI） \\
+    主要数学基础 & 位运算、有限域、非线性替换与置换 & 数论、群论、椭圆曲线、格理论 \\
+    代表算法 & AES、ChaCha20、SM4 & RSA、ElGamal、ECC、ML-KEM \\
+    典型应用场景 & 大规模数据与实时通信加密 & 密钥建立、身份认证、数字签名 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{柯克霍夫原则与安全参数}
+
+十九世纪密码学家柯克霍夫（Auguste Kerckhoffs）提出了一项奠定现代密码工程基石的设计准则。
+
+\begin{axiom}{柯克霍夫原则（Kerckhoffs's Principle）}\label{ax:crypto:kerckhoffs}
+  一个密码系统即使除秘密密钥之外的全部算法细节与系统设计均被敌手知晓，仍应保持其声明的安全性。换言之，系统的安全性应当完全系于密钥的保密性，而非算法的隐蔽性。
+\end{axiom}
+
+遵循柯克霍夫原则意味着现代密码算法应当完全公开，以接受全球密码学界长期的数学分析与安全审查；相反，依赖隐藏算法细节的“隐蔽式安全”（Security through Obscurity）一旦遭遇逆向工程便会全线崩溃。
+
+为对安全性进行严格的渐近刻画，现代密码学引入安全参数（Security Parameter）$\lambda \in \NN^+$，通常以一元形式 $1^\lambda$ 输入至密钥生成算法，以保证算法的运行时间关于 $\lambda$ 为多项式级。对于理想的 $n$ 位对称密钥，其密钥空间规模为 $\card{\mathcal{K}} = 2^n$，密钥长度每增加 $1$ 位，穷举搜索空间即扩大一倍。然而必须明确区分密钥长度与实际安全强度：例如，$2048$ 位 RSA 模数所对应的经典安全强度约为 $112$ 位，远低于 $2048$ 位对称密钥，原因在于针对整数分解存在通用数域筛法等远快于穷举的亚指数数学算法。
+
+\section{数论、代数、信息论与核心数学难题}\label{sec:crypto:math-foundations}
+
+密码学中的数学并非外在修饰工具，而是直接决定密码体制如何构造、为何正确以及为何安全的理论内核（数论与抽象代数背景可参阅~\cite{hardy-wright,dummit-foote}，信息论背景参阅~\cite{cover-thomas}）。
+
+\subsection{初等数论与高效模运算}
+
+设 $n \in \NN^+$ 为正整数。若整数 $a, b \in \ZZ$ 满足 $n \mid \left(a - b\right)$，称 $a$ 与 $b$ 模 $n$ 同余，记作 $a \equiv b \pmod{n}$。模运算与整数加、乘、幂运算相容：
+\[
+  \left(a + b\right) \bmod n = \bigl[\left(a \bmod n\right) + \left(b \bmod n\right)\bigr] \bmod n, \qquad
+  \left(ab\right) \bmod n = \bigl[\left(a \bmod n\right)\left(b \bmod n\right)\bigr] \bmod n,
+\]
+且对非负整数 $b, c$ 有 $a^{bc} \equiv \left(a^b\right)^c \pmod{n}$。求两整数最大公约数 $\gcd\left(a, b\right)$ 的经典方法是欧几里得算法（Euclidean Algorithm），其核心递推基于恒等式 $\gcd\left(a, b\right) = \gcd\left(b, a \bmod b\right)$。扩展欧几里得算法（Extended Euclidean Algorithm）进一步回代求出一组整数 $x, y \in \ZZ$，使之满足贝祖恒等式（B\'{e}zout's Identity）：
+\begin{equation}\label{eq:crypto:bezout}
+  ax + by = \gcd\left(a, b\right).
+\end{equation}
+若存在整数 $x$ 使 $ax \equiv 1 \pmod{n}$，则称 $x$ 为 $a$ 模 $n$ 的乘法逆元，记作 $a^{-1} \bmod n$。由式~\eqref{eq:crypto:bezout}~立即可知，模逆元存在的充要条件为 $\gcd\left(a, n\right) = 1$；例如 $7 \times 15 = 105 \equiv 1 \pmod{26}$，故 $7^{-1} \equiv 15 \pmod{26}$。
+
+\begin{definition}{欧拉函数（Euler's Totient Function）}\label{def:crypto:totient}
+  对正整数 $n$，欧拉函数 $\varphi\left(n\right)$ 定义为集合 $\left\{1, 2, \dots, n\right\}$ 中与 $n$ 互素的整数个数，即 $\varphi\left(n\right) \coloneqq \card{\setof{a \in \left\{1, \dots, n\right\}}{\gcd\left(a, n\right) = 1}}$。若 $n$ 的标准素因数分解为 $n = \prod_{i=1}^r p_i^{a_i}$，则有乘积公式
+  \begin{equation}\label{eq:crypto:totient}
+    \varphi\left(n\right) = n \prod_{p \mid n} \left(1 - \frac{1}{p}\right).
+  \end{equation}
+\end{definition}
+
+特别地，当 $p$ 为素数时 $\varphi\left(p\right) = p - 1$；当 $p, q$ 为不同素数时 $\varphi\left(pq\right) = \left(p - 1\right)\left(q - 1\right)$。欧拉函数直接联系着初等数论中三大支撑公钥密码的经典定理。
+
+\begin{theorem}{欧拉定理与费马小定理}\label{thm:crypto:euler-fermat}
+  设 $n \in \NN^+$，$a \in \ZZ$ 且 $\gcd\left(a, n\right) = 1$，则有欧拉定理：
+  \begin{equation}\label{eq:crypto:euler}
+    a^{\varphi\left(n\right)} \equiv 1 \pmod{n}.
+  \end{equation}
+  特别地，当 $n = p$ 为素数且 $p \nmid a$ 时，退化为费马小定理（Fermat's Little Theorem）：
+  \begin{equation}\label{eq:crypto:fermat}
+    a^{p - 1} \equiv 1 \pmod{p}, \qquad a^{-1} \equiv a^{p - 2} \pmod{p}.
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  令 $\ZZ_n^* = \setof{r \in \left\{1, \dots, n\right\}}{\gcd\left(r, n\right) = 1} = \left\{r_1, \dots, r_{\varphi\left(n\right)}\right\}$。由于 $\gcd\left(a, n\right) = 1$，映射 $r_i \mapsto ar_i \bmod n$ 为 $\ZZ_n^*$ 上的双射，故全体元素的乘积在模 $n$ 下不变：
+  \[
+    \prod_{i=1}^{\varphi\left(n\right)} \left(ar_i\right) \equiv \prod_{i=1}^{\varphi\left(n\right)} r_i \pmod{n}
+    \implies a^{\varphi\left(n\right)} \prod_{i=1}^{\varphi\left(n\right)} r_i \equiv \prod_{i=1}^{\varphi\left(n\right)} r_i \pmod{n}.
+  \]
+  因 $\gcd\bigl(\prod_{i} r_i, n\bigr) = 1$，两边消去该乘积即得式~\eqref{eq:crypto:euler}。取 $n = p$ 即得式~\eqref{eq:crypto:fermat}。
+\end{proof}
+
+\begin{theorem}{中国剩余定理（Chinese Remainder Theorem, CRT）}\label{thm:crypto:crt}
+  设正整数 $n_1, n_2, \dots, n_k$ 两两互素，记 $N = \prod_{i=1}^k n_i$。对任意整数 $a_1, a_2, \dots, a_k$，同余方程组
+  \begin{equation}\label{eq:crypto:crt-system}
+    \begin{cases}
+      x \equiv a_1 \pmod{n_1}, \\
+      x \equiv a_2 \pmod{n_2}, \\
+      \qquad \vdots \\
+      x \equiv a_k \pmod{n_k}
+    \end{cases}
+  \end{equation}
+  在模 $N$ 意义下存在唯一解，并由如下构造公式给出：
+  \begin{equation}\label{eq:crypto:crt-solution}
+    x \equiv \sum_{i=1}^k a_i N_i M_i \pmod{N}, \qquad N_i = \frac{N}{n_i}, \qquad M_i = N_i^{-1} \bmod n_i.
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  因 $n_1, \dots, n_k$ 两两互素，故 $\gcd\left(N_i, n_i\right) = 1$，逆元 $M_i$ 必然存在。对每个 $j \in \left\{1, \dots, k\right\}$，当 $i \neq j$ 时 $n_j \mid N_i$，而当 $i = j$ 时 $N_j M_j \equiv 1 \pmod{n_j}$，因此式~\eqref{eq:crypto:crt-solution}~满足 $x \equiv a_j N_j M_j \equiv a_j \pmod{n_j}$。若 $x'$ 亦为解，则对一切 $i$ 均有 $n_i \mid \left(x - x'\right)$，由两两互素性推出 $N \mid \left(x - x'\right)$，即解在模 $N$ 下唯一。
+\end{proof}
+
+中国剩余定理广泛应用于 RSA 私钥解密加速、大整数并行计算、剩余数系统（RNS）及同态加密中的高效多项式分解。在计算大指数模幂 $a^b \bmod n$ 时，直接求 $a^b$ 会导致指数级位数膨胀；现代实现普遍采用二进制快速幂（Square-and-Multiply）：将指数展开为二进制 $b = \sum_{j=0}^{\ell-1} b_j 2^j$（如 $13 = \left(1101\right)_2$ 对应 $a^{13} = a^8 a^4 a$），借助反复平方与条件模乘，将模乘次数降至 $O\left(\log b\right)$。需要指出，私钥指数运算的分支执行时间可能泄露秘密比特，因此实际实现还需配合常数时间算法（如 Montgomery 阶梯）。
+
+公钥体制常需随机生成数千比特的大素数，主流素性检测方法归纳于~\tabref{tab:crypto:primality}。工程中最常用的是米勒–拉宾（Miller-Rabin）概率素性检测：对任意奇合数 $n$，将 $n - 1$ 写作 $2^s d$（$d$ 为奇数），随机独立均匀选取底数 $a \in \left\{2, \dots, n - 2\right\}$，每轮将合数误判为素数的概率不超过 $1/4$；经过 $t$ 轮独立测试后，误判概率上界严格不超过 $4^{-t}$。
+
+\begin{table}[H]
+  \centering
+  \caption{密码学中常见素性检测方法比较}\label{tab:crypto:primality}
+  \small
+  \begin{tabular}{p{3.0cm}p{4.0cm}p{7.2cm}}
+    \toprule
+    \textbf{方法名称} & \textbf{英文名称} & \textbf{算法特点与适用范围} \\
+    \midrule
+    试除法 & Trial Division & 逻辑直观，仅适用于小整数或预筛选小素因子 \\
+    费马测试 & Fermat Test & 速度较快，但无法识别卡迈克尔数（Carmichael Number）等伪素数 \\
+    米勒–拉宾测试 & Miller-Rabin Test & 高效的概率型检测，$t$ 轮独立测试对奇合数的误判率不超过 $4^{-t}$ \\
+    AKS 算法 & AKS Primality Test & 首个确定性多项式时间算法，但常数因子较大，多具理论价值 \\
+    椭圆曲线素性证明 & ECPP & 可生成可快速验证的素性证书，适用于高可信素数证明 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{群、有限域、多项式商环与数论变换}
+
+代数结构赋予密码系统严密的运算封闭性与困难问题载体。群 $\left(G, *\right)$ 是配备满足封闭性、结合律、单位元与逆元公理之二元运算的集合；若存在生成元 $g \in G$ 使得 $G = \langle g \rangle = \left\{g^0, g^1, \dots, g^{q-1}\right\}$，则称 $G$ 为 $q$ 阶循环群（Cyclic Group）。密码学中最核心的群包括模加群 $\ZZ_n$（秘密分享）、素数模乘法群 $\ZZ_p^*$（Diffie-Hellman、ElGamal）、椭圆曲线点群 $E\left(\FF_p\right)$（ECC、ECDSA）以及抽象素数阶循环群（Schnorr 协议与零知识证明）。
+
+环（Ring）配备加法与乘法两种运算（加法成阿贝尔群、乘法结合并对加法分配）；若交换含幺环中所有非零元素均存在乘法逆元，则构成域（Field）。例如 $\ZZ_7 = \left\{0, 1, \dots, 6\right\}$ 在模 $7$ 运算下为有限域，而 $\ZZ_8$ 中元素 $2$ 无逆元故仅构成交换环。
+
+\begin{theorem}{有限域的存在性与构造}\label{thm:crypto:finite-field}
+  阶为 $q$ 的有限域（伽罗瓦域，Galois Field）$\FF_q = \GF\left(q\right)$ 存在且在同构意义下唯一，当且仅当 $q = p^m$，其中 $p$ 为素数，$m \in \NN^+$。当 $m = 1$ 时，$\FF_p \cong \ZZ / p\ZZ$ 为素域；当 $m > 1$ 时，取 $\FF_p\left[x\right]$ 上任意 $m$ 次不可约多项式 $f\left(x\right)$，其商环
+  \begin{equation}\label{eq:crypto:ext-field}
+    \FF_{p^m} \cong \FF_p\left[x\right] / \left(f\left(x\right)\right)
+  \end{equation}
+  即构成 $p^m$ 阶扩域。
+\end{theorem}
+
+例如，高级加密标准 AES 的字节替换与列混合运算建立在二元扩域 $\GF\left(2^8\right)$ 之上，其约简多项式取为不可约多项式 $f\left(x\right) = x^8 + x^4 + x^3 + x + 1$。有限域同时也是椭圆曲线密码、Reed-Solomon 纠错码、Shamir 秘密分享及零知识证明算术电路的共同舞台。
+
+在格密码学与同态加密中，除有限域外，另一类至关重要的代数结构是负循环多项式商环
+\begin{equation}\label{eq:crypto:poly-ring}
+  R_q \coloneqq \ZZ_q\left[x\right] / \left(x^n + 1\right),
+\end{equation}
+其中多项式系数模 $q$ 运算且满足折叠关系 $x^n \equiv -1$（通常取 $n$ 为 $2$ 的幂次）。为将 $R_q$ 中朴素复杂度为 $O\left(n^2\right)$ 的多项式乘法加速至 $O\left(n \log n\right)$，工程实现普遍采用数论变换（Number Theoretic Transform, NTT）。NTT 可视作有限域或模整数环上的快速傅里叶变换（FFT），它以模 $q$ 下的本原单位根替代复单位根，彻底消除了浮点舍入误差并支持精确模卷积。
+
+\subsection{概率论、信息论与计算复杂性基础}
+
+现代计算密码学以概率论刻画敌手的攻击行为与成功机会。在基准成功率为随机二选一（$1/2$）的安全实验中，敌手 $\mathcal{A}$ 的攻击优势（Advantage）通常定义为
+\begin{equation}\label{eq:crypto:advantage}
+  \operatorname{Adv}_{\mathcal{A}}\left(\lambda\right) \coloneqq \abs{\prob{\mathcal{A}\text{ 获胜}} - \frac{1}{2}}.
+\end{equation}
+为了精确界定何为“计算上微不足道”的成功概率，我们引入可忽略函数。
+
+\begin{definition}{可忽略函数（Negligible Function）}\label{def:crypto:negligible}
+  称函数 $\varepsilon \colon \NN^+ \to \RR_{\geq 0}$ 为可忽略函数（记作 $\varepsilon\left(\lambda\right) = \operatorname{negl}\left(\lambda\right)$），若对任意正多项式 $p\left(\lambda\right)$，均存在阈值 $\lambda_0 \in \NN^+$，使得对一切 $\lambda > \lambda_0$ 皆有
+  \begin{equation}\label{eq:crypto:negligible}
+    \varepsilon\left(\lambda\right) < \frac{1}{p\left(\lambda\right)}.
+  \end{equation}
+\end{definition}
+
+例如 $2^{-\lambda}$、$2^{-\sqrt{\lambda}}$ 与 $\lambda^{-\log_2 \lambda}$ 均为可忽略函数，而多项式倒数 $\lambda^{-2}$ 或对数倒数 $1 / \log_2 \lambda$ 均不可忽略。现代计算安全的核心范式要求：任何概率多项式时间（Probabilistic Polynomial-Time, PPT）敌手的攻击优势均为安全参数 $\lambda$ 的可忽略函数。
+
+信息论则提供了度量随机性与信息泄露的无条件标尺。对离散随机变量 $X$，其香农熵（Shannon Entropy）为
+\begin{equation}\label{eq:crypto:shannon-entropy}
+  H\left(X\right) \coloneqq -\sum_x p\left(x\right) \log_2 p\left(x\right).
+\end{equation}
+给定密文随机变量 $C$ 后明文 $M$ 的剩余不确定性由条件熵 $H\left(M \mid C\right)$ 度量，二者之差即互信息（Mutual Information）：
+\begin{equation}\label{eq:crypto:mutual-info}
+  I\left(M; C\right) \coloneqq H\left(M\right) - H\left(M \mid C\right).
+\end{equation}
+当 $I\left(M; C\right) = 0$ 时，密文不泄露关于明文的任何统计信息，这正是信息论完美保密性的等价刻画。此外，密码学高度重视最小熵（Min-Entropy）：
+\begin{equation}\label{eq:crypto:min-entropy}
+  H_{\infty}\left(X\right) \coloneqq -\log_2 \max_x \prob{X = x}.
+\end{equation}
+最小熵直接反映敌手单次猜测命中最高概率取值的难易程度：一个长度为 $256$ 位却集中在少数常见取值上的密钥，尽管形式长度充裕，其最小熵极低，因而远不具备 $256$ 位安全强度。
+
+从计算复杂性理论角度，常见渐近复杂度依次为常数 $O\left(1\right)$、对数 $O\left(\log n\right)$、多项式 $O\left(n^k\right)$、指数 $O\left(2^n\right)$ 与阶乘 $O\left(n!\right)$。需要特别强调，密码学所需的困难性不同于传统复杂性理论中的 $\mathrm{NP}$-难（最坏情形困难性）：一个 $\mathrm{NP}$-难问题在随机生成的实例分布上仍可能极易求解，因此密码体制的安全性必须建立在特定采样分布下的平均情形困难性（Average-case Hardness）之上。
+
+\subsection{密码学中的核心数学难题}
+
+现代公钥密码学的基本构造哲学在于利用计算的“不对称性”：正向运算高效易行，而在缺乏秘密信息时逆向求解计算不可行。
+
+\begin{definition}{单向函数与陷门函数}\label{def:crypto:owf-trapdoor}
+  若函数 $f \colon \left\{0, 1\right\}^* \to \left\{0, 1\right\}^*$ 满足可在确定性多项式时间内计算 $y = f\left(x\right)$，但对任意 PPT 敌手 $\mathcal{A}$，给定均匀随机选取的 $x \in \left\{0, 1\right\}^\lambda$ 对应的像 $y = f\left(x\right)$，寻找任一原像 $x'$ 使 $f\left(x'\right) = y$ 的成功概率为 $\operatorname{negl}\left(\lambda\right)$，则称 $f$ 为单向函数（One-Way Function, OWF）。若进一步存在秘密陷门（Trapdoor）信息 $td$，使得持有 $td$ 的算法能够在多项式时间内高效求逆，则称其为陷门函数（Trapdoor Function）。
+\end{definition}
+
+RSA 陷门置换是陷门函数的经典范例。支撑现代公钥与后量子密码体制的主要数学困难问题归纳如下：
+\begin{enumerate}
+  \item 整数分解问题（Integer Factorization Problem, IFP）：给定两个大素数的乘积 $N = pq$，求因子 $p, q$。已知经典分解算法包括 Pollard's Rho、二次筛法（Quadratic Sieve）与通用数域筛法（GNFS），后者具有亚指数时间复杂度。需注意，分解 $N$ 足以攻破对应 RSA 私钥，但一般 RSA 求逆问题与 IFP 的完全等价性尚未获得普遍证明。
+  \item 离散对数问题（Discrete Logarithm Problem, DLP）及其变体：在 $q$ 阶循环群 $G = \langle g \rangle$（如 $\ZZ_p^*$ 的素数阶子群）中，给定 $g, h = g^x$，求指数 $x \in \ZZ_q$。由此衍生出两个核心假设：计算性 Diffie-Hellman 问题（CDH），即给定 $\left(g, g^a, g^b\right)$ 求 $g^{ab}$；判定性 Diffie-Hellman 问题（DDH），即给定 $\left(g, g^a, g^b, g^c\right)$ 判定是否满足 $c \equiv ab \pmod{q}$（抑或 $g^c$ 为群中独立随机元）。三者之间恒有如下多项式时间归约链：
+  \begin{equation}\label{eq:crypto:ddh-cdh-dlp}
+    \mathrm{DDH} \leq_P \mathrm{CDH} \leq_P \mathrm{DLP}.
+  \end{equation}
+  即若存在攻破 DLP 的高效算法则可攻破 CDH，进而攻破 DDH；但反向归约一般并不成立（例如在支持双线性配对的群中 DDH 容易求解而 CDH 与 DLP 仍被认为困难）。
+  \item 椭圆曲线离散对数问题（ECDLP）：在有限域上的椭圆曲线群 $E\left(\FF_p\right)$ 中，已知基点 $G$ 与标量倍点 $P = kG$，求整数 $k$。由于缺乏类似于素域乘法群的次指数级指标微积分（Index Calculus）算法，ECDLP 在同等安全强度下所需的密钥尺寸远小于 RSA 与有限域 DH。
+  \item 格上的困难问题（Lattice Problems）：给定线性无关的基向量矩阵 $\mathbf{B} = \begin{bmatrix} \mathbf{b}_1 & \cdots & \mathbf{b}_n \end{bmatrix} \in \RR^{m \times n}$，其生成的格（Lattice）定义为整数线性组合构成的离散加法子群：
+  \begin{equation}\label{eq:crypto:lattice}
+    \mathcal{L}\left(\mathbf{B}\right) \coloneqq \setof{\sum_{i=1}^n z_i \mathbf{b}_i}{z_i \in \ZZ} = \setof{\mathbf{B}\mathbf{z}}{\mathbf{z} \in \ZZ^n}.
+  \end{equation}
+  高维格上的核心困难问题汇总于~\tabref{tab:crypto:lattice-problems}，它们不仅是后量子密码学的主导基石，亦支撑了现代全同态加密的构造。
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \caption{格密码学中的核心数学困难问题}\label{tab:crypto:lattice-problems}
+  \small
+  \begin{tabular}{p{2.3cm}p{4.6cm}p{7.4cm}}
+    \toprule
+    \textbf{问题简称} & \textbf{英文全称} & \textbf{核心数学目标} \\
+    \midrule
+    SVP & Shortest Vector Problem & 在格 $\mathcal{L}\left(\mathbf{B}\right)$ 中寻找欧几里得范数最小的非零格向量 \\
+    CVP & Closest Vector Problem & 给定外部目标点 $\mathbf{t} \in \RR^m$，寻找距离 $\mathbf{t}$ 最近的格点 \\
+    SIVP & Shortest Independent Vectors Problem & 寻找 $n$ 个范数尽可能短的线性无关格向量 \\
+    LWE & Learning With Errors & 从含小噪声的模线性样本 $\left(\mathbf{A}, \mathbf{A}\mathbf{s} + \mathbf{e} \bmod q\right)$ 恢复 $\mathbf{s}$ 或区分均匀分布 \\
+    SIS & Short Integer Solution & 给定随机矩阵 $\mathbf{A} \in \ZZ_q^{m \times n}$，寻找短非零整数向量 $\mathbf{z}$ 使 $\mathbf{A}\mathbf{z} \equiv \mathbf{0} \pmod{q}$ \\
+    Ring-LWE & Ring Learning With Errors & 将 LWE 嵌入多项式商环 $R_q$ 以大幅缩减密钥与运算开销 \\
+    Module-LWE & Module Learning With Errors & 在环 $R_q$ 的自由模上构造 LWE，兼具高效性与结构灵活性 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{古典密码体制与信息论完美保密}\label{sec:crypto:classical}
+
+古典密码学虽然无法抵御现代计算攻击，却清晰展示了代换、多表替换、线性代数变换以及信息论安全的起源。将英文字母 $\text{A}, \text{B}, \dots, \text{Z}$ 依次编码为 $\ZZ_{26} = \left\{0, 1, \dots, 25\right\}$ 中的元素，可以统一描述若干经典古典体制。
+
+\subsection{经典古典加密体制}
+
+最简单的单表代换是凯撒密码（Caesar Cipher），其加密与解密由模 $26$ 平移给出：
+\[
+  c = \left(m + k\right) \bmod 26, \qquad m = \left(c - k\right) \bmod 26.
+\]
+由于密钥空间仅含 $26$ 种偏移，凯撒密码极易被穷举或字母频率分析攻破。将其推广为有限环 $\ZZ_{26}$ 上的仿射映射，便得到仿射密码（Affine Cipher）：
+\begin{equation}\label{eq:crypto:affine}
+  c = \left(am + b\right) \bmod 26, \qquad m = a^{-1}\left(c - b\right) \bmod 26,
+\end{equation}
+其可逆条件为 $\gcd\left(a, 26\right) = 1$（合法 $a$ 共 $\varphi\left(26\right) = 12$ 个，总密钥数为 $12 \times 26 = 312$）。为抑制单字母频率特征，维吉尼亚密码（Vigen\`{e}re Cipher）采用长度为 $r$ 的周期密钥向量 $\left(k_0, \dots, k_{r-1}\right)$ 实施多表移位：
+\[
+  c_i = \left(m_i + k_{i \bmod r}\right) \bmod 26.
+\]
+尽管维吉尼亚密码打破了单一字母的一一对应，但密钥的周期性仍使其可通过重合指数与分组频率分析被还原。
+
+希尔密码（Hill Cipher）则将线性代数引入加密：将明文切分为 $d$ 维列向量 $\mathbf{m} \in \ZZ_{26}^d$，选取方阵 $\mathbf{A} \in \ZZ_{26}^{d \times d}$ 作为密钥，加解密分别为
+\begin{equation}\label{eq:crypto:hill}
+  \mathbf{c} = \mathbf{A}\mathbf{m} \bmod 26, \qquad \mathbf{m} = \mathbf{A}^{-1}\mathbf{c} \bmod 26.
+\end{equation}
+方阵 $\mathbf{A}$ 在 $\ZZ_{26}$ 上可逆的充要条件为 $\gcd\left(\det \mathbf{A}, 26\right) = 1$。虽然希尔密码实现了块内字母扩散，但其纯线性结构导致在已知明文攻击下只需收集 $d$ 组线性无关的明密文对即可直接解出密钥矩阵 $\mathbf{A}$。
+
+\begin{example}[希尔密码的矩阵加解密演算]\label{exa:crypto:hill}
+  设模 $26$ 下的加密矩阵为 $\mathbf{A} = \begin{bmatrix} 3 & 3 \\ 2 & 5 \end{bmatrix}$，其行列式 $\det \mathbf{A} = 15 - 6 = 9$ 满足 $\gcd\left(9, 26\right) = 1$，且 $9^{-1} \equiv 3 \pmod{26}$。利用伴随矩阵可得逆矩阵
+  \[
+    \mathbf{A}^{-1} \equiv 3 \begin{bmatrix} 5 & -3 \\ -2 & 3 \end{bmatrix} \equiv \begin{bmatrix} 15 & 17 \\ 20 & 9 \end{bmatrix} \pmod{26}.
+  \]
+  对明文分组 $\text{HE} \leftrightarrow \mathbf{m} = \begin{bmatrix} 7 & 4 \end{bmatrix}^{\mathsf{T}}$ 加密，得 $\mathbf{c} = \mathbf{A}\mathbf{m} \bmod 26 = \begin{bmatrix} 33 & 34 \end{bmatrix}^{\mathsf{T}} \bmod 26 = \begin{bmatrix} 7 & 8 \end{bmatrix}^{\mathsf{T}}$，对应密文 $\text{HI}$；以 $\mathbf{A}^{-1}$ 左乘 $\mathbf{c}$ 即精确还原 $\begin{bmatrix} 7 & 4 \end{bmatrix}^{\mathsf{T}}$。
+\end{example}
+
+\subsection{异或运算、一次一密与香农完美保密定理}
+
+比特级异或运算（XOR，记作 $\oplus$，即 $\FF_2$ 上的模 $2$ 加法）满足自反律 $a \oplus a = 0$、单位元律 $a \oplus 0 = a$ 与对合性质 $\left(a \oplus b\right) \oplus b = a$。基于异或运算构造的一次一密（One-Time Pad, OTP）是密码学历史上首个达到无条件信息论安全的加密体制。
+
+\begin{definition}{完美保密性（Perfect Secrecy）}\label{def:crypto:perfect-secrecy}
+  设加密体制 $\left(\mathcal{M}, \mathcal{C}, \mathcal{K}, E, D\right)$ 中密钥随机变量 $K$ 独立于明文 $M$。若对任意明文分布、任意 $m \in \mathcal{M}$ 以及任意满足 $\prob{C = c} > 0$ 的密文 $c \in \mathcal{C}$，均有
+  \begin{equation}\label{eq:crypto:perfect-secrecy}
+    \prob{M = m \mid C = c} = \prob{M = m},
+  \end{equation}
+  则称该加密体制具有完美保密性（等价于 $I\left(M; C\right) = 0$）。
+\end{definition}
+
+\begin{theorem}{一次一密的完美保密性与香农密钥长度下界}\label{thm:crypto:otp-shannon}
+  \begin{enumerate}
+    \item 设 $M, K \in \left\{0, 1\right\}^n$，若密钥 $K$ 在 $\left\{0, 1\right\}^n$ 上均匀随机分布、独立于明文 $M$、每个密钥仅使用一次且严格保密，则一次一密 $C = M \oplus K$（解密为 $M = C \oplus K$）具有完美保密性。
+    \item 任何满足完美保密性且能够无错解密（$H\left(M \mid C, K\right) = 0$）的加密体制，其密钥熵必不小于明文熵：
+    \begin{equation}\label{eq:crypto:shannon-bound}
+      H\left(K\right) \geq H\left(M\right), \qquad \text{特别地，对均匀明文必有 } \card{\mathcal{K}} \geq \card{\mathcal{M}}.
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  先证第 $1$ 项。对任意 $m, c \in \left\{0, 1\right\}^n$，利用 $K$ 与 $M$ 的独立性及 $K$ 的均匀性，有
+  \[
+    \prob{C = c \mid M = m} = \prob{m \oplus K = c \mid M = m} = \prob{K = m \oplus c} = 2^{-n}.
+  \]
+  由全概率公式立得 $\prob{C = c} = \sum_{m'} \prob{M = m'} \prob{C = c \mid M = m'} = 2^{-n}$。再由贝叶斯定理即得
+  \[
+    \prob{M = m \mid C = c} = \frac{\prob{C = c \mid M = m}\prob{M = m}}{\prob{C = c}} = \prob{M = m},
+  \]
+  故 $I\left(M; C\right) = 0$，满足完美保密性。
+
+  再证第 $2$ 项。由完美保密性知 $H\left(M \mid C\right) = H\left(M\right)$，结合条件互信息定义与正确解密条件 $H\left(M \mid C, K\right) = 0$，得
+  \[
+    H\left(M\right) = H\left(M \mid C\right) = I\left(M; K \mid C\right) + H\left(M \mid C, K\right) = I\left(M; K \mid C\right) \leq H\left(K \mid C\right) \leq H\left(K\right).
+  \]
+  当 $M$ 均匀分布时，$H\left(M\right) = \log_2 \card{\mathcal{M}}$，而 $H\left(K\right) \leq \log_2 \card{\mathcal{K}}$，故 $\card{\mathcal{K}} \geq \card{\mathcal{M}}$。
+\end{proof}
+
+\begin{keyeq}
+  \[
+    I\left(M; C\right) = 0 \implies H\left(K\right) \geq H\left(M\right).
+  \]
+\end{keyeq}
+
+\begin{remark}
+  一次一密在数学上无懈可击，但定理~\ref{thm:crypto:otp-shannon}~同时也揭示了其根本工程瓶颈：密钥长度不能短于明文总长度，且绝不可重复使用。一旦同一密钥 $k$ 被用于加密两条明文 $m_1, m_2$，得到 $c_1 = m_1 \oplus k$ 与 $c_2 = m_2 \oplus k$，则立即泄露明文异或差：
+  \[
+    c_1 \oplus c_2 = \left(m_1 \oplus k\right) \oplus \left(m_2 \oplus k\right) = m_1 \oplus m_2.
+  \]
+  正因为海量真随机密钥的生成、分发与安全销毁成本极高，现代密码学转向基于计算困难性假设的计算安全体系，以短密钥结合伪随机结构实现大规模高效通信加密。
+\end{remark}

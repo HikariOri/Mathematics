@@ -1,0 +1,173 @@
+\chapter{数值微分、自动微分与数值积分}\label{ch:na:diff-int}
+
+微积分中的求导与定积分是连结连续物理模型与离散算法的核心算子。当被微函数仅以黑箱程序或离散采样给出、或被积函数没有初等原函数（如高斯误差函数 $\int \mathrm{e}^{-x^2}\dif x$）时，需要借助数值微分、自动微分与数值求积公式进行计算~\cite{burden-faires}。与数值积分天然具有“平均平滑效应”不同，数值微分本质上属于轻度病态问题：微小步长下的函数值相减会放大舍入误差与观测噪声，因而对误差平衡和算法选择提出了独特挑战。
+
+\section{有限差分、外推与自动微分}\label{sec:na:num-diff}
+
+\subsection{有限差分格式与截断误差}
+
+假设 $f$ 充分光滑，步长 $h > 0$。在 $x$ 处作 Taylor 展开：
+\[
+  f\left(x \pm h\right) = f\left(x\right) \pm h f'\left(x\right) + \frac{h^2}{2} f''\left(x\right) \pm \frac{h^3}{6} f'''\left(x\right) + \frac{h^4}{24} f^{\left(4\right)}\left(x\right) + O\left(h^5\right).
+\]
+由此立得三类最基础的一阶导数差分近似：
+\begin{enumerate}
+  \item 前向差分（Forward Difference）：$D_+ f\left(x\right) \coloneqq \frac{f\left(x + h\right) - f\left(x\right)}{h} = f'\left(x\right) + \frac{h}{2}f''\left(x\right) + O\left(h^2\right)$，一阶精度 $O\left(h\right)$；
+  \item 后向差分（Backward Difference）：$D_- f\left(x\right) \coloneqq \frac{f\left(x\right) - f\left(x - h\right)}{h} = f'\left(x\right) - \frac{h}{2}f''\left(x\right) + O\left(h^2\right)$，一阶精度 $O\left(h\right)$；
+  \item 中心差分（Central Difference）：因偶次导数项精确抵消，达到二阶精度 $O\left(h^2\right)$：
+  \begin{keyeq}
+    \begin{equation}\label{eq:na:central-diff}
+      f'\left(x\right) = \frac{f\left(x + h\right) - f\left(x - h\right)}{2h} - \frac{h^2}{6}f'''\left(x\right) + O\left(h^4\right).
+    \end{equation}
+  \end{keyeq}
+\end{enumerate}
+
+将 $f\left(x + h\right)$ 与 $f\left(x - h\right)$ 相加消去奇次导数项，即得经典的二阶精度二阶导数中心差分公式：
+\begin{equation}\label{eq:na:second-diff}
+  f''\left(x\right) = \frac{f\left(x + h\right) - 2 f\left(x\right) + f\left(x - h\right)}{h^2} - \frac{h^2}{12} f^{\left(4\right)}\left(x\right) + O\left(h^4\right).
+\end{equation}
+通过引入更多邻近节点（如 $x \pm 2h$）并采用待定系数法或对插值多项式求导，还可构造更高阶五点差分格式，例如四阶精度的一阶与二阶导数公式：
+\[
+  f'\left(x\right) \approx \frac{-f\left(x + 2h\right) + 8 f\left(x + h\right) - 8 f\left(x - h\right) + f\left(x - 2h\right)}{12 h},
+\]
+\[
+  f''\left(x\right) \approx \frac{-f\left(x + 2h\right) + 16 f\left(x + h\right) - 30 f\left(x\right) + 16 f\left(x - h\right) - f\left(x - 2h\right)}{12 h^2}.
+\]
+
+\subsection{最优差分步长、理查森外推与复步长微分}
+
+在有限精度算术中，有限差分绝非步长 $h$ 越小越精确。对于截断误差为 $O\left(h^p\right)$、因分子相减再除以 $h^q$ 产生舍入误差 $O\left(u / h^q\right)$ 的一般差分格式，总误差上界可建模为
+\begin{equation}\label{eq:na:diff-tradeoff}
+  E\left(h\right) = a h^p + \frac{b u}{h^q}, \qquad a, b, p, q, u > 0.
+\end{equation}
+令 $\dv{E}{h} = a p h^{p-1} - b q u h^{-q-1} = 0$，解得使总误差最小的最优步长及其最小误差阶：
+\[
+  h_{\mathrm{opt}} = \left(\frac{b q u}{a p}\right)^{1/\left(p+q\right)} \sim u^{1/\left(p+q\right)}, \qquad
+  E\left(h_{\mathrm{opt}}\right) \sim u^{p/\left(p+q\right)}.
+\]
+对一阶导数（$q = 1$）：前向差分（$p = 1$）的最优步长量级为 $h_{\mathrm{forward}} \sim u^{1/2}$（双精度下约 $10^{-8}$），最低误差仅约 $10^{-8}$；中心差分（$p = 2$）的最优步长量级为 $h_{\mathrm{central}} \sim u^{1/3}$（双精度下约 $10^{-5} \text{--} 10^{-6}$），最低误差可达约 $10^{-11}$。对于二阶导数中心差分（$p = 2, q = 2$），则有 $h_{\mathrm{opt}} \sim u^{1/4}$（双精度下约 $10^{-4}$）。一旦步长继续缩小至低于 $h_{\mathrm{opt}}$，灾难性消去将占据主导，总误差迅速恶化。
+
+若已知近似量 $A\left(h\right)$ 关于步长 $h$ 具有渐近展开 $A\left(h\right) = A + C h^p + O\left(h^q\right)$（$q > p$），则可在步长 $h$ 与 $h / 2$ 上分别求值并线性组合消去主导误差项 $C h^p$，这便是通用的理查森外推（Richardson Extrapolation）：
+\begin{keyeq}
+  \begin{equation}\label{eq:na:richardson}
+    A_{\mathrm{R}}\left(h\right) \coloneqq \frac{2^p A\left(h / 2\right) - A\left(h\right)}{2^p - 1} = A + O\left(h^q\right).
+  \end{equation}
+\end{keyeq}
+例如将中心差分 $D\left(h\right)$（$p = 2, q = 4$）代入即得四阶外推公式 $\frac{4 D\left(h/2\right) - D\left(h\right)}{3}$。
+
+当实函数 $f$ 可解析延拓至复平面且在实轴上取实值时，复步长微分（Complex-step Differentiation）利用复变量 Taylor 展开
+\[
+  f\left(x + \mathrm{i} h\right) = f\left(x\right) + \mathrm{i} h f'\left(x\right) - \frac{h^2}{2} f''\left(x\right) - \frac{\mathrm{i} h^3}{6} f'''\left(x\right) + O\left(h^4\right)
+\]
+取虚部除以 $h$，得到
+\begin{equation}\label{eq:na:complex-step}
+  f'\left(x\right) = \frac{\operatorname{Im} f\left(x + \mathrm{i} h\right)}{h} + \frac{h^2}{6} f'''\left(x\right) + O\left(h^4\right).
+\end{equation}
+式~\eqref{eq:na:complex-step}~完全不包含相近实数的减法，因而免疫灾难性消去：即使取 $h = 10^{-30}$（远小于机器精度但高于下溢阈值），仍能以接近双精度全精度恢复 $f'\left(x\right)$！但须注意，若程序内部包含非全纯操作（如取实部、复共轭、绝对值 \texttt{abs} 或分支比较），则不可直接套用该方法。
+
+\subsection{自动微分与高维导数算子}
+
+自动微分（Automatic Differentiation，AD）既非存在截断误差的有限差分，亦非易导致表达式指数膨胀的符号微分；它将任意数值程序分解为初等运算构成的计算图（Computational Graph），并借助链式法则精确（仅含机器舍入误差）地沿计算图传播导数。考虑向量值映射 $\mathbf{f} \colon \RR^n \to \RR^m$（Jacobian 矩阵为 $\mathbf{J} \in \RR^{m \times n}$）：
+\begin{enumerate}
+  \item 正向模式自动微分（Forward-mode AD）：利用对偶数（Dual Numbers）$a + b\varepsilon$（$\varepsilon^2 = 0$）随前向计算同步传播方向导数，单次遍历即可与原函数同阶代价算出任意 Jacobian--向量积（JVP）$\mathbf{J}\mathbf{v}$；因此计算完整 Jacobian 需要 $n$ 次前向传播，最适合输入维数 $n \ll m$ 的情形。
+  \item 反向模式自动微分（Reverse-mode AD）：先前向计算并缓存中间节点值，再从输出端向输入端逆向累加伴随灵敏度，单次反向遍历即可算出任意向量--Jacobian 积（VJP）$\mathbf{v}^{\mathsf{T}}\mathbf{J}$；计算完整梯度仅需 $m$ 次反向传播（与输入维数 $n$ 无关！）。深度学习中的反向传播（Backpropagation）正是标量损失函数（$m = 1$，$n \sim 10^9$）情形下反向模式自动微分的典范。
+\end{enumerate}
+
+将正向与反向模式嵌套复合（例如对反向模式得到的梯度再施一次正向或反向自动微分），即可在不显式构造和存储 $n \times n$ 稠密 Hessian 矩阵的前提下，以 $O\left(1\right)$ 倍梯度代价直接计算 Hessian--向量积（HVP）$\mathbf{H}\mathbf{v}$，成为大规模牛顿--Krylov 优化的核心基元。\tabref{tab:na:diff-compare}~对五种微分范式进行了系统对比。
+
+\begin{table}[H]
+  \centering
+  \caption{五类微分计算范式的原理与特性对比}\label{tab:na:diff-compare}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{方法类别} & \textbf{数学与算法原理} & \textbf{核心优势与局限} \\
+    \midrule
+    符号微分 & 代数求导规则化简解析式 & 给出闭式公式，但复杂程序易表达式膨胀 \\
+    有限差分 & 离散点差商逼近 & 实现最简单、黑箱可用，但受截断与消去误差双重制约 \\
+    复步长微分 & 复平面解析延拓取虚部 & 精度高且无减法消去，但要求程序全纯解析 \\
+    正向模式 AD & 沿计算图前向传播切向量（JVP） & 机器精度、低内存，适合 $n \ll m$ \\
+    反向模式 AD & 沿计算图逆向传播伴随量（VJP） & 机器精度、梯度代价与 $n$ 无关，需缓存前向轨迹 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{数值求积、高斯求积与自适应积分}\label{sec:na:quadrature}
+
+\subsection{牛顿--柯特斯公式与复合求积}
+
+一维数值积分（Quadrature）旨在用被积函数在有限个求积节点 $x_i$ 上的加权和近似定积分：
+\begin{equation}\label{eq:na:quad-gen}
+  I\left(f\right) \coloneqq \int_a^b f\left(x\right)\dif x \approx Q_n\left(f\right) \coloneqq \sum_{i=1}^{n} w_i f\left(x_i\right),
+\end{equation}
+其中 $w_i$ 称为求积权重。衡量求积公式精度的核心代数指标是代数精度（Degree of Precision）：若 $Q_n$ 对一切次数不超过 $d$ 的多项式精确成立而对 $x^{d+1}$ 不成立，则称其具有 $d$ 阶代数精度。
+
+将 $\left[a, b\right]$ 等分为 $n$ 个步长 $h = \left(b - a\right)/n$ 的子区间（节点 $x_i = a + i h$，$f_i \coloneqq f\left(x_i\right)$），在每个子区间上用低次插值多项式积分并累加，即得经典复合求积公式：
+\begin{enumerate}
+  \item 矩形法与中点法：左端点矩形法 $h\sum_{i=0}^{n-1} f_i$ 与右端点矩形法 $h\sum_{i=1}^{n} f_i$ 具有一阶全局精度 $O\left(h\right)$；复合中点法（Midpoint Rule）$h\sum_{i=0}^{n-1} f\left(x_i + h/2\right)$ 因区间对称抵消一次误差项，达到二阶全局精度 $O\left(h^2\right)$（代数精度 $1$）。
+  \item 复合梯形法（Composite Trapezoidal Rule）：单区间公式为 $\frac{b-a}{2}\left[f\left(a\right) + f\left(b\right)\right]$（余项 $-\frac{\left(b-a\right)^3}{12}f''\left(\xi\right)$），复合形式与误差为
+  \begin{keyeq}
+    \begin{equation}\label{eq:na:trapezoid}
+      T_n = h\left[\frac{f_0 + f_n}{2} + \sum_{i=1}^{n-1} f_i\right], \qquad
+      I - T_n = -\frac{b - a}{12} h^2 f''\left(\xi\right) = O\left(h^2\right).
+    \end{equation}
+  \end{keyeq}
+  \item 复合辛普森法（Composite Simpson's Rule）：单区间用三点二次插值给出 $\frac{b-a}{6}\bigl[f\left(a\right) + 4 f\bigl(\frac{a+b}{2}\bigr) + f\left(b\right)\bigr]$，因对称性代数精度意外升至 $3$；当 $n$ 为偶数时，复合形式与四阶全局误差为
+  \begin{keyeq}
+    \begin{equation}\label{eq:na:simpson}
+      S_n = \frac{h}{3}\left(f_0 + 4 f_1 + 2 f_2 + 4 f_3 + \cdots + 4 f_{n-1} + f_n\right), \qquad
+      I - S_n = -\frac{b - a}{180} h^4 f^{\left(4\right)}\left(\xi\right) = O\left(h^4\right).
+    \end{equation}
+  \end{keyeq}
+\end{enumerate}
+
+上述公式（连同四点 Simpson $3/8$ 公式与五点 Boole 公式）均属于等距节点插值型求积——牛顿--柯特斯（Newton--Cotes）公式族。与高次等距插值遭遇龙格现象同源，当阶数 $n \geq 8$ 时闭型牛顿--柯特斯公式开始出现负权重，导致 $\sum \abs{w_i}$ 急剧膨胀、舍入误差剧烈放大。因此实际计算中绝不使用单区间高阶牛顿--柯特斯公式，而是采用低阶复合公式、龙贝格外推或高斯求积。
+
+\subsection{高斯求积、龙贝格积分与自适应求积}
+
+若放开节点必须等距的限制，同时将 $n$ 个节点 $x_1, \dots, x_n$ 与 $n$ 个权重 $w_1, \dots, w_n$ 视作 $2n$ 个自由参数进行优化，便能够达到 $n$ 点求积公式的理论代数精度上限 $2n - 1$，这就是高斯求积（Gaussian Quadrature）~\cite{burden-faires}。
+
+\begin{theorem}{高斯求积的正交多项式刻画}\label{thm:na:gauss-quad}
+  设 $w\left(x\right) > 0$ 为区间 $\left(a, b\right)$ 上的可积权函数，$\left\{P_k\right\}$ 为关于权 $w$ 的正交多项式族。求积公式 $\int_a^b w\left(x\right) f\left(x\right)\dif x \approx \sum_{i=1}^{n} w_i f\left(x_i\right)$ 具有最高代数精度 $2n - 1$，当且仅当：
+  \begin{enumerate}
+    \item 节点 $x_1, \dots, x_n$ 恰为 $n$ 次正交多项式 $P_n\left(x\right)$ 在 $\left(a, b\right)$ 内的 $n$ 个互异实零点；
+    \item 权重取插值型积分 $w_i = \int_a^b w\left(x\right) L_i\left(x\right)\dif x = \int_a^b w\left(x\right) \left[L_i\left(x\right)\right]^2 \dif x > 0$（全体权重严格为正，因而天然数值稳定）。
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  对任意次数不超过 $2n - 1$ 的多项式 $p\left(x\right)$，作带余除法 $p\left(x\right) = q\left(x\right) P_n\left(x\right) + r\left(x\right)$，其中 $\deg q \leq n - 1$ 且 $\deg r \leq n - 1$。因 $P_n$ 与一切次数低于 $n$ 的多项式正交，有 $\int_a^b w q P_n\dif x = 0$；又因 $P_n\left(x_i\right) = 0$，故 $p\left(x_i\right) = r\left(x_i\right)$。于是当权重为插值型时，$\sum_{i=1}^{n} w_i p\left(x_i\right) = \sum_{i=1}^{n} w_i r\left(x_i\right) = \int_a^b w r\dif x = \int_a^b w p\dif x$。对 $L_i^2 \in \mathcal{P}_{2n-2}$ 应用该精确性即得 $w_i = \int_a^b w L_i^2\dif x > 0$。反之，若对 $\mathcal{P}_{2n-1}$ 精确，令 $p = q P_n$（$\deg q < n$）并取 $P_n\left(x\right) = \prod_{i=1}^{n}\left(x - x_i\right)$，立得 $\int_a^b w q P_n\dif x = \sum w_i q\left(x_i\right) P_n\left(x_i\right) = 0$，即 $P_n$ 必为 $n$ 次正交多项式。
+\end{proof}
+
+例如在标准区间 $\left[-1, 1\right]$ 上（一般有限区间 $\left[a, b\right]$ 可经仿射变换 $x = \frac{b-a}{2}t + \frac{a+b}{2}$ 归约），二点与三点 Gauss--Legendre 求积公式分别为
+\[
+  \int_{-1}^{1} f\left(x\right)\dif x \approx f\left(-\frac{1}{\sqrt{3}}\right) + f\left(\frac{1}{\sqrt{3}}\right), \qquad
+  \int_{-1}^{1} f\left(x\right)\dif x \approx \frac{5}{9}f\left(-\sqrt{\frac{3}{5}}\right) + \frac{8}{9}f\left(0\right) + \frac{5}{9}f\left(\sqrt{\frac{3}{5}}\right),
+\]
+仅用 $2$ 个与 $3$ 个节点即可分别精确积分三次与五次多项式。对应~\tabref{tab:na:orth-poly}~中的各类权函数，即可衍生 Gauss--Legendre、Gauss--Hermite（$\int_{\RR} \mathrm{e}^{-x^2} f\left(x\right)\dif x$，在正态期望与贝叶斯推断中极为常用）、Gauss--Laguerre（$\int_0^{\infty} \mathrm{e}^{-x} f\left(x\right)\dif x$）、Gauss--Chebyshev 与 Gauss--Jacobi 求积族；计算节点与权重则可通过 Golub--Welsch 算法转化为对称三对角 Jacobi 矩阵的特征值问题高效求解。
+
+龙贝格积分（Romberg Integration）另辟蹊径：利用 Euler--Maclaurin 展开指出复合梯形公式 $T_n$ 对充分光滑函数仅含步长偶次幂误差 $T\left(h\right) = I + c_1 h^2 + c_2 h^4 + c_3 h^6 + \cdots$。定义第 $0$ 列 $R_{k, 0} \coloneqq T_{2^k}$（每次区间折半恰好完全复用上一级全部函数值），反复应用理查森外推构造龙贝格三角表：
+\begin{keyeq}
+  \begin{equation}\label{eq:na:romberg}
+    R_{k, j} = R_{k, j-1} + \frac{R_{k, j-1} - R_{k-1, j-1}}{4^j - 1}, \qquad j = 1, 2, \dots, k,
+  \end{equation}
+\end{keyeq}
+其中第一列 $R_{k, 1}$ 恰为复合辛普森公式，第二列 $R_{k, 2}$ 恰为复合 Boole 公式，对角元 $R_{k, k}$ 的截断误差迅速提升至 $O\left(h^{2k+2}\right)$。
+
+对于局部存在尖峰、陡峭边界层或弱奇异性的被积函数，均匀加密网格会造成巨大浪费。自适应求积（Adaptive Quadrature）通过在同一子区间上比较粗细两级近似（例如自适应辛普森法的局部误差估计 $E \approx \frac{S\left(h/2\right) - S\left(h\right)}{15}$，或主流库 QUADPACK / SciPy \texttt{quad} 采用的嵌套 Gauss--Kronrod 对 $G_7/K_{15}$）自动识别误差超标的子区间并局部递归细分。针对奇异、高频振荡与高维积分等特殊困难，科学计算还发展了多种专门求积策略，总结于~\tabref{tab:na:special-quad}。
+
+\begin{table}[H]
+  \centering
+  \caption{面向特殊困难被积函数的专用数值求积方法}\label{tab:na:special-quad}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{求积方法} & \textbf{适用积分类型} & \textbf{核心机制} \\
+    \midrule
+    Gauss--Kronrod / 自适应 Clenshaw--Curtis & 一般分段光滑与局部尖峰积分 & 嵌套节点复用与局部误差递归加密 \\
+    Tanh--Sinh（双指数）求积 & 端点代数/对数弱奇异积分 & 通过双指数变量替换使被积函数端点超指数衰减 \\
+    Filon 方法与 Levin 配点法 & 高频振荡积分 $\int f\left(x\right)\mathrm{e}^{\mathrm{i}\omega x}\dif x$ & 仅逼近慢变振幅 $f$ 或求解非振荡 ODE，克服 $\omega \gg 1$ 瓶颈 \\
+    稀疏网格（Smolyak Sparse Grid） & 中等维数（$d \approx 5 \text{--} 20$）光滑积分 & 缓解张量积求积 $N^d$ 的维数灾难 \\
+    Monte Carlo / Quasi-Monte Carlo & 高维积分与金融衍生品期望 & 随机或低差异序列采样，收敛指数不直接依赖维数 $d$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}

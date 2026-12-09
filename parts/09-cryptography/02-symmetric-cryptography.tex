@@ -1,0 +1,222 @@
+\chapter{对称密码、工作模式与认证加密}\label{ch:crypto:symmetric}
+
+为克服一次一密要求密钥与明文等长的理论瓶颈，现代对称密码学以短而高熵的秘密密钥驱动复杂的非线性置换或伪随机流生成器，在计算安全框架下实现海量数据的高速保护（系统论述参见~\cite{katz-lindell,boneh-shoup}）。本章系统阐述分组密码的设计原则、Feistel 网络与代换置换网络（SPN）、高级加密标准 AES 的代数结构、分组密码的各类工作模式，以及流密码与带关联数据的认证加密（AEAD）接口。
+
+\section{分组密码设计原理、Feistel 网络与 AES}\label{sec:crypto:block-cipher}
+
+\subsection{分组密码定义与混淆扩散原则}
+
+\begin{definition}{分组密码（Block Cipher）}\label{def:crypto:block-cipher}
+  分组长度为 $n$ 比特、密钥空间为 $\mathcal{K}$ 的分组密码是一族由密钥 $k \in \mathcal{K}$ 索引的双向可逆置换：
+  \begin{equation}\label{eq:crypto:block-cipher}
+    E_k \colon \left\{0, 1\right\}^n \to \left\{0, 1\right\}^n, \qquad D_k = E_k^{-1}.
+  \end{equation}
+  在安全建模中，理想的分组密码通常被视作伪随机置换（PRP），即对未知密钥 $k$ 的敌手而言，映射 $E_k$ 在计算上难以与 $\left\{0, 1\right\}^n$ 上的均匀随机置换区分。
+\end{definition}
+
+需要注意严格区分分组长度（Block Size）与密钥长度（Key Size）：前者决定单次基本置换处理的数据块尺寸，后者决定秘密参数的搜索空间规模。例如 AES 的分组长度恒为 $128$ 位，而密钥长度可选 $128, 192, 256$ 位。历史上与当代主流的分组密码规格汇总于~\tabref{tab:crypto:block-ciphers}。
+
+\begin{table}[H]
+  \centering
+  \caption{典型分组密码算法规格与工程定位}\label{tab:crypto:block-ciphers}
+  \small
+  \begin{tabular}{p{2.3cm}p{2.2cm}p{3.6cm}p{6.0cm}}
+    \toprule
+    \textbf{算法名称} & \textbf{分组长度} & \textbf{密钥长度} & \textbf{历史地位与工程定位} \\
+    \midrule
+    DES & $64$ 位 & $56$ 位有效密钥 & 经典 Feistel 结构，因密钥过短已淘汰 \\
+    3DES & $64$ 位 & $112$ 或 $168$ 位密钥材料 & 遗留过渡方案，受 $64$ 位分组生日界限制 \\
+    AES & $128$ 位 & $128 / 192 / 256$ 位 & 现代国际主流标准（SPN 结构） \\
+    SM4 & $128$ 位 & $128$ 位 & 中国商用密码分组标准（非平衡 Feistel 变形） \\
+    Twofish & $128$ 位 & 最高 $256$ 位 & AES 候选决赛经典设计 \\
+    Camellia & $128$ 位 & $128 / 192 / 256$ 位 & 国际标准化算法，广泛用于 TLS 等协议 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+香农在经典保密通信理论中提出了指导一切现代分组密码设计的两条基本原则：混淆（Confusion）与扩散（Diffusion）。混淆旨在使密文与密钥之间的统计依赖关系尽可能复杂，通常借助非线性替换盒（S-box）打破线性代数方程组；扩散旨在使明文或密钥中任一比特的微小变动迅速蔓延至密文的众多比特，从而抹平明文的冗余统计结构。与之紧密相关的设计指标是雪崩效应（Avalanche Effect）：当输入的任意单个比特翻转时，理想情况下输出的每一个比特均以约 $1/2$ 的概率独立发生翻转。
+
+\subsection{Feistel 网络与代换置换网络}
+
+为了在保证高效加解密的同时灵活嵌入强非线性组件，现代分组密码主要演化出两类迭代架构：Feistel 网络与代换置换网络（SPN）。
+
+在 $r$ 轮 Feistel 网络中，将 $2m$ 比特明文分组拆分为等长的左右两半 $\left(L_0, R_0\right) \in \left\{0, 1\right\}^m \times \left\{0, 1\right\}^m$。第 $i$ 轮（$i = 0, 1, \dots, r - 1$）使用由主密钥派生出的轮密钥 $K_i$ 与轮函数 $F \colon \left\{0, 1\right\}^m \times \mathcal{K}_{\mathrm{round}} \to \left\{0, 1\right\}^m$，执行如下迭代（单轮结构见~\figref{fig:crypto:feistel}）：
+\begin{equation}\label{eq:crypto:feistel}
+  L_{i+1} = R_i, \qquad R_{i+1} = L_i \oplus F\left(R_i, K_i\right).
+\end{equation}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[>=stealth, node distance=1.2cm, font=\small]
+    \node[draw, rounded corners=2pt, minimum width=1.4cm, minimum height=0.65cm, fill=structurecolor!6] (Li) at (0, 2.8) {$L_i$};
+    \node[draw, rounded corners=2pt, minimum width=1.4cm, minimum height=0.65cm, fill=structurecolor!6] (Ri) at (4.4, 2.8) {$R_i$};
+    \node[draw, circle, inner sep=1.2pt, minimum size=0.52cm] (xor) at (0, 1.45) {$\oplus$};
+    \node[draw, rounded corners=2pt, minimum width=1.6cm, minimum height=0.65cm, fill=main!10] (F) at (2.2, 1.45) {$F\left(R_i, K_i\right)$};
+    \node[draw, rounded corners=2pt, minimum width=1.1cm, minimum height=0.55cm, fill=gray!8] (Ki) at (2.2, 2.8) {$K_i$};
+    \node[draw, rounded corners=2pt, minimum width=1.4cm, minimum height=0.65cm, fill=structurecolor!6] (Li1) at (0, 0) {$L_{i+1}$};
+    \node[draw, rounded corners=2pt, minimum width=1.4cm, minimum height=0.65cm, fill=structurecolor!6] (Ri1) at (4.4, 0) {$R_{i+1}$};
+    \coordinate (splitR) at (4.4, 1.45);
+    \coordinate (midL) at (0, 0.72);
+    \coordinate (midR) at (4.4, 0.72);
+
+    \draw[->, thick] (Li) -- (xor);
+    \draw[->, thick] (Ki) -- (F);
+    \draw[->, thick] (Ri) -- (splitR);
+    \fill (splitR) circle (1.6pt);
+    \draw[->, thick] (splitR) -- (F);
+    \draw[->, thick] (F) -- (xor);
+    \draw[thick] (xor) -- (midL);
+    \draw[->, thick] (midL) -- (Ri1);
+    \draw[thick] (splitR) -- (midR);
+    \draw[->, thick] (midR) -- (Li1);
+  \end{tikzpicture}
+  \caption{Feistel 网络单轮变换结构示意图}\label{fig:crypto:feistel}
+\end{figure}
+
+\begin{proposition}{Feistel 网络的无条件可逆性}\label{prop:crypto:feistel-invertible}
+  无论轮函数 $F$ 本身是否可逆，由式~\eqref{eq:crypto:feistel}~定义的每一轮 Feistel 变换皆为 $\left\{0, 1\right\}^{2m}$ 上的双射，其显式逆变换为
+  \begin{equation}\label{eq:crypto:feistel-inv}
+    R_i = L_{i+1}, \qquad L_i = R_{i+1} \oplus F\left(L_{i+1}, K_i\right).
+  \end{equation}
+\end{proposition}
+\begin{proof}
+  将式~\eqref{eq:crypto:feistel}~代入式~\eqref{eq:crypto:feistel-inv}~右端即得
+  \[
+    R_{i+1} \oplus F\left(L_{i+1}, K_i\right) = \bigl(L_i \oplus F\left(R_i, K_i\right)\bigr) \oplus F\left(R_i, K_i\right) = L_i,
+  \]
+  整个恢复过程仅需正向调用一次 $F$，无须对 $F$ 求逆。因此加解密硬件电路结构完全对称，仅需逆序注入轮密钥即可完成解密。
+\end{proof}
+
+经典算法 DES 即采用 $16$ 轮 Feistel 架构。与之相对，代换置换网络（Substitution-Permutation Network, SPN）在每一轮同时对整个分组施加可逆的非线性替换层（S-box 提供混淆）、线性扩散层（P-box 或有限域矩阵变换提供扩散）以及轮密钥加（Key Addition，由密钥扩展算法 Key Schedule 从主密钥派生轮密钥）。SPN 要求各基本组件本身均可逆，但在同等轮数下通常能获得更快的全分组扩散速度。
+
+\subsection{高级加密标准 AES 的代数结构}
+
+高级加密标准 AES（原名 Rijndael）是典型的 SPN 分组密码。AES 将 $128$ 位数据分组按列优先排布为一个 $4 \times 4$ 的字节状态矩阵，其中每个字节视作有限域 $\GF\left(2^8\right) = \FF_2\left[x\right] / \left(x^8 + x^4 + x^3 + x + 1\right)$ 中的元素：
+\begin{equation}\label{eq:crypto:aes-state}
+  \mathbf{S} =
+  \begin{bmatrix}
+    s_{00} & s_{01} & s_{02} & s_{03} \\
+    s_{10} & s_{11} & s_{12} & s_{13} \\
+    s_{20} & s_{21} & s_{22} & s_{23} \\
+    s_{30} & s_{31} & s_{32} & s_{33}
+  \end{bmatrix}.
+\end{equation}
+在初始轮密钥加之后，AES 依据密钥长度执行 $N_r$ 轮迭代（如~\tabref{tab:crypto:aes-rounds}~所示：AES-128 为 $10$ 轮，AES-192 为 $12$ 轮，AES-256 为 $14$ 轮）。每个常规轮依次包含四步可逆变换，而最后一轮省略列混合步骤以保持加解密结构对称：
+\begin{enumerate}
+  \item 字节替换（SubBytes）：对状态矩阵的每个字节独立施加统一的 $8$-bit 非线性 S-box，该 S-box 由 $\GF\left(2^8\right)$ 中的乘法求逆（零元映至自身）复合 $\FF_2^8$ 上的仿射变换构成，为 AES 提供核心非线性与抗差分、抗线性密码分析能力。
+  \item 行移位（ShiftRows）：第 $r$ 行（$r \in \left\{0, 1, 2, 3\right\}$）循环左移 $r$ 个字节，打破列内字节的局部聚集。
+  \item 列混合（MixColumns）：将每一列视作 $\GF\left(2^8\right)$ 上的四维向量 $\begin{bmatrix} s_0 & s_1 & s_2 & s_3 \end{bmatrix}^{\mathsf{T}}$，左乘固定的最大距离可分（MDS）循环矩阵实现列内充分扩散：
+  \begin{equation}\label{eq:crypto:aes-mixcol}
+    \begin{bmatrix}
+      s'_0 \\ s'_1 \\ s'_2 \\ s'_3
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+      \texttt{02} & \texttt{03} & \texttt{01} & \texttt{01} \\
+      \texttt{01} & \texttt{02} & \texttt{03} & \texttt{01} \\
+      \texttt{01} & \texttt{01} & \texttt{02} & \texttt{03} \\
+      \texttt{03} & \texttt{01} & \texttt{01} & \texttt{02}
+    \end{bmatrix}
+    \begin{bmatrix}
+      s_0 \\ s_1 \\ s_2 \\ s_3
+    \end{bmatrix},
+  \end{equation}
+  其中矩阵元素以十六进制表示 $\GF\left(2^8\right)$ 中的多项式（如 $\texttt{02} \leftrightarrow x$，$\texttt{03} \leftrightarrow x + 1$），乘法与加法均在 $\GF\left(2^8\right)$ 内完成。
+  \item 轮密钥加（AddRoundKey）：将当前状态矩阵与本轮 $128$ 位轮密钥逐比特异或，将秘密密钥注入每一轮变换。
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \caption{AES 不同密钥规格的迭代轮数}\label{tab:crypto:aes-rounds}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{算法版本} & \textbf{密钥长度} & \textbf{加密轮数 $N_r$} \\
+    \midrule
+    AES-128 & $128$ 位 & $10$ 轮 \\
+    AES-192 & $192$ 位 & $12$ 轮 \\
+    AES-256 & $256$ 位 & $14$ 轮 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{分组密码工作模式}\label{sec:crypto:modes}
+
+单个分组密码仅能映射固定长度（如 $128$ 位）的比特块；为加密任意长度的消息，必须借助工作模式（Modes of Operation）将分组密码迭代组合。工作模式的选择直接决定系统的语义安全性、并行能力与完整性保障。
+
+\subsection{基础加密模式：ECB、CBC 与 CTR}
+
+最朴素的电子密码本模式（Electronic Codebook, ECB）将明文划分为块 $P_1, P_2, \dots, P_m$ 后分别独立加密：
+\[
+  C_i = E_K\left(P_i\right).
+\]
+由于相同的明文块恒映射为相同的密文块，ECB 模式会完整暴露明文中的重复块与宏观结构（例如加密位图图像时仍可清晰辨认物体轮廓），故不满足 IND-CPA 安全性，在一般数据加密中应严格禁用。
+
+密文分组链接模式（Cipher Block Chaining, CBC）引入不可预测的初始向量 $C_0 = \mathrm{IV}$，令每块明文先与前一块密文异或再加密：
+\begin{equation}\label{eq:crypto:cbc}
+  C_i = E_K\left(P_i \oplus C_{i-1}\right), \qquad P_i = D_K\left(C_i\right) \oplus C_{i-1} \qquad \left(i = 1, 2, \dots, m\right).
+\end{equation}
+CBC 模式加密过程串行依赖前块密文而无法并行（解密可并行），且要求消息长度通过规范填充（如 PKCS\#7）对齐至分组长度的整数倍；此外，CBC 本身不提供完整性校验，若解密端在错误处理中泄露填充验证结果，极易遭受填充预言机攻击（Padding Oracle Attack）。
+
+计数器模式（Counter Mode, CTR）将分组密码转化为同步流密码：取唯一的 Nonce 与递增计数器 $i$ 拼接并加密生成密钥流块 $S_i$，再与明文块异或：
+\begin{equation}\label{eq:crypto:ctr}
+  S_i = E_K\left(\mathrm{Nonce} \parallel i\right), \qquad C_i = P_i \oplus S_i.
+\end{equation}
+CTR 模式无须填充、加解密均只需调用正向 $E_K$ 且支持高度并行与随机访问。然而与一次一密同理，CTR 模式绝对禁止在同一密钥 $K$ 下复用相同的 $\left(\mathrm{Nonce}, i\right)$ 计数器输入，否则密文异或将直接泄露明文之差。
+
+\subsection{伽罗瓦计数器模式 GCM 与工作模式综合比较}
+
+单纯的 CBC 与 CTR 模式均只提供机密性。伽罗瓦计数器模式（Galois/Counter Mode, GCM）将 CTR 加密与有限域 $\GF\left(2^{128}\right)$ 上的多项式通用哈希认证函数 GHASH 紧密结合，在同一套高效并行框架内同时实现机密性与完整性。与之类似的模式还包括采用 CBC-MAC 认证的 CCM、抗 Nonce 误用的合成初始向量模式 GCM-SIV，以及专为磁盘扇区等无额外标签存储空间设计的 XTS 模式。~\tabref{tab:crypto:modes}~系统对比了各类主流工作模式的工程特性。
+
+\begin{table}[H]
+  \centering
+  \caption{常见分组密码工作模式特性对比}\label{tab:crypto:modes}
+  \small
+  \begin{tabular}{p{1.9cm}p{2.2cm}p{2.0cm}p{1.6cm}p{6.2cm}}
+    \toprule
+    \textbf{工作模式} & \textbf{是否需填充} & \textbf{加密并行} & \textbf{内置认证} & \textbf{安全性与新系统选型建议} \\
+    \midrule
+    ECB & 通常需要 & 支持 & 无 & 泄露重复明文模式，不安全，禁用 \\
+    CBC & 通常需要 & 不支持 & 无 & 遗留方案，需不可预测 IV 及独立 MAC \\
+    CFB & 不需要 & 通常不支持 & 无 & 历史流化模式，现代较少使用 \\
+    OFB & 不需要 & 不支持 & 无 & 同步密钥流模式，现代较少使用 \\
+    CTR & 不需要 & 支持 & 无 & 高效可并行，但必须配合额外认证机制 \\
+    GCM & 不需要 & 支持 & 有 & 现代主流 AEAD，严禁同密钥复用 Nonce \\
+    CCM & 不需要 & 部分支持 & 有 & 适用于资源受限或特定通信标准环境 \\
+    GCM-SIV & 不需要 & 部分支持 & 有 & 具备 Nonce 误用抗性，降低重复风险 \\
+    XTS & 通常不需要 & 支持 & 无 & 专为磁盘块存储等无扩展空间场景设计 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{流密码与带关联数据的认证加密}\label{sec:crypto:stream-aead}
+
+\subsection{流密码架构与 ARX 设计}
+
+与按固定块处理的分组密码不同，流密码（Stream Cipher）将秘密密钥 $K$ 与一次性数值 $N$ 映射为与明文等长的伪随机密钥流 $S = \operatorname{Keystream}\left(K, N\right)$，再通过逐比特异或完成加解密：
+\begin{equation}\label{eq:crypto:stream-cipher}
+  C = M \oplus S, \qquad M = C \oplus S.
+\end{equation}
+早期流密码 RC4 因密钥调度与密钥流存在显著统计偏差，已被现代标准全面淘汰；面向移动通信标准的 ZUC（祖冲之算法）则采用线性反馈移位寄存器与非线性滤波结构。当代通用软件生态中最具代表性的流密码是 Salsa20 及其改进版本 ChaCha20，二者建立在简洁高效的 ARX 结构之上：
+\[
+  \mathrm{ARX} \coloneqq \text{模加法（Addition）} + \text{循环移位（Rotation）} + \text{按位异或（XOR）}.
+\]
+ARX 运算完全摆脱了查表式 S-box，因而在通用处理器上天然规避了基于缓存查找表的时序侧信道风险，同时在缺乏 AES 专用硬件指令集的设备上展现出极佳的软件吞吐性能。将 ChaCha20 流密码与基于素域 $\FF_{2^{130} - 5}$ 的一次性多项式消息认证码 Poly1305 组合，便构成 TLS 1.3 等现代协议广泛采用的 ChaCha20-Poly1305 认证加密方案。
+
+\subsection{带关联数据的认证加密（AEAD）}
+
+大量历史安全事故表明，应用程序若试图手工拼接“加密算法 + 认证算法”（如采用错误的“先认证后加密”或疏忽边界编码），极易引入致命漏洞。为此，现代对称密码学将机密性与完整性统一封装为带关联数据的认证加密（Authenticated Encryption with Associated Data, AEAD）原语。
+
+\begin{definition}{AEAD 的形式化接口}\label{def:crypto:aead}
+  一个 AEAD 方案由确定性（在给定 Nonce 后）加密算法 $\operatorname{Enc}$ 与解密验证算法 $\operatorname{Dec}$ 组成：
+  \begin{equation}\label{eq:crypto:aead}
+    \left(C, T\right) = \operatorname{Enc}\left(K, N, M, A\right), \qquad
+    M \text{ 或 } \bot = \operatorname{Dec}\left(K, N, C, A, T\right),
+  \end{equation}
+  其中 $K$ 为对称密钥，$N$ 为满足唯一性要求的 Nonce，$M$ 为待加密明文，$A$ 为附加认证数据（Associated Data, AAD），$C$ 为密文，$T$ 为认证标签（Authentication Tag）。
+\end{definition}
+
+在 AEAD 中，附加认证数据 $A$（如网络报文的协议版本号、源目地址、消息序列号等明文头部）保持明文传输以便路由解析，却与密文 $C$ 一同受到认证标签 $T$ 的密码学完整性绑定：无论是密文 $C$、标签 $T$、Nonce $N$ 还是关联数据 $A$ 发生任何一比特篡改，解密算法 $\operatorname{Dec}$ 都必须以压倒性概率输出显式拒绝符号 $\bot$，且绝不向调用者释放任何未经认证的候选明文。
+
+\begin{remark}
+  现代主流 AEAD 方案包括 AES-GCM、ChaCha20-Poly1305、AES-CCM 与 AES-GCM-SIV。在工程实践中，应当始终优先调用经过严格审计的标准 AEAD 接口，并严格保障同一密钥下 Nonce 的生命周期唯一性（例如对 $96$ 位随机 Nonce 监控同一密钥下的加密总量，或采用确定性递增计数器与密钥轮换机制）。对于 AES-GCM 而言，同一密钥下复用 Nonce 不仅会像普通流密码一样泄露明文异或关系 $C_1 \oplus C_2 = M_1 \oplus M_2$，还会导致 GHASH 认证密钥被代数方程直接恢复，从而彻底破坏消息的不可伪造性。
+\end{remark}

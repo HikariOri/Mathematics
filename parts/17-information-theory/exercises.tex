@@ -1,0 +1,828 @@
+\chapter{信息论综合习题与参考答案}\label{ch:it:exercises}
+
+\section{综合习题}\label{sec:it:exercises}
+
+本章收录 128 道信息论综合习题，按十六个专题由浅入深编排，系统覆盖自信息量与香农熵、联合熵与互信息、交叉熵与广义散度、信息不等式证明、微分熵与连续信息论、无损信源编码、信道容量、纠错编码与译码算法、率失真理论、随机过程与时间序列、最大熵与统计推断、费舍尔信息与变分推断、机器学习、数值计算算法、量化金融以及统计物理、网络与量子信息论。全部习题的参考答案与推导提示集中附于第~\ref{sec:it:solutions}~节。除题目特别说明外，本章沿用统一约定：离散信息量采用以 $2$ 为底的对数 $\log_2$（单位 bit）；统计推断、信息几何、机器学习与统计物理中的公式采用自然对数 $\ln$（单位 nat）。
+
+\subsection{自信息量与香农熵}
+
+\begin{mathexercise}[自信息量计算]\label{ex:it:1}
+  分别计算概率为 $p = 1,\, \frac{1}{2},\, \frac{1}{4},\, \frac{1}{8},\, 0.01,\, 0.001$ 的事件发生时所产生的自信息量（以 bit 为单位），并回答：(1) 为什么事件发生的概率越小，自信息量越大？(2) 当 $p \to 0^+$ 时，自信息量如何变化？(3) 正概率事件的自信息量是否可能为负数？
+\end{mathexercise}
+
+\begin{mathexercise}[独立事件的信息量可加性]\label{ex:it:2}
+  设三个相互独立的事件满足 $\prob{A} = 0.5$，$\prob{B} = 0.25$，$\prob{C} = 0.1$。求：(1) 三个事件各自的自信息量；(2) 三个事件同时发生的概率；(3) 三个事件同时发生所产生的信息量；(4) 验证独立事件信息量的可加性。
+\end{mathexercise}
+
+\begin{mathexercise}[离散随机变量的熵与冗余]\label{ex:it:3}
+  设离散随机变量 $X$ 取值 $1, 2, 3, 4$ 的概率依次为 $0.5, 0.25, 0.125, 0.125$。求：(1) 每个取值的自信息量；(2) 香农熵 $H\left(X\right)$；(3) 该随机变量可能达到的最大熵 $H_{\max}$；(4) 归一化熵 $H_{\mathrm{norm}}\left(X\right) = H\left(X\right) / H_{\max}$；(5) 熵冗余 $H_{\max} - H\left(X\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[公平骰子与偏置骰子]\label{ex:it:4}
+  公平六面骰子的概率分布为 $P = \left(\frac{1}{6}, \frac{1}{6}, \frac{1}{6}, \frac{1}{6}, \frac{1}{6}, \frac{1}{6}\right)$，某偏置骰子的概率分布为 $Q = \left(0.5, 0.1, 0.1, 0.1, 0.1, 0.1\right)$。分别计算两个骰子的香农熵，并解释为什么两者拥有相同数量的状态却具有不同的不确定性。
+\end{mathexercise}
+
+\begin{mathexercise}[二元熵函数的微积分性质]\label{ex:it:5}
+  已知二元熵函数 $h_2\left(p\right) = -p\log_2 p - \left(1 - p\right)\log_2\left(1 - p\right)$。完成以下任务：(1) 计算 $p = 0.1, 0.2, 0.3, 0.4, 0.5$ 时的函数值；(2) 求一阶导数 $h_2'\left(p\right)$；(3) 求二阶导数 $h_2''\left(p\right)$；(4) 证明 $h_2\left(p\right)$ 在 $\left(0, 1\right)$ 上严格凹；(5) 求其最大值与最小值。
+\end{mathexercise}
+
+\begin{mathexercise}[离散最大熵分布的三种证法]\label{ex:it:6}
+  设离散随机变量 $X$ 具有 $n$ 个可能状态，概率分布满足 $\sum_{i=1}^n p_i = 1$。分别使用：(1) 拉格朗日乘数法；(2) 吉布斯不等式；(3) 琴生不等式，证明 $H\left(X\right) \leq \log_2 n$，并写出取得等号的充要条件。
+\end{mathexercise}
+
+\begin{mathexercise}[几何分布的香农熵]\label{ex:it:7}
+  设 $X \sim \operatorname{Geometric}\left(p\right)$，概率质量函数为 $\prob{X = k} = p\left(1 - p\right)^{k - 1}$（$k = 1, 2, \dots$）。推导其香农熵公式 $H\left(X\right) = h_2\left(p\right) / p$，计算 $p = 0.25$ 时的数值，并分析 $p \to 0^+$ 时的渐近行为。
+\end{mathexercise}
+
+\begin{mathexercise}[熵与随机性的概念辨析]\label{ex:it:8}
+  判断以下说法是否正确，并给出证明或反例：(1) 方差越大的随机变量，香农熵一定越大；(2) 低概率事件所包含的自信息量较高；(3) 一个随机变量的可能取值越多，其熵一定越大；(4) 对离散随机变量的取值进行一一映射，不改变其香农熵；(5) 具有相同熵的概率分布必然相同；(6) 对两个离散随机变量进行确定性运算，输出熵不会超过输入的联合熵。
+\end{mathexercise}
+
+\subsection{联合熵、条件熵与互信息}
+
+\begin{mathexercise}[二元联合分布的信息量计算]\label{ex:it:9}
+  已知离散随机变量对 $\left(X, Y\right)$ 的联合概率分布表如下：
+  \begin{center}
+    \begin{tabular}{ccc}
+      \toprule
+      & \textbf{$Y = 0$} & \textbf{$Y = 1$} \\
+      \midrule
+      $X = 0$ & $0.4$ & $0.1$ \\
+      $X = 1$ & $0.2$ & $0.3$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  求：(1) 边缘分布 $p_X\left(x\right), p_Y\left(y\right)$；(2) $H\left(X\right), H\left(Y\right)$；(3) $H\left(X, Y\right)$；(4) $H\left(X \mid Y\right), H\left(Y \mid X\right)$；(5) $I\left(X; Y\right)$；(6) 判断 $X, Y$ 是否相互独立。
+\end{mathexercise}
+
+\begin{mathexercise}[独立伯努利变量的熵可加性]\label{ex:it:10}
+  设 $X \sim \operatorname{Bernoulli}\left(0.3\right)$，$Y \sim \operatorname{Bernoulli}\left(0.6\right)$，且 $X, Y$ 相互独立。求联合概率分布矩阵，计算 $H\left(X\right)$、$H\left(Y\right)$、$H\left(X, Y\right)$、$H\left(X \mid Y\right)$、$H\left(Y \mid X\right)$ 与 $I\left(X; Y\right)$，并验证独立变量的熵可加性。
+\end{mathexercise}
+
+\begin{mathexercise}[确定性取模映射的信息损失]\label{ex:it:11}
+  设 $X$ 在集合 $\left\{1, 2, 3, 4\right\}$ 上服从离散均匀分布，定义确定性函数 $Y = X \bmod 2$。求：(1) $H\left(X\right)$；(2) $H\left(Y\right)$；(3) $H\left(Y \mid X\right)$；(4) $H\left(X \mid Y\right)$；(5) $I\left(X; Y\right)$；(6) 解释确定性映射为何仍可能损失信息。
+\end{mathexercise}
+
+\begin{mathexercise}[信息韦恩图关系与互信息上界]\label{ex:it:12}
+  已知 $H\left(X\right) = 5$，$H\left(Y\right) = 4$，$I\left(X; Y\right) = 2$。求 $H\left(X \mid Y\right)$、$H\left(Y \mid X\right)$ 与 $H\left(X, Y\right)$，指明信息韦恩图中三个互斥区域 $A = H\left(X \mid Y\right)$、$B = I\left(X; Y\right)$、$C = H\left(Y \mid X\right)$ 的数值，并证明一般离散情形下 $I\left(X; Y\right) \leq \min\left\{H\left(X\right), H\left(Y\right)\right\}$。
+\end{mathexercise}
+
+\begin{mathexercise}[异或结构与协同信息]\label{ex:it:13}
+  设 $X, Y$ 为相互独立的公平二元随机变量，定义 $Z = X \oplus Y$。计算：(1) $H\left(X, Y, Z\right)$；(2) $I\left(X; Z\right)$；(3) $I\left(Y; Z\right)$；(4) $I\left(X, Y; Z\right)$；(5) $I\left(X; Y \mid Z\right)$；(6) 交互信息 $I\left(X; Y; Z\right) = I\left(X; Y\right) - I\left(X; Y \mid Z\right)$；(7) 解释为什么逐个筛选单个特征可能无法发现异或结构。
+\end{mathexercise}
+
+\begin{mathexercise}[条件独立与共同驱动因素]\label{ex:it:14}
+  设 $Z \sim \operatorname{Bernoulli}\left(0.5\right)$，定义 $X = Z \oplus N_1$，$Y = Z \oplus N_2$，其中 $N_1, N_2, Z$ 相互独立且 $N_1, N_2 \sim \operatorname{Bernoulli}\left(0.1\right)$。求：(1) $\prob{X \neq Y}$；(2) $I\left(X; Y\right)$；(3) $I\left(X; Y \mid Z\right)$；(4) $I\left(X; Z\right)$；(5) 说明为何 $I\left(X; Y\right) > 0$ 不能直接推出 $X$ 影响 $Y$。
+\end{mathexercise}
+
+\begin{mathexercise}[贝叶斯诊断与平均信息增益]\label{ex:it:15}
+  在某虚构疾病筛查模型中，人群患病率为 $1\%$，检测灵敏度为 $95\%$，特异度为 $90\%$。令 $D$ 表示是否患病，$T$ 表示检测结果。求：(1) 检测结果为阳性的概率；(2) 检测阳性时的后验患病概率；(3) 检测阴性时的后验患病概率；(4) $H\left(D\right)$；(5) $H\left(D \mid T\right)$；(6) $I\left(D; T\right)$；(7) 解释为什么高灵敏度检测的平均信息增益仍可能很小。
+\end{mathexercise}
+
+\begin{mathexercise}[互信息链式法则与总相关性]\label{ex:it:16}
+  证明 $I\left(X; Y, Z\right) = I\left(X; Y\right) + I\left(X; Z \mid Y\right)$，并进一步用数学归纳法证明
+  \[
+    I\left(X; Y_1, \dots, Y_n\right) = \sum_{i=1}^n I\left(X; Y_i \mid Y_1, \dots, Y_{i - 1}\right).
+  \]
+  随后假设 $X = Y = Z$ 且 $X \sim \operatorname{Bernoulli}\left(0.5\right)$，计算总相关性 $TC\left(X, Y, Z\right) = H\left(X\right) + H\left(Y\right) + H\left(Z\right) - H\left(X, Y, Z\right)$。
+\end{mathexercise}
+
+\subsection{交叉熵、KL、JS 与 R\'enyi 散度}
+
+\begin{mathexercise}[交叉熵与 KL 散度基本计算]\label{ex:it:17}
+  给定分布 $P = \left(0.7, 0.2, 0.1\right)$ 与 $Q = \left(0.5, 0.3, 0.2\right)$。计算：(1) $H\left(P\right)$ 与 $H\left(Q\right)$；(2) $H\left(P, Q\right)$ 与 $H\left(Q, P\right)$；(3) $D_{\mathrm{KL}}\left(P \,\|\, Q\right)$；(4) $D_{\mathrm{KL}}\left(Q \,\|\, P\right)$；(5) 验证恒等式 $H\left(P, Q\right) = H\left(P\right) + D_{\mathrm{KL}}\left(P \,\|\, Q\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[KL 散度的非对称性与发散边界]\label{ex:it:18}
+  设 $P = \left(0.9, 0.1\right)$，$Q = \left(0.5, 0.5\right)$，分别计算 $D_{\mathrm{KL}}\left(P \,\|\, Q\right)$ 与 $D_{\mathrm{KL}}\left(Q \,\|\, P\right)$。若将 $Q$ 改为 $Q = \left(1, 0\right)$，重新计算两者，并解释为何前向 KL 会发散至 $+\infty$。
+\end{mathexercise}
+
+\begin{mathexercise}[二分类交叉熵损失与准确率]\label{ex:it:19}
+  五个二分类样本的真实标签与模型预测概率如表所示：
+  \begin{center}
+    \begin{tabular}{cccccc}
+      \toprule
+      \textbf{样本序号} & $1$ & $2$ & $3$ & $4$ & $5$ \\
+      \midrule
+      真实标签 $y$ & $1$ & $0$ & $1$ & $0$ & $1$ \\
+      预测概率 $\hat{p}$ & $0.9$ & $0.2$ & $0.7$ & $0.4$ & $0.1$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  采用自然对数计算：(1) 每个样本的 BCE 损失；(2) 平均 BCE 损失；(3) 以 $0.5$ 为阈值时的分类准确率；(4) 指出对总损失贡献最大的样本；(5) 解释为何准确率相同的两个模型可能具有不同的交叉熵损失。
+\end{mathexercise}
+
+\begin{mathexercise}[JS 散度与不重叠支撑集]\label{ex:it:20}
+  给定 $P = \left(0.8, 0.2\right)$ 与 $Q = \left(0.2, 0.8\right)$，令 $M = \frac{1}{2}\left(P + Q\right)$，计算 $D_{\mathrm{JS}}\left(P, Q\right)$（以 bit 计）。再对支撑集完全不重叠的 $P = \left(1, 0\right)$ 与 $Q = \left(0, 1\right)$ 分别计算 KL 散度与 JS 散度，并比较两者的边界性质。
+\end{mathexercise}
+
+\begin{mathexercise}[R\'enyi 熵族与最小熵]\label{ex:it:21}
+  设分布 $P = \left(0.5, 0.25, 0.125, 0.125\right)$。计算 $H_0\left(P\right)$、$H_1\left(P\right)$、$H_2\left(P\right)$ 与 $H_\infty\left(P\right)$，验证 R\'enyi 熵随阶数增大而非增的性质，并解释为何最小熵 $H_\infty$ 特别适合刻画密码学中的猜测难度。
+\end{mathexercise}
+
+\begin{mathexercise}[多种概率分布距离与散度比较]\label{ex:it:22}
+  给定 $P = \left(0.6, 0.4\right)$ 与 $Q = \left(0.3, 0.7\right)$。计算：(1) 全变差距离；(2) 海林格距离；(3) 皮尔逊 $\chi^2$ 散度；(4) KL 散度（bit）；(5) 若支撑集为 $\left\{0, 1\right\}$ 且采用欧氏绝对距离，求瓦瑟斯坦-1 距离。比较这五种度量是否具有对称性与三角不等式。
+\end{mathexercise}
+
+\begin{mathexercise}[严格适当评分规则与最优概率预测]\label{ex:it:23}
+  设真实离散分布为 $P = \left(p_1, \dots, p_n\right)$，预测分布为 $Q = \left(q_1, \dots, q_n\right)$。证明期望对数损失 $L\left(Q\right) = -\sum_{i=1}^n p_i \ln q_i$ 在 $Q = P$ 时取得唯一最小值，并说明对数评分规则（Logarithmic Scoring Rule）为什么属于严格适当评分规则。
+\end{mathexercise}
+
+\begin{mathexercise}[KL 散度的局部二阶泰勒展开]\label{ex:it:24}
+  设 $P = \left(p_1, \dots, p_n\right)$（$p_i > 0$），扰动分布 $Q = \left(p_1 + \varepsilon_1, \dots, p_n + \varepsilon_n\right)$ 满足 $\sum_{i=1}^n \varepsilon_i = 0$。采用自然对数与泰勒展开证明当扰动足够小时
+  \[
+    D_{\mathrm{KL}}\left(P \,\|\, Q\right) = \frac{1}{2}\sum_{i=1}^n \frac{\varepsilon_i^2}{p_i} + O\bigl(\norm{\boldsymbol{\varepsilon}}^3\bigr),
+  \]
+  并阐明该展开与皮尔逊 $\chi^2$ 散度、费舍尔信息及概率单纯形局部黎曼几何之间的联系。
+\end{mathexercise}
+
+\subsection{信息不等式与数学证明}
+
+\begin{mathexercise}[琴生不等式数值验证]\label{ex:it:25}
+  设 $\prob{X = 1} = 0.5$，$\prob{X = 9} = 0.5$。分别计算 $\ln\expect{X}$ 与 $\expect{\ln X}$，验证对数函数的琴生不等式，并说明等号成立的充要条件。
+\end{mathexercise}
+
+\begin{mathexercise}[吉布斯不等式的严格证明]\label{ex:it:26}
+  利用初等不等式 $\ln x \leq x - 1$（$x > 0$）证明离散分布的吉布斯不等式 $D_{\mathrm{KL}}\left(P \,\|\, Q\right) \geq 0$，并严格讨论：(1) $p_i = 0$ 的情形；(2) $q_i = 0$ 而 $p_i > 0$ 的情形；(3) 等号成立的充要条件。
+\end{mathexercise}
+
+\begin{mathexercise}[对数和不等式与 KL 联合凸性]\label{ex:it:27}
+  对正数 $a_i, b_i > 0$，证明对数和不等式
+  \[
+    \sum_i a_i \ln\frac{a_i}{b_i} \geq \left(\sum_i a_i\right)\ln\frac{\sum_i a_i}{\sum_i b_i},
+  \]
+  进而利用该不等式证明 KL 散度关于分布对 $\left(P, Q\right)$ 的联合凸性：
+  \[
+    D_{\mathrm{KL}}\bigl(\lambda P_1 + \left(1 - \lambda\right) P_2 \,\big\|\, \lambda Q_1 + \left(1 - \lambda\right) Q_2\bigr) \leq \lambda D_{\mathrm{KL}}\left(P_1 \,\|\, Q_1\right) + \left(1 - \lambda\right) D_{\mathrm{KL}}\left(P_2 \,\|\, Q_2\right).
+  \]
+\end{mathexercise}
+
+\begin{mathexercise}[数据处理不等式及其边界讨论]\label{ex:it:28}
+  设 $X \to Y \to Z$ 构成马尔可夫链。利用互信息链式法则证明 $I\left(X; Z\right) \leq I\left(X; Y\right)$，并回答：(1) 等号成立的条件是什么？(2) 当 $Z = f\left(Y\right)$ 且 $f$ 可逆时互信息如何变化？(3) 若后处理额外引入了与 $X$ 相关的信息，原 DPI 是否仍然适用？
+\end{mathexercise}
+
+\begin{mathexercise}[级联二元对称信道与 DPI 验证]\label{ex:it:29}
+  两个独立串联的 BSC 分别具有翻转概率 $p_1 = 0.1$ 与 $p_2 = 0.2$，输入 $X \sim \operatorname{Bernoulli}\left(0.5\right)$，经第一信道得 $Y$，再经第二信道得 $Z$。求：(1) 等效总翻转概率 $p_{\mathrm{eq}}$；(2) $I\left(X; Y\right)$；(3) $I\left(Y; Z\right)$；(4) $I\left(X; Z\right)$；(5) 验证数据处理不等式。
+\end{mathexercise}
+
+\begin{mathexercise}[法诺不等式与多分类错误率下界]\label{ex:it:30}
+  某分类问题有 $16$ 个等概率类别，观测特征 $Y$ 与真实类别 $X$ 的互信息为 $I\left(X; Y\right) = 2$ bit。求：(1) $H\left(X \mid Y\right)$；(2) 用简化法诺不等式求错误率 $P_e$ 下界；(3) 用完整法诺不等式 $H\left(X \mid Y\right) \leq h_2\left(P_e\right) + P_e\log_2 15$ 数值求解更紧的错误率下界；(4) 说明该下界与模型复杂度之间的关系。
+\end{mathexercise}
+
+\begin{mathexercise}[平斯克不等式及其渐近紧致性]\label{ex:it:31}
+  设 $P = \left(0.55, 0.45\right)$，$Q = \left(0.5, 0.5\right)$。计算：(1) 全变差距离 $\norm{P - Q}_{\mathrm{TV}}$；(2) 自然对数 KL 散度 $D_{\mathrm{KL}}\left(P \,\|\, Q\right)$；(3) $\sqrt{\frac{1}{2} D_{\mathrm{KL}}\left(P \,\|\, Q\right)}$；(4) 验证平斯克不等式；(5) 研究当 $P = \left(0.5 + \varepsilon, 0.5 - \varepsilon\right)$ 且 $\varepsilon \to 0$ 时不等式是否渐近紧致。
+\end{mathexercise}
+
+\begin{mathexercise}[香农熵的强次可加性]\label{ex:it:32}
+  证明强次可加性不等式 $H\left(X, Y, Z\right) + H\left(Y\right) \leq H\left(X, Y\right) + H\left(Y, Z\right)$，要求将其等价转化为条件互信息的非负性，并指出等号成立的充要条件。
+\end{mathexercise}
+
+\subsection{微分熵与连续信息论}
+
+\begin{mathexercise}[均匀分布的微分熵与负值现象]\label{ex:it:33}
+  设 $X \sim \mathcal{U}\left(0, 10\right)$，$Y \sim \mathcal{U}\left(0, 0.1\right)$。分别求两者的微分熵（以 bit 计），并解释为何微分熵可以为负而离散香农熵恒非负。
+\end{mathexercise}
+
+\begin{mathexercise}[高斯微分熵与仿射变换]\label{ex:it:34}
+  设 $X \sim \mathcal{N}\left(2, 4\right)$。求：(1) $h\left(X\right)$（以 bit 计）；(2) 若 $Y = 3 X + 5$，求 $Y$ 的分布；(3) $h\left(Y\right)$；(4) 验证仿射缩放公式 $h\left(Y\right) = h\left(X\right) + \log_2 3$。
+\end{mathexercise}
+
+\begin{mathexercise}[指数分布的微分熵]\label{ex:it:35}
+  设 $X \sim \operatorname{Exponential}\left(\lambda\right)$（密度 $f\left(x\right) = \lambda\mathrm{e}^{-\lambda x}$，$x \geq 0$）。推导 $h\left(X\right) = 1 - \ln\lambda$（以 nat 计），计算 $\lambda = 2$ 时的值，并解释结果与尺度参数 $1/\lambda$ 的关系。
+\end{mathexercise}
+
+\begin{mathexercise}[单调可微变换与对数正态微分熵]\label{ex:it:36}
+  设连续随机变量 $X$ 经单调可微且导数非零的映射 $Y = g\left(X\right)$ 变换。证明 $h\left(Y\right) = h\left(X\right) + \expect{\log\abs{g'\left(X\right)}}$；随后取 $X \sim \mathcal{N}\left(0, 1\right)$ 与 $Y = \mathrm{e}^X$，求对数正态变量 $Y$ 的微分熵（bit）。
+\end{mathexercise}
+
+\begin{mathexercise}[二元高斯分布的微分熵与互信息]\label{ex:it:37}
+  设二维高斯向量 $\mathbf{X} \sim \mathcal{N}\left(\boldsymbol{\mu}, \boldsymbol{\Sigma}\right)$，其中协方差矩阵为
+  \[
+    \boldsymbol{\Sigma} = \begin{bmatrix} 4 & 2 \\ 2 & 3 \end{bmatrix}.
+  \]
+  采用以 $2$ 为底的对数求：(1) $\det\boldsymbol{\Sigma}$；(2) 联合微分熵 $h\left(X_1, X_2\right)$；(3) 边缘微分熵 $h\left(X_1\right), h\left(X_2\right)$；(4) 互信息 $I\left(X_1; X_2\right)$；(5) 利用公式 $I\left(X_1; X_2\right) = -\frac{1}{2}\log_2\left(1 - \rho^2\right)$ 交叉验证结果。
+\end{mathexercise}
+
+\begin{mathexercise}[高斯最大微分熵定理的 KL 证法]\label{ex:it:38}
+  设密度为 $p\left(x\right)$ 的连续随机变量 $X$ 具有固定均值 $\mu$ 与方差 $\sigma^2$，构造同均值同方差的高斯密度 $q\left(x\right)$。利用 $D_{\mathrm{KL}}\left(p \,\|\, q\right) \geq 0$ 证明 $h\left(X\right) \leq \frac{1}{2}\ln\left(2\pi\mathrm{e}\sigma^2\right)$，并给出等号成立条件。
+\end{mathexercise}
+
+\begin{mathexercise}[一维高斯分布之间的 KL 散度]\label{ex:it:39}
+  设 $P = \mathcal{N}\left(0, 1\right)$ 与 $Q = \mathcal{N}\left(1, 4\right)$。使用自然对数分别计算 $D_{\mathrm{KL}}\left(P \,\|\, Q\right)$ 与 $D_{\mathrm{KL}}\left(Q \,\|\, P\right)$，并分析均值差异与方差差异对 KL 散度的各自贡献。
+\end{mathexercise}
+
+\begin{mathexercise}[熵功率不等式验证与讨论]\label{ex:it:40}
+  设独立高斯变量 $X \sim \mathcal{N}\left(0, 2\right)$，$Y \sim \mathcal{N}\left(0, 3\right)$，在自然对数下定义熵功率 $N\left(X\right) = \frac{1}{2\pi\mathrm{e}}\mathrm{e}^{2 h\left(X\right)}$。求：(1) $N\left(X\right), N\left(Y\right)$；(2) $N\left(X + Y\right)$；(3) 验证熵功率不等式；(4) 讨论对独立非高斯变量为何不能将微分熵类比方差直接相加。
+\end{mathexercise}
+
+\subsection{信源编码与无损压缩}
+
+\begin{mathexercise}[霍夫曼编码构造与编码效率]\label{ex:it:41}
+  给定五符号信源 $\left\{A, B, C, D, E\right\}$，概率依次为 $0.4, 0.2, 0.2, 0.1, 0.1$。(1) 构造最优二进制霍夫曼树；(2) 写出各符号码字；(3) 求平均码长 $L$；(4) 求信源熵 $H\left(X\right)$；(5) 求编码效率 $\eta = H\left(X\right) / L$；(6) 与定长编码比较压缩效果。
+\end{mathexercise}
+
+\begin{mathexercise}[克拉夫特不等式与前缀码构造]\label{ex:it:42}
+  判断以下四组码长集合能否构成二进制前缀码：$A = \left(1, 2, 3, 3\right)$，$B = \left(1, 2, 2, 3\right)$，$C = \left(2, 2, 3, 3, 3, 3\right)$，$D = \left(1, 3, 3, 3, 3\right)$；对可行的集合各构造一组合法前缀码。
+\end{mathexercise}
+
+\begin{mathexercise}[算术编码手动演练]\label{ex:it:43}
+  设二元信源 $\prob{A} = 0.75$，$\prob{B} = 0.25$（区间分配依次为 $A \mapsto \left[0, 0.75\right)$，$B \mapsto \left[0.75, 1\right)$），解码器已知序列长度。对字符串 $\text{ABBA}$ 执行算术编码：(1) 写出每一步的编码区间；(2) 求最终区间宽度；(3) 选取一个二进区间完全落入最终区间的二进制前缀编码；(4) 验证最终区间宽度与序列概率的关系。
+\end{mathexercise}
+
+\begin{mathexercise}[分组编码与香农压缩极限]\label{ex:it:44}
+  某独立同分布信源的熵为 $H\left(X\right) = 1.37$ bit/符号。若分别对长度为 $n = 1, 10, 100, 1000$ 的符号块构造最优二进制前缀码，求各种块长下每符号平均码长的理论上下界，并解释分组编码如何缓解单符号整数码长限制。
+\end{mathexercise}
+
+\begin{mathexercise}[失配概率模型的编码代价]\label{ex:it:45}
+  真实信源分布为 $P = \left(0.8, 0.1, 0.1\right)$，编码器却按错误模型 $Q = \left(0.4, 0.3, 0.3\right)$ 设计理想编码。求：(1) 理想最优平均码长；(2) 错误模型下的理想平均码长；(3) 每符号额外信息成本；(4) 编码 $10^6$ 个符号时的期望额外比特数。
+\end{mathexercise}
+
+\begin{mathexercise}[游程编码（RLE）的压缩与膨胀]\label{ex:it:46}
+  给定长为 $28$ bit 的二进制串 $\texttt{0000000011110000000000111111}$。采用如下 RLE 规则：每个游程用 $1$ bit 表示符号、$4$ bit 表示长度。求编码后总长度、压缩率与空间节省比例；并构造一个等长的二进制串使该编码反而导致存储空间大幅膨胀。
+\end{mathexercise}
+
+\begin{mathexercise}[渐近均分性与典型集规模]\label{ex:it:47}
+  设 $X_1, \dots, X_n \iid \operatorname{Bernoulli}\left(0.1\right)$。(1) 用强大数定律证明 $-\frac{1}{n}\log_2 p\left(X^n\right) \xrightarrow{\mathrm{a.s.}} H\left(X\right)$；(2) 当 $n = 1000$ 时求典型集大小的指数尺度近似；(3) 不压缩时表示长度为 $1000$ 的序列需要多少比特？(4) 解释为何无法把所有可能序列都同时压缩到约 $n H\left(X\right)$ 比特。
+\end{mathexercise}
+
+\begin{mathexercise}[通用无损压缩的理论基准分析]\label{ex:it:48}
+  考察长度为 $10^5$ 的四种二进制序列：(1) 独立公平伯努利序列；(2) 独立 $\operatorname{Bernoulli}\left(0.1\right)$ 序列；(3) 状态翻转概率为 $0.05$ 的平稳对称马尔可夫序列；(4) 确定性周期序列 $\texttt{00110011}\dots$（随机均匀相位）。试分别给出四者的理论边缘熵与理论熵率，并分析用 zlib / gzip 等字典压缩器打包字节压缩时实际码率偏离理论极限的原因。
+\end{mathexercise}
+
+\subsection{信道模型与信道容量}
+
+\begin{mathexercise}[非均匀输入的二元对称信道]\label{ex:it:49}
+  设 BSC 翻转概率为 $p = 0.1$，输入分布为 $\prob{X = 1} = 0.3$。求：(1) 输出分布 $P\left(Y\right)$；(2) $H\left(Y \mid X\right)$；(3) $H\left(Y\right)$；(4) $I\left(X; Y\right)$；(5) 信道容量 $C$；(6) 判断当前输入是否达到信道容量。
+\end{mathexercise}
+
+\begin{mathexercise}[二元擦除信道的信息量分析]\label{ex:it:50}
+  设 BEC 的擦除概率为 $\varepsilon = 0.25$，输入满足 $\prob{X = 1} = 0.3$。求输出三种状态 $\left\{0, 1, ?\right\}$ 的概率，计算 $H\left(X \mid Y\right)$、$H\left(Y \mid X\right)$、$I\left(X; Y\right)$ 与信道容量 $C$，并证明一般情形下 $I\left(X; Y\right) = \left(1 - \varepsilon\right) H\left(X\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[非对称 Z-信道的容量优化]\label{ex:it:51}
+  设 Z-信道的转移矩阵（行对应输入、列对应输出）为
+  \[
+    \mathbf{W} = \begin{bmatrix} 1 & 0 \\ 0.2 & 0.8 \end{bmatrix},
+  \]
+  令 $\prob{X = 1} = a$。求：(1) 输出分布；(2) $I\left(X; Y\right)$ 关于 $a$ 的解析表达式；(3) 求导解得最优输入概率 $a^*$；(4) 信道容量 $C$；(5) 说明为何非对称信道的最优输入分布一般不均匀。
+\end{mathexercise}
+
+\begin{mathexercise}[香农--哈特利公式与带宽倍增效应]\label{ex:it:52}
+  某理想带限 AWGN 信道的带宽为 $B = 10\text{ MHz}$，信噪比 $\mathrm{SNR} = 20\text{ dB}$。求理论信道容量，并进一步计算与比较：(1) 带宽增至 $20\text{ MHz}$ 而信号总功率与总噪声功率均不变时的容量；(2) 带宽增至 $20\text{ MHz}$ 而信号总功率与噪声功率谱密度不变时的容量；(3) 解释两种情形下扩宽带宽效果不同的物理原因。
+\end{mathexercise}
+
+\begin{mathexercise}[并行高斯信道的注水功率分配]\label{ex:it:53}
+  两个独立实值高斯子信道的噪声方差分别为 $\sigma_1^2 = 1$ 与 $\sigma_2^2 = 4$，总发射功率约束为 $P_1 + P_2 = 8$（$P_1, P_2 \geq 0$）。利用 KKT 条件求解最大化问题
+  \[
+    \max_{P_1, P_2} \frac{1}{2}\sum_{i=1}^2 \log_2\left(1 + \frac{P_i}{\sigma_i^2}\right),
+  \]
+  并将最优注水容量与等功率分配（$P_1 = P_2 = 4$）时的容量作比较。
+\end{mathexercise}
+
+\begin{mathexercise}[Blahut--Arimoto 迭代求解信道容量]\label{ex:it:54}
+  给定三元离散无记忆信道转移矩阵
+  \[
+    \mathbf{W} = \begin{bmatrix} 0.7 & 0.2 & 0.1 \\ 0.1 & 0.6 & 0.3 \\ 0.2 & 0.2 & 0.6 \end{bmatrix}.
+  \]
+  (1) 从均匀输入分布 $p_0 = \left(1/3, 1/3, 1/3\right)$ 出发，手动完成一次 Blahut--Arimoto 迭代并写出 $p_1$；(2) 说明完整数值迭代收敛后的最优输入分布 $p^*$ 与容量 $C$；(3) 将其与均匀输入下的互信息进行比较。
+\end{mathexercise}
+
+\begin{mathexercise}[香农信道编码定理逆定理证明]\label{ex:it:55}
+  设消息 $M$ 在 $2^{n R}$ 个可能消息上均匀分布，经长度为 $n$ 的离散无记忆信道传输。利用法诺不等式与数据处理不等式证明 $n R \leq n C + 1 + P_e n R$，进而说明当 $P_e \to 0$ 且 $n \to \infty$ 时必有 $R \leq C$。
+\end{mathexercise}
+
+\begin{mathexercise}[信源--信道分离定理应用]\label{ex:it:56}
+  某独立同分布信源每秒产生 $1000$ 个 $\operatorname{Bernoulli}\left(0.1\right)$ 符号；传输信道为翻转概率 $p = 0.15$ 的 BSC，每秒可使用 $1500$ 次。求：(1) 信源每秒产生的平均信息量；(2) 信道每秒容量；(3) 在渐近意义下能否实现可靠无损传输？(4) 理论上每个信源符号至少需要多少次信道使用？
+\end{mathexercise}
+
+\subsection{纠错编码与译码算法}
+
+\begin{mathexercise}[汉明距离矩阵与检纠错能力]\label{ex:it:57}
+  给定码本 $\mathcal{C} = \left\{\texttt{000000},\, \texttt{111000},\, \texttt{000111},\, \texttt{111111}\right\}$。求所有码字两两之间的汉明距离矩阵、最小汉明距离 $d_{\min}$，以及该码保证可检测和可纠正的错误数量。
+\end{mathexercise}
+
+\begin{mathexercise}[汉明 $\left(7, 4\right)$ 码的伴随式译码]\label{ex:it:58}
+  设二元域 $\FF_2$ 上汉明 $\left(7, 4\right)$ 码的校验矩阵为
+  \[
+    \mathbf{H} = \begin{bmatrix} 0 & 0 & 0 & 1 & 1 & 1 & 1 \\ 0 & 1 & 1 & 0 & 0 & 1 & 1 \\ 1 & 0 & 1 & 0 & 1 & 0 & 1 \end{bmatrix},
+  \]
+  接收到向量 $\mathbf{r} = \left(1, 1, 1, 0, 1, 0, 0\right)$。求：(1) 伴随式 $\mathbf{s} = \mathbf{H}\mathbf{r}^{\mathsf{T}}$；(2) 单比特错误假设下的错误位置；(3) 修正后的码字；(4) 根据 $\mathbf{H}$ 的列性质证明该码不存在重量为 $1$ 或 $2$ 的非零码字。
+\end{mathexercise}
+
+\begin{mathexercise}[线性分组码生成矩阵与校验矩阵]\label{ex:it:59}
+  给定 $\FF_2$ 上的生成矩阵
+  \[
+    \mathbf{G} = \begin{bmatrix} 1 & 0 & 1 & 1 \\ 0 & 1 & 1 & 0 \end{bmatrix}.
+  \]
+  求：(1) 全部合法码字；(2) 编码率 $R$；(3) 最小汉明距离 $d_{\min}$；(4) 构造满足 $\mathbf{G}\mathbf{H}^{\mathsf{T}} = \mathbf{0}$ 的校验矩阵 $\mathbf{H}$；(5) 判断该码的检错与纠错能力。
+\end{mathexercise}
+
+\begin{mathexercise}[重复码的错误率与速率权衡]\label{ex:it:60}
+  将二元比特重复发送三次并以多数投票译码，设 BSC 单次翻转概率 $p = 0.1$。(1) 求译码后错误率；(2) 求编码率；(3) 推导重复 $2 m + 1$ 次时的一般错误率公式；(4) 讨论无限增加重复次数的收益与代价。
+\end{mathexercise}
+
+\begin{mathexercise}[最大似然与最大后验译码对比]\label{ex:it:61}
+  设信源先验为 $\prob{X = 1} = 0.1$、$\prob{X = 0} = 0.9$，经翻转概率 $0.2$ 的 BSC 传输得到 $Y$。求：(1) $\prob{X = 1 \mid Y = 1}$；(2) $\prob{X = 1 \mid Y = 0}$；(3) 最大似然（ML）译码规则；(4) 最大后验（MAP）译码规则；(5) 两种译码规则各自的平均错误概率。
+\end{mathexercise}
+
+\begin{mathexercise}[里德--所罗门码与辛格尔顿界]\label{ex:it:62}
+  考察定义在有限域 $\FF_{16}$ 上的 $\mathrm{RS}\left(15, 11\right)$ 码。求：(1) 编码率；(2) 最小汉明距离；(3) 最大可纠正的未知位置符号错误数；(4) 最大可纠正的已知位置擦除数；(5) 检验辛格尔顿界 $d_{\min} \leq n - k + 1$，并解释为何称其为 MDS 码。
+\end{mathexercise}
+
+\begin{mathexercise}[隐马尔可夫模型的维特比译码]\label{ex:it:63}
+  某 HMM 具有隐藏状态 $A, B$，初始概率 $\boldsymbol{\pi} = \left(0.6, 0.4\right)$，转移矩阵
+  \[
+    \mathbf{T} = \begin{bmatrix} 0.7 & 0.3 \\ 0.4 & 0.6 \end{bmatrix},
+  \]
+  观测发射概率 $\prob{0 \mid A} = 0.8$、$\prob{0 \mid B} = 0.3$（观测值取 $0$ 或 $1$）。给定观测序列 $\left(0, 1, 0\right)$，写出维特比动态规划递推公式，并求出最可能的隐藏状态路径及其与观测序列的联合概率。
+\end{mathexercise}
+
+\begin{mathexercise}[纠错码性能仿真与解析基准]\label{ex:it:64}
+  在翻转概率 $p \in \left\{0.01, 0.02, 0.05, 0.1, 0.2\right\}$ 的 BSC 上比较三种方案：(1) 无纠错编码；(2) 三次重复码；(3) 汉明 $\left(7, 4\right)$ 码。写出三者的编码率、理论误比特率（或块错误率）解析公式，并讨论仿真评估时等信道使用次数与等信息比特数两种口径的区别。
+\end{mathexercise}
+
+\subsection{率失真理论与有损压缩}
+
+\begin{mathexercise}[二元信源的率失真计算]\label{ex:it:65}
+  设 $X \sim \operatorname{Bernoulli}\left(0.5\right)$，采用汉明失真。计算允许失真 $D = 0,\, 0.05,\, 0.1,\, 0.2,\, 0.5$ 时对应的最低编码速率 $R\left(D\right)$，并解释为什么当允许 $50\%$ 的平均错误率时无需传输任何信息。
+\end{mathexercise}
+
+\begin{mathexercise}[高斯信源的率失真与失真率]\label{ex:it:66}
+  设 $X \sim \mathcal{N}\left(0, 4\right)$，采用均方误差失真。计算 $D = 0.25,\, 0.5,\, 1,\, 2,\, 4$ 时的率失真函数 $R\left(D\right)$；若将编码速率限制为 $2$ bit/样本，求理论上可达到的最小均方误差。
+\end{mathexercise}
+
+\begin{mathexercise}[多元独立高斯信源的反向注水]\label{ex:it:67}
+  某三维独立高斯信源各分量方差依次为 $\lambda_1 = 9$、$\lambda_2 = 4$、$\lambda_3 = 1$，总均方失真约束为 $D_1 + D_2 + D_3 \leq 5$。求：(1) 最优失真分配 $\left(D_1, D_2, D_3\right)$；(2) 反向注水阈值 $\theta$；(3) 各分量的最优编码速率；(4) 最小总编码速率；(5) 解释为何低方差分量可能完全不需要分配码率。
+\end{mathexercise}
+
+\begin{mathexercise}[公平二元信源率失真函数证明]\label{ex:it:68}
+  证明对公平二元信源与汉明失真有 $R\left(D\right) = 1 - h_2\left(D\right)$（$0 \leq D \leq 0.5$）：(1) 利用条件熵证明下界；(2) 构造翻转概率为 $D$ 的反向测试信道证明下界可达；(3) 证明 $D \geq 0.5$ 时 $R\left(D\right) = 0$。
+\end{mathexercise}
+
+\begin{mathexercise}[高斯率失真函数的完整推导]\label{ex:it:69}
+  对 $X \sim \mathcal{N}\left(0, \sigma^2\right)$，利用 $I\left(X; \hat{X}\right) = h\left(X\right) - h\left(X \mid \hat{X}\right)$ 与高斯最大微分熵性质证明当 $0 < D < \sigma^2$ 时 $I\left(X; \hat{X}\right) \geq \frac{1}{2}\log_2\left(\sigma^2 / D\right)$；再构造独立高斯分解 $X = \hat{X} + N$ 证明该下界可达。
+\end{mathexercise}
+
+\begin{mathexercise}[率失真拉格朗日优化与 BA 迭代]\label{ex:it:70}
+  对离散信源考察率失真拉格朗日优化问题 $\min_{p\left(\hat{x} \mid x\right)} \bigl(I_{\mathrm{nat}}\left(X; \hat{X}\right) + \beta\expect{d\left(X, \hat{X}\right)}\bigr)$。(1) 用拉格朗日乘数法推导最优条件分布 $p\left(\hat{x} \mid x\right) \propto q\left(\hat{x}\right)\mathrm{e}^{-\beta d\left(x, \hat{x}\right)}$；(2) 写出 Blahut--Arimoto 交替迭代更新公式；(3) 说明 $\beta$ 在率失真曲线上的几何斜率含义与权衡作用。
+\end{mathexercise}
+
+\begin{mathexercise}[均匀标量量化与香农下界]\label{ex:it:71}
+  设 $X \sim \mathcal{U}\left(0, 1\right)$，采用四级均匀标量量化器，每个区间以中点作为重建值。求：(1) 四个量化区间；(2) 四个重建值；(3) 量化输出的平均编码长度；(4) 均方量化误差 $D$；(5) 利用香农下界估计在相同均方失真 $D$ 下的理论最低速率。
+\end{mathexercise}
+
+\begin{mathexercise}[主成分分析（PCA）与变换编码压缩]\label{ex:it:72}
+  对协方差矩阵特征值为 $\lambda_1 \geq \lambda_2 \geq \cdots \geq \lambda_d$ 的零均值多元高斯随机向量 $\mathbf{X}$ 实施正交 PCA 变换。(1) 写出仅保留前 $k$ 个主成分时的理论均方重建误差；(2) 讨论对保留主成分进一步施以不同精度标量量化后的总失真构成；(3) 说明高斯反向注水定理如何为 PCA 降维与变换编码提供理论基准。
+\end{mathexercise}
+
+\subsection{随机过程与时间序列信息论}
+
+\begin{mathexercise}[两状态马尔可夫链的熵率与互信息]\label{ex:it:73}
+  给定两状态马尔可夫链的状态转移矩阵
+  \[
+    \mathbf{P} = \begin{bmatrix} 0.8 & 0.2 \\ 0.3 & 0.7 \end{bmatrix}.
+  \]
+  求：(1) 平稳分布 $\boldsymbol{\pi}$；(2) 单时刻边缘熵 $H\left(X_t\right)$；(3) 条件熵 $H\left(X_{t + 1} \mid X_t\right)$；(4) 熵率 $\mathcal{H}$；(5) 相邻时刻的互信息 $I\left(X_t; X_{t + 1}\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[分组熵向熵率的收敛速率]\label{ex:it:74}
+  设平稳对称二状态马尔可夫链的切换概率为 $p = 0.1$。证明 $H\left(X_1, \dots, X_n\right) = 1 + \left(n - 1\right) h_2\left(0.1\right)$，计算 $n = 1, 2, 10, 100$ 时的平均分组熵 $\frac{1}{n} H\left(X_1, \dots, X_n\right)$，并分析其趋近熵率的速度。
+\end{mathexercise}
+
+\begin{mathexercise}[传递熵的方向性验证]\label{ex:it:75}
+  设 $X_t \iid \operatorname{Bernoulli}\left(0.5\right)$，$Y_{t + 1} = X_t \oplus N_{t + 1}$，其中 $N_t \iid \operatorname{Bernoulli}\left(0.1\right)$ 且与全部 $X_t$ 独立。求 $I\left(X_t; Y_{t + 1}\right)$、$T_{X \to Y} = I\left(Y_{t + 1}; X_t \mid Y_t\right)$ 与 $T_{Y \to X} = I\left(X_{t + 1}; Y_t \mid X_t\right)$，并解释传递熵方向性的来源。
+\end{mathexercise}
+
+\begin{mathexercise}[平稳高斯 $\mathrm{AR}\left(1\right)$ 过程的微分熵率]\label{ex:it:76}
+  设平稳高斯自回归过程 $X_t = 0.8 X_{t - 1} + \varepsilon_t$，其中 $\varepsilon_t \iid \mathcal{N}\left(0, 1\right)$。以 bit 为单位求：(1) 平稳方差 $\variance{X_t}$；(2) 单时刻微分熵 $h\left(X_t\right)$；(3) 条件微分熵 $h\left(X_t \mid X_{t - 1}\right)$；(4) 微分熵率 $\mathcal{H}$；(5) 相邻时刻互信息 $I\left(X_t; X_{t - 1}\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[谱熵与归一化谱熵]\label{ex:it:77}
+  两种信号的归一化离散功率谱分别为 $P = \left(0.25, 0.25, 0.25, 0.25\right)$ 与 $Q = \left(0.7, 0.1, 0.1, 0.1\right)$。求两者的谱熵与归一化谱熵，解释谱熵与周期性及频谱集中度的关系，并说明为何谱熵不能完整刻画非线性时间依赖性。
+\end{mathexercise}
+
+\begin{mathexercise}[时间序列的排列熵计算]\label{ex:it:78}
+  给定序列 $\left(1, 3, 2, 4, 0\right)$，取嵌入维数 $m = 3$、时间延迟 $\tau = 1$，将每个窗口内的数值替换为从小到大的秩次（$1, 2, 3$）。求：(1) 全部嵌入向量；(2) 对应的排列模式；(3) 各模式的经验概率；(4) 排列熵；(5) 归一化排列熵 $H / \log_2\left(m!\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[定向信息与反馈信道]\label{ex:it:79}
+  设 $X_1, Y_1, Y_2$ 为三个相互独立的公平二元比特，定义反馈输入 $X_2 = Y_1$。计算：(1) 普通互信息 $I\left(X^2; Y^2\right)$；(2) 定向信息 $I\left(X^2 \to Y^2\right) = \sum_{t=1}^2 I\left(X^t; Y_t \mid Y^{t - 1}\right)$；(3) 解释定向信息相较普通互信息在区分前向传输与反馈依赖上的优势。
+\end{mathexercise}
+
+\begin{mathexercise}[预测信息与超额熵分析]\label{ex:it:80}
+  对切换概率为 $p$ 的平稳对称二状态马尔可夫链：(1) 推导 $H\left(X_1, \dots, X_n\right) = 1 + \left(n - 1\right) h_2\left(p\right)$；(2) 求熵率 $\mathcal{H}$；(3) 求超额熵 $E = \lim_{n \to \infty} \bigl(H\left(X_1, \dots, X_n\right) - n\mathcal{H}\bigr)$；(4) 证明 $E = I\left(X_t; X_{t + 1}\right)$；(5) 讨论 $p = 0,\, 0.5,\, 1$ 三种极端情形。
+\end{mathexercise}
+
+\subsection{最大熵原理与统计推断}
+
+\begin{mathexercise}[固定均值约束下的最大熵骰子]\label{ex:it:81}
+  设骰子取值于 $\left\{1, 2, 3, 4, 5, 6\right\}$，仅知均值约束 $\expect{X} = 4$。(1) 写出最大熵优化问题；(2) 用拉格朗日乘数法推导 $p_i = \mathrm{e}^{\lambda i} / \sum_{j=1}^6 \mathrm{e}^{\lambda j}$；(3) 给出乘子 $\lambda$ 的数值解与对应最大熵（bit）；(4) 与公平骰子的熵作比较。
+\end{mathexercise}
+
+\begin{mathexercise}[指数分布最大微分熵的两种证法]\label{ex:it:82}
+  在所有支撑集为 $\left[0, +\infty\right)$ 且固定均值 $\mu > 0$ 的连续概率分布中，分别使用：(1) 变分法（拉格朗日乘数）；(2) KL 散度非负性，证明指数分布 $p\left(x\right) = \frac{1}{\mu}\mathrm{e}^{-x / \mu}$ 具有最大微分熵。
+\end{mathexercise}
+
+\begin{mathexercise}[分层概率约束下的最大熵分布]\label{ex:it:83}
+  设 $X \in \left\{1, 2, 3, 4\right\}$，已知 $\prob{X \in \left\{1, 2\right\}} = 0.8$。求最大熵分布及最大熵值；若进一步增加约束 $\prob{X = 1} = 0.6$，重新求最大熵分布，并解释新增约束为何不会提高最大可实现熵。
+\end{mathexercise}
+
+\begin{mathexercise}[泊松分布的指数族表示与矩生成]\label{ex:it:84}
+  对泊松分布 $p\left(x \mid \lambda\right) = \frac{\lambda^x \mathrm{e}^{-\lambda}}{x!}$：(1) 写为规范指数族 $p\left(x \mid \theta\right) = h\left(x\right)\mathrm{e}^{\theta T\left(x\right) - A\left(\theta\right)}$；(2) 指出自然参数 $\theta$、充分统计量 $T\left(x\right)$ 与对数配分函数 $A\left(\theta\right)$；(3) 验证 $A'\left(\theta\right) = \expect{T\left(X\right)}$ 与 $A''\left(\theta\right) = \variance{T\left(X\right)}$。
+\end{mathexercise}
+
+\begin{mathexercise}[极大似然估计与经验交叉熵最小化]\label{ex:it:85}
+  对一枚未知偏置硬币进行 $100$ 次独立试验，观测到 $73$ 次正面与 $27$ 次反面。(1) 写出似然函数与对数似然函数；(2) 求参数 $p$ 的极大似然估计；(3) 计算最优模型的平均负对数似然（nat）；(4) 将该优化改写为经验交叉熵最小化并证明其等价于最小化经验分布与伯努利模型之间的 KL 散度。
+\end{mathexercise}
+
+\begin{mathexercise}[泊松分布的充分统计量与信息保持]\label{ex:it:86}
+  设 $X_1, \dots, X_n \iid \operatorname{Poisson}\left(\lambda\right)$。使用奈曼--费舍尔因子分解定理证明 $T = \sum_{i=1}^n X_i$ 是关于 $\lambda$ 的充分统计量；并进一步说明在赋予 $\lambda$ 先验分布的贝叶斯模型中为何恒有 $I\left(\lambda; T\right) = I\left(\lambda; X_1, \dots, X_n\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[贝叶斯信息增益的解析计算]\label{ex:it:87}
+  设硬币正面概率具有均匀先验 $\theta \sim \operatorname{Beta}\left(1, 1\right)$，执行单次试验 $X \mid \theta \sim \operatorname{Bernoulli}\left(\theta\right)$。采用自然对数求：(1) 边缘概率 $\prob{X = 1}$；(2) 观测到正面与反面后的后验分布；(3) 观测到正面带来的 KL 信息增益 $D_{\mathrm{KL}}\bigl(p\left(\theta \mid X = 1\right) \,\|\, p\left(\theta\right)\bigr)$；(4) 期望信息增益 $I\left(\theta; X\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[简单假设检验、Chernoff--Stein 引理与切尔诺夫信息]\label{ex:it:88}
+  基于 $n$ 个独立同分布样本区分 $H_0 \colon P = \operatorname{Bernoulli}\left(0.5\right)$ 与 $H_1 \colon Q = \operatorname{Bernoulli}\left(0.8\right)$。(1) 写出似然比与对数似然比；(2) 计算自然对数下的 $D_{\mathrm{KL}}\left(P \,\|\, Q\right)$ 与 $D_{\mathrm{KL}}\left(Q \,\|\, P\right)$；(3) 用大数定律给出两假设下平均对数似然比的极限；(4) 解释 Chernoff--Stein 引理中 KL 散度的角色；(5) 写出切尔诺夫信息优化式并给出数值解。
+\end{mathexercise}
+
+\subsection{费舍尔信息、信息几何与变分推断}
+
+\begin{mathexercise}[伯努利分布的费舍尔信息与 CRLB]\label{ex:it:89}
+  设 $X \sim \operatorname{Bernoulli}\left(p\right)$。求：(1) 得分函数 $s_p\left(X\right)$；(2) 单样本与 $n$ 个独立同分布样本的费舍尔信息；(3) 无偏估计量的克拉美--罗下界；(4) 验证样本均值 $\overline{X}$ 是否达到该下界。
+\end{mathexercise}
+
+\begin{mathexercise}[双未知参数高斯分布的费舍尔信息矩阵]\label{ex:it:90}
+  设 $X \sim \mathcal{N}\left(\mu, v\right)$，均值 $\mu$ 与方差 $v = \sigma^2$ 均未知。求：(1) 单样本对数似然函数；(2) 得分向量；(3) $2 \times 2$ 费舍尔信息矩阵 $\mathbf{F}\left(\mu, v\right)$，并证明交叉项为零；(4) 基于 $n$ 个独立同分布样本的矩阵形式克拉美--罗下界。
+\end{mathexercise}
+
+\begin{mathexercise}[指数分布重参数化与有效估计量]\label{ex:it:91}
+  设 $X_1, \dots, X_n \iid \operatorname{Exponential}\left(\lambda\right)$。(1) 求速率参数 $\lambda$ 的费舍尔信息及极大似然估计 $\hat{\lambda}_{\mathrm{MLE}}$；(2) 判断 $\hat{\lambda}_{\mathrm{MLE}}$ 是否无偏；(3) 改以均值参数 $\mu = 1/\lambda$ 参数化，求 $\mu$ 的费舍尔信息并证明样本均值 $\overline{X}$ 是关于 $\mu$ 的有效估计量。
+\end{mathexercise}
+
+\begin{mathexercise}[伯努利流形上的自然梯度下降]\label{ex:it:92}
+  设真实伯努利参数为 $r = 0.8$，模型参数为 $p \in \left(0, 1\right)$，交叉熵损失为 $L\left(p\right) = -r\ln p - \left(1 - r\right)\ln\left(1 - p\right)$。求：(1) 普通梯度 $L'\left(p\right)$；(2) 费舍尔信息 $F\left(p\right)$；(3) 自然梯度 $\widetilde{\nabla} L = F\left(p\right)^{-1} L'\left(p\right)$；(4) 从 $p_0 = 0.2$、步长 $\eta = 0.1$ 出发分别执行一步普通梯度下降与自然梯度下降；(5) 讨论普通梯度在边界附近越出 $\left(0, 1\right)$ 的风险。
+\end{mathexercise}
+
+\begin{mathexercise}[证据下界（ELBO）与变分间隙]\label{ex:it:93}
+  已知真实后验分布 $p\left(z \mid x\right) = \left(0.8, 0.2\right)$，变分近似 $q\left(z\right) = \left(0.5, 0.5\right)$，且对数边缘证据 $\ln p\left(x\right) = -2$。采用自然对数求：(1) $D_{\mathrm{KL}}\bigl(q \,\|\, p\left(\cdot \mid x\right)\bigr)$；(2) $\operatorname{ELBO}\left(q\right)$；(3) ELBO 与真实对数证据之差；(4) 当 $q = p\left(\cdot \mid x\right)$ 时 ELBO 的取值。
+\end{mathexercise}
+
+\begin{mathexercise}[VAE 与 $\beta$-VAE 损失函数计算]\label{ex:it:94}
+  设二维潜变量变分后验为 $q\left(\mathbf{z} \mid \mathbf{x}\right) = \mathcal{N}\bigl(\boldsymbol{\mu}, \boldsymbol{\Sigma}\bigr)$，其中
+  \[
+    \boldsymbol{\mu} = \begin{bmatrix} 1 \\ -1 \end{bmatrix}, \qquad \boldsymbol{\Sigma} = \begin{bmatrix} 0.5 & 0 \\ 0 & 2 \end{bmatrix},
+  \]
+  先验为标准正态 $p\left(\mathbf{z}\right) = \mathcal{N}\left(\mathbf{0}, \mathbf{I}_2\right)$。(1) 求解析 KL 散度 $D_{\mathrm{KL}}\bigl(q\left(\mathbf{z} \mid \mathbf{x}\right) \,\|\, p\left(\mathbf{z}\right)\bigr)$；(2) 若重建损失为 $5$，求标准 VAE 总损失；(3) 分别计算 $\beta = 0.1, 1, 4$ 时的 $\beta$-VAE 损失，并讨论调节 $\beta$ 的影响。
+\end{mathexercise}
+
+\begin{mathexercise}[VAE 期望 KL 正则项的信息分解]\label{ex:it:95}
+  设编码器为 $q\left(z \mid x\right)$、数据分布为 $p_{\mathrm{data}}\left(x\right)$，定义聚合后验 $q\left(z\right) = \int p_{\mathrm{data}}\left(x\right) q\left(z \mid x\right) \dif x$。证明
+  \[
+    \EE_{p_{\mathrm{data}}\left(x\right)}\bigl[D_{\mathrm{KL}}\bigl(q\left(z \mid x\right) \,\|\, p\left(z\right)\bigr)\bigr] = I_q\left(X; Z\right) + D_{\mathrm{KL}}\bigl(q\left(z\right) \,\|\, p\left(z\right)\bigr),
+  \]
+  并结合该分解讨论 VAE 训练中的后验坍塌现象。
+\end{mathexercise}
+
+\begin{mathexercise}[信息瓶颈（IB）目标的表征权衡]\label{ex:it:96}
+  设 $U, V$ 为独立公平二元比特，输入 $X = \left(U, V\right)$，目标 $Y = U$。考察四种确定性表征 $Z_1 = X$、$Z_2 = U$、$Z_3 = V$、$Z_4 = 0$。分别计算 $I\left(X; Z_i\right)$、$I\left(Y; Z_i\right)$ 以及信息瓶颈目标 $J_i = I\left(X; Z_i\right) - \beta I\left(Z_i; Y\right)$，分析 $\beta = 0.5, 1, 2$ 时的最优表征。
+\end{mathexercise}
+
+\subsection{机器学习与深度学习中的信息论}
+
+\begin{mathexercise}[决策树分裂准则对比]\label{ex:it:97}
+  某数据集包含 $20$ 个样本（正负类各 $10$ 个），两个候选特征的划分结果如表所示：
+  \begin{center}
+    \begin{tabular}{ccc}
+      \toprule
+      \textbf{候选特征} & \textbf{子集 1（正 / 负）} & \textbf{子集 2（正 / 负）} \\
+      \midrule
+      特征 A & $8 / 2$ & $2 / 8$ \\
+      特征 B & $5 / 0$ & $5 / 10$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  分别计算：(1) 初始标签熵；(2) 两特征划分后的条件熵；(3) 信息增益；(4) 信息增益率；(5) 基尼不纯度减少量；(6) 比较三种准则是否选出同一特征。
+\end{mathexercise}
+
+\begin{mathexercise}[Softmax 交叉熵与平移不变性]\label{ex:it:98}
+  某三分类网络输出对数几率 $\mathbf{z} = \left(2, 1, 0\right)^{\mathsf{T}}$，真实独热标签 $\mathbf{y} = \left(1, 0, 0\right)^{\mathsf{T}}$。求：(1) Softmax 概率向量 $\mathbf{p}$；(2) 自然对数交叉熵损失 $L$；(3) 梯度 $\nabla_{\mathbf{z}} L$ 并验证 $\nabla_{\mathbf{z}} L = \mathbf{p} - \mathbf{y}$；(4) 若将全部 logits 同加 $1000$，理论概率与损失是否变化？
+\end{mathexercise}
+
+\begin{mathexercise}[语言模型困惑度（Perplexity）]\label{ex:it:99}
+  某语言模型对一段长为 $4$ 的真实词元序列给出的条件概率依次为 $0.5, 0.25, 0.125, 0.5$。求：(1) 序列联合概率；(2) 总负对数似然（bit）；(3) 平均交叉熵（bit/词元）；(4) 困惑度 $\mathrm{PPL}$；(5) 若另一模型在相同测试集与分词器下困惑度为 $4$，比较两者的平均对数损失。
+\end{mathexercise}
+
+\begin{mathexercise}[mRMR 贪心特征选择]\label{ex:it:100}
+  已知三个特征与目标的互信息 $I\left(X_1; Y\right) = 0.4$、$I\left(X_2; Y\right) = 0.35$、$I\left(X_3; Y\right) = 0.3$，以及特征间互信息 $I\left(X_1; X_2\right) = 0.3$、$I\left(X_1; X_3\right) = 0.05$、$I\left(X_2; X_3\right) = 0.1$。按逐步贪心 mRMR 评分 $J\left(X_j\right) = I\left(X_j; Y\right) - \frac{1}{\card{S}}\sum_{X_i \in S} I\left(X_j; X_i\right)$ 给出特征入选顺序，并与仅按目标互信息排序的结果比较。
+\end{mathexercise}
+
+\begin{mathexercise}[对比学习 InfoNCE 损失与互信息下界]\label{ex:it:101}
+  设 $1$ 个正样本与 $3$ 个负样本的相似度得分向量为 $\mathbf{s} = \left(2, 1, 0, -1\right)^{\mathsf{T}}$（首位为正样本，温度 $\tau = 1$）。(1) 计算该样本的 InfoNCE 损失；(2) 假设期望损失恰等于该数值，由 $I_{\mathrm{nat}}\left(X; Y\right) \geq \ln 4 - \mathcal{L}_{\mathrm{InfoNCE}}$ 求互信息下界；(3) 解释负样本数量对下界的饱和限制以及假负样本的负面影响。
+\end{mathexercise}
+
+\begin{mathexercise}[生成对抗网络（GAN）与 JS 散度推导]\label{ex:it:102}
+  经典 GAN 的极大极小目标为 $V\left(D, G\right) = \EE_{x \sim p_{\mathrm{data}}}\left[\ln D\left(x\right)\right] + \EE_{x \sim p_g}\left[\ln\left(1 - D\left(x\right)\right)\right]$。(1) 固定生成器 $G$，推导最优判别器 $D^*\left(x\right) = \frac{p_{\mathrm{data}}\left(x\right)}{p_{\mathrm{data}}\left(x\right) + p_g\left(x\right)}$；(2) 证明 $V\left(D^*, G\right) = -\ln 4 + 2 D_{\mathrm{JS}}\left(p_{\mathrm{data}}, p_g\right)$（自然对数）；(3) 求 $p_g = p_{\mathrm{data}}$ 时的均衡值；(4) 讨论支撑集不重叠时 JS 散度饱和导致的梯度消失问题。
+\end{mathexercise}
+
+\begin{mathexercise}[最大熵强化学习与 Softmax 策略]\label{ex:it:103}
+  某状态有三个动作，价值向量 $\mathbf{Q} = \left(2, 1, 0\right)^{\mathsf{T}}$，考察熵正则化目标 $\max_\pi \bigl(\sum_a \pi\left(a\right) Q\left(a\right) + \alpha H_{\mathrm{nat}}\left(\pi\right)\bigr)$（$\alpha > 0$）。(1) 用拉格朗日乘数推导最优策略 $\pi^*\left(a\right) \propto \mathrm{e}^{Q\left(a\right)/\alpha}$；(2) 求目标最优值的闭式表达式（并给出 $\alpha = 0.5, 1, 2$ 时的策略特征）；(3) 分析 $\alpha \to 0^+$ 与 $\alpha \to +\infty$ 时的探索--利用极限。
+\end{mathexercise}
+
+\begin{mathexercise}[标准化流（Normalizing Flow）的对数似然与微分熵]\label{ex:it:104}
+  设基础变量 $Z \sim \mathcal{N}\left(0, 1\right)$，经可逆仿射变换 $X = a Z + b$（$a > 0$）。(1) 用变量替换公式求 $p_X\left(x\right)$ 与对数似然；(2) 求 $h\left(X\right)$（bit）；(3) 推广至 $K$ 层可逆复合变换 $\mathbf{X} = f_K \circ \cdots \circ f_1\left(\mathbf{Z}\right)$，写出对数密度公式，并说明雅可比行列式高效计算的重要性。
+\end{mathexercise}
+
+\subsection{信息论数值计算与算法设计}
+
+\begin{mathexercise}[离散信息论数值计算库的边界处理]\label{ex:it:105}
+  设计一组离散信息论基础数值函数（香农熵、联合熵、条件熵、互信息、交叉熵、KL 散度、JS 散度与 R\'enyi 熵），写出输入校验、概率自动归一化、零概率约定 $0\log 0 = 0$（借助 $\operatorname{xlogy}$ 与 $\operatorname{rel\_entr}$ 算子）、KL 发散判定以及 bit / nat 换算的规范算法设计要点。
+\end{mathexercise}
+
+\begin{mathexercise}[LogSumExp 数值稳定性分析]\label{ex:it:106}
+  给定对数几率向量 $\mathbf{z} = \left(1000, 999, 998\right)^{\mathsf{T}}$。(1) 说明直接计算 $\mathrm{e}^{z_i}$ 在 IEEE 754 双精度浮点下为何溢出；(2) 写出平移稳定化 Softmax 与基于 LogSumExp 的交叉熵计算公式并给出 $\mathbf{z}$ 对应的精确数值结果（设真实类别为首类）；(3) 解释盲目给零概率加微小平滑常数 $\varepsilon$ 可能改变原 KL 散度数学性质的风险。
+\end{mathexercise}
+
+\begin{mathexercise}[有限样本 Plug-in 熵估计的偏差与修正]\label{ex:it:107}
+  对具有 $K = 10$ 个等概率类别的离散均匀分布进行独立抽样（样本量 $N \in \left\{10, 20, 50, 100, 500, 1000\right\}$）。(1) 给出真实香农熵与 Plug-in 估计量的一阶渐近偏差表达式；(2) 写出 Miller--Madow 修正公式；(3) 写出蒙特卡洛评估估计量偏差、方差与均方误差（MSE）的公式，并说明去偏未必在所有小样本量下都降低 MSE。
+\end{mathexercise}
+
+\begin{mathexercise}[线性与非线性依赖的互信息辨识]\label{ex:it:108}
+  设 $X \sim \mathcal{U}\left(-1, 1\right)$，独立高斯噪声 $\varepsilon \sim \mathcal{N}\left(0, 0.1^2\right)$，构造四种关系：$Y_1 = X + \varepsilon$、$Y_2 = X^2 + \varepsilon$、$Y_3 = \sin\left(5 X\right) + \varepsilon$ 及独立变量 $Y_4 \perp X$。定性比较四种情形下皮尔逊相关系数、斯皮尔曼秩相关、直方图互信息与 $k$ 近邻（KSG）互信息估计的表现差异与超参数敏感性。
+\end{mathexercise}
+
+\begin{mathexercise}[基于互信息的非参数置换检验]\label{ex:it:109}
+  设计基于连续互信息估计量的独立性置换检验流程：写出原始统计量计算、置换零分布构造及蒙特卡洛 $p$ 值公式 $p_{\mathrm{value}} = \bigl(1 + \sum_{b=1}^B \ind{\{\hat{I}_b \geq \hat{I}_{\mathrm{obs}}\}}\bigr)/\left(B + 1\right)$，并说明第一类错误率校准、检验功效评估以及在时间序列中直接随机打乱失效的原因。
+\end{mathexercise}
+
+\begin{mathexercise}[多元高斯 KL 散度的 Cholesky 稳定算法]\label{ex:it:110}
+  设计在不显式调用矩阵求逆 $\boldsymbol{\Sigma}_Q^{-1}$ 且不直接计算行列式 $\det\boldsymbol{\Sigma}$ 的前提下，计算两个 $d$ 维正定高斯分布 KL 散度的 Cholesky 分解稳定算法，严格推导迹项、二次型项与对数行列式差项的三角求解公式，并分析协方差接近奇异时的数值行为。
+\end{mathexercise}
+
+\begin{mathexercise}[分段平稳时间序列的分布漂移理论基准]\label{ex:it:111}
+  考察分段平稳模拟序列：第 $1$ 阶段（$t \leq 1000$）服从 $\mathcal{N}\left(0, 1\right)$，第 $2$ 阶段（$1000 < t \leq 2000$）服从 $\mathcal{N}\left(1, 1\right)$，第 $3$ 阶段（$t > 2000$）服从 $\mathcal{N}\left(1, 4\right)$。以第 $1$ 阶段分布作为参考，计算三个阶段相对参考分布的理论高斯 KL 散度（nat），并解释为何仅监测滚动微分熵无法检测到第 $1$ 至第 $2$ 阶段的均值漂移。
+\end{mathexercise}
+
+\begin{mathexercise}[高斯共同驱动因子与条件互信息解析]\label{ex:it:112}
+  设 $Z, \varepsilon_1, \varepsilon_2 \iid \mathcal{N}\left(0, 1\right)$，令 $X = Z + \varepsilon_1$、$Y = Z + \varepsilon_2$。(1) 理论计算 $I\left(X; Y\right)$ 与 $I\left(X; Y \mid Z\right)$（bit）；(2) 若模型修改为 $Y = Z + 0.5 X + \varepsilon_2$，重新计算条件互信息 $I\left(X; Y \mid Z\right)$；(3) 讨论控制混杂变量在统计推断中的作用。
+\end{mathexercise}
+
+\subsection{金融数学与量化研究中的信息论}
+
+\begin{mathexercise}[收益方向熵与市场可预测性辨析]\label{ex:it:113}
+  考察三种长度为 $10$ 的收益方向符号序列：序列 A 为全正（确定性常值过程），序列 B 为正负严格交替（确定性周期过程），序列 C 为正负各半的独立公平伯努利过程实现。(1) 计算三者的样本方向边缘熵与假设生成过程的理论熵率；(2) 指出哪一个具有最大边缘熵、哪一个具有最大熵率；(3) 解释仅凭边缘方向熵判断市场可预测性的局限。
+\end{mathexercise}
+
+\begin{mathexercise}[金融因子信号的互信息与方向准确率]\label{ex:it:114}
+  某因子信号 $S \in \left\{0, 1\right\}$ 与未来收益方向 $Y \in \left\{0, 1\right\}$ 的联合概率分布为：$p\left(0, 0\right) = 0.35$、$p\left(0, 1\right) = 0.15$、$p\left(1, 0\right) = 0.10$、$p\left(1, 1\right) = 0.40$。求：(1) $H\left(S\right)$ 与 $H\left(Y\right)$；(2) $H\left(Y \mid S\right)$；(3) 互信息 $I\left(S; Y\right)$；(4) 基于最大后验规则的方向预测准确率；(5) 解释为何上述指标仍不足以决定交易策略的期望盈亏。
+\end{mathexercise}
+
+\begin{mathexercise}[市场状态切换与一维高斯 KL 散度分解]\label{ex:it:115}
+  设历史日收益率分布为 $P = \mathcal{N}\left(0, 0.01^2\right)$，当前窗口分布为 $Q = \mathcal{N}\left(-0.002, 0.02^2\right)$。使用自然对数计算 $D_{\mathrm{KL}}\left(Q \,\|\, P\right)$ 与 $D_{\mathrm{KL}}\left(P \,\|\, Q\right)$，并分别拆分均值偏移与方差变化对两个 KL 散度的独立贡献。
+\end{mathexercise}
+
+\begin{mathexercise}[投资组合权重熵与有效资产数量]\label{ex:it:116}
+  考虑两个多头无杠杆组合：$\mathbf{w}_A = \left(0.25, 0.25, 0.25, 0.25\right)^{\mathsf{T}}$ 与 $\mathbf{w}_B = \left(0.7, 0.1, 0.1, 0.1\right)^{\mathsf{T}}$。求两组合的：(1) 自然对数权重熵；(2) 归一化权重熵；(3) 香农有效资产数 $N_{\mathrm{eff}} = \mathrm{e}^{H\left(\mathbf{w}\right)}$；(4) HHI 有效数量 $N_{\mathrm{eff}, 2} = 1/\sum_i w_i^2$；(5) 若组合 A 的四项资产完全正相关而组合 B 的资产相互独立，权重熵能否独立反映实际风险分散度？
+\end{mathexercise}
+
+\begin{mathexercise}[凯利准则与边信息价值验证]\label{ex:it:117}
+  在理想二元公平赔率（胜出返还 $2$ 倍下注额、无交易成本）模型中，$\prob{Y = 1} = \prob{Y = 0} = 0.5$，边信息 $S$ 由 $Y$ 经翻转概率 $0.3$ 的 BSC 生成。(1) 求互信息 $I\left(Y; S\right)$（bit 与 nat）；(2) 求无信号时的最优期望对数增长率；(3) 求有信号时的最优财富分配比例与期望对数增长率；(4) 验证 $g_{\mathrm{with}}^* - g_{\mathrm{without}}^* = I_{\mathrm{nat}}\left(Y; S\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[二元向量自回归模型中的跨市场传递熵]\label{ex:it:118}
+  考察平稳线性高斯二元过程 $X_t = 0.5 X_{t - 1} + \varepsilon_t$，$Y_t = 0.4 Y_{t - 1} + 0.6 X_{t - 1} + \eta_t$，其中 $\varepsilon_t, \eta_t \iid \mathcal{N}\left(0, 1\right)$ 相互独立。求解离散 Lyapunov 方程 $\boldsymbol{\Sigma} = \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}^{\mathsf{T}} + \mathbf{I}_2$ 得到平稳协方差矩阵与同期相关系数，计算一阶传递熵 $T_{X \to Y}$ 与 $T_{Y \to X}$（nat），并写出其与格兰杰检验残差方差比的关系。
+\end{mathexercise}
+
+\begin{mathexercise}[多重因子筛选中的互信息过拟合风险]\label{ex:it:119}
+  假设从 $100$ 个实际与未来收益完全独立的随机噪声因子中按经验互信息挑选最高者。(1) 分析最大经验互信息随候选因子数量增加的上升趋势；(2) 说明如何利用 Bonferroni 校正或 Benjamini--Hochberg 过程控制多重检验错误；(3) 解释当多期收益标签重叠时为何必须在样本外验证中引入 Purging 与 Embargo 隔离区间。
+\end{mathexercise}
+
+\begin{mathexercise}[基于对数损失改善的量化预测评估框架]\label{ex:it:120}
+  在预测二元未来收益方向 $Y_t = \ind{\left\{r_{t + 1} > 0\right\}}$ 的量化信息论研究系统中，定义模型相对边缘基准模型的对数损失改善 $\Delta L = L_{\mathrm{baseline}} - L_{\mathrm{model}}$。证明在总体真实概率模型下最优 $\Delta L = I\left(X; Y\right)$，并讨论实际样本外评估中为何可能出现 $\Delta L < 0$ 以及必须同步考察概率校准与交易可执行性的原因。
+\end{mathexercise}
+
+\subsection{统计物理、网络、安全与量子信息论}
+
+\begin{mathexercise}[三能级系统的玻尔兹曼分布与自由能差]\label{ex:it:121}
+  某物理系统有三个能级 $E_0 = 0,\, E_1 = \varepsilon,\, E_2 = 2\varepsilon$，设 $\beta\varepsilon = \ln 2$（$\beta = 1/\left(k_{\mathrm{B}} T\right)$）。求：(1) 配分函数 $Z$；(2) 各能级玻尔兹曼概率；(3) 平均能量 $U$；(4) 吉布斯熵 $S = -k_{\mathrm{B}}\sum_i p_i\ln p_i$；(5) 亥姆霍兹自由能 $F$ 并验证 $F = U - T S = -k_{\mathrm{B}} T\ln Z$；(6) 证明任意分布 $p$ 满足 $F\left[p\right] - F\left[p_\beta\right] = k_{\mathrm{B}} T\,D_{\mathrm{KL}}\left(p \,\|\, p_\beta\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[兰道尔原理的热耗散下界计算]\label{ex:it:122}
+  取温度 $T = 300\text{ K}$，玻尔兹曼常数 $k_{\mathrm{B}} = 1.380649 \times 10^{-23}\text{ J/K}$。求：(1) 逻辑不可逆擦除一个未知公平比特的理论最低热耗散；(2) 擦除 $10^9$ 个独立公平比特的最低热耗散；(3) 若比特取 $1$ 概率为 $0.9$，在理想可逆热力学条件下利用香农熵估计最小擦除成本；(4) 解释实际电子计算机能耗远高于该理论下界的原因。
+\end{mathexercise}
+
+\begin{mathexercise}[柯尔莫哥洛夫复杂度与 MDL 模型选择]\label{ex:it:123}
+  考察三条长为 $1024$ 的二进制串：A 全为 $0$，B 为 $\texttt{01}$ 交替，C 由公平随机源生成。(1) 比较三者的典型柯尔莫哥洛夫复杂度，并说明为何不能单凭外观严格证明特定串 C 具有高算法复杂度；(2) 设有三个候选模型，模型描述长度与条件数据描述长度依次为：$M_1$（$20$ bit，$300$ bit）、$M_2$（$60$ bit，$180$ bit）、$M_3$（$150$ bit，$110$ bit），依 MDL 原理选出最优模型并解释其与过拟合惩罚的关系。
+\end{mathexercise}
+
+\begin{mathexercise}[Slepian--Wolf 分布式信源压缩区域]\label{ex:it:124}
+  设 $X \sim \operatorname{Bernoulli}\left(0.5\right)$，$Y = X \oplus N$，其中 $N \sim \operatorname{Bernoulli}\left(0.1\right)$ 且 $N \perp X$。求：(1) $H\left(X\right), H\left(Y\right), H\left(X \mid Y\right), H\left(Y \mid X\right)$；(2) 联合熵 $H\left(X, Y\right)$；(3) Slepian--Wolf 可达速率区域；(4) 对称速率点的最低单信源压缩率；(5) 与独立编码且独立译码的总速率对比。
+\end{mathexercise}
+
+\begin{mathexercise}[一次性密码本与香农密钥熵定理]\label{ex:it:125}
+  设明文 $M \sim \operatorname{Bernoulli}\left(0.8\right)$，独立密钥 $K \sim \operatorname{Bernoulli}\left(0.5\right)$，密文 $C = M \oplus K$。求：(1) 密文分布与 $H\left(C\right)$；(2) $H\left(M \mid C\right)$ 与 $I\left(M; C\right)$；(3) 若密钥变为非均匀 $\prob{K = 1} = 0.9$，重新计算 $I\left(M; C\right)$；(4) 证明无错解密且满足完美保密的有限离散密码体制必满足 $H\left(K\right) \geq H\left(M\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[随机响应机制、差分隐私与 R\'enyi 散度]\label{ex:it:126}
+  考察二元随机响应机制：$\prob{M\left(x\right) = x} = 3/4$，$\prob{M\left(x\right) \neq x} = 1/4$。(1) 写出输入为 $0$ 与 $1$ 时的输出分布 $P, Q$；(2) 求满足纯差分隐私的最小参数 $\varepsilon$；(3) 计算自然对数下的 KL 散度 $D_{\mathrm{KL}}\left(P \,\|\, Q\right)$ 与二阶 R\'enyi 散度 $D_2\left(P \,\|\, Q\right)$；(4) 在均匀输入下求互信息 $I\left(X; M\left(X\right)\right)$（bit），分析隐私保护与统计效用的权衡。
+\end{mathexercise}
+
+\begin{mathexercise}[冯·诺依曼熵与贝尔态负量子条件熵]\label{ex:it:127}
+  考察单量子比特纯态 $\boldsymbol{\rho}_1 = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}$、最大混合态 $\boldsymbol{\rho}_2 = \frac{1}{2}\begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}$，以及两比特贝尔态 $\lvert \Phi^+ \rangle = \frac{1}{\sqrt{2}}\left(\lvert 00 \rangle + \lvert 11 \rangle\right)$。求：(1) $\boldsymbol{\rho}_1, \boldsymbol{\rho}_2$ 的特征值与冯·诺依曼熵；(2) 贝尔态联合密度矩阵 $\boldsymbol{\rho}_{AB}$ 与偏迹约化密度矩阵 $\boldsymbol{\rho}_A, \boldsymbol{\rho}_B$；(3) $S\left(A\right), S\left(B\right), S\left(AB\right)$、量子互信息 $I\left(A : B\right)$ 与量子条件熵 $S\left(A \mid B\right) = S\left(AB\right) - S\left(B\right)$；(4) 比较量子条件熵与经典离散条件熵的本质区别。
+\end{mathexercise}
+
+\begin{mathexercise}[大偏差指数近似与 BSC 有限码长正态近似]\label{ex:it:128}
+  设 $X_1, \dots, X_n \iid \operatorname{Bernoulli}\left(0.5\right)$，经验均值 $\hat{p}_n = \frac{1}{n}\sum_{i=1}^n X_i$。(1) 写出 $\prob{\hat{p}_n \geq 0.8}$ 的精确二项和式；(2) 计算自然对数 KL 散度 $D = D_{\mathrm{KL}}\bigl(\operatorname{Bernoulli}\left(0.8\right) \,\|\, \operatorname{Bernoulli}\left(0.5\right)\bigr)$，并用大偏差理论解释 $\prob{\hat{p}_n \geq 0.8} \asymp \mathrm{e}^{-n D}$，比较 $n = 20, 50, 100, 500$ 时的精确概率与切尔诺夫指数上界；(3) 对翻转概率 $p = 0.1$ 的 BSC，计算容量 $C$、信道色散 $V = p\left(1 - p\right)\bigl(\log_2\frac{1 - p}{p}\bigr)^2$ 以及码长 $n = 100, 1000, 10000$、目标错误率 $\varepsilon = 0.01$ 下的有限码长正态近似速率 $R^*\left(n, \varepsilon\right) \approx C - \sqrt{V / n}\,Q^{-1}\left(\varepsilon\right)$。
+\end{mathexercise}
+
+\section{习题参考答案与提示}\label{sec:it:solutions}
+
+以下按专题给出全部 128 道习题的精确表达式、主要数值结果（通常保留四位小数）与关键推导思路。
+
+\subsection{自信息量与香农熵解答}
+
+\solitem{ex:it:1}{各事件自信息量依次为 $0,\, 1,\, 2,\, 3,\, 6.6439,\, 9.9658$ bit。$\mathcal{I}\left(p\right) = -\log_2 p$ 关于概率 $p \in \left(0, 1\right]$ 严格单调递减，罕见事件带来的惊奇度与认知更新越大；当 $p \to 0^+$ 时 $\mathcal{I}\left(p\right) \to +\infty$；因 $p \leq 1$，正概率事件的自信息量恒非负。}
+\solitem{ex:it:2}{各自信息量依次为 $1,\, 2,\, 3.3219$ bit；同时发生概率 $\prob{A \cap B \cap C} = 0.5 \times 0.25 \times 0.1 = 0.0125$；联合自信息量 $-\log_2 0.0125 \approx 6.3219$ bit，恰好等于 $1 + 2 + 3.3219 = 6.3219$ bit，验证了独立事件信息量的可加性。}
+\solitem{ex:it:3}{四个取值的自信息量依次为 $1, 2, 3, 3$ bit；$H\left(X\right) = 1.75$ bit；$H_{\max} = \log_2 4 = 2$ bit；归一化熵 $H_{\mathrm{norm}} = 0.875$；熵冗余 $H_{\max} - H\left(X\right) = 0.25$ bit。}
+\solitem{ex:it:4}{$H\left(P\right) = \log_2 6 \approx 2.5850$ bit，$H\left(Q\right) = -0.5\log_2 0.5 - 5\left(0.1\log_2 0.1\right) \approx 2.1610$ bit。虽然状态数均为 $6$，但均匀分布最分散而无偏好，达到最大不确定性；偏置骰子将一半概率集中于单一状态，降低了预测难度。}
+\solitem{ex:it:5}{当 $p = 0.1, 0.2, 0.3, 0.4, 0.5$ 时，$h_2\left(p\right)$ 依次约为 $0.4690,\, 0.7219,\, 0.8813,\, 0.9710,\, 1.0000$ bit；一阶导数 $h_2'\left(p\right) = \log_2\frac{1 - p}{p}$；二阶导数 $h_2''\left(p\right) = -\frac{1}{p\left(1 - p\right)\ln 2} < 0$，故在 $\left(0, 1\right)$ 上严格凹；最大值 $1$ 在 $p = 0.5$ 处取得，最小值 $0$ 在端点 $p \in \left\{0, 1\right\}$ 处取得。}
+\solitem{ex:it:6}{(1) 拉格朗日函数 $\mathcal{L} = -\sum_i p_i\ln p_i - \lambda\left(\sum_i p_i - 1\right)$，令 $\pdv{\mathcal{L}}{p_i} = -\ln p_i - 1 - \lambda = 0$ 得所有 $p_i$ 相等，即 $p_i = 1/n$；(2) 取均匀分布 $U$，由吉布斯不等式 $D_{\mathrm{KL}}\left(P \,\|\, U\right) = \log_2 n - H\left(P\right) \geq 0$；(3) 在正支撑集 $S$ 上对凹函数 $\log_2$ 用琴生不等式：$H\left(P\right) = \expect{\log_2\left(1/p\left(X\right)\right)} \leq \log_2\expect{1/p\left(X\right)} = \log_2\card{S} \leq \log_2 n$。三种证法的等号条件均为 $p_1 = \cdots = p_n = 1/n$。}
+\solitem{ex:it:7}{利用 $\expect{X} = 1/p$ 得 $H\left(X\right) = -\expect{\log_2 p + \left(X - 1\right)\log_2\left(1 - p\right)} = -\log_2 p - \frac{1 - p}{p}\log_2\left(1 - p\right) = \frac{h_2\left(p\right)}{p}$。当 $p = 0.25$ 时 $H\left(X\right) \approx 3.2451$ bit；当 $p \to 0^+$ 时分布概率质量向无穷远平摊，$H\left(X\right) \sim \log_2\left(\mathrm{e}/p\right) \to +\infty$。}
+\solitem{ex:it:8}{(1) 错（离散变量乘以常数倍可任意增大方差但不改变熵）；(2) 对；(3) 错（支撑集大但高度集中于某一点的分布熵可极小）；(4) 对（熵仅取决于概率分布）；(5) 错（如 $\operatorname{Bernoulli}\left(0.2\right)$ 与 $\operatorname{Bernoulli}\left(0.8\right)$ 同熵而不同分布）；(6) 对，因为 $H\bigl(f\left(X, Y\right)\bigr) \leq H\left(X, Y\right)$。}
+
+\subsection{联合熵、条件熵与互信息解答}
+
+\solitem{ex:it:9}{边缘分布 $p_X = \left(0.5, 0.5\right)$，$p_Y = \left(0.6, 0.4\right)$；$H\left(X\right) = 1.0000$ bit，$H\left(Y\right) \approx 0.9710$ bit，$H\left(X, Y\right) \approx 1.8464$ bit，$H\left(X \mid Y\right) \approx 0.8755$ bit，$H\left(Y \mid X\right) \approx 0.8464$ bit，$I\left(X; Y\right) \approx 0.1245$ bit。因 $I\left(X; Y\right) > 0$，两变量不独立。}
+\solitem{ex:it:10}{联合概率矩阵（行 $X \in \left\{0, 1\right\}$、列 $Y \in \left\{0, 1\right\}$）为 $\mathbf{P}_{XY} = \begin{bmatrix} 0.28 & 0.42 \\ 0.12 & 0.18 \end{bmatrix}$；$H\left(X\right) \approx 0.8813$ bit，$H\left(Y\right) \approx 0.9710$ bit，$H\left(X, Y\right) \approx 1.8522$ bit $= H\left(X\right) + H\left(Y\right)$，$H\left(X \mid Y\right) = H\left(X\right)$，$H\left(Y \mid X\right) = H\left(Y\right)$，$I\left(X; Y\right) = 0$。}
+\solitem{ex:it:11}{$H\left(X\right) = 2$ bit，$H\left(Y\right) = 1$ bit，$H\left(Y \mid X\right) = 0$，$H\left(X \mid Y\right) = 1$ bit，$I\left(X; Y\right) = 1$ bit。取模是多对一不可逆映射，无法由奇偶性 $Y$ 唯一反推原值 $X$，因而损失了 $1$ bit 信息。}
+\solitem{ex:it:12}{$H\left(X \mid Y\right) = 5 - 2 = 3$，$H\left(Y \mid X\right) = 4 - 2 = 2$，$H\left(X, Y\right) = 5 + 4 - 2 = 7$，故三区域依次为 $A = 3, B = 2, C = 2$。因离散条件熵 $H\left(X \mid Y\right) \geq 0$ 与 $H\left(Y \mid X\right) \geq 0$，立得 $I\left(X; Y\right) = H\left(X\right) - H\left(X \mid Y\right) \leq H\left(X\right)$ 且 $I\left(X; Y\right) \leq H\left(Y\right)$，从而 $I\left(X; Y\right) \leq \min\left\{H\left(X\right), H\left(Y\right)\right\}$。}
+\solitem{ex:it:13}{$H\left(X, Y, Z\right) = H\left(X, Y\right) = 2$ bit；$I\left(X; Z\right) = I\left(Y; Z\right) = 0$；$I\left(X, Y; Z\right) = 1$ bit；$I\left(X; Y \mid Z\right) = 1$ bit；交互信息 $I\left(X; Y; Z\right) = 0 - 1 = -1$ bit。单独考察任何单个特征与目标的互信息均为零，只有联合使用 $\left(X, Y\right)$ 才能恢复 $Z$（详见例~\ref{exa:it:xor-synergy}）。}
+\solitem{ex:it:14}{$\prob{X \neq Y} = \prob{N_1 \neq N_2} = 2\left(0.1\right)\left(0.9\right) = 0.18$；$I\left(X; Y\right) = 1 - h_2\left(0.18\right) \approx 0.3199$ bit；给定 $Z$ 后 $X, Y$ 条件独立，故 $I\left(X; Y \mid Z\right) = 0$；$I\left(X; Z\right) = 1 - h_2\left(0.1\right) \approx 0.5310$ bit。两者正互信息完全源于共同驱动变量 $Z$，并非 $X$ 直接作用于 $Y$。}
+\solitem{ex:it:15}{阳性概率 $\prob{T = +} = 0.01\left(0.95\right) + 0.99\left(0.10\right) = 0.1085$；阳性患病概率 $\prob{D = 1 \mid T = +} = 0.0095 / 0.1085 \approx 8.7558\%$；阴性患病概率 $\prob{D = 1 \mid T = -} = 0.0005 / 0.8915 \approx 0.0561\%$；$H\left(D\right) = h_2\left(0.01\right) \approx 0.08079$ bit；$H\left(D \mid T\right) \approx 0.05259$ bit；$I\left(D; T\right) \approx 0.02821$ bit。极低患病率使得先验熵本身极小，而互信息受限于 $I\left(D; T\right) \leq H\left(D\right)$。}
+\solitem{ex:it:16}{采用望远镜拆分：$I\left(X; Y, Z\right) = H\left(X\right) - H\left(X \mid Y, Z\right) = \bigl(H\left(X\right) - H\left(X \mid Y\right)\bigr) + \bigl(H\left(X \mid Y\right) - H\left(X \mid Y, Z\right)\bigr) = I\left(X; Y\right) + I\left(X; Z \mid Y\right)$，归纳即得一般链式法则。对 $X = Y = Z \sim \operatorname{Bernoulli}\left(0.5\right)$，总相关性 $TC\left(X, Y, Z\right) = 1 + 1 + 1 - 1 = 2$ bit。}
+
+\subsection{交叉熵、KL、JS 与 R\'enyi 散度解答}
+
+\solitem{ex:it:17}{以 bit 计：$H\left(P\right) \approx 1.1568$，$H\left(Q\right) \approx 1.4855$，$H\left(P, Q\right) \approx 1.2796$，$H\left(Q, P\right) \approx 1.6183$，$D_{\mathrm{KL}}\left(P \,\|\, Q\right) \approx 0.1228$，$D_{\mathrm{KL}}\left(Q \,\|\, P\right) \approx 0.1328$；满足 $1.1568 + 0.1228 = 1.2796$。}
+\solitem{ex:it:18}{对 $Q = \left(0.5, 0.5\right)$，$D_{\mathrm{KL}}\left(P \,\|\, Q\right) = 1 - h_2\left(0.1\right) \approx 0.5310$ bit，$D_{\mathrm{KL}}\left(Q \,\|\, P\right) \approx 0.7370$ bit。当 $Q = \left(1, 0\right)$ 时，第二项 $P\left(2\right) = 0.1 > 0$ 而 $Q\left(2\right) = 0$，故 $D_{\mathrm{KL}}\left(P \,\|\, Q\right) = +\infty$；而反向 KL 为 $D_{\mathrm{KL}}\left(Q \,\|\, P\right) = \log_2\left(1/0.9\right) \approx 0.1520$ bit。}
+\solitem{ex:it:19}{五样本 BCE 损失（nat）依次约为 $0.1054,\, 0.2231,\, 0.3567,\, 0.5108,\, 2.3026$；平均损失约 $0.6997$ nat；以 $0.5$ 为阈值准确率为 $4/5 = 80\%$；第 $5$ 个样本（高置信误判）贡献最大。准确率仅看是否越过阈值，而交叉熵还严格评估预测概率的置信校准程度。}
+\solitem{ex:it:20}{$M = \left(0.5, 0.5\right)$，$D_{\mathrm{JS}}\left(P, Q\right) = H\left(M\right) - \frac{1}{2}\left(H\left(P\right) + H\left(Q\right)\right) = 1 - h_2\left(0.2\right) \approx 0.2781$ bit。当 $P = \left(1, 0\right)$、$Q = \left(0, 1\right)$ 时，$D_{\mathrm{KL}}\left(P \,\|\, Q\right) = +\infty$，而 $D_{\mathrm{JS}}\left(P, Q\right) = 1$ bit 保持有限且有界。}
+\solitem{ex:it:21}{$H_0 = \log_2 4 = 2$ bit，$H_1 = 1.75$ bit，$H_2 = -\log_2\left(0.5^2 + 0.25^2 + 2 \times 0.125^2\right) = -\log_2 0.34375 \approx 1.5406$ bit，$H_\infty = -\log_2 0.5 = 1$ bit，满足 $H_0 \geq H_1 \geq H_2 \geq H_\infty$。密码学攻击者最优单次猜测策略即为猜最大概率事件，其成功率为 $p_{\mathrm{guess}} = \max_i p_i = 2^{-H_\infty}$。}
+\solitem{ex:it:22}{全变差距离 $0.3000$；海林格距离 $\frac{1}{\sqrt{2}}\sqrt{\left(\sqrt{0.6} - \sqrt{0.3}\right)^2 + \left(\sqrt{0.4} - \sqrt{0.7}\right)^2} \approx 0.2158$；皮尔逊 $\chi^2$ 散度 $\frac{0.09}{0.3} + \frac{0.09}{0.7} = \frac{3}{7} \approx 0.4286$；KL 散度 $D_{\mathrm{KL}}\left(P \,\|\, Q\right) \approx 0.2771$ bit；在 $\left\{0, 1\right\}$ 上瓦瑟斯坦-1 距离为 $0.3000$。全变差、海林格与瓦瑟斯坦-1 均对称且满足三角不等式（严格距离）；皮尔逊 $\chi^2$ 与 KL 散度不对称且一般不满足三角不等式。}
+\solitem{ex:it:23}{将目标改写为 $L\left(Q\right) = H_{\mathrm{nat}}\left(P\right) + D_{\mathrm{KL}}\left(P \,\|\, Q\right)$。第一项与 $Q$ 无关，由吉布斯不等式第二项非负且仅在 $Q = P$ 时为零，故真实分布是期望对数损失的唯一极小点，即对数评分规则激励预测者如实报告真实概率，属严格适当评分规则。}
+\solitem{ex:it:24}{展开 $-\ln\left(1 + \varepsilon_i / p_i\right) = -\frac{\varepsilon_i}{p_i} + \frac{\varepsilon_i^2}{2 p_i^2} + O\left(\varepsilon_i^3\right)$，乘以 $p_i$ 并对 $i$ 求和；因 $\sum_i \varepsilon_i = 0$，一阶项精确消去，得 $D_{\mathrm{KL}}\left(P \,\|\, Q\right) = \frac{1}{2}\sum_i \frac{\varepsilon_i^2}{p_i} + O\bigl(\norm{\boldsymbol{\varepsilon}}^3\bigr)$。二阶主部恰为皮尔逊 $\chi^2$ 散度的一半，同时定义了单纯形上的费舍尔--饶（Fisher--Rao）黎曼度量。}
+
+\subsection{信息不等式与数学证明解答}
+
+\solitem{ex:it:25}{$\ln\expect{X} = \ln 5 \approx 1.6094$，$\expect{\ln X} = \frac{1}{2}\ln 9 = \ln 3 \approx 1.0986 < \ln 5$，满足凹函数琴生不等式；因 $\ln$ 严格凹，等号成立当且仅当 $X$ 几乎必然为常数。}
+\solitem{ex:it:26}{见定理~\ref{thm:it:gibbs}~的完整证明：$p_i = 0$ 的项依约定贡献 $0$；若存在 $p_i > 0$ 而 $q_i = 0$ 则 KL 散度为 $+\infty > 0$；其余情形由 $\ln\left(q_i / p_i\right) \leq q_i / p_i - 1$ 求和得 $-D_{\mathrm{KL}}\left(P \,\|\, Q\right) \leq \sum_{p_i > 0} q_i - 1 \leq 0$，等号当且仅当 $P = Q$。}
+\solitem{ex:it:27}{令 $A = \sum_i a_i$、$B = \sum_i b_i$、$p_i = a_i / A$、$q_i = b_i / B$，则 $\sum_i a_i\ln\frac{a_i}{b_i} = A\ln\frac{A}{B} + A\,D_{\mathrm{KL}}\left(P \,\|\, Q\right) \geq A\ln\frac{A}{B}$（见引理~\ref{lem:it:log-sum}）。对每个状态 $x$ 的凸组合项应用该不等式并求和即证推论~\ref{cor:it:kl-convex}~的 KL 联合凸性。}
+\solitem{ex:it:28}{证明见定理~\ref{thm:it:dpi}。等号成立当且仅当 $I\left(X; Y \mid Z\right) = 0$（即 $X \to Z \to Y$ 亦为马尔可夫链）；当 $f$ 可逆时 $I\left(X; Y \mid f\left(Y\right)\right) = 0$，互信息严格不变；若额外引入与 $X$ 相关的新信息，则条件独立性 $I\left(X; Z \mid Y\right) = 0$ 被破坏，原 DPI 不再成立。}
+\solitem{ex:it:29}{等效翻转概率 $p_{\mathrm{eq}} = p_1\left(1 - p_2\right) + \left(1 - p_1\right) p_2 = 0.1\left(0.8\right) + 0.9\left(0.2\right) = 0.26$；$I\left(X; Y\right) = 1 - h_2\left(0.1\right) \approx 0.5310$ bit，$I\left(Y; Z\right) = 1 - h_2\left(0.2\right) \approx 0.2781$ bit，$I\left(X; Z\right) = 1 - h_2\left(0.26\right) \approx 0.1733$ bit，满足 $I\left(X; Z\right) \leq \min\left\{I\left(X; Y\right), I\left(Y; Z\right)\right\}$。}
+\solitem{ex:it:30}{$H\left(X \mid Y\right) = \log_2 16 - 2 = 2$ bit；简化法诺下界 $P_e \geq \left(2 - 1\right) / 4 = 0.25$；数值求解完整法诺方程 $h_2\left(P_e\right) + P_e\log_2 15 = 2$ 得更紧下界 $P_e \geq 0.28967$（约 $28.97\%$）。这是数据信息量本身决定的硬极限，单纯增加模型参数或复杂度无法突破。}
+\solitem{ex:it:31}{全变差距离 $\norm{P - Q}_{\mathrm{TV}} = 0.05$；自然对数 $D_{\mathrm{KL}}\left(P \,\|\, Q\right) \approx 0.00500837$；右端 $\sqrt{D_{\mathrm{KL}} / 2} \approx 0.0500418 > 0.05$，验证成立。当 $P = \left(0.5 + \varepsilon, 0.5 - \varepsilon\right)$ 且 $\varepsilon \to 0$ 时，$\norm{P - Q}_{\mathrm{TV}} = \abs{\varepsilon}$，而 $D_{\mathrm{KL}}\left(P \,\|\, Q\right) = 2\varepsilon^2 + O\left(\varepsilon^4\right)$，故 $\sqrt{D_{\mathrm{KL}} / 2} = \abs{\varepsilon} + O\left(\varepsilon^3\right)$，平斯克常数 $1/\sqrt{2}$ 在局部微扰下渐近紧致。}
+\solitem{ex:it:32}{由链式法则，$H\left(X, Y\right) + H\left(Y, Z\right) - H\left(Y\right) - H\left(X, Y, Z\right) = H\left(X \mid Y\right) - H\left(X \mid Y, Z\right) = I\left(X; Z \mid Y\right) \geq 0$，等号成立当且仅当 $X \perp Z \mid Y$。}
+
+\subsection{微分熵与连续信息论解答}
+
+\solitem{ex:it:33}{$h\left(X\right) = \log_2 10 \approx 3.3219$ bit，$h\left(Y\right) = \log_2 0.1 \approx -3.3219$ bit。离散概率质量恒不超过 $1$ 故离散熵非负，而连续概率密度在狭窄区间上可远大于 $1$（使 $-\log f\left(x\right) < 0$），且微分熵随坐标缩放而平移。}
+\solitem{ex:it:34}{$h\left(X\right) = \frac{1}{2}\log_2\left(2\pi\mathrm{e} \times 4\right) \approx 3.0471$ bit；$Y \sim \mathcal{N}\left(11, 36\right)$；$h\left(Y\right) = \frac{1}{2}\log_2\left(2\pi\mathrm{e} \times 36\right) \approx 4.6321$ bit；两者之差恰为 $\frac{1}{2}\log_2 9 = \log_2 3 \approx 1.5850$ bit。}
+\solitem{ex:it:35}{$h\left(X\right) = -\expect{\ln\lambda - \lambda X} = -\ln\lambda + \lambda\left(1/\lambda\right) = 1 - \ln\lambda$（nat）。当 $\lambda = 2$ 时 $h\left(X\right) \approx 0.3069$ nat。尺度参数 $1/\lambda$ 越大，分布越展宽，微分熵按对数线性增大。}
+\solitem{ex:it:36}{由变量替换密度 $f_Y\left(g\left(x\right)\right) = f_X\left(x\right)/\abs{g'\left(x\right)}$，取负对数并关于 $X$ 求期望即得 $h\left(Y\right) = h\left(X\right) + \expect{\log\abs{g'\left(X\right)}}$。对 $X \sim \mathcal{N}\left(0, 1\right)$ 与 $Y = \mathrm{e}^X$，有 $g'\left(x\right) = \mathrm{e}^x$，故 $h\left(Y\right) = h\left(X\right) + \expect{X}\log_2\mathrm{e} = \frac{1}{2}\log_2\left(2\pi\mathrm{e}\right) \approx 2.0471$ bit。}
+\solitem{ex:it:37}{$\det\boldsymbol{\Sigma} = 12 - 4 = 8$；$h\left(X_1, X_2\right) = \frac{1}{2}\log_2\bigl(\left(2\pi\mathrm{e}\right)^2 \times 8\bigr) \approx 5.5942$ bit；$h\left(X_1\right) \approx 3.0471$ bit，$h\left(X_2\right) \approx 2.8396$ bit；$I\left(X_1; X_2\right) = h\left(X_1\right) + h\left(X_2\right) - h\left(X_1, X_2\right) = \frac{1}{2}\log_2\left(12 / 8\right) \approx 0.2925$ bit。由 $\rho^2 = 2^2 / \left(4 \times 3\right) = 1/3$ 代入 $-\frac{1}{2}\log_2\left(1 - 1/3\right) = \frac{1}{2}\log_2\left(3/2\right)$ 结果完全一致。}
+\solitem{ex:it:38}{见定理~\ref{thm:it:gauss-max-entropy}~证明：$-\EE_p\left[\ln q\left(X\right)\right] = \frac{1}{2}\ln\left(2\pi\sigma^2\right) + \frac{1}{2} = \frac{1}{2}\ln\left(2\pi\mathrm{e}\sigma^2\right)$，由 $D_{\mathrm{KL}}\left(p \,\|\, q\right) \geq 0$ 立得 $h\left(X\right) \leq \frac{1}{2}\ln\left(2\pi\mathrm{e}\sigma^2\right)$，等号当且仅当 $p = q$ 几乎处处成立。}
+\solitem{ex:it:39}{代入一维高斯 KL 公式（nat）：$D_{\mathrm{KL}}\left(P \,\|\, Q\right) = \ln 2 + \frac{1 + 1}{8} - \frac{1}{2} = \ln 2 - \frac{1}{4} \approx 0.4431$ nat；$D_{\mathrm{KL}}\left(Q \,\|\, P\right) = \ln\frac{1}{2} + \frac{4 + 1}{2} - \frac{1}{2} = 2 - \ln 2 \approx 1.3069$ nat。均值差贡献为 $\left(\mu_1 - \mu_2\right)^2 / \left(2\sigma_{\text{目标}}^2\right)$，方差比同时作用于对数项与比值项。}
+\solitem{ex:it:40}{$N\left(X\right) = 2$，$N\left(Y\right) = 3$，$X + Y \sim \mathcal{N}\left(0, 5\right)$ 故 $N\left(X + Y\right) = 5 = N\left(X\right) + N\left(Y\right)$，独立高斯变量精确达到 EPI 等号。对一般非高斯变量，卷积会使其趋向高斯化从而严格增大熵功率，微分熵本身不具直接可加性。}
+
+\subsection{信源编码与无损压缩解答}
+
+\solitem{ex:it:41}{一组合法最优霍夫曼码为 $A \mapsto \texttt{0},\; B \mapsto \texttt{100},\; C \mapsto \texttt{101},\; D \mapsto \texttt{110},\; E \mapsto \texttt{111}$（另一等价最优方案码长为 $1, 2, 2, 4, 4$，平均码长同为 $2.2$）；$L = 2.2$ bit，$H\left(X\right) \approx 2.1219$ bit，编码效率 $\eta \approx 96.45\%$；相较定长 $3$ bit/符号平均节省 $26.67\%$。}
+\solitem{ex:it:42}{克拉夫特和依次为：$A$ 为 $1$（可行，如 $\texttt{0}, \texttt{10}, \texttt{110}, \texttt{111}$）；$B$ 为 $1.125 > 1$（不可行）；$C$ 为 $1$（可行，如 $\texttt{00}, \texttt{01}, \texttt{100}, \texttt{101}, \texttt{110}, \texttt{111}$）；$D$ 为 $1$（可行，如 $\texttt{0}, \texttt{100}, \texttt{101}, \texttt{110}, \texttt{111}$）。}
+\solitem{ex:it:43}{各步区间依次为：$\text{A} \mapsto \left[0, 0.75\right)$，$\text{AB} \mapsto \left[0.5625, 0.75\right)$，$\text{ABB} \mapsto \left[0.703125, 0.75\right)$，$\text{ABBA} \mapsto \left[0.703125, 0.73828125\right)$；最终宽度 $0.03515625 = 0.75^2 \times 0.25^2 = p\left(\text{ABBA}\right)$；选取二进制前缀 $\texttt{101110}$，其二进区间 $\left[46/64, 47/64\right) = \left[0.71875, 0.734375\right)$ 完全落于最终区间内部。}
+\solitem{ex:it:44}{由 $H\left(X\right) \leq L_n^* / n < H\left(X\right) + 1/n$，块长 $n = 1, 10, 100, 1000$ 对应的每符号平均码长界依次为 $\left[1.37, 2.37\right)$、$\left[1.37, 1.47\right)$、$\left[1.37, 1.38\right)$ 与 $\left[1.37, 1.371\right)$ bit。分组编码将单块至多 $1$ bit 的取整冗余均摊至 $n$ 个符号上。}
+\solitem{ex:it:45}{$H\left(P\right) \approx 0.9219$ bit，$H\left(P, Q\right) \approx 1.4049$ bit，每符号额外代价 $D_{\mathrm{KL}}\left(P \,\|\, Q\right) \approx 0.483008$ bit；编码 $10^6$ 个符号时预计多消耗约 $483008$ bit。}
+\solitem{ex:it:46}{原串长 $28$ bit，包含 $4$ 个游程（长度 $8, 4, 10, 6$），编码后总长 $4 \times 5 = 20$ bit，压缩比 $20/28 \approx 71.43\%$（压缩倍数 $1.4$，节省空间 $28.57\%$）。若取 $28$ 位交替串 $\texttt{0101}\dots\texttt{01}$，共有 $28$ 个长度为 $1$ 的游程，编码后膨胀至 $140$ bit。}
+\solitem{ex:it:47}{(1) 见定理~\ref{thm:it:aep}；(2) $H\left(X\right) = h_2\left(0.1\right) \approx 0.4690$ bit，典型集大小指数近似为 $2^{469}$；(3) 不压缩需 $1000$ bit；(4) 全部二元序列共有 $2^{1000}$ 个，由鸽巢原理不可能把每个序列都无损映射到远少于 $1000$ 比特的定长码字（见例~\ref{exa:it:aep-bernoulli}）。}
+\solitem{ex:it:48}{四种序列的（边缘熵，理论熵率）依次为：公平 IID $\left(1,\, 1\right)$；偏置 $\operatorname{Bernoulli}\left(0.1\right)$ $\left(0.4690,\, 0.4690\right)$；切换率 $0.05$ 对称马尔可夫链 $\left(1,\, h_2\left(0.05\right) \approx 0.2864\right)$；随机相位周期串 $\left(1,\, 0\right)$（单位 bit）。实际 zlib/gzip 压缩率受有限长度、按字节对齐、滑动窗口长度及文件头开销影响，通常略高于理论熵率。}
+
+\subsection{信道模型与信道容量解答}
+
+\solitem{ex:it:49}{$\prob{Y = 1} = 0.3\left(0.9\right) + 0.7\left(0.1\right) = 0.34$（$\prob{Y = 0} = 0.66$）；$H\left(Y \mid X\right) = h_2\left(0.1\right) \approx 0.4690$ bit；$H\left(Y\right) = h_2\left(0.34\right) \approx 0.9248$ bit；$I\left(X; Y\right) \approx 0.4558$ bit；信道容量 $C = 1 - h_2\left(0.1\right) \approx 0.5310$ bit；当前非均匀输入未达容量。}
+\solitem{ex:it:50}{输出概率 $\prob{Y = 0} = 0.525$、$\prob{Y = 1} = 0.225$、$\prob{Y = ?} = 0.25$；$H\left(X \mid Y\right) = 0.25 h_2\left(0.3\right) \approx 0.2203$ bit，$H\left(Y \mid X\right) = h_2\left(0.25\right) \approx 0.8113$ bit，$I\left(X; Y\right) = 0.75 h_2\left(0.3\right) \approx 0.6610$ bit，$C = 0.75$ bit。一般证明见命题~\ref{prop:it:bsc-bec}。}
+\solitem{ex:it:51}{输出分布 $\prob{Y = 1} = 0.8 a$、$\prob{Y = 0} = 1 - 0.8 a$；互信息 $I\left(X; Y\right) = h_2\left(0.8 a\right) - a h_2\left(0.2\right)$；求导令零得 $0.8\log_2\frac{1 - 0.8 a}{0.8 a} = h_2\left(0.2\right)$，解得最优输入 $a^* = \frac{1}{0.8\left(1 + 2^{h_2\left(0.2\right)/0.8}\right)} \approx 0.43566$，信道容量 $C \approx 0.61823$ bit。因符号 $0$ 无噪传输而符号 $1$ 有误码，增加符号 $0$ 的出现频率可提高可靠信息量。}
+\solitem{ex:it:52}{线性 $\mathrm{SNR} = 10^{20/10} = 100$，原始容量 $C = 10^7\log_2 101 \approx 66.5821$ Mbps。(1) 若带宽加倍且 SNR 不变，容量翻倍至 $133.1642$ Mbps；(2) 若噪声谱密度 $N_0$ 不变，带宽加倍导致总噪声功率加倍、SNR 降至 $50$，此时 $C = 2 \times 10^7 \log_2 51 \approx 113.4485$ Mbps。两者差异在于白噪声总功率随带宽线性增长。}
+\solitem{ex:it:53}{由注水定理（定理~\ref{thm:it:waterfilling}），$P_i = \left(\nu - \sigma_i^2\right)^+$。两信道均获正功率时 $\left(\nu - 1\right) + \left(\nu - 4\right) = 8 \implies \nu = 6.5$，故最优分配 $P_1^* = 5.5$、$P_2^* = 2.5$，最优容量 $\frac{1}{2}\log_2\left(6.5 \times 1.625\right) \approx 1.7004$ bit/联合使用；等功率分配（$P_1 = P_2 = 4$）容量仅为 $\frac{1}{2}\log_2\left(5 \times 2\right) \approx 1.6610$ bit。}
+\solitem{ex:it:54}{均匀初始输出 $q_0 = \left(1/3, 1/3, 1/3\right)$；三行对 $q_0$ 的 KL 散度（nat）为 $d_0 \approx \left(0.29679, 0.20067, 0.14834\right)$；首步迭代得 $p_1 \approx \left(0.36096, 0.32788, 0.31116\right)$。完整迭代收敛至最优输入 $p^* \approx \left(0.42497, 0.35886, 0.21617\right)$，信道容量 $C \approx 0.32146$ bit，高于均匀输入互信息 $0.31057$ bit。}
+\solitem{ex:it:55}{完整证明见定理~\ref{thm:it:channel-coding}：依次联立 $n R = I\left(M; Y^n\right) + H\left(M \mid Y^n\right)$、数据处理不等式 $I\left(M; Y^n\right) \leq I\left(X^n; Y^n\right) \leq n C$ 与法诺不等式 $H\left(M \mid Y^n\right) \leq 1 + P_e n R$，整理得 $R\left(1 - P_e\right) \leq C + 1/n$，令 $n \to \infty$ 即得 $R \leq C$。}
+\solitem{ex:it:56}{信源速率 $1000 h_2\left(0.1\right) \approx 469.00$ bit/s；信道容量 $1500\bigl(1 - h_2\left(0.15\right)\bigr) \approx 585.24$ bit/s；因信源速率严格小于信道容量，渐近可靠无损传输可行；理论最少每信源符号信道使用次数为 $\frac{h_2\left(0.1\right)}{1 - h_2\left(0.15\right)} \approx 1.2021$ 次。}
+
+\subsection{纠错编码与译码算法解答}
+
+\solitem{ex:it:57}{汉明距离矩阵为
+\[
+  \mathbf{D} = \begin{bmatrix} 0 & 3 & 3 & 6 \\ 3 & 0 & 6 & 3 \\ 3 & 6 & 0 & 3 \\ 6 & 3 & 3 & 0 \end{bmatrix},
+\]
+最小距离 $d_{\min} = 3$，保证可检测 $2$ 个错误或纠正 $1$ 个错误。}
+\solitem{ex:it:58}{$\mathbf{s} = \mathbf{H}\mathbf{r}^{\mathsf{T}} = \left(1, 0, 1\right)^{\mathsf{T}}$，与 $\mathbf{H}$ 第 $5$ 列一致，故单比特错位在第 $5$ 位，修正码字 $\mathbf{c} = \left(1, 1, 1, 0, 0, 0, 0\right)$。因 $\mathbf{H}$ 的各列非零且两两互异，故任何单列或两列之和均不为零向量，从而不存在汉明重量为 $1$ 或 $2$ 的非零合法码字。}
+\solitem{ex:it:59}{全部码字为 $\left\{\texttt{0000}, \texttt{1011}, \texttt{0110}, \texttt{1101}\right\}$；编码率 $R = 2/4 = 1/2$；最小距离 $d_{\min} = 2$；系统形式对应的校验矩阵为 $\mathbf{H} = \begin{bmatrix} 1 & 1 & 1 & 0 \\ 1 & 0 & 0 & 1 \end{bmatrix}$；可保证检测 $1$ 个错误，但不能保证纠正任意单比特错误。}
+\solitem{ex:it:60}{三次重复码误码率 $P_e = 3 p^2\left(1 - p\right) + p^3 = 0.028$，编码率 $1/3$；$2 m + 1$ 次重复码的误码率为 $P_e = \sum_{k = m + 1}^{2 m + 1} \binom{2 m + 1}{k} p^k\left(1 - p\right)^{2 m + 1 - k}$。当 $p < 0.5$ 时增大 $m$ 可使误码率指数衰减至 $0$，但编码率 $1/\left(2 m + 1\right) \to 0$，传输效率坍塌。}
+\solitem{ex:it:61}{$\prob{X = 1 \mid Y = 1} = \frac{0.1 \times 0.8}{0.1 \times 0.8 + 0.9 \times 0.2} = \frac{0.08}{0.26} \approx 0.3077$，$\prob{X = 1 \mid Y = 0} = \frac{0.02}{0.74} \approx 0.0270$。ML 译码规则为 $\hat{X} = Y$，平均错误率 $0.2$；MAP 译码规则恒判 $\hat{X} \equiv 0$，平均错误率仅为 $0.1$。}
+\solitem{ex:it:62}{编码率 $R = 11/15 \approx 0.7333$；最小汉明距离 $d_{\min} = 15 - 11 + 1 = 5$；最大可纠正 $\lfloor \left(5 - 1\right)/2 \rfloor = 2$ 个未知位置符号错误，或 $5 - 1 = 4$ 个已知位置擦除；因精确达到辛格尔顿上界 $d_{\min} = n - k + 1$，故为 MDS 码。}
+\solitem{ex:it:63}{递推式 $\delta_t\left(j\right) = b_j\left(o_t\right)\max_i\bigl(\delta_{t - 1}\left(i\right) T_{ij}\bigr)$。逐步计算得：$t = 1$ 时 $\delta_1\left(A\right) = 0.48, \delta_1\left(B\right) = 0.12$；$t = 2$ 时 $\delta_2\left(A\right) = 0.0672$（前驱 $A$），$\delta_2\left(B\right) = 0.1008$（前驱 $A$）；$t = 3$ 时 $\delta_3\left(A\right) = \max\left(0.0672 \times 0.7,\, 0.1008 \times 0.4\right) \times 0.8 = 0.04704 \times 0.8 = 0.037632$（前驱 $A$），$\delta_3\left(B\right) = 0.018144$。最优路径为 $A \to A \to A$，联合概率 $0.037632$。}
+\solitem{ex:it:64}{三种方案编码率依次为 $1,\, 1/3,\, 4/7$；无编码理论 BER 为 $p$，三次重复码为 $3 p^2 - 2 p^3$，汉明 $\left(7, 4\right)$ 码单错纠错的块错误率为 $P_{\mathrm{block}} = 1 - \left(1 - p\right)^7 - 7 p\left(1 - p\right)^6$。评估效率权衡时，等信息比特数口径直接比较相同有效载荷下的总信道开销，而等信道使用次数口径则反映相同带宽/时隙预算下的有效吞吐与可靠性。}
+
+\subsection{率失真理论与有损压缩解答}
+
+\solitem{ex:it:65}{$D = 0,\, 0.05,\, 0.1,\, 0.2,\, 0.5$ 对应的 $R\left(D\right) = 1 - h_2\left(D\right)$ 依次约为 $1.0000,\, 0.7136,\, 0.5310,\, 0.2781,\, 0$ bit/样本。当允许 $50\%$ 误差时，接收端始终输出固定常值 $0$ 即可满足平均失真约束，无需任何信息传输。}
+\solitem{ex:it:66}{$R\left(D\right) = \frac{1}{2}\log_2\left(4 / D\right)$ 在 $D = 0.25,\, 0.5,\, 1,\, 2,\, 4$ 处依次为 $2,\, 1.5,\, 1,\, 0.5,\, 0$ bit/样本；反解失真率函数 $D\left(R\right) = \sigma^2 2^{-2 R}$，当 $R = 2$ bit/样本时最小均方误差为 $4 \times 2^{-4} = 0.25$。}
+\solitem{ex:it:67}{由反向注水 $D_i = \min\left\{\lambda_i, \theta\right\}$ 与 $\sum D_i = 5$：若 $\theta = 2$，则 $D_1 = 2, D_2 = 2, D_3 = \min\left(1, 2\right) = 1$，恰好求和为 $5$。各分量速率依次为 $R_1 = \frac{1}{2}\log_2\left(9/2\right) \approx 1.0850$、$R_2 = \frac{1}{2}\log_2\left(4/2\right) = 0.5$、$R_3 = 0$，最小总速率 $R_{\mathrm{total}} \approx 1.5850$ bit。因第 $3$ 分量自身方差 $1$ 已小于公共失真阈值 $\theta = 2$，直接丢弃（重建为 $0$）仅产生 $1$ 的误差，把宝贵比特留给高方差分量在总失真预算下更划算。}
+\solitem{ex:it:68}{完整证明见定理~\ref{thm:it:rd-binary-gauss}：令 $E = X \oplus \hat{X}$ 得 $I\left(X; \hat{X}\right) = 1 - H\left(E \mid \hat{X}\right) \geq 1 - h_2\left(D\right)$，构造反向 BSC 测试信道达界；$D \geq 0.5$ 时常值输出达 $R = 0$。}
+\solitem{ex:it:69}{完整证明见定理~\ref{thm:it:rd-binary-gauss}：利用 $h\left(X \mid \hat{X}\right) = h\left(X - \hat{X} \mid \hat{X}\right) \leq h\left(X - \hat{X}\right) \leq \frac{1}{2}\log_2\left(2\pi\mathrm{e} D\right)$ 得下界，反向构造独立高斯分解 $X = \hat{X} + N$（$\hat{X} \sim \mathcal{N}\left(0, \sigma^2 - D\right)$、$N \sim \mathcal{N}\left(0, D\right)$）达界。}
+\solitem{ex:it:70}{固定边缘分布 $q\left(\hat{x}\right)$ 对条件分布 $p\left(\hat{x} \mid x\right)$ 作拉格朗日变分立得 $p\left(\hat{x} \mid x\right) \propto q\left(\hat{x}\right)\mathrm{e}^{-\beta d\left(x, \hat{x}\right)}$；交替执行式~\eqref{eq:it:rd-ba}~即得率失真 BA 迭代算法。在可微的最优率失真曲线上（以 nat 计），乘子满足 $\beta = -R'\left(D\right)$，代表失真降低单位幅度所需付出的边际码率价格，$\beta$ 越大越偏重降低失真。}
+\solitem{ex:it:71}{四个量化区间为 $\left[0, 0.25\right), \left[0.25, 0.5\right), \left[0.5, 0.75\right), \left[0.75, 1\right]$，中点重建值为 $0.125, 0.375, 0.625, 0.875$；四区间等概率，平均码长 $2$ bit；均匀量化均方误差 $D = \Delta^2 / 12 = 0.25^2 / 12 = 1/192 \approx 0.005208$；香农下界 $h\left(X\right) - \frac{1}{2}\log_2\left(2\pi\mathrm{e} D\right) = 0 - \frac{1}{2}\log_2\left(\frac{2\pi\mathrm{e}}{192}\right) \approx 1.7454$ bit/样本。}
+\solitem{ex:it:72}{保留前 $k$ 个主成分且不量化时，理论均方重建误差为被舍弃特征值之和 $\expect{\norm{\mathbf{X} - \hat{\mathbf{X}}}_2^2} = \sum_{i = k + 1}^d \lambda_i$；若对保留的 $k$ 个主成分再做独立标量量化，则总失真为舍弃尾项与各主成分量化误差之和。高斯反向注水（式~\eqref{eq:it:reverse-waterfilling}）精确给出了在给定总失真约束下，应丢弃哪些小方差主成分以及如何为其余主成分最优分配比特率的理论基准。}
+
+\subsection{随机过程与时间序列信息论解答}
+
+\solitem{ex:it:73}{解 $\boldsymbol{\pi}^{\mathsf{T}}\mathbf{P} = \boldsymbol{\pi}^{\mathsf{T}}$ 得平稳分布 $\boldsymbol{\pi} = \left(0.6, 0.4\right)$；边缘熵 $H\left(X_t\right) = h_2\left(0.6\right) \approx 0.9710$ bit；条件熵与熵率均为 $\mathcal{H} = H\left(X_{t + 1} \mid X_t\right) = 0.6 h_2\left(0.2\right) + 0.4 h_2\left(0.3\right) \approx 0.7857$ bit；相邻互信息 $I\left(X_t; X_{t + 1}\right) = H\left(X_t\right) - \mathcal{H} \approx 0.1853$ bit。}
+\solitem{ex:it:74}{由链式法则与马尔可夫性 $H\left(X^n\right) = H\left(X_1\right) + \sum_{t=2}^n H\left(X_t \mid X_{t - 1}\right) = 1 + \left(n - 1\right) h_2\left(0.1\right)$，从而 $\frac{1}{n} H\left(X^n\right) = h_2\left(0.1\right) + \frac{1 - h_2\left(0.1\right)}{n} \approx 0.4690 + \frac{0.5310}{n}$。当 $n = 1, 2, 10, 100$ 时依次约为 $1.0000,\, 0.7345,\, 0.5221,\, 0.4743$ bit，以 $O\left(1/n\right)$ 速率趋近熵率 $0.4690$ bit。}
+\solitem{ex:it:75}{因 $X_t, Y_t$ 独立且 $Y_{t + 1} = X_t \oplus N_{t + 1}$，故 $I\left(X_t; Y_{t + 1}\right) = 1 - h_2\left(0.1\right) \approx 0.5310$ bit，$T_{X \to Y} = I\left(Y_{t + 1}; X_t \mid Y_t\right) = I\left(Y_{t + 1}; X_t\right) \approx 0.5310$ bit；而 $X_{t + 1}$ 与历史 $\left(X_t, Y_t\right)$ 独立，故 $T_{Y \to X} = 0$。传递熵的不对称性源于时间滞后顺序与条件变量的选取。}
+\solitem{ex:it:76}{平稳方差 $\variance{X_t} = 1 / \left(1 - 0.8^2\right) = 25 / 9$；边缘微分熵 $h\left(X_t\right) = \frac{1}{2}\log_2\bigl(2\pi\mathrm{e}\cdot\frac{25}{9}\bigr) \approx 2.7841$ bit；给定 $X_{t - 1}$ 时条件分布为 $\mathcal{N}\left(0.8 X_{t - 1}, 1\right)$，故条件微分熵与微分熵率均为 $\mathcal{H} = h\left(\varepsilon_t\right) = \frac{1}{2}\log_2\left(2\pi\mathrm{e}\right) \approx 2.0471$ bit；相邻互信息 $I\left(X_t; X_{t - 1}\right) = \frac{1}{2}\log_2\left(25 / 9\right) \approx 0.7370$ bit。}
+\solitem{ex:it:77}{信号 $P$：$H = 2$ bit，$H_{\mathrm{norm}} = 1$；信号 $Q$：$H \approx 1.3568$ bit，$H_{\mathrm{norm}} \approx 0.6784$。能量越集中于少数主频（强周期性），谱熵越低；因功率谱只反映二阶自相关（忽略相位信息），谱熵无法完整刻画非线性时间依赖。}
+\solitem{ex:it:78}{三个嵌入向量为 $\left(1, 3, 2\right)$、$\left(3, 2, 4\right)$、$\left(2, 4, 0\right)$；对应秩次排列模式依次为 $\left(1, 3, 2\right)$、$\left(2, 1, 3\right)$、$\left(2, 3, 1\right)$，各出现一次故经验概率均为 $1/3$；排列熵 $H = \log_2 3 \approx 1.5850$ bit，归一化排列熵 $H_{\mathrm{norm}} = \log_2 3 / \log_2 6 \approx 0.6131$。}
+\solitem{ex:it:79}{因 $X_2 = Y_1$，普通互信息 $I\left(X^2; Y^2\right) = H\left(Y_1\right) = 1$ bit；而按时间因果分解的定向信息中 $I\left(X_1; Y_1\right) = 0$ 且 $I\left(X_1, X_2; Y_2 \mid Y_1\right) = 0$，故 $I\left(X^2 \to Y^2\right) = 0$。可见普通互信息中的 $1$ bit 全由反向反馈 $Y_1 \to X_2$ 引起，定向信息准确剔除了反馈假象。}
+\solitem{ex:it:80}{$H\left(X^n\right) = 1 + \left(n - 1\right) h_2\left(p\right)$；熵率 $\mathcal{H} = h_2\left(p\right)$；超额熵 $E = 1 - h_2\left(p\right) = H\left(X_{t + 1}\right) - H\left(X_{t + 1} \mid X_t\right) = I\left(X_t; X_{t + 1}\right)$。当 $p = 0$（恒定过程）或 $p = 1$（确定交替）时，$\mathcal{H} = 0$ 而 $E = 1$ bit（记忆全部体现在初始状态）；当 $p = 0.5$（独立公平抛币）时，$\mathcal{H} = 1$ bit 而 $E = 0$（无任何跨期记忆）。}
+
+\subsection{最大熵原理与统计推断解答}
+
+\solitem{ex:it:81}{在 $\sum_{i=1}^6 p_i = 1$ 与 $\sum_{i=1}^6 i p_i = 4$ 下最大化 $-\sum p_i\ln p_i$，拉格朗日驻点条件直接给出 $p_i = \mathrm{e}^{\lambda i} / \sum_{j=1}^6 \mathrm{e}^{\lambda j}$。数值求解 $\frac{\sum_{i=1}^6 i\mathrm{e}^{\lambda i}}{\sum_{i=1}^6 \mathrm{e}^{\lambda i}} = 4$ 得 $\lambda \approx 0.174629$，对应最大熵约为 $2.5226$ bit，低于无均值约束公平骰子的 $\log_2 6 \approx 2.5850$ bit。}
+\solitem{ex:it:82}{(1) 变分法：构造泛函 $\int_0^{+\infty}\bigl(-p\ln p - \lambda_0 p - \lambda_1 x p\bigr)\dif x$，欧拉--拉格朗日方程 $-\ln p\left(x\right) - 1 - \lambda_0 - \lambda_1 x = 0$ 导出 $p\left(x\right) = c\,\mathrm{e}^{-\lambda_1 x}$，由归一化与均值 $\mu$ 确定 $c = \lambda_1 = 1/\mu$；(2) KL 法：取 $q\left(x\right) = \frac{1}{\mu}\mathrm{e}^{-x/\mu}$，计算得 $0 \leq D_{\mathrm{KL}}\left(p \,\|\, q\right) = -h\left(p\right) + \ln\mu + 1$，立得 $h\left(p\right) \leq 1 + \ln\mu$，等号当且仅当 $p = q$。}
+\solitem{ex:it:83}{仅已知 $\prob{X \in \left\{1, 2\right\}} = 0.8$ 时，两组内部分别均匀分配使熵最大：$P^* = \left(0.4, 0.4, 0.1, 0.1\right)$，$H\left(P^*\right) \approx 1.7219$ bit。新增 $\prob{X = 1} = 0.6$ 后最优分布为 $P^* = \left(0.6, 0.2, 0.1, 0.1\right)$，$H\left(P^*\right) \approx 1.5710$ bit。新增约束缩小了可行概率单纯形子集，最大值只可能保持或下降。}
+\solitem{ex:it:84}{改写为 $\frac{1}{x!}\exp\left(x\ln\lambda - \lambda\right)$，得 $h\left(x\right) = 1/x!$、自然参数 $\theta = \ln\lambda$、充分统计量 $T\left(x\right) = x$、对数配分函数 $A\left(\theta\right) = \mathrm{e}^\theta$。求导得 $A'\left(\theta\right) = A''\left(\theta\right) = \mathrm{e}^\theta = \lambda$，恰等于泊松分布的均值与方差。}
+\solitem{ex:it:85}{似然 $L\left(p\right) = p^{73}\left(1 - p\right)^{27}$，对数似然 $\ell\left(p\right) = 73\ln p + 27\ln\left(1 - p\right)$，驻点得 $\hat{p}_{\mathrm{MLE}} = 0.73$；平均负对数似然 $-0.73\ln 0.73 - 0.27\ln 0.27 \approx 0.5833$ nat。令经验分布 $\hat{P} = \left(0.73, 0.27\right)$，平均负对数似然即 $H_{\mathrm{nat}}\left(\hat{P}, P_p\right) = H_{\mathrm{nat}}\left(\hat{P}\right) + D_{\mathrm{KL}}\left(\hat{P} \,\|\, P_p\right)$，因 $H_{\mathrm{nat}}\left(\hat{P}\right)$ 与 $p$ 无关，最大化似然严格等价于最小化 KL 散度。}
+\solitem{ex:it:86}{联合概率质量函数分解为 $p\left(x^n \mid \lambda\right) = \bigl(\mathrm{e}^{-n\lambda}\lambda^{\sum_i x_i}\bigr)\cdot\bigl(\prod_i 1/x_i!\bigr)$，由奈曼--费舍尔因子分解定理 $T = \sum_{i=1}^n X_i$ 充分。在贝叶斯框架下，充分性意味着给定 $T$ 时 $\mathbf{X}$ 条件独立于 $\lambda$（即 $I\left(\lambda; \mathbf{X} \mid T\right) = 0$），结合互信息链式法则 $I\left(\lambda; \mathbf{X}, T\right) = I\left(\lambda; \mathbf{X}\right) = I\left(\lambda; T\right) + I\left(\lambda; \mathbf{X} \mid T\right)$ 立得 $I\left(\lambda; T\right) = I\left(\lambda; \mathbf{X}\right)$。}
+\solitem{ex:it:87}{$\prob{X = 1} = \int_0^1 \theta \dif \theta = 0.5$；后验分布依次为 $\theta \mid \left(X = 1\right) \sim \operatorname{Beta}\left(2, 1\right)$（密度 $2\theta$）与 $\theta \mid \left(X = 0\right) \sim \operatorname{Beta}\left(1, 2\right)$（密度 $2\left(1 - \theta\right)$）；观测到正面的信息增益 $IG\left(X = 1\right) = \int_0^1 2\theta\ln\left(2\theta\right) \dif \theta = \ln 2 - \frac{1}{2} \approx 0.193147$ nat；由对称性 $IG\left(X = 0\right)$ 相同，故期望信息增益 $I\left(\theta; X\right) = \ln 2 - \frac{1}{2} \approx 0.193147$ nat。}
+\solitem{ex:it:88}{记正面次数为 $k$，似然比 $\Lambda = \frac{0.5^n}{0.8^k 0.2^{n - k}}$，自然对数似然比 $\ln\Lambda = n\ln 0.5 - k\ln 0.8 - \left(n - k\right)\ln 0.2$；$D_{\mathrm{KL}}\left(P \,\|\, Q\right) = 0.5\ln\frac{0.5}{0.8} + 0.5\ln\frac{0.5}{0.2} \approx 0.22314$ nat，$D_{\mathrm{KL}}\left(Q \,\|\, P\right) \approx 0.19274$ nat。由大数定律，在 $H_0$ 下 $\frac{1}{n}\ln\Lambda \to D_{\mathrm{KL}}\left(P \,\|\, Q\right)$，在 $H_1$ 下 $\frac{1}{n}\ln\Lambda \to -D_{\mathrm{KL}}\left(Q \,\|\, P\right)$。按 Chernoff--Stein 引理，限定第一类错误率小于 $\alpha \in \left(0, 1\right)$ 时，最优第二类错误率渐近衰减指数为 $D_{\mathrm{KL}}\left(P \,\|\, Q\right)$。切尔诺夫信息 $C = -\min_{0 \leq s \leq 1}\ln\bigl(0.5^s\left(0.8^{1 - s} + 0.2^{1 - s}\right)\bigr)$，在 $s^* \approx 0.5184$ 处取最小值，得 $C \approx 0.05275$ nat。}
+
+\subsection{费舍尔信息、信息几何与变分推断解答}
+
+\solitem{ex:it:89}{得分函数 $s_p\left(X\right) = \frac{X - p}{p\left(1 - p\right)}$；单样本费舍尔信息 $\mathcal{I}_1\left(p\right) = \frac{1}{p\left(1 - p\right)}$，$n$ 样本 $\mathcal{I}_n\left(p\right) = \frac{n}{p\left(1 - p\right)}$；CRLB 为 $\variance{\hat{p}} \geq \frac{p\left(1 - p\right)}{n}$；样本均值 $\overline{X}$ 无偏且方差恰好等于 $\frac{p\left(1 - p\right)}{n}$，达到下界。}
+\solitem{ex:it:90}{对数似然 $\ell\left(\mu, v\right) = -\frac{1}{2}\ln\left(2\pi v\right) - \frac{\left(x - \mu\right)^2}{2 v}$；得分向量为 $\begin{bmatrix} \left(x - \mu\right)/v \\ -1/\left(2 v\right) + \left(x - \mu\right)^2/\left(2 v^2\right) \end{bmatrix}$。因高斯中心三阶矩为 $0$、四阶矩为 $3 v^2$，交叉项期望为 $0$，得费舍尔信息矩阵与 $n$ 样本 CRLB 分别为
+\[
+  \mathbf{F}\left(\mu, v\right) = \begin{bmatrix} 1/v & 0 \\ 0 & 1/\left(2 v^2\right) \end{bmatrix}, \qquad \operatorname{Cov}\left(\hat{\boldsymbol{\theta}}\right) \succeq \frac{1}{n}\begin{bmatrix} v & 0 \\ 0 & 2 v^2 \end{bmatrix}.
+\]}
+\solitem{ex:it:91}{$\mathcal{I}_1\left(\lambda\right) = 1/\lambda^2$，$\hat{\lambda}_{\mathrm{MLE}} = n / \sum_{i=1}^n X_i$；因 $\sum X_i \sim \operatorname{Gamma}\left(n, \lambda\right)$，当 $n > 1$ 时 $\expect{\hat{\lambda}_{\mathrm{MLE}}} = \frac{n}{n - 1}\lambda \neq \lambda$，故有偏。改以 $\mu = 1/\lambda$ 参数化得 $\mathcal{I}_1\left(\mu\right) = 1/\mu^2$，CRLB 为 $\mu^2 / n$，而样本均值 $\overline{X}$ 无偏且 $\variance{\overline{X}} = \mu^2 / n$，是关于 $\mu$ 的有效估计量。}
+\solitem{ex:it:92}{普通梯度 $L'\left(p\right) = \frac{p - r}{p\left(1 - p\right)}$；费舍尔信息 $F\left(p\right) = \frac{1}{p\left(1 - p\right)}$；自然梯度 $\widetilde{\nabla} L = F\left(p\right)^{-1} L'\left(p\right) = p - r$。从 $p_0 = 0.2$、$\eta = 0.1$ 出发：普通梯度步得 $p_{\mathrm{GD}} = 0.2 - 0.1\left(-3.75\right) = 0.575$，自然梯度步得 $p_{\mathrm{NGD}} = 0.2 - 0.1\left(-0.6\right) = 0.26$。在边界 $p \to 0^+$ 或 $1^-$ 处普通梯度因分母 $p\left(1 - p\right) \to 0$ 而爆炸，极易越出 $\left(0, 1\right)$，自然梯度则自动按流形曲率缩放步长。}
+\solitem{ex:it:93}{$D_{\mathrm{KL}}\left(q \,\|\, p\right) = 0.5\ln\frac{0.5}{0.8} + 0.5\ln\frac{0.5}{0.2} = \frac{1}{2}\ln\frac{25}{16} \approx 0.22314$ nat；$\operatorname{ELBO}\left(q\right) = \ln p\left(x\right) - D_{\mathrm{KL}}\left(q \,\|\, p\right) \approx -2.22314$；变分间隙恰为 $0.22314$ nat；当 $q = p\left(\cdot \mid x\right)$ 时 KL 为零，$\operatorname{ELBO} = -2$ 精确收紧。}
+\solitem{ex:it:94}{由对角高斯解析公式，$D_{\mathrm{KL}} = \frac{1}{2}\bigl[\left(1 + 0.5 - 1 - \ln 0.5\right) + \left(1 + 2 - 1 - \ln 2\right)\bigr] = \frac{1}{2}\left(0.5 + 2\right) = 1.25$ nat（对数项恰好抵消）。标准 VAE 损失为 $5 + 1.25 = 6.25$；$\beta = 0.1, 1, 4$ 时的 $\beta$-VAE 损失依次为 $5.125,\, 6.250,\, 10.000$。增大 $\beta$ 强化潜变量向先验靠拢，但也可能削弱重建精度并诱发后验坍塌。}
+\solitem{ex:it:95}{在 KL 对数比中插入聚合后验 $q\left(z\right)$ 得 $\ln\frac{q\left(z \mid x\right)}{p\left(z\right)} = \ln\frac{q\left(z \mid x\right)}{q\left(z\right)} + \ln\frac{q\left(z\right)}{p\left(z\right)}$，对联合分布 $p_{\mathrm{data}}\left(x\right) q\left(z \mid x\right)$ 取期望即证。若强解码器驱使 $q\left(z \mid x\right) \equiv p\left(z\right)$，则 $I_q\left(X; Z\right) = 0$，潜变量完全丧失输入信息，即发生后验坍塌。}
+\solitem{ex:it:96}{四种表征的 $\bigl(I\left(X; Z_i\right),\, I\left(Y; Z_i\right),\, J_i\bigr)$ 依次为：$Z_1 = X \mapsto \left(2, 1, 2 - \beta\right)$；$Z_2 = U \mapsto \left(1, 1, 1 - \beta\right)$；$Z_3 = V \mapsto \left(1, 0, 1\right)$；$Z_4 = 0 \mapsto \left(0, 0, 0\right)$。当 $\beta = 0.5$ 时 $Z_4$ 最优（压缩权重占优）；$\beta = 1$ 时 $Z_2, Z_4$ 并列最优；$\beta = 2$ 时 $Z_2 = U$ 严格最优，丢弃了无关噪声 $V$ 而完整保留了任务信息 $U$。}
+
+\subsection{机器学习与深度学习中的信息论解答}
+
+\solitem{ex:it:97}{初始熵 $H\left(Y\right) = 1$ bit，初始基尼不纯度 $0.5$。特征 A：条件熵 $h_2\left(0.2\right) \approx 0.7219$，信息增益 $0.2781$，分裂熵 $1$ 故增益率 $0.2781$，基尼减少量 $0.5 - 0.32 = 0.1800$。特征 B：条件熵 $0.25\left(0\right) + 0.75 h_2\left(1/3\right) \approx 0.6887$，信息增益 $0.3113$，分裂熵 $h_2\left(0.25\right) \approx 0.8113$ 故增益率 $0.3837$，基尼减少量 $0.5 - 0.75\left(4/9\right) = 1/6 \approx 0.1667$。信息增益与增益率选特征 B，而基尼准则选特征 A。}
+\solitem{ex:it:98}{$\mathbf{p} \approx \left(0.66524, 0.24473, 0.09003\right)^{\mathsf{T}}$；$L = -\ln 0.66524 \approx 0.40761$ nat；$\nabla_{\mathbf{z}} L = \mathbf{p} - \mathbf{y} \approx \left(-0.33476, 0.24473, 0.09003\right)^{\mathsf{T}}$。所有 logits 同加常数 $1000$ 在分子分母同乘 $\mathrm{e}^{1000}$ 后完全抵消，理论概率与损失严格不变。}
+\solitem{ex:it:99}{联合概率 $0.5 \times 0.25 \times 0.125 \times 0.5 = 1/128$；总负对数似然 $7$ bit；平均交叉熵 $7/4 = 1.75$ bit/词元；困惑度 $\mathrm{PPL} = 2^{1.75} \approx 3.3636$。困惑度为 $4$ 的模型平均交叉熵为 $\log_2 4 = 2$ bit/词元，在相同测试集与分词器下损失更高。}
+\solitem{ex:it:100}{首轮选最大相关性特征 $X_1$（$0.4$）；第二轮计算 $J\left(X_2\right) = 0.35 - 0.3 = 0.05$，$J\left(X_3\right) = 0.3 - 0.05 = 0.25$，故选 $X_3$，最后选 $X_2$，mRMR 顺序为 $X_1 \to X_3 \to X_2$；单纯按目标互信息排序为 $X_1 \to X_2 \to X_3$。}
+\solitem{ex:it:101}{$\mathcal{L}_{\mathrm{InfoNCE}} = -\ln\frac{\mathrm{e}^2}{\mathrm{e}^2 + \mathrm{e}^1 + \mathrm{e}^0 + \mathrm{e}^{-1}} = \ln\left(1 + \mathrm{e}^{-1} + \mathrm{e}^{-2} + \mathrm{e}^{-3}\right) \approx 0.44019$ nat；互信息下界 $\ln 4 - 0.44019 \approx 0.94610$ nat。因 InfoNCE 下界至多为 $\ln N$，负样本数有限时会发生饱和；假负样本则会错误推开语义相似样本，损害表征质量。}
+\solitem{ex:it:102}{对被积函数 $p_{\mathrm{data}}\ln D + p_g\ln\left(1 - D\right)$ 关于 $D$ 求导令零得 $\frac{p_{\mathrm{data}}}{D} - \frac{p_g}{1 - D} = 0$，即 $D^* = \frac{p_{\mathrm{data}}}{p_{\mathrm{data}} + p_g}$。令 $M = \frac{1}{2}\left(p_{\mathrm{data}} + p_g\right)$ 代回得 $V\left(D^*, G\right) = -\ln 4 + D_{\mathrm{KL}}\left(p_{\mathrm{data}} \,\|\, M\right) + D_{\mathrm{KL}}\left(p_g \,\|\, M\right) = -\ln 4 + 2 D_{\mathrm{JS}}\left(p_{\mathrm{data}}, p_g\right)$。当 $p_g = p_{\mathrm{data}}$ 时 $D^* \equiv 1/2$ 且 $V = -\ln 4$。当两分布支撑集不重叠时 JS 散度恒为常数 $\ln 2$，对生成器参数的梯度消失为零。}
+\solitem{ex:it:103}{拉格朗日函数 $\sum_a \pi\left(a\right) Q\left(a\right) - \alpha\sum_a \pi\left(a\right)\ln\pi\left(a\right) - \lambda\left(\sum_a \pi\left(a\right) - 1\right)$，求导令零即得 $\pi^*\left(a\right) = \frac{\mathrm{e}^{Q\left(a\right)/\alpha}}{\sum_b \mathrm{e}^{Q\left(b\right)/\alpha}}$，最优目标值为 $\alpha\ln\sum_a \mathrm{e}^{Q\left(a\right)/\alpha}$。$\alpha = 0.5, 1, 2$ 时策略分布分别约为 $\left(0.8668, 0.1173, 0.0159\right)$、$\left(0.6652, 0.2447, 0.0900\right)$ 与 $\left(0.5065, 0.3072, 0.1863\right)$。$\alpha \to 0^+$ 时退化为确定性贪心利用最优动作；$\alpha \to +\infty$ 时趋于均匀随机探索。}
+\solitem{ex:it:104}{$p_X\left(x\right) = \frac{1}{a\sqrt{2\pi}}\exp\bigl(-\frac{\left(x - b\right)^2}{2 a^2}\bigr)$，$\ln p_X\left(x\right) = -\frac{1}{2}\ln\left(2\pi\right) - \ln a - \frac{\left(x - b\right)^2}{2 a^2}$；$h\left(X\right) = \frac{1}{2}\log_2\left(2\pi\mathrm{e}\right) + \log_2 a$。对 $K$ 层复合流 $\mathbf{z}_k = f_k\left(\mathbf{z}_{k - 1}\right)$，对数密度为 $\ln p_{\mathbf{X}}\left(\mathbf{x}\right) = \ln p_{\mathbf{Z}}\left(\mathbf{z}_0\right) - \sum_{k=1}^K \ln\abs{\det\mathbf{J}_{f_k}\left(\mathbf{z}_{k - 1}\right)}$；一般 $d \times d$ 行列式需 $O\left(d^3\right)$ 代价，因此流模型通常精心设计三角雅可比结构将计算降至 $O\left(d\right)$。}
+
+\subsection{信息论数值计算与算法设计解答}
+
+\solitem{ex:it:105}{稳健实现要点：(1) 统一封装归一化函数检查非空、有限、非负与正和；(2) 用数值安全原语 $\operatorname{xlogy}\left(p, q\right)$（在 $p = 0$ 时精确返回 $0$）与 $\operatorname{rel\_entr}\left(p, q\right)$（在 $p = 0$ 时返 $0$，在 $p > 0, q = 0$ 时返 $+\infty$）避免直接乘对数产生 $\mathrm{NaN}$；(3) 对 R\'enyi 熵单独分流 $\alpha = 0$（统计非零元素数）、$\alpha = 1$（香农熵）与 $\alpha = +\infty$（最小熵）；(4) 所有自然对数结果除以 $\ln b$ 统一支持 bit（$b = 2$）与 nat（$b = \mathrm{e}$）。}
+\solitem{ex:it:106}{双精度浮点最大正数约 $1.8 \times 10^{308}$，故 $\mathrm{e}^{1000} > 10^{434}$ 直接溢出为 $\infty$ 并导致 Softmax 出现 $\mathrm{NaN}$。减去最大值 $m = \max_j z_j = 1000$ 得平移向量 $\left(0, -1, -2\right)$，安全算得 $\mathbf{p} \approx \left(0.66524096, 0.24472847, 0.09003057\right)^{\mathsf{T}}$，交叉熵 $\operatorname{LogSumExp}\left(\mathbf{z}\right) - z_0 \approx 0.40760596$ nat。盲目给所有概率加 $\varepsilon$ 会把支撑集失配时本应为 $+\infty$ 的 KL 散度人为篡改为依赖 $\varepsilon$ 的有限值，扭曲统计语义。}
+\solitem{ex:it:107}{真实熵 $H = \log_2 10 \approx 3.32193$ bit；在支持集固定的大样本条件下 Plug-in 估计量领先向下偏差约为 $-\frac{K - 1}{2 N \ln 2} = -\frac{9}{2 N \ln 2}$；Miller--Madow 修正为 $\hat{H}_{\mathrm{MM}} = \hat{H}_{\mathrm{MLE}} + \frac{\hat{K} - 1}{2 N \ln 2}$。蒙特卡洛评估指标为 $\operatorname{Bias} = \frac{1}{B}\sum_b \hat{H}_b - H$ 与 $\operatorname{MSE} = \frac{1}{B}\sum_b \left(\hat{H}_b - H\right)^2$；极小样本量时高阶余项与方差增大可能使去偏估计量的 MSE 反高于原估计量。}
+\solitem{ex:it:108}{定性对比：$Y_1$（线性）皮尔逊、斯皮尔曼与互信息均显著偏大；$Y_2$（偶对称二次）皮尔逊与斯皮尔曼均接近 $0$，而直方图与 KSG 互信息显著大于 $0$；$Y_3$（振荡正弦）线性相关性较弱或不稳定而互信息明显为正；$Y_4$（独立）所有指标理论皆为 $0$（有限样本互信息有轻微正偏）。直方图法对分箱数敏感，KSG 法对近邻数 $k$ 与噪声方差敏感。}
+\solitem{ex:it:109}{检验步骤：先由原始配对数据 $\left(x_i, y_i\right)$ 计算观测互信息 $\hat{I}_{\mathrm{obs}}$；再保持 $x$ 不动、随机置换 $y$ 序列 $B$ 次（如 $B = 999$）并分别重算 $\hat{I}_b$ 构成零分布；计算蒙特卡洛 $p$ 值 $\bigl(1 + \sum_{b=1}^B \ind{\{\hat{I}_b \geq \hat{I}_{\mathrm{obs}}\}}\bigr)/\left(B + 1\right)$。对独立数据在显著性水平 $\alpha$ 下拒绝率应贴近 $\alpha$（第一类错误校准）。对时间序列直接打乱会破坏自相关导致虚警率严重膨胀，应改用块置换或循环移位。}
+\solitem{ex:it:110}{作 Cholesky 分解 $\boldsymbol{\Sigma}_P = \mathbf{L}_P \mathbf{L}_P^{\mathsf{T}}$、$\boldsymbol{\Sigma}_Q = \mathbf{L}_Q \mathbf{L}_Q^{\mathsf{T}}$，得 $\ln\det\boldsymbol{\Sigma}_Q - \ln\det\boldsymbol{\Sigma}_P = 2\sum_i \bigl(\ln\left(\mathbf{L}_Q\right)_{ii} - \ln\left(\mathbf{L}_P\right)_{ii}\bigr)$；解下三角方程组 $\mathbf{L}_Q \mathbf{A} = \mathbf{L}_P$ 得迹项 $\tr\left(\boldsymbol{\Sigma}_Q^{-1}\boldsymbol{\Sigma}_P\right) = \norm{\mathbf{A}}_{\mathrm{F}}^2$；解 $\mathbf{L}_Q \mathbf{b} = \boldsymbol{\mu}_Q - \boldsymbol{\mu}_P$ 得二次型项 $\norm{\mathbf{b}}_2^2$；汇总代入式~\eqref{eq:it:mv-gauss-kl}。该方法避开显式求逆与行列式溢出，但若 $\boldsymbol{\Sigma}_Q$ 接近奇异（条件数极大），三角回代仍会放大舍入误差，必要时需加微小岭正则化。}
+\solitem{ex:it:111}{相对参考分布 $\mathcal{N}\left(0, 1\right)$，三个阶段的理论高斯 KL 散度 $D_{\mathrm{KL}}\left(P_{\text{当前}} \,\|\, P_{\text{参考}}\right)$ 依次为：$0$ nat、$\frac{1 + 1^2}{2} - \frac{1}{2} = 0.5000$ nat、$\ln\frac{1}{2} + \frac{4 + 1^2}{2} - \frac{1}{2} = 2 - \ln 2 \approx 1.3069$ nat。由于微分熵具有平移不变性，第 $1$ 阶段与第 $2$ 阶段真实微分熵完全相同，因此单靠滚动熵无法感知纯均值漂移。}
+\solitem{ex:it:112}{(1) 原模型中 $\variance{X} = \variance{Y} = 2$、$\covariance{X}{Y} = 1$，相关系数 $\rho = 0.5$，故 $I\left(X; Y\right) = -\frac{1}{2}\log_2\left(1 - 0.25\right) \approx 0.20752$ bit；给定 $Z$ 后 $X, Y$ 条件独立，故 $I\left(X; Y \mid Z\right) = 0$。(2) 修改后给定 $Z$ 有 $X - Z = \varepsilon_1$、$Y - 1.5 Z = 0.5\varepsilon_1 + \varepsilon_2$，条件方差分别为 $1$ 与 $1.25$、条件协方差 $0.5$，条件相关系数平方 $\rho_{XY \mid Z}^2 = 0.25 / 1.25 = 0.2$，故 $I\left(X; Y \mid Z\right) = -\frac{1}{2}\log_2 0.8 \approx 0.16096$ bit。控制混杂变量 $Z$ 可准确区分虚假相关与直接统计依赖。}
+
+\subsection{金融数学与量化研究中的信息论解答}
+
+\solitem{ex:it:113}{三者的（样本边缘方向熵，理论熵率）依次为：A 为 $\left(0,\, 0\right)$；B 为 $\left(1,\, 0\right)$；C 为 $\left(1,\, 1\right)$（bit）。B 与 C 同具最大边缘熵 $1$ bit，但仅 C 具有最大熵率 $1$ bit。边缘分布抹除了时间序列的前后转移规律，因此无法区分完全可预测的交替序列 B 与纯随机游走 C。}
+\solitem{ex:it:114}{$p_S = \left(0.5, 0.5\right)$、$p_Y = \left(0.45, 0.55\right)$，故 $H\left(S\right) = 1$ bit，$H\left(Y\right) = h_2\left(0.55\right) \approx 0.9928$ bit；条件熵 $H\left(Y \mid S\right) = 0.5 h_2\left(0.3\right) + 0.5 h_2\left(0.8\right) \approx 0.8016$ bit；互信息 $I\left(S; Y\right) \approx 0.1912$ bit；最大后验预测规则（$S = 0 \mapsto 0,\, S = 1 \mapsto 1$）准确率为 $0.35 + 0.40 = 75\%$。但该模型仅刻画涨跌方向概率而未给出盈亏幅度、尾部风险与交易成本，无法单独决定期望收益。}
+\solitem{ex:it:115}{$D_{\mathrm{KL}}\left(Q \,\|\, P\right) = \ln\frac{0.01}{0.02} + \frac{0.02^2 + 0.002^2}{2 \times 0.01^2} - \frac{1}{2} = 1.52 - \ln 2 \approx 0.82685$ nat（其中均值项贡献 $0.02$，方差项贡献 $0.80685$）；$D_{\mathrm{KL}}\left(P \,\|\, Q\right) = \ln 2 + \frac{0.01^2 + 0.002^2}{2 \times 0.02^2} - \frac{1}{2} = \ln 2 - 0.37 \approx 0.32315$ nat（均值项贡献 $0.005$，方差项贡献 $0.31815$）。该情形中波动率翻倍是分布漂移的主导因素。}
+\solitem{ex:it:116}{组合 A：权重熵 $\ln 4 \approx 1.3863$ nat，归一化熵 $1.0000$，$N_{\mathrm{eff}} = 4.0000$，$N_{\mathrm{eff}, 2} = 4.0000$。组合 B：权重熵 $\approx 0.9404$ nat，归一化熵 $\approx 0.6784$，$N_{\mathrm{eff}} \approx 2.5611$，$N_{\mathrm{eff}, 2} = 1 / 0.52 \approx 1.9231$。权重熵不依赖协方差矩阵 $\boldsymbol{\Sigma}$，若组合 A 资产完全正相关则其实际组合方差 $\mathbf{w}^{\mathsf{T}}\boldsymbol{\Sigma}\mathbf{w}$ 并未分散风险，因此不能单靠权重熵判断风险分散度。}
+\solitem{ex:it:117}{$I\left(Y; S\right) = 1 - h_2\left(0.3\right) \approx 0.11871$ bit，化为自然对数 $I_{\mathrm{nat}}\left(Y; S\right) \approx 0.08228$ nat。无信号时将资金对半分投两结果，最优增长率 $g_{\mathrm{without}}^* = 0$；有信号时后验分布为 $\left(0.7, 0.3\right)$，凯利最优策略按后验比例将 $70\%$ 押注于与信号一致结果、$30\%$ 押注于相反结果，期望对数增长率 $g_{\mathrm{with}}^* = 0.7\ln\left(2 \times 0.7\right) + 0.3\ln\left(2 \times 0.3\right) \approx 0.08228$ nat，精确验证 $g_{\mathrm{with}}^* - g_{\mathrm{without}}^* = I_{\mathrm{nat}}\left(Y; S\right)$。}
+\solitem{ex:it:118}{系数矩阵 $\mathbf{A} = \begin{bmatrix} 0.5 & 0 \\ 0.6 & 0.4 \end{bmatrix}$，解 $\boldsymbol{\Sigma} = \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}^{\mathsf{T}} + \mathbf{I}_2$ 得 $\Sigma_{11} = 4/3 \approx 1.3333$、$\Sigma_{12} = 0.5$、$\Sigma_{22} = 43/21 \approx 2.0476$，同期相关系数 $\rho \approx 0.3026$。在给定 $Y_{t - 1}$ 条件下无限制模型预测 $Y_t$ 的残差方差为 $\sigma_{\mathrm{unrest}}^2 = 1$，仅用 $Y_{t - 1}$ 回归 $Y_t$ 的受限残差方差为 $\sigma_{\mathrm{rest}}^2 = \Sigma_{22} - \left(0.4\Sigma_{22} + 0.6\Sigma_{12}\right)^2 / \Sigma_{22} \approx 1.43606$，故一阶传递熵 $T_{X \to Y} = \frac{1}{2}\ln\left(\sigma_{\mathrm{rest}}^2 / \sigma_{\mathrm{unrest}}^2\right) \approx 0.18095$ nat；而 $X_t$ 仅依赖自身滞后，故 $T_{Y \to X} = 0$。}
+\solitem{ex:it:119}{在有限样本下经验互信息具正偏与抽样波动，候选噪声因子数量 $M$ 越多，极值统计量 $\max_{1 \leq j \leq M} \hat{I}\left(X_j; Y\right)$ 越容易出现显著大于零的伪高值。应采用 Bonferroni 校正（控制族错误率 FWER）或 Benjamini--Hochberg 过程（控制错误发现率 FDR）调整显著性阈值，并结合独立样本外滚动测试；当未来多期收益标签跨期重叠时，须通过 Purging（剔除与测试集标签窗口重叠的训练样本）与 Embargo（测试集后设置隔离缓冲期）杜绝信息泄露。}
+\solitem{ex:it:120}{在真实数据分布下，边缘基准模型的最优交叉熵损失为 $L_{\mathrm{baseline}} = H\left(Y\right)$，给定特征 $X$ 的条件模型最优交叉熵损失为 $L_{\mathrm{model}} = H\left(Y \mid X\right)$，故理论最大对数损失改善 $\Delta L = H\left(Y\right) - H\left(Y \mid X\right) = I\left(X; Y\right)$。实际样本外若模型过拟合、概率未校准或发生分布漂移，条件模型可能劣于简单边缘基准而致 $\Delta L < 0$；完整研究必须同步检验概率校准、样本外对数损失及扣除交易成本后的经济绩效。}
+
+\subsection{统计物理、网络、安全与量子信息论解答}
+
+\solitem{ex:it:121}{因 $\mathrm{e}^{-\beta\varepsilon} = 1/2$，配分函数 $Z = 1 + 1/2 + 1/4 = 7/4$；玻尔兹曼概率 $\mathbf{p} = \left(4/7, 2/7, 1/7\right)$；平均能量 $U = \frac{2}{7}\varepsilon + \frac{1}{7}\left(2\varepsilon\right) = \frac{4}{7}\varepsilon$；吉布斯熵 $S / k_{\mathrm{B}} = \ln\frac{7}{4} + \frac{4}{7}\ln 2 \approx 0.95570$；亥姆霍兹自由能 $F = U - T S = -k_{\mathrm{B}} T\ln\frac{7}{4} = -k_{\mathrm{B}} T\ln Z$。对任意分布 $p$，展开 $k_{\mathrm{B}} T\,D_{\mathrm{KL}}\left(p \,\|\, p_\beta\right) = k_{\mathrm{B}} T\sum_i p_i\ln p_i + \sum_i p_i E_i + k_{\mathrm{B}} T\ln Z = F\left[p\right] - F\left[p_\beta\right]$，证毕。}
+\solitem{ex:it:122}{(1) $Q_{\min} = k_{\mathrm{B}} T \ln 2 \approx 2.8710 \times 10^{-21}\text{ J}$；(2) $10^9$ 比特为 $2.8710 \times 10^{-12}\text{ J}$；(3) 偏置比特最小擦除热耗散 $k_{\mathrm{B}} T\ln 2 \cdot h_2\left(0.9\right) \approx 1.3465 \times 10^{-21}\text{ J}$；(4) 现实芯片受 CMOS 电容充放电、静态漏电流、互连电阻热与电源转换效率等非可逆工程耗散主导，功耗比兰道尔极限高出数个数量级。}
+\solitem{ex:it:123}{(1) 串 A 与 B 仅需极短循环程序即可生成（复杂度 $O\left(\log 1024\right)$），典型随机串 C 几乎不可压缩（复杂度约 $1024$ bit）；但柯尔莫哥洛夫复杂度不可计算，不能仅凭肉眼外观排除 C 恰好是某个极短数学算法（如 $\pi$ 的二进展开片段）输出的可能性。(2) 三模型 MDL 总长度依次为 $320,\, 240,\, 260$ bit，故选择 $M_2$；MDL 通过 $L\left(M\right)$ 对复杂模型施以编码惩罚，在拟合优度与模型复杂度间自动防过拟合。}
+\solitem{ex:it:124}{$H\left(X\right) = H\left(Y\right) = 1$ bit，$H\left(X \mid Y\right) = H\left(Y \mid X\right) = h_2\left(0.1\right) \approx 0.4690$ bit，$H\left(X, Y\right) \approx 1.4690$ bit；Slepian--Wolf 可达区域为 $R_X \geq 0.4690$、$R_Y \geq 0.4690$、$R_X + R_Y \geq 1.4690$；对称点最低单信源速率 $R_X = R_Y = 1.4690 / 2 \approx 0.7345$ bit；较完全独立编解码的 $2$ bit 总速率节省约 $0.5310$ bit（恰等于互信息 $I\left(X; Y\right)$）。}
+\solitem{ex:it:125}{(1) 均匀独立密钥下 $\prob{C = 0} = \prob{C = 1} = 0.5$，$H\left(C\right) = 1$ bit；(2) $H\left(M \mid C\right) = H\left(M\right) = h_2\left(0.8\right) \approx 0.7219$ bit，$I\left(M; C\right) = 0$；(3) 若 $\prob{K = 1} = 0.9$，则 $\prob{C = 1} = 0.8\left(0.1\right) + 0.2\left(0.9\right) = 0.26$，$H\left(C \mid M\right) = H\left(K\right) = h_2\left(0.9\right)$，故 $I\left(M; C\right) = h_2\left(0.26\right) - h_2\left(0.9\right) \approx 0.35775$ bit（发生信息泄露）；(4) 证明见式~\eqref{eq:it:shannon-secrecy}。}
+\solitem{ex:it:126}{输出分布 $P = \left(0.75, 0.25\right)$、$Q = \left(0.25, 0.75\right)$；最大概率比为 $0.75 / 0.25 = 3$，故最小纯差分隐私参数 $\varepsilon = \ln 3 \approx 1.09861$；$D_{\mathrm{KL}}\left(P \,\|\, Q\right) = \frac{1}{2}\ln 3 \approx 0.54931$ nat；二阶 R\'enyi 散度 $D_2\left(P \,\|\, Q\right) = \ln\bigl(\frac{0.75^2}{0.25} + \frac{0.25^2}{0.75}\bigr) = \ln\frac{7}{3} \approx 0.84730$ nat；均匀输入互信息 $I\left(X; M\left(X\right)\right) = 1 - h_2\left(0.25\right) \approx 0.18872$ bit。翻转概率越接近 $0.5$，隐私参数 $\varepsilon$ 越小、保护越强，但保留的统计信息越少。}
+\solitem{ex:it:127}{$\boldsymbol{\rho}_1$ 特征值 $\left(1, 0\right)$，$S\left(\boldsymbol{\rho}_1\right) = 0$；$\boldsymbol{\rho}_2$ 特征值 $\left(0.5, 0.5\right)$，$S\left(\boldsymbol{\rho}_2\right) = 1$ bit。贝尔态联合密度矩阵与偏迹约化密度矩阵为
+\[
+  \boldsymbol{\rho}_{AB} = \frac{1}{2}\begin{bmatrix} 1 & 0 & 0 & 1 \\ 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \\ 1 & 0 & 0 & 1 \end{bmatrix}, \qquad \boldsymbol{\rho}_A = \boldsymbol{\rho}_B = \frac{1}{2}\mathbf{I}_2,
+\]
+故 $S\left(A\right) = S\left(B\right) = 1$ bit、$S\left(AB\right) = 0$ bit、$I\left(A : B\right) = 2$ bit、量子条件熵 $S\left(A \mid B\right) = 0 - 1 = -1$ bit。经典离散条件熵恒非负，而量子条件熵可为负，直接刻画了量子纠缠超越经典概率混合的非局域关联。}
+\solitem{ex:it:128}{(1) 精确概率 $\prob{\hat{p}_n \geq 0.8} = \sum_{k = \lceil 0.8 n \rceil}^n \binom{n}{k} 2^{-n}$；(2) $D = 0.8\ln 1.6 + 0.2\ln 0.4 \approx 0.192745$ nat；$n = 20, 50, 100, 500$ 时精确概率与切尔诺夫指数上界 $\mathrm{e}^{-n D}$ 依次为：$\left(5.909 \times 10^{-3},\, 2.118 \times 10^{-2}\right)$、$\left(1.193 \times 10^{-5},\, 6.525 \times 10^{-5}\right)$、$\left(5.580 \times 10^{-10},\, 4.258 \times 10^{-9}\right)$ 与 $\left(8.298 \times 10^{-44},\, 1.400 \times 10^{-42}\right)$，两者共享相同衰减指数但相差多项式前因子；(3) $p = 0.1$ 的 BSC 容量 $C \approx 0.531004$ bit，色散 $V \approx 0.904358$，$Q^{-1}\left(0.01\right) \approx 2.32635$，代入正态近似得 $n = 100, 1000, 10000$ 时的可达速率分别约为 $0.3098,\, 0.4610,\, 0.5089$ bit/次信道使用，可见有限码长下需承受 $O\bigl(n^{-1/2}\bigr)$ 的速率惩罚。}

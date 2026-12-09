@@ -1,0 +1,124 @@
+\chapter{风险管理、尾部度量与现代投资组合理论}\label{ch:fin-risk-portfolio}
+
+风险管理的目标并非消除一切不确定性，而是在给定的风险预算下实现最优的风险--收益权衡~\cite{luenberger-investment}。本章系统阐述波动率、最大回撤、夏普/索提诺/卡玛等风险调整绩效指标，深入分析风险价值（$\VaR$）、条件风险价值（$\CVaR$/ES）、凯利准则与破产概率，最后建立马科维茨均值--方差优化、资本市场线、风险平价与最小方差对冲理论。
+
+\section{波动率、最大回撤与风险调整绩效}\label{sec:fin-perf-metrics}
+
+设资产单期收益率为随机变量 $R$，历史样本波动率为样本标准差 $\hat{\sigma} = \sqrt{\frac{1}{n-1}\sum_{t=1}^{n}(R_t - \bar{R})^2}$。在收益独立同分布假设下，由方差可加性导出平方根时间年化法则：$\sigma_{\mathrm{annual}} = \sigma_{\mathrm{daily}}\sqrt{N}$（股票市场常取 $N = 252$，全天候加密资产取 $N = 365$）。
+
+记历史累计最高净值为 $H_t \coloneqq \max_{0\leq s\leq t} V_s$，则当前回撤与区间最大回撤（$\mathrm{MDD}$）为
+\begin{equation}\label{eq:fin-mdd}
+  \mathrm{DD}_t = \frac{H_t - V_t}{H_t}, \qquad
+  \mathrm{MDD} = \max_{0 \leq t \leq T} \mathrm{DD}_t.
+\end{equation}
+亏损与回本具有高度非线性不对称性：若净值亏损比例为 $d \in (0, 1)$，恢复原值所需收益率为
+\begin{equation}\label{eq:fin-recovery}
+  R_{\mathrm{recovery}} = \frac{1}{1 - d} - 1 = \frac{d}{1 - d}.
+\end{equation}
+例如亏损 $50\%$ 需要上涨 $100\%$ 才能回本，亏损 $80\%$ 则需上涨 $400\%$。表~\ref{tab:fin-risk-ratios}归纳了核心风险调整绩效指标。
+
+\begin{table}[htbp]
+  \centering
+  \caption{投资组合与交易策略的主要风险调整绩效指标}\label{tab:fin-risk-ratios}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{指标} & \textbf{数学定义} & \textbf{风险刻画视角} \\
+    \midrule
+    夏普比率（Sharpe） & $\mathbb{E}[R_p - R_f] / \sigma(R_p - R_f)$ & 单位总波动率的超额收益 \\
+    索提诺比率（Sortino） & $(\mathbb{E}[R_p] - \mathrm{MAR}) / \sqrt{\frac{1}{n}\sum \min(R_t - \mathrm{MAR}, 0)^2}$ & 仅惩罚低于目标的下行波动 \\
+    卡玛比率（Calmar） & $\mathrm{CAGR} / \mathrm{MDD}$ & 复合增长与极端回撤之比 \\
+    特雷诺比率（Treynor） & $(\mathbb{E}[R_p] - R_f) / \beta_p$ & 单位系统性风险 $\beta$ 的超额收益 \\
+    信息比率（IR） & $\mathbb{E}[R_p - R_b] / \sigma(R_p - R_b)$ & 相对基准的主动收益与跟踪误差之比 \\
+    詹森阿尔法（$\alpha$） & $\mathbb{E}[R_i] - [R_f + \beta_i(\mathbb{E}[R_m] - R_f)]$ & 无法被 CAPM 解释的超额收益 \\
+    欧米茄比率（$\Omega(\tau)$） & $\mathbb{E}[(R - \tau)^+] / \mathbb{E}[(\tau - R)^+]$ & 完整分布高阶矩的损益比 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{风险价值、预期短缺与一致性风险度量}\label{sec:fin-var-cvar}
+
+设随机变量 $L$ 表示投资组合在未来固定持有期内的损失（正值代表亏损），其累积分布函数为 $F_L$。
+
+\begin{definition}{风险价值（$\VaR$）与预期短缺（$\CVaR$ / ES）}\label{def:fin-var-cvar}
+给定置信水平 $\alpha \in (0, 1)$：
+\begin{enumerate}
+  \item 风险价值定义为损失分布的广义逆分位数：
+  \begin{equation}\label{eq:fin-var}
+    \VaR_\alpha(L) \coloneqq \inf\setof{l \in \mathbb{R}}{F_L(l) \geq \alpha}.
+  \end{equation}
+  \item 条件风险价值（又称预期短缺，Expected Shortfall）定义为尾部超过 $\alpha$ 分位数的平均损失：
+  \begin{equation}\label{eq:fin-cvar}
+    \CVaR_\alpha(L) = \mathrm{ES}_\alpha(L) \coloneqq \frac{1}{1 - \alpha}\int_\alpha^1 \VaR_u(L)\,\dif u.
+  \end{equation}
+  当 $F_L$ 连续时，式~\eqref{eq:fin-cvar}等价于条件期望 $\mathbb{E}\left[L \mid L > \VaR_\alpha(L)\right]$。
+\end{enumerate}
+\end{definition}
+
+在参数法正态假设 $R \sim \mathcal{N}(\mu, \sigma^2)$（组合价值 $V$，损失 $L = -VR$）下，记 $z_\alpha = \Phi^{-1}(\alpha)$ 与标准正态密度 $\varphi$，两指标均存在闭式解：
+\begin{equation}\label{eq:fin-normal-var-es}
+  \VaR_\alpha = V\left(z_\alpha \sigma - \mu\right), \qquad
+  \CVaR_\alpha = V\left(\sigma\frac{\varphi(z_\alpha)}{1 - \alpha} - \mu\right).
+\end{equation}
+$\VaR$ 虽计算简便（参数法、历史模拟法、蒙特卡洛法），却存在两大根本缺陷：其一，它对超过分位数后的极端尾部灾难毫不知情；其二，它一般不满足次可加性 $\rho(L_1 + L_2) \leq \rho(L_1) + \rho(L_2)$，从而可能错误地惩罚分散化投资。相比之下，$\CVaR$ 满足单调性、平移不变性、正齐次性与次可加性四条公理，是一致性风险度量（Coherent Risk Measure），并可借由罗卡费勒--乌里亚谢夫（Rockafellar--Uryasev）变分公式
+\begin{equation}\label{eq:fin-ru-cvar}
+  \CVaR_\alpha(L) = \min_{\eta \in \mathbb{R}} \left\{ \eta + \frac{1}{1 - \alpha}\mathbb{E}\left[(L - \eta)^+\right] \right\}
+\end{equation}
+直接转化为凸规划或情景线性规划进行组合优化。
+
+\section{凯利准则、破产概率与压力测试}\label{sec:fin-kelly-ruin}
+
+在独立重复的二元下注中，设胜率为 $p$、败率 $q = 1 - p$，胜时净赔率为 $b$（每投入 $1$ 元净赢 $b$ 元），败时损失全部下注额。若每次投入当前财富的固定比例 $f \in [0, 1)$，则单期期望对数增长率为
+\begin{equation}\label{eq:fin-kelly-obj}
+  G(f) = p \ln(1 + bf) + q \ln(1 - f).
+\end{equation}
+令一阶导数 $G'(f) = \frac{pb}{1 + bf} - \frac{q}{1 - f} = 0$（注意到 $G''(f) < 0$ 严格凹），即得长期几何财富增长率最大化的凯利最优仓位（Kelly Criterion）：
+\begin{equation}\label{eq:fin-kelly}
+  f^* = \frac{bp - q}{b} = p - \frac{q}{b}.
+\end{equation}
+由于现实市场中真实胜率与赔率存在估计误差，满凯利（Full Kelly）仓位波动极大且对过估极为敏感，实务中常采用半凯利（$f^*/2$）或四分之一凯利以换取大幅降低的回撤。
+
+若每次交易以概率 $p$ 盈利 $1$ 单位、概率 $q = 1 - p$ 亏损 $1$ 单位，初始资金 $a$ 个风险单位且无财富上限，经典赌徒破产问题（Gambler's Ruin）给出无限期破产概率：当 $p > q$ 时 $P_{\mathrm{ruin}} = (q/p)^a$；当 $p \leq q$ 时必以概率 $1$ 破产。为补充统计模型对罕见黑天鹅事件的盲区，机构风控还需结合情景分析（多概率状态加权）、压力测试（极端冲击重估）与反向压力测试（反推导致组合崩溃的临界市场条件）。
+
+\section{马科维茨投资组合理论、风险平价与对冲}\label{sec:fin-markowitz}
+
+设有 $n$ 种风险资产，期望收益率向量 $\boldsymbol{\mu} \in \mathbb{R}^n$，对称正定协方差矩阵 $\boldsymbol{\Sigma} \in \mathbb{R}^{n\times n}$，权重向量 $\mathbf{w} \in \mathbb{R}^n$ 满足 $\mathbf{1}^{\mathsf{T}}\mathbf{w} = 1$。组合的预期收益率与方差分别为
+\begin{equation}\label{eq:fin-port-moments}
+  \mu_p = \mathbf{w}^{\mathsf{T}}\boldsymbol{\mu}, \qquad
+  \sigma_p^2 = \mathbf{w}^{\mathsf{T}}\boldsymbol{\Sigma}\mathbf{w}.
+\end{equation}
+对两资产组合，$\sigma_p^2 = w_A^2\sigma_A^2 + w_B^2\sigma_B^2 + 2 w_A w_B \rho_{AB}\sigma_A\sigma_B$。只要相关系数 $\rho_{AB} < 1$，组合波动率便严格小于个体波动率的加权平均，这正是分散化效应的数学根源。
+
+\begin{theorem}{马科维茨最小方差组合与切点组合}\label{thm:fin-markowitz}
+在允许卖空且协方差矩阵 $\boldsymbol{\Sigma}$ 正定的无约束均值--方差框架下：
+\begin{enumerate}
+  \item 全局最小方差组合（GMVP）的权重与最小方差为
+  \begin{equation}\label{eq:fin-gmvp}
+    \mathbf{w}_{\mathrm{GMV}} = \frac{\boldsymbol{\Sigma}^{-1}\mathbf{1}}{\mathbf{1}^{\mathsf{T}}\boldsymbol{\Sigma}^{-1}\mathbf{1}}, \qquad
+    \sigma_{\min}^2 = \frac{1}{\mathbf{1}^{\mathsf{T}}\boldsymbol{\Sigma}^{-1}\mathbf{1}}.
+  \end{equation}
+  \item 引入无风险收益率 $R_f$ 后，最大化夏普比率 $(\mathbf{w}^{\mathsf{T}}\boldsymbol{\mu} - R_f) / \sqrt{\mathbf{w}^{\mathsf{T}}\boldsymbol{\Sigma}\mathbf{w}}$ 的切点组合（Tangency Portfolio）权重为
+  \begin{equation}\label{eq:fin-tangency}
+    \mathbf{w}_{\mathrm{tan}} = \frac{\boldsymbol{\Sigma}^{-1}\left(\boldsymbol{\mu} - R_f\mathbf{1}\right)}{\mathbf{1}^{\mathsf{T}}\boldsymbol{\Sigma}^{-1}\left(\boldsymbol{\mu} - R_f\mathbf{1}\right)}.
+  \end{equation}
+\end{enumerate}
+无风险资产与切点组合的线性配置构成资本市场线（CML），其斜率即最大可达夏普比率；纯风险资产组合集合的上边界构成马科维茨有效前沿（Efficient Frontier），如\figref{fig:fin-frontier}所示。
+\end{theorem}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{fin_efficient_frontier_cml.pdf}
+  \caption{马科维茨投资组合有效前沿、最小方差组合与资本市场线（CML）}\label{fig:fin-frontier}
+\end{figure}
+
+由于均值--方差优化对预期收益向量 $\boldsymbol{\mu}$ 的估计噪声极其敏感，现代资产配置发展了布莱克--利特曼（Black--Litterman）模型与基于纯风险结构的风险预算（Risk Budgeting）框架。由组合波动率 $\sigma_p(\mathbf{w}) = \sqrt{\mathbf{w}^{\mathsf{T}}\boldsymbol{\Sigma}\mathbf{w}}$ 的一次齐次性与欧拉定理，资产 $i$ 的边际风险贡献（$\mathrm{MRC}_i$）与总风险贡献（$\mathrm{RC}_i$）满足
+\begin{equation}\label{eq:fin-risk-parity}
+  \mathrm{MRC}_i = \frac{\partial \sigma_p}{\partial w_i} = \frac{(\boldsymbol{\Sigma}\mathbf{w})_i}{\sigma_p}, \qquad
+  \mathrm{RC}_i = w_i\,\mathrm{MRC}_i, \qquad \sum_{i=1}^{n} \mathrm{RC}_i = \sigma_p.
+\end{equation}
+风险平价（Risk Parity）要求所有资产的总风险贡献相等 $\mathrm{RC}_1 = \dots = \mathrm{RC}_n = \sigma_p / n$；当资产互不相关时，其权重恰与各自波动率成反比 $w_i \propto 1/\sigma_i$。
+
+最后，在期货交叉对冲中，若持有现货多头 $\Delta S$ 并做空比例为 $h$ 的期货 $\Delta F$，使组合方差 $\operatorname{Var}(\Delta S - h\Delta F)$ 最小化的最优最小方差对冲比率为
+\begin{equation}\label{eq:fin-minvar-hedge}
+  h^* = \frac{\operatorname{Cov}(\Delta S, \Delta F)}{\operatorname{Var}(\Delta F)} = \rho_{SF}\frac{\sigma_S}{\sigma_F},
+\end{equation}
+对冲后残余波动率降至 $\sigma_S\sqrt{1 - \rho_{SF}^2}$。

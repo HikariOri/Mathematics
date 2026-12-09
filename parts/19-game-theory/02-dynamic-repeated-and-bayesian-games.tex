@@ -1,0 +1,114 @@
+\chapter{动态博弈、重复博弈与贝叶斯博弈}\label{ch:gt-dynamic-bayesian}
+
+现实中的战略互动往往按时间顺序展开，或反复进行，且参与者之间存在私人信息不对称。本章系统建立扩展式博弈与子博弈精炼均衡、重复博弈与民间定理、不完全信息下的贝叶斯博弈与信号模型，并以经典的寡头竞争与竞赛模型展示这些理论的经济与工程应用~\cite{osborne-rubinstein,fudenberg-tirole}。
+
+\section{扩展式博弈与子博弈精炼均衡}\label{sec:gt-extensive}
+
+\begin{definition}{扩展式博弈}\label{def:gt-extensive-form}
+一个有限扩展式博弈（Extensive-form Game）由博弈树结构
+\begin{equation}\label{eq:gt-extensive}
+  G = \left(N, H, Z, P, A, \mathcal{I}, u, \rho\right)
+\end{equation}
+刻画，其中：$N$ 为参与者集合；$H$ 为非空前缀封闭的行动历史（节点）集合；$Z \subseteq H$ 为终端历史集合；$P \colon H \setminus Z \to N \cup \{0\}$ 指定每个非终端节点的行动者（$0$ 表示“自然”随机节点）；$A(h)$ 为历史 $h$ 处的可选行动集；$\mathcal{I} = (\mathcal{I}_i)_{i\in N}$ 为各参与者的信息集（Information Set）划分，同一信息集 $I \in \mathcal{I}_i$ 内的节点在决策时无法区分且满足 $A(h) = A(I)$；$u_i \colon Z \to \mathbb{R}$ 为终端收益函数；$\rho(\cdot \mid h)$ 为自然节点处的概率分布。
+\end{definition}
+
+在扩展式博弈中，参与者 $i$ 的纯策略是一个为每个信息集 $I \in \mathcal{I}_i$ 指定唯一行动的映射 $s_i \colon \mathcal{I}_i \to \bigcup_I A(I)$；而行为策略（Behavioral Strategy）$\beta_i(\cdot \mid I) \in \Delta(A(I))$ 则是在每个信息集上独立随机化。
+
+\begin{theorem}{库恩定理（Kuhn, 1953）}\label{thm:gt-kuhn}
+在有限且具有完美记忆（Perfect Recall，即参与者不会遗忘自己曾经知晓的信息和采取过的行动）的扩展式博弈中，任意混合策略均存在与之实现等价（在所有终端节点上诱导相同概率分布）的行为策略，反之亦然。
+\end{theorem}
+
+从扩展式博弈中某个单节点信息集出发、包含其全部后续节点且不切割任何信息集的完整分支构成一个子博弈（Subgame）$G_h$。
+
+\begin{definition}{子博弈精炼纳什均衡}\label{def:gt-spne}
+策略组合 $s^*$ 称为子博弈精炼纳什均衡（Subgame Perfect Nash Equilibrium，SPNE），若它在原博弈的每一个子博弈 $G_h$ 上诱导的策略组合 $s^*|_{G_h}$ 均构成 $G_h$ 的纳什均衡：
+\begin{equation}\label{eq:gt-spne}
+  s^*|_{G_h} \in \operatorname{NE}(G_h), \qquad \forall \text{子博弈 } G_h.
+\end{equation}
+显然有 $\mathrm{SPNE} \subseteq \mathrm{NE}$。
+\end{definition}
+
+SPNE 的核心价值在于剔除依赖不可信威胁（Non-credible Threat）的纳什均衡。例如在市场进入博弈中，进入者 $A$ 先选择“进入”或“不进入”，若 $A$ 进入则现有企业 $B$ 选择“接受竞争”（收益 $(3, 2)$）或“价格战”（收益 $(-1, -1)$）；若 $A$ 不进入则收益为 $(0, 5)$。虽然“（不进入，若进入则价格战）”是纳什均衡，但在 $A$ 进入后的子博弈中 $2 > -1$，发动价格战的威胁不可信。利用逆向归纳法（Backward Induction）从博弈树末端向前求解，唯一 SPNE 为“（进入，接受竞争）”。对有限完美信息博弈，逆向归纳法总能保证纯策略 SPNE 的存在（泽梅洛--库恩定理）。
+
+当动态博弈引入可观测的状态变量 $x_t$ 时，若参与者的策略仅依赖于与收益相关的当前状态而非完整历史，即 $a_{i,t} = \pi_i(x_t)$，且在每个状态对应的后续博弈中构成纳什均衡，则称为马尔可夫完美均衡（Markov Perfect Equilibrium，MPE）。
+
+\section{重复博弈与民间定理}\label{sec:gt-repeated}
+
+设阶段博弈为 $G = (N, S, u)$。若该博弈被重复进行 $T$ 轮（有限重复）或无穷多轮（无限重复），且参与者具有共同折现因子 $\delta \in (0, 1)$，则无限重复博弈中参与者 $i$ 的总折现收益与归一化平均折现收益分别为
+\begin{equation}\label{eq:gt-repeated-payoff}
+  U_i = \sum_{t=0}^{\infty} \delta^t u_i(s_t), \qquad
+  \bar{U}_i = (1 - \delta) \sum_{t=0}^{\infty} \delta^t u_i(s_t).
+\end{equation}
+若阶段博弈 $G$ 具有唯一的纳什均衡，则在标准有限重复博弈 $G^T$ 中，通过逆向归纳可知最后一轮必选择阶段均衡，逐轮倒推使得唯一 SPNE 是在每一轮都重复阶段均衡（例如有限次囚徒困境中合作无法维持）。
+
+然而在无限重复博弈中，未来收益的长期激励可支撑合作。考虑一般囚徒困境参数 $T > R > P > S$（诱惑、共同合作、共同背叛、受骗收益），双方采用冷酷触发策略（Grim Trigger Strategy）：首轮合作，只要历史上双方一直合作就继续合作，一旦发生背叛则永久转向背叛。持续合作的总折现收益为 $V_C = R/(1-\delta)$；单次背叛并承受永久惩罚的收益为 $V_D = T + \delta P/(1-\delta)$。由单步偏离原理，冷酷触发策略构成 SPNE 当且仅当 $V_C \geq V_D$，即
+\begin{equation}\label{eq:gt-grim-trigger}
+  \delta \geq \frac{T - R}{T - P}.
+\end{equation}
+例如对例~\ref{exa:gt-pd}（$T=5, R=3, P=1$），只需 $\delta \geq 1/2$ 即可稳定维持合作。另一类著名启发式策略是以牙还牙（Tit-for-Tat，$a_{i,t} = a_{j,t-1}$），它兼具合作性、报复性与宽容性，但一般未必构成 SPNE。
+
+更一般地，记阶段博弈可行收益向量的凸包为 $F \coloneqq \operatorname{conv}\setof{u(s)}{s \in S}$，参与者 $i$ 的最小最大保底收益（Minmax Payoff）为
+\begin{equation}\label{eq:gt-minmax-payoff}
+  \underline{v}_i \coloneqq \min_{\sigma_{-i}} \max_{\sigma_i} U_i(\sigma_i, \sigma_{-i}).
+\end{equation}
+
+\begin{theorem}{无限重复博弈民间定理（Fudenberg--Maskin 形式）}\label{thm:gt-folk}
+在满足满维性条件（可行且严格个体理性收益集 $F^* \coloneqq \setof{\mathbf{v} \in F}{v_i > \underline{v}_i,\; \forall i \in N}$ 具有非空内部）的有限阶段博弈中，对任意 $\mathbf{v} \in F^*$，均存在阈值 $\underline{\delta} \in (0, 1)$，使得当折现因子 $\delta \in (\underline{\delta}, 1)$ 时，存在无限重复博弈的子博弈精炼纳什均衡，其归一化折现收益向量恰好等于 $\mathbf{v}$。
+\end{theorem}
+
+\section{贝叶斯博弈、完美贝叶斯均衡与信息不对称}\label{sec:gt-bayesian}
+
+当参与者不清楚其他人的收益参数（如估值、成本或能力）时，需借助海萨尼转换（Harsanyi Transformation）将不完全信息转化为以“自然”为起始节点的不完美信息博弈：自然按先验分布 $p(t_1, \dots, t_n)$ 抽取各参与者的私有类型（Type）$t_i \in T_i$，每位参与者仅观测自身类型 $t_i$，并按贝叶斯公式形成关于他人类型的后验信念 $P(t_{-i} \mid t_i)$。
+
+\begin{definition}{贝叶斯博弈与贝叶斯纳什均衡}\label{def:gt-bne}
+静态贝叶斯博弈表示为五元组 $G = \left(N, (A_i)_{i\in N}, (T_i)_{i\in N}, p, (u_i)_{i\in N}\right)$，其中策略为类型到行动的映射 $s_i \colon T_i \to A_i$（混合策略为 $\sigma_i \colon T_i \to \Delta(A_i)$）。策略组合 $s^*$ 称为贝叶斯纳什均衡（Bayesian Nash Equilibrium，BNE），若对每个参与者 $i$ 及每个正概率类型 $t_i \in T_i$ 均有
+\begin{equation}\label{eq:gt-bne}
+  s_i^*(t_i) \in \arg\max_{a_i \in A_i} \mathbb{E}_{t_{-i} \mid t_i} \left[ u_i\left(a_i, s_{-i}^*(t_{-i}), t_i, t_{-i}\right) \right].
+\end{equation}
+\end{definition}
+
+对于动态不完全信息博弈，需将策略 $\sigma^*$ 与各信息集上的信念系统 $\mu^*$ 联合刻画为评估 $(\sigma^*, \mu^*)$。若满足以下两条件，则称 $(\sigma^*, \mu^*)$ 为完美贝叶斯均衡（Perfect Bayesian Equilibrium，PBE）：
+\begin{enumerate}
+  \item 序贯理性（Sequential Rationality）：在每个信息集上，给定信念 $\mu^*$ 与对手策略 $\sigma_{-i}^*$，参与者选择的后续策略最大化条件期望收益；
+  \item 贝叶斯一致性（Bayesian Consistency）：在均衡路径上以正概率到达的每个信息集处，信念 $\mu^*$ 由贝叶斯公式
+  \begin{equation}\label{eq:gt-bayes-update}
+    P(t \mid s) = \frac{P(s \mid t) P(t)}{\sum_{t'} P(s \mid t') P(t')}
+  \end{equation}
+  唯一确定。
+\end{enumerate}
+为进一步约束零概率均衡路径外信息集上的任意信念，克雷普斯与威尔逊提出序贯均衡（Sequential Equilibrium），要求 $(\sigma^*, \mu^*)$ 是一列完全混合策略及其贝叶斯一致信念的极限。
+
+信息不对称下的核心互动模型包括：
+\begin{itemize}
+  \item 信号博弈（Signaling Game）：拥有私有类型 $t$ 的发送者先发信号 $s(t)$，接收者更新信念 $P(t \mid s)$ 后行动 $a(s)$，按信息揭示程度分为分离均衡（不同类型发不同信号）、混同均衡（不同类型发相同信号）与半分离均衡。
+  \item 筛选博弈（Screening Game）：无信息一方先设计合约菜单（如不同保费与免赔额组合），诱导有信息一方自我选择以揭示类型。
+  \item 廉价沟通（Cheap Talk）：发送无直接成本且无约束力的消息，当发送者与接收者偏好部分一致时仍可在均衡中传递粗粒度信息。
+\end{itemize}
+经济学中由此衍生出两类经典信息不对称问题：签约前的隐藏类型引发逆向选择（Adverse Selection），签约后的隐藏行动引发道德风险（Moral Hazard）。
+
+\section{经典寡头竞争与竞赛模型}\label{sec:gt-oligopoly}
+
+产业组织理论中的三类经典竞争博弈展示了同时决策、序贯承诺与战略变量的深刻差异。考虑线性市场逆需求函数 $P(Q) = a - bQ$（其中 $Q = \sum_{i=1}^{n} q_i$，$a > c > 0$，$b > 0$），各企业边际成本均为常数 $c$。
+
+\begin{proposition}{古诺均衡、伯特兰均衡与斯塔克尔伯格均衡}\label{prop:gt-oligopoly}
+在标准线性需求与相同常数边际成本条件下：
+\begin{enumerate}
+  \item 古诺竞争（Cournot，$n$ 家企业同时选产量）：企业 $i$ 最大化 $\pi_i = (a - bQ - c)q_i$，一阶条件给出唯一纳什均衡产量与均衡价格
+  \begin{equation}\label{eq:gt-cournot}
+    q_i^* = \frac{a - c}{b(n + 1)}, \qquad P^* = \frac{a + nc}{n + 1}.
+  \end{equation}
+  当 $n \to \infty$ 时，均衡价格 $P^*$ 收敛至完全竞争边际成本 $c$。
+  \item 伯特兰竞争（Bertrand，双寡头同质商品同时定价且无产能约束）：任意高于 $c$ 的报价均可被微幅降价抢占全部市场，从而导致唯一纳什均衡为 $p_1^* = p_2^* = c$（伯特兰悖论）。
+  \item 斯塔克尔伯格竞争（Stackelberg，双寡头序贯选产量）：跟随者最优反应为 $q_F(q_L) = (a - c - bq_L)/(2b)$，领导者代入最大化自身利润 $\pi_L(q_L, q_F(q_L))$，求得唯一 SPNE 为
+  \begin{equation}\label{eq:gt-stackelberg}
+    q_L^* = \frac{a - c}{2b}, \qquad q_F^* = \frac{a - c}{4b}.
+  \end{equation}
+  领导者凭借先动承诺获得比古诺均衡 $(a-c)/(3b)$ 更高的产量与利润。
+\end{enumerate}
+\end{proposition}
+
+此外，在研发竞赛、广告投入与寻租竞争中，常采用塔洛克竞赛成功函数（Tullock Contest Success Function）：当总投入为正时，参与者 $i$ 赢得价值 $V$ 之奖励的概率为
+\begin{equation}\label{eq:gt-tullock}
+  P_i\left(x_1, \dots, x_n\right) = \frac{x_i^r}{\sum_{j=1}^{n} x_j^r}, \qquad u_i = V P_i - c_i(x_i),
+\end{equation}
+其中判别参数 $r > 0$ 控制竞赛结果对投入差距的敏感度。当 $r = 1$ 且 $c_i(x_i) = x_i$ 时，$n$ 人对称纳什均衡投入为 $x_i^* = \frac{n-1}{n^2} V$。

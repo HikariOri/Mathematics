@@ -1,0 +1,64 @@
+\chapter{状态空间模型、隐状态推断与时频分析}\label{ch:ts:state-space-spectral}
+
+经典 ARIMA 与 GARCH 均直接对可观测序列建立回归方程，而在金融市场状态切换、目标追踪与动态趋势提取中，真正起主导作用的往往是不可直接观测的潜在状态。与此同时，从频域与时频域视角审视时间序列，可以揭示多尺度周期成分与非平稳突变特征~\cite{hamilton-ts,brockwell-davis}。
+
+\section{线性状态空间模型与卡尔曼滤波}\label{sec:ts:kalman}
+
+\begin{definition}{线性高斯状态空间模型}\label{def:ts:ssm}
+  系统由演化隐状态 $\mathbf{x}_t \in \RR^d$ 与含噪观测 $\mathbf{y}_t \in \RR^m$ 构成，满足状态方程与观测方程
+  \begin{equation}\label{eq:ts:ssm}
+    \mathbf{x}_t = \mathbf{F}_t \mathbf{x}_{t-1} + \mathbf{B}_t \mathbf{u}_t + \mathbf{w}_t, \qquad
+    \mathbf{y}_t = \mathbf{H}_t \mathbf{x}_t + \mathbf{v}_t,
+  \end{equation}
+  其中过程噪声 $\mathbf{w}_t \sim \mathcal{N}\left(\mathbf{0}, \mathbf{Q}_t\right)$ 与观测噪声 $\mathbf{v}_t \sim \mathcal{N}\left(\mathbf{0}, \mathbf{R}_t\right)$ 相互独立。例如局部线性趋势模型取 $\mathbf{x}_t = \left(\ell_t, b_t\right)^{\mathsf{T}}$、$\mathbf{F} = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ 与 $\mathbf{H} = \begin{bmatrix} 1 & 0 \end{bmatrix}$。
+\end{definition}
+
+在线性高斯假设下，卡尔曼滤波（Kalman Filter）递归给出隐状态的精确条件均值与误差协方差矩阵：
+\begin{enumerate}
+  \item 预测步：$\hat{\mathbf{x}}_{t \mid t-1} = \mathbf{F}_t \hat{\mathbf{x}}_{t-1 \mid t-1} + \mathbf{B}_t \mathbf{u}_t$，$\mathbf{P}_{t \mid t-1} = \mathbf{F}_t \mathbf{P}_{t-1 \mid t-1} \mathbf{F}_t^{\mathsf{T}} + \mathbf{Q}_t$；
+  \item 创新与卡尔曼增益：$\mathbf{e}_t = \mathbf{y}_t - \mathbf{H}_t \hat{\mathbf{x}}_{t \mid t-1}$，$\mathbf{S}_t = \mathbf{H}_t \mathbf{P}_{t \mid t-1} \mathbf{H}_t^{\mathsf{T}} + \mathbf{R}_t$，$\mathbf{K}_t = \mathbf{P}_{t \mid t-1} \mathbf{H}_t^{\mathsf{T}} \mathbf{S}_t^{-1}$；
+  \item 更新步：$\hat{\mathbf{x}}_{t \mid t} = \hat{\mathbf{x}}_{t \mid t-1} + \mathbf{K}_t \mathbf{e}_t$，为确保数值正定常采用 Joseph 形式
+  \begin{equation}\label{eq:ts:joseph}
+    \mathbf{P}_{t \mid t} = \left(\mathbf{I} - \mathbf{K}_t \mathbf{H}_t\right)\mathbf{P}_{t \mid t-1}\left(\mathbf{I} - \mathbf{K}_t \mathbf{H}_t\right)^{\mathsf{T}} + \mathbf{K}_t \mathbf{R}_t \mathbf{K}_t^{\mathsf{T}}.
+  \end{equation}
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{ts_garch_kalman.pdf}
+  \caption{$\mathrm{GARCH}\left(1, 1\right)$ 条件波动率聚集效应（左）与局部水平模型卡尔曼滤波状态跟踪（右）}\label{fig:ts:garch-kalman}
+\end{figure}
+
+如~\figref{fig:ts:garch-kalman}~所示，信噪比 $Q / R$ 决定了卡尔曼增益对新观测与先验模型的权衡。非线性或非高斯系统可推广为扩展卡尔曼滤波（EKF）、无迹卡尔曼滤波（UKF）与粒子滤波（Particle Filter）。必须严格区分滤波 $p\left(\mathbf{x}_t \mid \mathbf{y}_{1:t}\right)$、预测 $p\left(\mathbf{x}_{t+h} \mid \mathbf{y}_{1:t}\right)$ 与平滑 $p\left(\mathbf{x}_t \mid \mathbf{y}_{1:T}\right)$（$T > t$）：平滑利用了未来观测，不可直接用于实时交易信号生成。
+
+\section{隐马尔可夫模型与马尔可夫状态转换}\label{sec:ts:hmm}
+
+当隐状态取有限离散集合（如牛市、熊市与震荡市）时，隐马尔可夫模型（HMM）由状态转移矩阵 $\mathbf{A} = \left(a_{ij}\right)$（$a_{ij} = \prob{S_t = j \mid S_{t-1} = i}$）与发射分布 $b_j\left(y\right) = p\left(Y_t = y \mid S_t = j\right)$（如高斯发射 $r_t \mid S_t = j \sim \mathcal{N}\left(\mu_j, \sigma_j^2\right)$）刻画。HMM 的三大经典推断问题对应三类核心算法：前向变量 $f_t\left(j\right) = p\left(y_{1:t}, S_t = j\right) = b_j\left(y_t\right)\sum_i f_{t-1}\left(i\right) a_{ij}$ 用于精确计算观测似然；Viterbi 动态规划用于解码最可能隐状态路径；Baum--Welch（EM）算法用于极大似然估计参数。若允许各隐藏状态下自回归动态本身发生切换，即得马尔可夫状态转换模型（Markov Regime Switching）：
+\[
+  r_t = \mu_{S_t} + \phi_{S_t} r_{t-1} + \sigma_{S_t} \varepsilon_t.
+\]
+
+\section{傅里叶谱分析、短时傅里叶变换与小波变换}\label{sec:ts:spectral}
+
+对长度为 $N$、采样间隔为 $\Delta t$ 的离散序列，离散傅里叶变换（DFT）及其逆变换为
+\[
+  \hat{X}_k = \sum_{n = 0}^{N - 1} X_n \mathrm{e}^{-\mathrm{i} 2\pi k n / N}, \qquad
+  X_n = \frac{1}{N} \sum_{k = 0}^{N - 1} \hat{X}_k \mathrm{e}^{\mathrm{i} 2\pi k n / N},
+\]
+对应频率 $f_k = k / \left(N \Delta t\right)$，无混叠最高可分辨频率为奈奎斯特频率 $f_{\mathrm{N}} = f_{\mathrm{s}} / 2$。
+
+\begin{theorem}{维纳--辛钦定理（Wiener--Khinchin Theorem）}\label{thm:ts:wiener-khinchin}
+  对自协方差绝对可和的弱平稳离散时间过程，其功率谱密度（PSD）与自协方差函数互为傅里叶变换对：
+  \begin{equation}\label{eq:ts:psd}
+    S\left(\omega\right) = \frac{1}{2\pi} \sum_{k = -\infty}^{+\infty} \gamma\left(k\right) \mathrm{e}^{-\mathrm{i}\omega k}, \qquad
+    \gamma\left(k\right) = \int_{-\pi}^{\pi} S\left(\omega\right) \mathrm{e}^{\mathrm{i}\omega k} \dif\omega.
+  \end{equation}
+\end{theorem}
+
+白噪声具有平坦功率谱 $S\left(\omega\right) = \sigma^2 / \left(2\pi\right)$；因果可逆 $\mathrm{ARMA}\left(p, q\right)$ 过程的理论功率谱为 $S_X\left(\omega\right) = \frac{\sigma_\varepsilon^2}{2\pi} \frac{\abs{\Theta\left(\mathrm{e}^{-\mathrm{i}\omega}\right)}^2}{\abs{\Phi\left(\mathrm{e}^{-\mathrm{i}\omega}\right)}^2}$。经验估计可采用周期图 $I\left(\omega\right) = \frac{1}{2\pi N}\abs{\sum_{t=0}^{N-1} X_t \mathrm{e}^{-\mathrm{i}\omega t}}^2$ 及降低方差的 Welch 或多窗（Multitaper）谱估计。
+
+由于全局傅里叶变换丧失时间定位能力，短时傅里叶变换（STFT）引入固定窗函数 $w\left(t - \tau\right)$，但仍受限于固定的时频分辨率权衡。连续小波变换（CWT）利用母小波 $\psi$ 的尺度 $a$ 伸缩与平移 $b$ 实现自适应多分辨率分析：
+\[
+  W\left(a, b\right) = \frac{1}{\sqrt{\abs{a}}} \int_{-\infty}^{+\infty} X\left(t\right) \overline{\psi\left(\frac{t - b}{a}\right)} \dif t,
+\]
+离散小波变换（DWT）如 Haar 小波按 $a_k = \left(X_{2k} + X_{2k+1}\right) / \sqrt{2}$ 与 $d_k = \left(X_{2k} - X_{2k+1}\right) / \sqrt{2}$ 逐层分离低频近似与高频细节，尤其适合分析含突变与时变频率的非平稳信号。

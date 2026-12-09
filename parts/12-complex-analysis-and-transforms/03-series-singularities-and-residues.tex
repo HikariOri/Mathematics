@@ -1,0 +1,270 @@
+\chapter{级数展开、孤立奇点与留数定理}\label{ch:ca:residues}
+
+借助柯西积分公式，任何解析函数均可在正则点附近展开为泰勒幂级数，在孤立奇点或圆环域内展开为包含负整数次幂的洛朗级数~\cite{ahlfors-complex,stein-shakarchi-complex}。洛朗级数的主部不仅完全刻画了孤立奇点的类型，其负一次幂系数——留数——更通过留数定理将复平面上的围道积分转化为局部代数求和，为计算各类实反常积分、三角积分以及积分变换反演提供了统一的强力引擎。
+
+\section{复级数、泰勒级数与洛朗级数}\label{sec:ca:series}
+
+\subsection{复数级数、一致收敛与幂级数}
+
+复数序列 $\left\{z_n\right\}$ 收敛于 $z$（记作 $z_n \to z$）定义为 $\abs{z_n - z} \to 0$，等价于其实部与虚部分别收敛。对于复数项级数 $\sum_{n=0}^{\infty} a_n$，若 $\sum_{n=0}^{\infty} \abs{a_n} < \infty$，则称其绝对收敛（Absolute Convergence）；经典实级数的比值判别法、根值判别法、比较判别法与柯西收敛准则均直接适用。
+
+函数列 $\left\{f_n\right\}$ 在集合 $D \subseteq \CC$ 上一致收敛（Uniform Convergence）于 $f$，是指 $\sup_{z \in D} \abs{f_n\left(z\right) - f\left(z\right)} \to 0$。判断函数项级数一致收敛的常用工具是魏尔斯特拉斯 $M$-判别法（Weierstrass $M$-Test）：若对一切 $z \in D$ 有 $\abs{u_n\left(z\right)} \leq M_n$ 且正项级数 $\sum M_n < \infty$，则 $\sum u_n\left(z\right)$ 在 $D$ 上绝对且一致收敛。对解析函数列而言，一致收敛具有远比实分析更强的保结构性：若区域 $D$ 上的解析函数列 $\left\{f_n\right\}$ 在 $D$ 的每个紧子集上一致收敛于 $f$，则结合莫雷拉定理与高阶柯西积分公式可证，极限函数 $f$ 必在 $D$ 内解析，且对任意阶数 $k \geq 1$，导函数列 $\left\{f_n^{\left(k\right)}\right\}$ 亦在每个紧子集上一致收敛于 $f^{\left(k\right)}$（魏尔斯特拉斯解析收敛定理）~\cite{stein-shakarchi-complex}。
+
+\begin{theorem}{幂级数与柯西--阿达马公式}\label{thm:ca:cauchy-hadamard}
+  对于以 $z_0$ 为中心的复幂级数 $\sum_{n=0}^{\infty} a_n \left(z - z_0\right)^n$，定义收敛半径（Radius of Convergence）$R \in \left[0, \infty\right]$ 由柯西--阿达马公式（Cauchy--Hadamard Formula）给出：
+  \begin{equation}\label{eq:ca:cauchy-hadamard}
+    \frac{1}{R} = \limsup_{n \to \infty} \abs{a_n}^{1 / n}
+  \end{equation}
+  （约定 $1 / 0 = \infty$、$1 / \infty = 0$；当比值极限存在时亦有 $R = \lim_{n \to \infty} \abs{a_n / a_{n+1}}$）。则：
+  \begin{enumerate}
+    \item 当 $\abs{z - z_0} < R$ 时，级数绝对收敛，且在任意闭圆盘 $\abs{z - z_0} \leq r < R$ 上一致收敛；
+    \item 当 $\abs{z - z_0} > R$ 时，级数发散；
+    \item 在收敛圆周 $\abs{z - z_0} = R$ 上，收敛性需逐点单独判别。
+  \end{enumerate}
+  此外，在收敛圆盘 $\abs{z - z_0} < R$ 内部，幂级数的和函数解析，且允许逐项求导与逐项积分，所得级数具有相同的收敛半径 $R$。
+\end{theorem}
+
+\subsection{泰勒级数}
+
+\begin{theorem}{泰勒展开定理（Taylor's Theorem）}\label{thm:ca:taylor}
+  若函数 $f$ 在开圆盘 $\abs{z - z_0} < R$ 内解析，则在此圆盘内 $f\left(z\right)$ 可唯一地展开为收敛幂级数（泰勒级数）：
+  \begin{equation}\label{eq:ca:taylor}
+    f\left(z\right) = \sum_{n=0}^{\infty} a_n \left(z - z_0\right)^n, \qquad a_n = \frac{f^{\left(n\right)}\left(z_0\right)}{n!} = \frac{1}{2\pi\mathrm{i}} \oint_{\abs{\zeta - z_0} = r} \frac{f\left(\zeta\right)}{\left(\zeta - z_0\right)^{n+1}} \dif\zeta \quad \left(0 < r < R\right).
+  \end{equation}
+  当 $z_0 = 0$ 时称为麦克劳林级数（Maclaurin Series）。
+\end{theorem}
+
+定理~\ref{thm:ca:taylor}~的收敛半径等于中心 $z_0$ 到函数 $f$ 最近奇点的距离。这一几何机制深刻地解释了实分析中的经典现象：实函数 $f\left(x\right) = 1 / \left(1 + x^2\right)$ 在整个实轴上无穷次光滑，但其麦克劳林展开 $1 - x^2 + x^4 - x^6 + \dots$ 的收敛半径却仅为 $R = 1$——原因在于其复延拓 $1 / \left(1 + z^2\right)$ 在复平面上存在距原点距离为 $1$ 的一对奇点 $z = \pm\mathrm{i}$。表~\ref{tab:ca:taylor-table}~列出了最常用的基本初等函数麦克劳林展开。
+
+\begin{table}[H]
+  \centering
+  \caption{常见基本初等函数的麦克劳林展开}\label{tab:ca:taylor-table}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{函数} & \textbf{麦克劳林级数展开} & \textbf{收敛范围} \\
+    \midrule
+    $\mathrm{e}^z$ & $\displaystyle\sum_{n=0}^{\infty} \frac{z^n}{n!}$ & $\CC$（全平面） \\
+    $\sin z$ & $\displaystyle\sum_{n=0}^{\infty} \frac{\left(-1\right)^n z^{2n+1}}{\left(2n + 1\right)!}$ & $\CC$（全平面） \\
+    $\cos z$ & $\displaystyle\sum_{n=0}^{\infty} \frac{\left(-1\right)^n z^{2n}}{\left(2n\right)!}$ & $\CC$（全平面） \\
+    $\dfrac{1}{1 - z}$ & $\displaystyle\sum_{n=0}^{\infty} z^n$ & $\abs{z} < 1$ \\
+    $\operatorname{Log}\left(1 + z\right)$ & $\displaystyle\sum_{n=1}^{\infty} \frac{\left(-1\right)^{n-1} z^n}{n}$ & $\abs{z} < 1$ \\
+    $\left(1 + z\right)^\alpha$（主支） & $\displaystyle\sum_{n=0}^{\infty} \binom{\alpha}{n} z^n$ & $\abs{z} < 1$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{洛朗级数}
+
+当函数在圆盘中心或其内部存在奇点，而仅在圆环域内解析时，泰勒级数不再适用，必须引入包含负整数次幂的双边幂级数。
+
+\begin{theorem}{洛朗展开定理（Laurent's Theorem）}\label{thm:ca:laurent}
+  设函数 $f$ 在圆环域 $A = \setof{z \in \CC}{R_1 < \abs{z - z_0} < R_2}$（允许 $R_1 = 0$ 或 $R_2 = \infty$）内解析。则在 $A$ 内 $f\left(z\right)$ 可唯一地展开为双边洛朗级数（Laurent Series）：
+  \begin{equation}\label{eq:ca:laurent}
+    f\left(z\right) = \sum_{n=-\infty}^{\infty} a_n \left(z - z_0\right)^n = \underbrace{\sum_{n=0}^{\infty} a_n \left(z - z_0\right)^n}_{\text{正则部分（解析部分）}} + \underbrace{\sum_{n=1}^{\infty} \frac{a_{-n}}{\left(z - z_0\right)^n}}_{\text{主要部分（主部）}},
+  \end{equation}
+  级数在 $A$ 的任意紧子环上绝对且一致收敛，其洛朗系数由围道积分确定：
+  \begin{equation}\label{eq:ca:laurent-coeff}
+    a_n = \frac{1}{2\pi\mathrm{i}} \oint_C \frac{f\left(\zeta\right)}{\left(\zeta - z_0\right)^{n+1}} \dif\zeta, \qquad n \in \ZZ,
+  \end{equation}
+  其中 $C$ 为圆环域 $A$ 内绕 $z_0$ 逆时针一周的任意简单闭曲线（例如圆周 $\abs{\zeta - z_0} = r$，$R_1 < r < R_2$）。
+\end{theorem}
+
+在实际计算中，通常无需直接求解积分~\eqref{eq:ca:laurent-coeff}，而是结合部分分式分解与已知几何级数展开，利用洛朗展开的唯一性直接得出各圆环域上的级数。同一函数以同一点为中心，在不同圆环域内具有截然不同的洛朗展开。
+
+\begin{example}[不同圆环域内的洛朗展开]\label{exa:ca:laurent-annuli}
+  考察有理函数 $f\left(z\right) = \frac{1}{z\left(1 - z\right)}$ 以原点 $z_0 = 0$ 为中心的展开：
+  \begin{enumerate}
+    \item 在去心单位圆盘 $0 < \abs{z} < 1$ 内，利用 $\frac{1}{1 - z} = \sum_{n=0}^{\infty} z^n$ 得
+    \[
+      f\left(z\right) = \frac{1}{z} \sum_{n=0}^{\infty} z^n = \frac{1}{z} + 1 + z + z^2 + \dots;
+    \]
+    \item 在单位圆外部 $\abs{z} > 1$ 内，有 $\abs{1 / z} < 1$，将分母改写为 $1 - z = -z\left(1 - 1 / z\right)$，得
+    \[
+      f\left(z\right) = -\frac{1}{z^2} \cdot \frac{1}{1 - z^{-1}} = -\sum_{n=0}^{\infty} z^{-n-2} = -\frac{1}{z^2} - \frac{1}{z^3} - \frac{1}{z^4} - \dots.
+    \]
+  \end{enumerate}
+  这一多圆环展开结构将在第~\ref{ch:ca:transforms}~章双边 $Z$ 变换的收敛域分析中再次出现。
+\end{example}
+
+\section{零点、孤立奇点分类与留数计算}\label{sec:ca:singularities}
+
+\subsection{零点与孤立奇点的分类}
+
+设 $f$ 在 $z_0$ 的邻域内解析且非恒零。若 $f\left(z_0\right) = 0$，则存在唯一的正整数 $m$ 与在 $z_0$ 邻域内解析且满足 $g\left(z_0\right) \neq 0$ 的函数 $g$，使得 $f\left(z\right) = \left(z - z_0\right)^m g\left(z\right)$；此时称 $z_0$ 为 $f$ 的 $m$ 阶零点（Zero of Order $m$），等价于 $f\left(z_0\right) = f'\left(z_0\right) = \dots = f^{\left(m-1\right)}\left(z_0\right) = 0$ 且 $f^{\left(m\right)}\left(z_0\right) \neq 0$。由 $g$ 的连续性可知，非恒零解析函数的零点在区域内必然是孤立的（零点孤立性定理）。
+
+若函数 $f$ 在点 $z_0$ 处不解析，但在某个去心邻域 $0 < \abs{z - z_0} < R$ 内解析，则称 $z_0$ 为 $f$ 的孤立奇点（Isolated Singularity）。根据 $f$ 在该去心邻域内洛朗展开~\eqref{eq:ca:laurent}~中主要部分（负幂项）的形态，孤立奇点严格划分为三大类型，如表~\ref{tab:ca:singularities}~所示。
+
+\begin{table}[H]
+  \centering
+  \caption{孤立奇点的三类标准划分与局部性态}\label{tab:ca:singularities}
+  \small
+  \begin{tabular}{llp{4.3cm}p{4.6cm}}
+    \toprule
+    \textbf{奇点类型} & \textbf{典型示例} & \textbf{洛朗级数主要部分} & \textbf{极限行为与判别特征} \\
+    \midrule
+    可去奇点（Removable） & $\dfrac{\sin z}{z}$ & 无任何非零负幂项 & $\lim_{z \to z_0} f\left(z\right) = a_0$ 有限存在（黎曼可去奇点定理：局部有界即可去） \\
+    $m$ 阶极点（Pole of Order $m$） & $\dfrac{1}{z^m}$ & 仅有有限个负幂项，最高负幂为 $a_{-m}\left(z - z_0\right)^{-m}$（$a_{-m} \neq 0$） & $\lim_{z \to z_0} \abs{f\left(z\right)} = \infty$；等价于 $1 / f$ 在 $z_0$ 有 $m$ 阶零点 \\
+    本性奇点（Essential） & $\mathrm{e}^{1 / z}$ & 含有无穷多个非零负幂项 & 极限不存在（既非有限也非 $\infty$）；附近取值极其剧烈 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+需要指出的是，多值函数的分支点（如 $\sqrt{z}$ 或 $\log z$ 在 $z = 0$ 处）不属于上述三类孤立奇点，因为多值函数无法在任何完整去心邻域内定义单值解析分支。对于本性奇点，复分析中还有两条极其深刻的值分布定理~\cite{ahlfors-complex}：卡索拉蒂--魏尔斯特拉斯定理（Casorati--Weierstrass Theorem）断言本性奇点任意去心邻域的像集在 $\CC$ 中稠密；皮卡大定理（Great Picard's Theorem）进一步断言，在该去心邻域内函数将取遍整个复平面上除至多一个例外值以外的一切复数值无穷多次（例如 $\mathrm{e}^{1 / z}$ 取遍 $\CC \setminus \left\{0\right\}$ 中每个值无穷多次）。
+
+\subsection{留数的定义、计算公式与无穷远留数}
+
+\begin{definition}{留数（Residue）}\label{def:ca:residue}
+  设 $z_0$ 是函数 $f$ 的孤立奇点，$f\left(z\right) = \sum_{n=-\infty}^{\infty} a_n \left(z - z_0\right)^n$ 为其在去心邻域 $0 < \abs{z - z_0} < R$ 内的洛朗展开。定义 $f$ 在 $z_0$ 处的留数为负一次幂项的系数：
+  \begin{equation}\label{eq:ca:residue-def}
+    \Res\left(f, z_0\right) \coloneqq a_{-1} = \frac{1}{2\pi\mathrm{i}} \oint_{\abs{z - z_0} = r} f\left(z\right) \dif z \qquad \left(0 < r < R\right).
+  \end{equation}
+\end{definition}
+
+之所以唯有 $a_{-1}$ 决定围道积分的值，是因为对洛朗级数沿圆周 $\abs{z - z_0} = r$ 逐项积分时，由式~\eqref{eq:ca:circle-power}~知仅 $n = -1$ 项贡献 $2\pi\mathrm{i}a_{-1}$，其余一切正负幂项积分均严格为零。实际计算留数有四种常用方法：
+\begin{enumerate}
+  \item 洛朗级数展开法（通用于包括本性奇点在内的一切孤立奇点）：直接展开并读取 $\left(z - z_0\right)^{-1}$ 的系数。例如 $\frac{\mathrm{e}^z}{z^2} = \frac{1}{z^2} + \frac{1}{z} + \frac{1}{2} + \dots$，立得 $\Res\left(\mathrm{e}^z / z^2, 0\right) = 1$；对本性奇点 $z^2 \mathrm{e}^{1 / z} = z^2 \sum_{n=0}^{\infty} \frac{z^{-n}}{n!}$，取 $n = 3$ 项得 $\Res\left(z^2 \mathrm{e}^{1 / z}, 0\right) = 1 / 6$。
+  \item 一阶极点极限公式：若 $z_0$ 为一阶极点，则
+  \begin{equation}\label{eq:ca:res-simple}
+    \Res\left(f, z_0\right) = \lim_{z \to z_0} \left(z - z_0\right) f\left(z\right).
+  \end{equation}
+  \item 高阶极点微分公式：若 $z_0$ 为 $m$ 阶极点（$m \geq 1$），则
+  \begin{equation}\label{eq:ca:res-order-m}
+    \Res\left(f, z_0\right) = \frac{1}{\left(m - 1\right)!} \lim_{z \to z_0} \dv[m-1]{\left[\left(z - z_0\right)^m f\left(z\right)\right]}{z}.
+  \end{equation}
+  \item 分式求导公式：若 $f\left(z\right) = g\left(z\right) / h\left(z\right)$，其中 $g, h$ 在 $z_0$ 处解析且 $g\left(z_0\right) \neq 0$、$h\left(z_0\right) = 0$、$h'\left(z_0\right) \neq 0$，则 $z_0$ 为一阶极点且
+  \begin{equation}\label{eq:ca:res-quotient}
+    \Res\left(f, z_0\right) = \frac{g\left(z_0\right)}{h'\left(z_0\right)}.
+  \end{equation}
+\end{enumerate}
+
+通过反演代换 $w = 1 / z$ 可将扩充复平面上的无穷远点 $\infty$ 移至原点 $w = 0$。若 $f$ 在某个圆外区域 $\abs{z} > R$ 内解析，则称 $\infty$ 为 $f$ 的孤立奇点，其在 $\infty$ 处的奇点类型定义为 $f\left(1 / w\right)$ 在 $w = 0$ 处的奇点类型，而无穷远留数定义为围绕所有有限奇点的顺时针大圆周积分除以 $2\pi\mathrm{i}$：
+\begin{equation}\label{eq:ca:res-inf}
+  \Res\left(f, \infty\right) \coloneqq -\frac{1}{2\pi\mathrm{i}} \oint_{\abs{z} = R_1} f\left(z\right) \dif z = -\Res\left(\frac{1}{w^2} f\left(\frac{1}{w}\right), 0\right) = -a_{-1},
+\end{equation}
+其中 $a_{-1}$ 是 $f\left(z\right)$ 在 $\abs{z} > R$ 内的洛朗展开中 $z^{-1}$ 项的系数。由此可见，若 $f$ 在扩充复平面 $\widehat{\CC}$ 上仅有有限个孤立奇点 $z_1, \dots, z_n$ 与 $\infty$，则全部留数（含无穷远留数）之和恒为零：
+\begin{equation}\label{eq:ca:res-sum-zero}
+  \sum_{k=1}^{n} \Res\left(f, z_k\right) + \Res\left(f, \infty\right) = 0.
+\end{equation}
+当围道内部奇点众多而外部仅有少量奇点时，式~\eqref{eq:ca:res-sum-zero}~能大幅简化计算。
+
+借助复变函数相角--模长域着色技术，\figref{fig:ca:domain-coloring}直观呈现了亚纯函数零点、极点与本性奇点邻域的等角相角缠绕结构。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{ca_domain_coloring.pdf}
+  \caption{复函数零点、极点与本性奇点的复平面域着色可视化}\label{fig:ca:domain-coloring}
+\end{figure}
+
+\section{留数定理、实积分计算与辐角原理}\label{sec:ca:residue-applications}
+
+\subsection{留数定理}
+
+将多连通区域变形公式~\eqref{eq:ca:multiply-connected}~与留数定义~\eqref{eq:ca:residue-def}~结合，便直接导出复变函数论中应用最为广泛的柯西留数定理。
+
+\begin{theorem}{柯西留数定理（Cauchy's Residue Theorem）}\label{thm:ca:residue-theorem}
+  设 $C$ 为正向分段光滑简单闭曲线，函数 $f$ 在 $C$ 上及其内部区域 $D$ 内除有限个孤立奇点 $z_1, z_2, \dots, z_n \in D$ 外处处解析，则
+  \begin{equation}\label{eq:ca:residue-theorem}
+    \oint_C f\left(z\right) \dif z = 2\pi\mathrm{i} \sum_{k=1}^{n} \Res\left(f, z_k\right).
+  \end{equation}
+\end{theorem}
+
+\begin{proof}
+  以各孤立奇点 $z_k$ 为圆心作互不相交且完全含于 $D$ 内的正向小圆周 $C_k$（$k = 1, \dots, n$）。因 $f$ 在由 $C$ 与 $C_1, \dots, C_n$ 围成的多连通区域内解析，由变形公式~\eqref{eq:ca:multiply-connected}~与留数定义~\eqref{eq:ca:residue-def}~得
+  \[
+    \oint_C f\left(z\right) \dif z = \sum_{k=1}^{n} \oint_{C_k} f\left(z\right) \dif z = 2\pi\mathrm{i} \sum_{k=1}^{n} \Res\left(f, z_k\right).
+  \]
+\end{proof}
+
+\subsection{利用留数定理计算实积分}
+
+留数定理的经典威力体现在将实轴上的定积分与反常积分嵌入复平面闭围道中求值~\cite{ahlfors-complex,stein-shakarchi-complex}。以下是五类最核心的围道积分技术：
+
+\begin{enumerate}
+  \item 有理三角函数积分 $\int_0^{2\pi} R\left(\cos\theta, \sin\theta\right) \dif\theta$：令 $z = \mathrm{e}^{\mathrm{i}\theta}$ 沿正向单位圆周 $\abs{z} = 1$ 变换，代入 $\cos\theta = \frac{1}{2}\left(z + z^{-1}\right)$、$\sin\theta = \frac{1}{2\mathrm{i}}\left(z - z^{-1}\right)$ 与 $\mathrm{d}\theta = \frac{\mathrm{d}z}{\mathrm{i}z}$，原积分即化为有理函数的单位圆周积分。
+  \item 无穷区间有理函数积分 $\int_{-\infty}^{\infty} \frac{P\left(x\right)}{Q\left(x\right)} \dif x$（$Q$ 在实轴无零点且 $\deg Q \geq \deg P + 2$）：构造由实轴线段 $\left[-R, R\right]$ 与上半平面半圆弧 $C_R \colon z = R\mathrm{e}^{\mathrm{i}\theta}$（$0 \leq \theta \leq \pi$）组成的正向闭围道 $\Gamma_R$（见图~\ref{fig:ca:semicircle-contour}）。由 ML 不等式可知 $\int_{C_R} \frac{P\left(z\right)}{Q\left(z\right)} \dif z = O\left(R^{-1}\right) \to 0$，于是
+  \begin{equation}\label{eq:ca:real-rational-int}
+    \int_{-\infty}^{\infty} \frac{P\left(x\right)}{Q\left(x\right)} \dif x = 2\pi\mathrm{i} \sum_{\operatorname{Im} z_k > 0} \Res\left(\frac{P}{Q}, z_k\right).
+  \end{equation}
+  \item 傅里叶型振荡积分与若尔当引理（Jordan's Lemma）：考虑形如 $\int_{-\infty}^{\infty} \mathrm{e}^{\mathrm{i}ax} g\left(x\right) \dif x$ 的积分。当 $a > 0$ 时，$\abs{\mathrm{e}^{\mathrm{i}az}} = \mathrm{e}^{-a\operatorname{Im} z}$ 在上半平面呈指数衰减。若尔当引理指出：若 $g\left(z\right)$ 在上半平面大圆弧 $C_R$ 上一致趋于零（即 $\max_{z \in C_R} \abs{g\left(z\right)} \to 0$，当 $R \to \infty$），则不必像 ML 不等式那样要求 $O\left(R^{-2}\right)$ 衰减，即可保证
+  \begin{equation}\label{eq:ca:jordan}
+    \lim_{R \to \infty} \int_{C_R} \mathrm{e}^{\mathrm{i}az} g\left(z\right) \dif z = 0 \qquad \left(a > 0\right).
+  \end{equation}
+  当 $a < 0$ 时，只需改选下半平面顺时针半圆弧闭合围道（此时留数和前带负号）。
+  \item 实轴上存在一阶极点与柯西主值（Cauchy Principal Value）：当被积函数在实轴点 $x_0$ 处有一阶极点或积分在无穷远仅对称收敛时，定义柯西主值为对称极限
+  \begin{equation}\label{eq:ca:pv}
+    \operatorname{PV} \int_{-\infty}^{\infty} f\left(x\right) \dif x \coloneqq \lim_{R \to \infty} \lim_{\varepsilon \to 0^+} \left(\int_{-R}^{x_0 - \varepsilon} f\left(x\right) \dif x + \int_{x_0 + \varepsilon}^{R} f\left(x\right) \dif x\right).
+  \end{equation}
+  构造围道时以半径 $\varepsilon$ 的小半圆弧 $C_\varepsilon$ 绕过实轴一阶极点 $x_0$：若按顺时针沿上半小圆弧绕过，则 $\lim_{\varepsilon \to 0^+} \int_{C_\varepsilon} f\left(z\right) \dif z = -\pi\mathrm{i}\Res\left(f, x_0\right)$（称为半留数引理），这一技巧常用于证明狄利克雷积分 $\int_0^\infty \frac{\sin x}{x} \dif x = \frac{\pi}{2}$ 以及希尔伯特变换。需注意主值存在并不蕴含普通反常积分收敛（如 $\operatorname{PV}\int_{-\infty}^{\infty} \frac{\mathrm{d}x}{x} = 0$）。
+  \item 含分支点积分与钥匙孔围道（Keyhole Contour）：对于 $\int_0^\infty x^{\alpha - 1} R\left(x\right) \dif x$（$0 < \alpha < 1$）或含 $\ln x$ 的积分，沿正实轴设置支割线 $\arg z \in \left(0, 2\pi\right)$，构造外大圆、内小圆与割线上下岸组成的钥匙孔闭合围道。上下岸之间因辐角相差 $2\pi$ 而产生相位因子 $\mathrm{e}^{2\pi\mathrm{i}\alpha}$，经留数定理即可导出欧拉反射积分 $\int_0^\infty \frac{x^{\alpha - 1}}{1 + x} \dif x = \frac{\pi}{\sin\left(\pi\alpha\right)}$。
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[scale=1.05, >=stealth]
+    % 坐标轴
+    \draw[->] (-3.4, 0) -- (3.5, 0) node[right] {$\operatorname{Re} z$};
+    \draw[->] (0, -1.6) -- (0, 3.2) node[above] {$\operatorname{Im} z$};
+    % 上半圆围道
+    \draw[very thick, blue!70!black] (-2.6, 0) -- (2.6, 0);
+    \draw[very thick, blue!70!black, ->] (-1.2, 0) -- (-0.4, 0);
+    \draw[very thick, blue!70!black, ->] (0.6, 0) -- (1.4, 0);
+    \draw[very thick, blue!70!black] (2.6, 0) arc (0:180:2.6);
+    \draw[very thick, blue!70!black, ->] (1.838, 1.838) arc (45:55:2.6);
+    % 标注
+    \node[below] at (-2.6, -0.05) {$-R$};
+    \node[below] at (2.6, -0.05) {$R$};
+    \node[above right, blue!70!black] at (1.9, 1.9) {$C_R$};
+    % 极点
+    \fill[red!75!black] (0, 1.15) circle (2.2pt) node[right=4pt] {$z = \mathrm{i}$（围道内极点）};
+    \draw[red!75!black, thick] (-0.09, -1.15-0.09) -- (0.09, -1.15+0.09);
+    \draw[red!75!black, thick] (-0.09, -1.15+0.09) -- (0.09, -1.15-0.09);
+    \node[right=4pt, red!75!black] at (0, -1.15) {$z = -\mathrm{i}$（围道外极点）};
+    \node[below left] at (0, 0) {$0$};
+  \end{tikzpicture}
+  \caption{计算 $\int_{-\infty}^{\infty} \frac{\mathrm{d}x}{1 + x^2}$ 所采用的上半平面半圆闭合围道 $\Gamma_R = \left[-R, R\right] \cup C_R$}\label{fig:ca:semicircle-contour}
+\end{figure}
+
+\begin{example}[柯西分布归一化积分的留数求法]\label{exa:ca:cauchy-dist-integral}
+  计算 $I = \int_{-\infty}^{\infty} \frac{\mathrm{d}x}{1 + x^2}$。考虑复函数 $f\left(z\right) = \frac{1}{1 + z^2} = \frac{1}{\left(z - \mathrm{i}\right)\left(z + \mathrm{i}\right)}$，其一阶极点为 $z = \pm\mathrm{i}$。采用图~\ref{fig:ca:semicircle-contour}~所示的上半平面半圆围道 $\Gamma_R$（$R > 1$），围道内部仅包含极点 $z = \mathrm{i}$，其留数为
+  \[
+    \Res\left(f, \mathrm{i}\right) = \lim_{z \to \mathrm{i}} \frac{z - \mathrm{i}}{\left(z - \mathrm{i}\right)\left(z + \mathrm{i}\right)} = \frac{1}{2\mathrm{i}}.
+  \]
+  由留数定理得 $\oint_{\Gamma_R} f\left(z\right) \dif z = 2\pi\mathrm{i} \cdot \frac{1}{2\mathrm{i}} = \pi$。另一方面，在半圆弧 $C_R$ 上有 $\abs{z^2 + 1} \geq R^2 - 1$，由 ML 不等式估计
+  \[
+    \abs{\int_{C_R} \frac{\mathrm{d}z}{1 + z^2}} \leq \frac{\pi R}{R^2 - 1} \xrightarrow{R \to \infty} 0.
+  \]
+  令 $R \to \infty$ 即得 $\int_{-\infty}^{\infty} \frac{\mathrm{d}x}{1 + x^2} = \pi$，这也正是概率论中标准柯西分布密度 $\frac{1}{\pi\left(1 + x^2\right)}$ 的归一化常数来源。
+\end{example}
+
+\subsection{绕数、辐角原理与鲁歇定理}
+
+在更一般的拓扑情形下，闭曲线 $C$ 围绕不在其上的点 $z_0$ 的旋转圈数由绕数（Winding Number）严格定义为
+\begin{equation}\label{eq:ca:winding-number}
+  \operatorname{Ind}\left(C, z_0\right) \coloneqq \frac{1}{2\pi\mathrm{i}} \oint_C \frac{\mathrm{d}z}{z - z_0} \in \ZZ,
+\end{equation}
+逆时针环绕一周为 $+1$，顺时针为 $-1$，未环绕则为 $0$。若将留数定理应用于对数导数 $f'\left(z\right) / f\left(z\right)$，则在 $f$ 的 $m$ 阶零点处其留数为 $+m$，在 $p$ 阶极点处其留数为 $-p$，由此立即得到计数零点与极点的强力工具——辐角原理与鲁歇定理~\cite{ahlfors-complex}。
+
+\begin{theorem}{辐角原理（Argument Principle）与鲁歇定理（Rouch\'e's Theorem）}\label{thm:ca:argument-rouche}
+  设 $C$ 为正向简单闭曲线。
+  \begin{enumerate}
+    \item 辐角原理：若亚纯函数 $f$ 在 $C$ 上解析且无零点，在其内部区域 $D$ 内仅有有限个零点与极点，记内部零点总重数为 $Z$、极点总重数为 $P$，则
+    \begin{equation}\label{eq:ca:argument-principle}
+      \frac{1}{2\pi\mathrm{i}} \oint_C \frac{f'\left(z\right)}{f\left(z\right)} \dif z = Z - P = \frac{1}{2\pi} \Delta_C \arg f\left(z\right),
+    \end{equation}
+    其中 $\Delta_C \arg f\left(z\right)$ 表示当 $z$ 沿 $C$ 正向行进一周时像曲线 $f\left(C\right)$ 绕原点辐角的净增量（即 $f\left(C\right)$ 绕原点的绕数）。
+    \item 鲁歇定理：若函数 $f, g$ 在 $C$ 上及其内部 $D$ 内均解析，且在曲线 $C$ 上处处满足严格不等式
+    \begin{equation}\label{eq:ca:rouche}
+      \abs{g\left(z\right)} < \abs{f\left(z\right)} \qquad \left(z \in C\right),
+    \end{equation}
+    则 $f\left(z\right)$ 与 $f\left(z\right) + g\left(z\right)$ 在 $D$ 内具有相同个数的零点（按重数计算）。
+  \end{enumerate}
+\end{theorem}
+
+\begin{example}[利用鲁歇定理定位多项式零点]\label{exa:ca:rouche-roots}
+  考察多项式 $p\left(z\right) = z^5 + 3z + 1$ 在开圆盘 $\abs{z} < 2$ 内的零点个数。取主项 $f\left(z\right) = z^5$ 与扰动项 $g\left(z\right) = 3z + 1$。在圆周 $\abs{z} = 2$ 上，有
+  \[
+    \abs{f\left(z\right)} = \abs{z}^5 = 32, \qquad \abs{g\left(z\right)} \leq 3\abs{z} + 1 = 7 < 32 = \abs{f\left(z\right)}.
+  \]
+  由鲁歇定理，$p\left(z\right) = f\left(z\right) + g\left(z\right)$ 与 $f\left(z\right) = z^5$ 在 $\abs{z} < 2$ 内零点总重数相同，故 $p\left(z\right)$ 的全部 $5$ 个复根均落在圆盘 $\abs{z} < 2$ 内部。辐角原理与鲁歇定理在多项式根分布估计及控制理论的奈奎斯特（Nyquist）稳定性判据中具有核心地位。
+\end{example}

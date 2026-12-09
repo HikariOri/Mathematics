@@ -1,0 +1,256 @@
+\chapter{偏微分方程分类、特征线法与三大经典方程}\label{ch:de:pde-basics}
+
+当未知物理量不仅随时间演化，而且在连续空间中处处分布时（例如温度场、电磁场、流体速度场与量子波函数），支配其局部守恒律与本构关系的数学定律便呈现为偏微分方程（PDE）~\cite{evans-pde}。与常微分方程相比，偏微分方程的解空间通常是无穷维的，其适定性、光滑性及信息传播机制高度依赖于方程的主部类型与定解条件的匹配。本章系统阐述多元微分算子、偏微分方程的非线性与二阶主部分类、一阶方程的特征线法与激波理论，以及拉普拉斯、热传导、波动三大经典方程与数学物理核心模型。
+
+\section{微分算子、偏微分方程分类与定解条件}\label{sec:de:pde-basics}
+
+\subsection{多元微分算子与非线性程度分类}
+
+三维空间中的场论方程普遍使用向量微积分算子表达。对光滑标量场 $u\left(x, y, z, t\right)$ 与向量场 $\mathbf{F} = \left[F_x, F_y, F_z\right]^{\mathsf{T}}$，最核心的算子包括：梯度 $\nabla u = \left[u_x, u_y, u_z\right]^{\mathsf{T}}$（指向标量局部增长最快的方向）、散度 $\nabla\cdot\mathbf{F} = \pdv{F_x}{x} + \pdv{F_y}{y} + \pdv{F_z}{z}$（刻画通量的局部源汇强度）、旋度 $\nabla\times\mathbf{F}$（刻画向量场的局部旋转趋势）、拉普拉斯算子（Laplacian）
+\[
+  \Delta u \coloneqq \nabla^2 u = \nabla\cdot\left(\nabla u\right) = u_{xx} + u_{yy} + u_{zz}
+\]
+以及双调和算子 $\Delta^2 u$、沿速度场 $\mathbf{v}$ 的方向导数 $\mathbf{v}\cdot\nabla u$ 与连续介质力学中的物质导数（随流导数）$\mathrm{D}_t \coloneqq \partial_t + \mathbf{v}\cdot\nabla$。
+
+按最高阶偏导数（即主部）在方程中的出现方式，$m$ 阶偏微分方程依据非线性程度细分为四类：
+\begin{enumerate}
+  \item 线性（Linear）：未知函数及所有偏导数均一次线性出现，系数仅依赖自变量，如 $u_t - u_{xx} + u = f\left(x, t\right)$；
+  \item 半线性（Semilinear）：最高阶偏导数线性出现且系数仅依赖自变量，但低阶项可含非线性，如反应扩散方程 $u_t - u_{xx} = u^3$；
+  \item 拟线性（Quasilinear）：最高阶偏导数仍线性出现，但其系数依赖未知函数或低阶导数，如 $u_t - u u_{xx} = 0$ 或无黏 Burgers 方程 $u_t + u u_x = 0$；
+  \item 完全非线性（Fully Nonlinear）：方程对最高阶偏导数本身呈非线性依赖，如 $u_t - \left(u_{xx}\right)^2 = 0$ 或几何分析中的 Monge--Ampère 方程 $\det\left(D^2 u\right) = f$。
+\end{enumerate}
+
+\subsection{定解条件与二阶线性偏微分方程的三分法}
+
+对于有界区域 $\Omega \subset \RR^n$ 上的时空偏微分方程，除在初始时刻给定初始条件（例如热方程给定 $u\left(\mathbf{x}, 0\right) = f\left(\mathbf{x}\right)$，时间二阶波动方程还需给定 $u_t\left(\mathbf{x}, 0\right) = g\left(\mathbf{x}\right)$）外，还须在空间边界 $\partial\Omega$ 上施加边界条件，常见四类基本边界条件为：
+\begin{itemize}
+  \item Dirichlet 边界条件（第一类）：直接指定边界函数值 $\left.u\right\rvert_{\partial\Omega} = g$，物理上对应固定温度或固定端位移；
+  \item Neumann 边界条件（第二类）：指定边界外法向导数 $\left.\pdv{u}{n}\right\rvert_{\partial\Omega} = g$，对应给定热通量（$g = 0$ 为绝热边界）；
+  \item Robin 边界条件（第三类）：指定函数值与法向导数的线性组合 $a u + b\pdv{u}{n} = g$，对应牛顿对流换热；
+  \item 周期边界条件（Periodic）：在区间 $\left[0, L\right]$ 两端要求 $u\left(0, t\right) = u\left(L, t\right)$ 及相应阶导数相等，对应环形区域。
+\end{itemize}
+此外，工程中还会遇到混合边界条件以及无界域上的远场衰减或 Sommerfeld 辐射条件。
+
+考察最典型的二元二阶线性偏微分方程：
+\begin{equation}\label{eq:de:2nd-pde-general}
+  A u_{xx} + 2B u_{xy} + C u_{yy} + D u_x + E u_y + F u = G,
+\end{equation}
+其中系数可为 $\left(x, y\right)$ 的函数，且最高阶系数 $A, B, C$ 不全为零。类比解析几何中二次曲线的分类，依据主部判别式
+\begin{keyeq}
+  \begin{equation}\label{eq:de:pde-disc}
+    \mathcal{D} \coloneqq B^2 - A C
+  \end{equation}
+\end{keyeq}
+的符号，方程~\eqref{eq:de:2nd-pde-general}~在点 $\left(x, y\right)$ 处划分为三大基本类型：
+\begin{enumerate}
+  \item 椭圆型（Elliptic，$\mathcal{D} < 0$）：无实特征曲线，典型代表为拉普拉斯方程 $u_{xx} + u_{yy} = 0$；
+  \item 抛物型（Parabolic，$\mathcal{D} = 0$）：有一族重实特征曲线，典型代表为热传导方程 $u_t - \alpha u_{xx} = 0$；
+  \item 双曲型（Hyperbolic，$\mathcal{D} > 0$）：有两族相异实特征曲线，典型代表为波动方程 $u_{tt} - c^2 u_{xx} = 0$。
+\end{enumerate}
+若方程中的混合偏导项写作 $B u_{xy}$（不含因子 $2$），判别式则相应取 $B^2 - 4A C$，切不可混用。对于变系数方程，类型可随空间位置改变：例如跨声速空气动力学中的 Tricomi 方程 $y u_{xx} + u_{yy} = 0$ 在上半平面 $y > 0$ 为椭圆型，在 $y = 0$ 退化为抛物型，在下半平面 $y < 0$ 为双曲型。高维情形则通过主部对称矩阵的特征值符号（全同号为椭圆，零特征值伴非退化时间一阶项为抛物，单异号为双曲）推广分类。图~\ref{fig:de:pde-types}~直观对比了三类方程的信息传播域与边界影响特征。
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[scale=0.92, >=stealth]
+    % 左：椭圆型
+    \begin{scope}[xshift=-5.0cm]
+      \fill[structurecolor!8] (0, 1.3) ellipse (1.55cm and 1.15cm);
+      \draw[thick, structurecolor] (0, 1.3) ellipse (1.55cm and 1.15cm);
+      \fill[second] (0.15, 1.35) circle (2pt) node[below right, font=\footnotesize] {$P$};
+      \foreach \ang in {20, 75, 130, 195, 250, 315}{
+        \draw[->, thin, second] ({1.55*cos(\ang)}, {1.3 + 1.15*sin(\ang)}) -- (0.15, 1.35);
+      }
+      \node[font=\small\bfseries, structurecolor] at (0, -0.35) {椭圆型（$\mathcal{D} < 0$）};
+      \node[font=\footnotesize, align=center] at (0, -0.9) {稳态平衡；全局边界\\同时影响内部任意点};
+    \end{scope}
+
+    % 中：抛物型
+    \begin{scope}[xshift=0cm]
+      \draw[->, thick] (-1.8, 0.2) -- (1.8, 0.2) node[right, font=\footnotesize] {$x$};
+      \draw[->, thick] (-1.5, 0.2) -- (-1.5, 2.65) node[above, font=\footnotesize] {$t$};
+      \fill[main!10] (-1.5, 0.2) rectangle (1.5, 1.85);
+      \draw[thick, main, dashed] (-1.5, 1.85) -- (1.5, 1.85);
+      \draw[thick, structurecolor] (1.5, 0.2) -- (1.5, 2.55);
+      \fill[second] (0.0, 1.85) circle (2pt) node[above, font=\footnotesize] {$\left(x_0, t_0\right)$};
+      \node[font=\footnotesize, main] at (0, 1.0) {依赖域 $t \leq t_0$};
+      \node[font=\small\bfseries, main] at (0, -0.35) {抛物型（$\mathcal{D} = 0$）};
+      \node[font=\footnotesize, align=center] at (0, -0.9) {扩散平滑；无限传播速度\\不可逆时间演化};
+    \end{scope}
+
+    % 右：双曲型
+    \begin{scope}[xshift=5.0cm]
+      \draw[->, thick] (-1.8, 0.2) -- (1.8, 0.2) node[right, font=\footnotesize] {$x$};
+      \draw[->, thick] (0, 0.2) -- (0, 2.65) node[above, font=\footnotesize] {$t$};
+      \fill[second!12] (0, 2.0) -- (-1.35, 0.2) -- (1.35, 0.2) -- cycle;
+      \draw[thick, second] (-1.35, 0.2) -- (0, 2.0) -- (1.35, 0.2);
+      \fill[second] (0, 2.0) circle (2pt) node[above right, font=\footnotesize] {$\left(x_0, t_0\right)$};
+      \node[font=\footnotesize] at (-1.2, -0.02) {$x_0 - c t_0$};
+      \node[font=\footnotesize] at (1.2, -0.02) {$x_0 + c t_0$};
+      \node[font=\footnotesize, second] at (0, 0.78) {依赖区间};
+      \node[font=\small\bfseries, second] at (0, -0.35) {双曲型（$\mathcal{D} > 0$）};
+      \node[font=\footnotesize, align=center] at (0, -0.9) {波动传播；沿特征线\\有限传播速度 $c$};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{三类经典二阶线性偏微分方程的依赖域与物理传播特性对比}\label{fig:de:pde-types}
+\end{figure}
+
+\section{一阶偏微分方程、特征线法与守恒律}\label{sec:de:characteristics}
+
+\subsection{输运方程与一般拟线性一阶方程的特征线法}
+
+最基本的一阶偏微分方程是常速线性输运方程（Transport / Advection Equation）：
+\begin{equation}\label{eq:de:transport}
+  u_t + c u_x = 0, \qquad u\left(x, 0\right) = f\left(x\right).
+\end{equation}
+方程左端恰好表示 $u$ 沿时空直线 $x - c t = x_0$ 的方向导数等于零，因此初值波形以恒定速度 $c$ 无畸变地刚性平移：$u\left(x, t\right) = f\left(x - c t\right)$。
+
+这一思想可推广至一般拟线性一阶偏微分方程
+\[
+  a\left(x, t, u\right) u_t + b\left(x, t, u\right) u_x = c\left(x, t, u\right).
+\]
+引入曲线参数 $s$，构造特征常微分方程组（Characteristic ODE System）：
+\begin{keyeq}
+  \begin{equation}\label{eq:de:char-ode}
+    \dv{t}{s} = a\left(x, t, u\right), \qquad \dv{x}{s} = b\left(x, t, u\right), \qquad \dv{u}{s} = c\left(x, t, u\right).
+  \end{equation}
+\end{keyeq}
+由链式法则，沿上述空间--时间--解值曲线有 $\dv{u}{s} = u_t\dv{t}{s} + u_x\dv{x}{s} = a u_t + b u_x = c$，从而将一阶偏微分方程彻底化归为沿特征曲线（Characteristic Curves）的常微分方程求解问题，这便是特征线法（Method of Characteristics）~\cite{evans-pde}。只要初始曲线在每一点与特征投影曲线横截（非特征条件），局部光滑解便可由从初始曲线出发的特征族唯一扫出。
+
+\subsection{无黏与有黏 Burgers 方程、激波与 Cole--Hopf 变换}
+
+非线性输运的核心原型是无黏伯格斯方程（Inviscid Burgers Equation）：
+\begin{equation}\label{eq:de:inviscid-burgers}
+  u_t + u u_x = 0, \qquad u\left(x, 0\right) = f\left(x\right).
+\end{equation}
+其与线性输运方程的本质区别在于波速本身等于函数值 $u$。由特征方程 $\dv{x}{t} = u,\; \dv{u}{t} = 0$ 解得直线特征族 $x = x_0 + f\left(x_0\right) t$，沿每条特征线 $u\left(x, t\right) = f\left(x_0\right)$ 保持不变，故经典解隐式满足 $u = f\left(x - u t\right)$。对其关于 $x$ 求偏导得
+\[
+  u_x\left(x, t\right) = \frac{f'\left(x_0\right)}{1 + t f'\left(x_0\right)}.
+\]
+一旦初始剖面存在下降段（即 $\inf_{x_0} f'\left(x_0\right) < 0$），波峰较快部位将追赶前方波谷导致不同特征线相交，在有限时刻
+\begin{equation}\label{eq:de:blowup-time}
+  t_* = -\frac{1}{\inf_{x_0 \in \RR} f'\left(x_0\right)}
+\end{equation}
+发生梯度爆破（$\abs{u_x} \to \infty$），经典光滑解自此破裂并形成间断激波（Shock Wave）。
+
+为了在激波形成后继续描述物理演化，须回到更基本的积分守恒律（Conservation Law）
+\begin{equation}\label{eq:de:conservation-law}
+  u_t + \nabla\cdot\mathbf{F}\left(u\right) = S, \qquad \text{一维无源形式：}\; u_t + \bigl(f\left(u\right)\bigr)_x = 0.
+\end{equation}
+对无黏 Burgers 方程，通量函数为 $f\left(u\right) = \frac{1}{2} u^2$。在包含移动间断曲线 $x = \sigma\left(t\right)$ 的控制体积上应用积分守恒律，导出间断传播速度 $s = \dot{\sigma}\left(t\right)$ 必须满足朗金--于戈尼奥跳跃条件（Rankine--Hugoniot Condition）：
+\begin{keyeq}
+  \begin{equation}\label{eq:de:rh-cond}
+    s = \frac{f\left(u_R\right) - f\left(u_L\right)}{u_R - u_L},
+  \end{equation}
+\end{keyeq}
+其中 $u_L, u_R$ 分别为间断左右两侧的极限状态。然而仅凭 Rankine--Hugoniot 条件所定义的弱解并不唯一（例如对左低右高的初值，既存在满足跳跃条件的非物理“膨胀激波”，又存在连续自相似的稀疏波 $u = x / t$）。为唯一筛选物理容许解，还须施加 Lax 熵条件（对严格凸通量 $f'' > 0$ 即要求特征线从两侧汇入激波：$f'\left(u_L\right) > s > f'\left(u_R\right)$），由此确定的唯一广义解称为熵解（Entropy Solution）。
+
+若在方程右端引入黏性扩散项 $\nu u_{xx}$（$\nu > 0$），即得有黏 Burgers 方程 $u_t + u u_x = \nu u_{xx}$。扩散机制能够平衡非线性陡化，使激波平滑为厚度 $O\left(\nu\right)$ 的过渡层。令人惊叹的是，通过非线性的 Cole--Hopf 变换
+\begin{equation}\label{eq:de:cole-hopf}
+  u\left(x, t\right) = -2\nu\frac{\phi_x\left(x, t\right)}{\phi\left(x, t\right)} \qquad \left(\phi > 0\right),
+\end{equation}
+可将有黏 Burgers 方程精确线性化为标准热传导方程 $\phi_t = \nu\phi_{xx}$。当 $\nu \to 0^+$ 时，由热核解取极限恰好自然收敛到无黏 Burgers 方程满足熵条件的唯一熵解。
+
+\figref{fig:de:burgers-shock}以无黏伯格斯（Burgers）方程为例，直观展示了特征线在有限破波时间发生交叉并形成激波间断的完整过程。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{de_burgers_shock.pdf}
+  \caption{无黏伯格斯方程的特征线交叉与非线性激波形成演化}\label{fig:de:burgers-shock}
+\end{figure}
+
+\section{三大经典方程与数学物理核心模型}\label{sec:de:classic-pdes}
+
+\subsection{拉普拉斯方程与泊松方程}
+
+椭圆型偏微分方程的典范是拉普拉斯方程（Laplace Equation）$\Delta u = 0$ 及其非齐次形式泊松方程（Poisson Equation）$-\Delta u = f$。满足拉普拉斯方程的 $C^2$ 函数称为调和函数（Harmonic Function），广泛刻画无源静电场电势、稳态热平衡温度、引力势、理想不可压缩无旋流体的速度势以及复变解析函数的实部与虚部；带源泊松方程则对应带电荷分布的静电方程 $-\Delta\phi = \rho / \varepsilon_0$ 或带内热源的稳态热传导 $-\kappa\Delta T = Q$。
+
+调和函数具有两个极为深刻的全局分析性质~\cite{evans-pde}：
+\begin{theorem}{调和函数的平均值性质与最大值原理}\label{thm:de:harmonic-props}
+  设 $\Omega \subset \RR^n$ 为有界连通开区域，$u \in C^2\left(\Omega\right) \cap C\left(\overline{\Omega}\right)$ 在 $\Omega$ 内调和（$\Delta u = 0$）。
+  \begin{enumerate}
+    \item 平均值性质（Mean Value Property）：对任意闭球 $\overline{B}_r\left(\mathbf{x}_0\right) \subset \Omega$，球心函数值等于球面平均值（亦等于球体平均值）：
+    \[
+      u\left(\mathbf{x}_0\right) = \frac{1}{\abs{\partial B_r\left(\mathbf{x}_0\right)}}\int_{\partial B_r\left(\mathbf{x}_0\right)} u\left(\mathbf{y}\right)\dif S\left(\mathbf{y}\right) = \frac{1}{\abs{B_r\left(\mathbf{x}_0\right)}}\int_{B_r\left(\mathbf{x}_0\right)} u\left(\mathbf{y}\right)\dif\mathbf{y}.
+    \]
+    \item 最大值原理（Maximum Principle）：$\max_{\overline{\Omega}} u = \max_{\partial\Omega} u$ 且 $\min_{\overline{\Omega}} u = \min_{\partial\Omega} u$；若 $u$ 在内点 $\mathbf{x}_0 \in \Omega$ 达到最大值或最小值，则 $u$ 在 $\Omega$ 内恒为常数。
+  \end{enumerate}
+\end{theorem}
+
+最大值原理直接推导出 Dirichlet 边值问题解的唯一性与对边界数据的连续依赖性：若 $u_1, u_2$ 同解 $-\Delta u = f$，则差函数 $w = u_1 - u_2$ 调和，故 $\max_{\overline{\Omega}}\abs{w} = \max_{\partial\Omega}\abs{w}$。而对于纯 Neumann 泊松问题 $-\Delta u = f$（$\Omega$ 内）、$\pdv{u}{n} = g$（$\partial\Omega$ 上），由散度定理立得必要相容条件（通量与总源项平衡）：
+\[
+  \int_\Omega f\dif\mathbf{x} = -\int_{\partial\Omega} g\dif S,
+\]
+且即便满足相容条件，连通区域上的解也至多唯一到一个任意加法常数。
+
+\subsection{热传导方程与扩散机制}
+
+抛物型方程的核心原型是热传导方程（Heat Equation）
+\begin{keyeq}
+  \begin{equation}\label{eq:de:heat-eq}
+    u_t = \alpha\Delta u \qquad \left(\alpha > 0\right).
+  \end{equation}
+\end{keyeq}
+其物理推导源自傅里叶热传导定律 $\mathbf{q} = -\kappa\nabla T$（热通量反比于温度负梯度）与局部能量守恒 $\rho c_p T_t + \nabla\cdot\mathbf{q} = Q$；在物性常数均匀且无内热源（$Q = 0$）时即得式~\eqref{eq:de:heat-eq}，其中热扩散率 $\alpha \coloneqq \kappa / \left(\rho c_p\right)$。
+
+在一维全空间 $x \in \RR$ 上，热方程 $u_t = \alpha u_{xx}$ 对应瞬时单位点热源 $u\left(x, 0\right) = \delta\left(x\right)$ 的基本解称为热核（Heat Kernel / Gauss--Weierstrass 核）：
+\begin{equation}\label{eq:de:heat-kernel}
+  G\left(x, t\right) = \frac{1}{\sqrt{4\pi\alpha t}}\exp\!\left(-\frac{x^2}{4\alpha t}\right) \qquad \left(t > 0\right).
+\end{equation}
+对满足适当增长条件的初值 $u\left(x, 0\right) = f\left(x\right)$，全空间解由卷积给出：$u\left(x, t\right) = \int_{-\infty}^{+\infty} G\left(x - \xi, t\right) f\left(\xi\right)\dif\xi$（高维热核为 $\left(4\pi\alpha t\right)^{-n/2}\exp\bigl(-\norm{\mathbf{x}}^2 / \left(4\alpha t\right)\bigr)$）。
+
+热核的解析结构直接揭示了热方程的三项本质特征：其一是强平滑效应（Smoothing Effect），即使初值存在间断，对任意 $t > 0$ 解立刻成为无穷次光滑函数；从傅里叶模态看，空间波数 $k$ 的模态 $\mathrm{e}^{\mathrm{i} k x}$ 按因子 $\mathrm{e}^{-\alpha k^2 t}$ 衰减，高频锯齿被极速抹平（这也是扩散方程用于图像去噪的理论根源）。其二是时间不可逆性，逆向时间求解热方程会令高频噪声按 $\mathrm{e}^{+\alpha k^2 t}$ 爆炸放大，属于典型的 Hadamard 不适定问题。其三是数学意义下的无限传播速度：因 $G\left(x, t\right) > 0$ 处处严格为正，任意非负非零紧支撑初值在任意微小 $t > 0$ 时刻即在全空间处处非零。
+
+\subsection{波动方程、达朗贝尔公式与数学物理前沿模型}
+
+双曲型方程的典范是波动方程（Wave Equation）
+\begin{keyeq}
+  \begin{equation}\label{eq:de:wave-eq}
+    u_{tt} = c^2 \Delta u \qquad \left(c > 0\right),
+  \end{equation}
+\end{keyeq}
+其中 $c$ 为波速（例如张力为 $T$、线密度为 $\rho_l$ 的理想弦波速 $c = \sqrt{T / \rho_l}$）。对一维全空间波动方程 $u_{tt} = c^2 u_{xx}$，引入特征坐标 $\xi = x - c t,\; \eta = x + c t$ 将方程化为 $u_{\xi\eta} = 0$，立即得到左右行波叠加通解 $u\left(x, t\right) = F\left(x - c t\right) + G\left(x + c t\right)$。结合初值条件 $u\left(x, 0\right) = f\left(x\right)$ 与 $u_t\left(x, 0\right) = g\left(x\right)$，导出著名的达朗贝尔公式（d'Alembert's Formula）：
+\begin{keyeq}
+  \begin{equation}\label{eq:de:dalembert}
+    u\left(x, t\right) = \frac{f\left(x - c t\right) + f\left(x + c t\right)}{2} + \frac{1}{2c}\int_{x - c t}^{x + c t} g\left(s\right)\dif s.
+  \end{equation}
+\end{keyeq}
+式~\eqref{eq:de:dalembert}~清楚地表明：点 $\left(x, t\right)$ 处的解仅依赖于初始轴上有限依赖区间 $\left[x - c t, x + c t\right]$ 内的数据，扰动以严格有限速度 $c$ 传播；并且初始奇异性会沿特征线持续传播而不会被平滑。此外，定义总波能
+\[
+  E\left(t\right) \coloneqq \frac{1}{2}\int_\Omega \left(u_t^2 + c^2\norm{\nabla u}^2\right)\dif\mathbf{x},
+\]
+在齐次 Dirichlet 或齐次 Neumann 边界条件下分部积分即得 $\dv{E}{t} = \int_\Omega u_t\left(u_{tt} - c^2\Delta u\right)\dif\mathbf{x} = 0$，能量严格守恒且时间完全可逆，这一能量估计同样直接证明了波动方程初边值解的唯一性。表~\ref{tab:de:three-pdes}~系统比较了三大经典方程的核心特性。
+
+\begin{table}[H]
+  \centering
+  \caption{拉普拉斯、热传导与波动三大经典偏微分方程系统对比}\label{tab:de:three-pdes}
+  \small
+  \begin{tabular}{p{0.16\linewidth}p{0.25\linewidth}p{0.26\linewidth}p{0.25\linewidth}}
+    \toprule
+    \textbf{比较维度} & \textbf{Laplace / Poisson 方程} & \textbf{热传导方程（Heat）} & \textbf{波动方程（Wave）} \\
+    \midrule
+    主部类型 & 椭圆型 & 抛物型 & 双曲型 \\
+    时间/空间阶数 & 无时间项 / 空间二阶 & 时间一阶 / 空间二阶 & 时间二阶 / 空间二阶 \\
+    基本物理机制 & 静态平衡、势场分布 & 扩散耗散、抹平梯度 & 弹性/电磁波传播与干涉 \\
+    时间可逆性 & 不适用 & 不可逆（反向不适定） & 理想无阻尼情形完全可逆 \\
+    传播速度与高频 & 全局边值瞬时耦合；边值衰减 & 无限传播速度；高频按 $\mathrm{e}^{-\alpha k^2 t}$ 剧烈衰减 & 有限传播速度 $c$；理想模型高频不衰减 \\
+    典型适定条件 & 空间边界条件 & $1$ 个初值 $+$ 边界条件 & $2$ 个初值 $+$ 边界条件 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在三大基础线性方程之上，现代物理学、连续介质力学与控制论发展出若干里程碑式的偏微分方程模型：
+\begin{enumerate}
+  \item 平流扩散与反应扩散方程：平流扩散方程 $u_t + \mathbf{v}\cdot\nabla u = D\Delta u$ 联合描述输运与分子扩散（用于污染物弥散）；反应扩散方程 $u_t = D\Delta u + f\left(u\right)$ 耦合扩散与局部化学/生态反应，其中 Fisher--KPP 方程 $u_t = D u_{xx} + r u\left(1 - u\right)$ 刻画行波入侵，而多组分耦合反应扩散系统在扩散系数差异触发的图灵不稳定性（Turing Instability）下能自发形成条纹、斑点等空间自组织斑图。
+  \item Navier--Stokes 方程组与雷诺数：描述不可压缩常黏度牛顿流体速度场 $\mathbf{v}$ 与压强 $p$ 的动量守恒与不可压缩约束写作
+  \begin{equation}\label{eq:de:navier-stokes}
+    \rho\left(\pdv{\mathbf{v}}{t} + \left(\mathbf{v}\cdot\nabla\right)\mathbf{v}\right) = -\nabla p + \mu\Delta\mathbf{v} + \mathbf{f}, \qquad \nabla\cdot\mathbf{v} = 0.
+  \end{equation}
+  方程左端包含局部加速度与非线性对流加速度，右端为压力梯度、黏性扩散与体积力。惯性力与黏性力之比由无量纲雷诺数 $\mathrm{Re} = \rho U L / \mu = U L / \nu$ 度量：低雷诺数呈层流，高雷诺数易激发失稳与湍流。三维不可压缩 Navier--Stokes 方程光滑解的全局存在性仍是克雷千禧年数学难题之一。
+  \item 薛定谔方程（Schrödinger Equation）：非相对论量子力学波函数 $\psi\left(\mathbf{x}, t\right)$ 满足含时方程 $\mathrm{i}\hbar\pdv{\psi}{t} = -\frac{\hbar^2}{2m}\Delta\psi + V\left(\mathbf{x}\right)\psi$（$\abs{\psi}^2$ 为位置概率密度）；分离时间因子 $\psi = \phi\left(\mathbf{x}\right)\mathrm{e}^{-\mathrm{i} E t / \hbar}$ 导出定态特征值方程 $-\frac{\hbar^2}{2m}\Delta\phi + V\phi = E\phi$。例如一维无限深势阱 $\left(0, L\right)$ 给出量子化能级 $E_n = \frac{n^2 \pi^2 \hbar^2}{2m L^2}$ 与本征波函数 $\phi_n\left(x\right) = \sqrt{\frac{2}{L}}\sin\left(\frac{n\pi x}{L}\right)$。
+  \item 麦克斯韦方程组（Maxwell's Equations）：真空中电场 $\mathbf{E}$ 与磁场 $\mathbf{B}$ 满足耦合一阶偏微分方程组 $\nabla\cdot\mathbf{E} = \rho / \varepsilon_0$、$\nabla\cdot\mathbf{B} = 0$、$\nabla\times\mathbf{E} = -\partial_t\mathbf{B}$ 与 $\nabla\times\mathbf{B} = \mu_0\mathbf{J} + \mu_0\varepsilon_0\partial_t\mathbf{E}$。在无源区域消元立得电磁波方程 $\mathbf{E}_{tt} = c^2\Delta\mathbf{E}$ 及光速关系 $c = 1 / \sqrt{\mu_0\varepsilon_0}$。
+  \item 哈密顿--雅可比（HJ）与 HJB 方程：经典力学与几何光学中的一阶完全非线性偏微分方程写作 $S_t + H\left(\mathbf{x}, \nabla S, t\right) = 0$（如 $S_t + \frac{1}{2m}\norm{\nabla S}^2 + V\left(\mathbf{x}\right) = 0$）。在连续时间最优控制 $\dot{\mathbf{x}} = \mathbf{f}\left(t, \mathbf{x}, \mathbf{a}\right)$ 中，最小代价价值函数 $V\left(t, \mathbf{x}\right) = \inf_{\mathbf{a}}\bigl[\int_t^T \ell\left(s, \mathbf{x}_s, \mathbf{a}_s\right)\dif s + g\left(\mathbf{x}_T\right)\bigr]$ 满足动态规划的哈密顿--雅可比--贝尔曼（HJB）方程：
+  \[
+    V_t + \inf_{\mathbf{a}}\Bigl\{\ell\left(t, \mathbf{x}, \mathbf{a}\right) + \nabla V\cdot\mathbf{f}\left(t, \mathbf{x}, \mathbf{a}\right)\Bigr\} = 0, \qquad V\left(T, \mathbf{x}\right) = g\left(\mathbf{x}\right).
+  \]
+  当状态方程含扩散随机项 $\boldsymbol{\sigma}\dif\mathbf{W}_t$ 时，方程额外增添二阶椭圆扩散项 $\frac{1}{2}\tr\bigl(\boldsymbol{\sigma}\boldsymbol{\sigma}^{\mathsf{T}} D^2 V\bigr)$，架起了最优控制、随机过程与非线性偏微分方程的桥梁。
+\end{enumerate}

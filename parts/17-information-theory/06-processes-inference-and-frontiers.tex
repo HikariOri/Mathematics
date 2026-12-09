@@ -1,0 +1,314 @@
+\chapter{随机过程、统计推断与现代信息论前沿}\label{ch:it:frontiers}
+
+经典香农信息论诞生于点对点通信问题，但在过去七十余年间，熵、KL 散度、互信息与费舍尔信息等概念已成长为横跨随机过程、数理统计、信息几何、机器学习、统计物理、密码学、网络通信与量子计算的统一数学语言~\cite{cover-thomas,mackay-info}。本章系统梳理信息论在这些现代交叉学科中的核心理论：首先研究平稳随机过程与时间序列的熵率、传递熵及其在量化金融中的应用；其次深入统计推断、费舍尔信息几何、变分推断与深度表征学习中的信息论原理与数值估计方法；最后勾勒统计物理、算法信息论、网络信息论、信息论安全、量子信息论与大偏差理论的理论框架，并汇总全部分核心公式。
+
+\section{随机过程、时间序列与量化金融信息论}\label{sec:it:processes}
+
+\subsection{熵率、马尔可夫链与时间序列信息度量}
+
+对于随时间演化的离散随机过程 $\left\{X_t\right\}_{t=1}^\infty$，单时刻的边缘熵 $H\left(X_t\right)$ 无法反映序列前后状态之间的时间依赖性与可预测性。例如，全交替确定性序列 $010101\dots$ 与独立公平硬币序列的边缘分布均为 $\left(0.5, 0.5\right)$（边缘熵均为 $1$ bit），但前者完全可预测而后者完全不可预测。为此需要度量随机过程每新增一步观测平均带来的新信息量——熵率。
+
+\begin{definition}{随机过程的熵率（Entropy Rate）}\label{def:it:entropy-rate}
+  离散随机过程 $\left\{X_t\right\}_{t=1}^\infty$ 的熵率定义为（当极限存在时）
+  \begin{keyeq}
+    \begin{equation}\label{eq:it:entropy-rate}
+      \mathcal{H}\left(X\right) \coloneqq \lim_{n \to \infty} \frac{1}{n} H\left(X_1, X_2, \dots, X_n\right).
+    \end{equation}
+  \end{keyeq}
+\end{definition}
+
+\begin{theorem}{平稳过程与马尔可夫链的熵率}\label{thm:it:markov-entropy-rate}
+  \begin{enumerate}
+    \item 对有限字母表上的任意平稳随机过程，条件熵 $H\left(X_n \mid X_1, \dots, X_{n - 1}\right)$ 随 $n$ 单调非增且有下界 $0$，从而熵率必存在并等于渐近条件熵：
+    \begin{equation}\label{eq:it:stationary-rate}
+      \mathcal{H}\left(X\right) = \lim_{n \to \infty} H\left(X_n \mid X_1, \dots, X_{n - 1}\right) \leq H\left(X_1\right),
+    \end{equation}
+    当过程为独立同分布时取等号 $\mathcal{H}\left(X\right) = H\left(X_1\right)$。
+    \item 若 $\left\{X_t\right\}$ 为状态转移矩阵 $\mathbf{P} = \left[p_{ij}\right]$、平稳分布 $\boldsymbol{\pi}^{\mathsf{T}} \mathbf{P} = \boldsymbol{\pi}^{\mathsf{T}}$ 的平稳时齐马尔可夫链，则其熵率为
+    \begin{keyeq}
+      \begin{equation}\label{eq:it:markov-rate}
+        \mathcal{H}\left(X\right) = H\left(X_2 \mid X_1\right) = -\sum_i \pi_i \sum_j p_{ij} \log_2 p_{ij}.
+      \end{equation}
+    \end{keyeq}
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  由平稳性与条件化减熵，对任意 $n \geq 2$ 有 $H\left(X_n \mid X_1, \dots, X_{n - 1}\right) \leq H\left(X_n \mid X_2, \dots, X_{n - 1}\right) = H\left(X_{n - 1} \mid X_1, \dots, X_{n - 2}\right)$，故非负单调递减序列必收敛于某极限 $L$。再由链式法则 $\frac{1}{n} H\left(X^n\right) = \frac{1}{n}\sum_{k=1}^n H\left(X_k \mid X^{k - 1}\right)$ 及切萨罗平均定理，极限亦等于 $L$。对马尔可夫链，由马尔可夫性 $H\left(X_n \mid X^{n - 1}\right) = H\left(X_n \mid X_{n - 1}\right) = H\left(X_2 \mid X_1\right)$，展开条件熵即得式~\eqref{eq:it:markov-rate}。
+\end{proof}
+
+例如，对于转移矩阵 $\mathbf{P} = \begin{bmatrix} 0.9 & 0.1 \\ 0.1 & 0.9 \end{bmatrix}$ 的对称二状态马尔可夫链，平稳分布为 $\boldsymbol{\pi} = \left(0.5, 0.5\right)$，边缘熵 $H\left(X_t\right) = 1$ bit，而熵率仅为 $\mathcal{H}\left(X\right) = h_2\left(0.1\right) \approx 0.4690$ bit，定量反映了状态的高度持续性。
+
+围绕时间序列的记忆结构与跨序列信息传递，现代信息论发展出以下核心指标：
+\begin{enumerate}
+  \item 预测信息与超额熵（Excess Entropy）：过去与未来共享的互信息 $I_{\mathrm{pred}} = I\left(X_{-\infty:0}; X_{1:\infty}\right)$ 称为超额熵 $E$；在适当平稳条件下满足
+  \begin{equation}\label{eq:it:excess-entropy}
+    E = \lim_{n \to \infty} \bigl(H\left(X_1, \dots, X_n\right) - n\mathcal{H}\left(X\right)\bigr),
+  \end{equation}
+  它用于区分无记忆白噪声（$E = 0$）与具有结构记忆的复杂过程（如马尔可夫链满足 $E = I\left(X_t; X_{t + 1}\right)$）；
+  \item 传递熵（Transfer Entropy）：度量在已知序列 $Y$ 自身长度 $l$ 的历史 $Y_t^{\left(l\right)} = \left(Y_t, \dots, Y_{t - l + 1}\right)$ 条件下，序列 $X$ 的历史 $X_t^{\left(k\right)} = \left(X_t, \dots, X_{t - k + 1}\right)$ 对预测 $Y_{t + 1}$ 所提供的有方向增量信息：
+  \begin{keyeq}
+    \begin{equation}\label{eq:it:transfer-entropy}
+      T_{X \to Y} \coloneqq I\bigl(Y_{t + 1}; X_t^{\left(k\right)} \mid Y_t^{\left(l\right)}\bigr).
+    \end{equation}
+  \end{keyeq}
+  一般 $T_{X \to Y} \neq T_{Y \to X}$。在线性联合高斯自回归模型中（以自然对数计），传递熵与格兰杰因果检验统计量 $F_{X \to Y} = \ln\bigl(\sigma_{\mathrm{restricted}}^2 / \sigma_{\mathrm{unrestricted}}^2\bigr)$ 精确满足 $T_{X \to Y} = \frac{1}{2} F_{X \to Y}$；但实际应用中共同驱动因素、遗漏变量与非平稳性皆可能制造伪信息流；
+  \item 定向信息（Directed Information）：在带反馈的通信信道与随机控制中，普通互信息会将反馈依赖混入前向传输，而由 Massey 引入的定向信息显式遵循时间因果顺序：
+  \begin{equation}\label{eq:it:directed-info}
+    I\left(X^n \to Y^n\right) \coloneqq \sum_{t=1}^n I\left(X^t; Y_t \mid Y^{t - 1}\right);
+  \end{equation}
+  \item 谱熵与复杂度指标：将离散功率谱密度 $S\left(f_i\right)$ 归一化为 $p_i = S\left(f_i\right)/\sum_j S\left(f_j\right)$，定义谱熵 $H_{\mathrm{spectral}} = -\sum_i p_i \log p_i$。周期信号能量集中故谱熵低，白噪声频谱平坦故谱熵高（但谱熵仅刻画二阶频谱结构，不等同于熵率）。其他常用复杂度指标还包括近似熵（ApEn）、样本熵（SampEn，排除自匹配）、排列熵（基于局部排序模式的香农熵）、多尺度熵与小波熵。
+\end{enumerate}
+
+\subsection{信息论在量化金融研究中的应用}
+
+信息论在金融数学与量化研究中的核心价值在于以无模型假设的方式分析不确定性、非线性因子信息、分布漂移与最优资本配置~\cite{cover-thomas}：
+\begin{enumerate}
+  \item 市场滚动熵与状态识别：在滚动窗口内估计收益率 $r_t = \ln\left(P_t / P_{t - 1}\right)$ 的离散熵或微分熵。须注意低方向熵并不等同于低波动率，高方向熵也不意味着高波动率，熵、波动率与可预测性应当区分评估；
+  \item 因子研究与增量信息：相较仅测度线性或单调关系的皮尔逊 IC 与秩 IC，互信息 $I\left(X_t; r_{t + 1:t + h}\right)$ 能捕捉非线性预测结构，而条件互信息 $I\left(X_t; r_{t + 1:t + h} \mid Z_t\right)$ 则用于检验新因子在控制已有因子或风险暴露 $Z_t$ 后是否提供净增量信息。但高互信息本身并不保证正的净交易收益，因为互信息不计入方向收益幅度、交易成本与尾部风险；
+  \item 分布漂移（Distribution Drift）检测：利用历史分布 $P_{\mathrm{hist}}$ 与当前滚动窗口分布 $P_{\mathrm{curr}}$ 之间的 KL 散度（如一维高斯 KL 闭式公式）或有界对称的 JS 散度监测市场机制切换（Regime Change）与协变量偏移；
+  \item 投资组合权重分散度：对多头组合权重 $w_i \geq 0$（$\sum_{i=1}^n w_i = 1$），定义自然对数权重熵 $H\left(\mathbf{w}\right) = -\sum_i w_i \ln w_i$、归一化熵 $H\left(\mathbf{w}\right)/\ln n$ 与香农有效资产数 $N_{\mathrm{eff}} = \mathrm{e}^{H\left(\mathbf{w}\right)}$；与之并行的赫芬达尔--赫希曼指数（HHI）有效数量 $N_{\mathrm{eff}, 2} = 1/\sum_i w_i^2 = \mathrm{e}^{H_2\left(\mathbf{w}\right)}$ 恰由二阶 R\'enyi 熵给出。须注意权重熵不反映资产协方差 $\mathbf{w}^{\mathsf{T}}\boldsymbol{\Sigma}\mathbf{w}$，资产高度正相关时高权重熵并不代表风险充分分散；
+  \item 凯利准则（Kelly Criterion）与信息价值：最大化长期对数财富增长率 $\max_f \expect{\ln\left(1 + f R\right)}$。在简化的公平赔率赛马模型（赔率 $o_x$ 满足 $\sum_x 1/o_x = 1$ 且允许对各结果自由配置资金比例）中，利用额外边信息 $Y$ 所带来的最优期望对数增长率增量精确等于两者之间的自然对数互信息：
+  \begin{equation}\label{eq:it:kelly-mi}
+    \Delta g^* = g_{\mathrm{with}}^* - g_{\mathrm{without}}^* = I_{\mathrm{nat}}\left(X; Y\right),
+  \end{equation}
+  直观建立了信息量与最优决策经济价值之间的桥梁（须牢记该精确等式依赖公平完备赔率等理想化假设）。
+\end{enumerate}
+
+\section{统计推断、信息几何与机器学习}\label{sec:it:ml-stats}
+
+\subsection{最大熵原理、指数族与贝叶斯推断}
+
+在仅有部分矩约束而缺乏完整分布假设时，埃德温·杰恩斯（E. T. Jaynes）提出的最大熵原理（Maximum Entropy Principle）主张：在满足全部已知约束的所有概率分布中，选择香农熵（或微分熵）最大的分布，从而避免引入任何无依据的附加主观假设。
+
+\begin{theorem}{最大熵分布与指数族形式}\label{thm:it:maxent}
+  设随机变量 $X$ 在参考测度下满足归一化约束与 $m$ 个特征函数期望约束 $\EE_p\left[f_j\left(X\right)\right] = c_j$（$j = 1, \dots, m$）。若存在拉格朗日乘子 $\lambda_1, \dots, \lambda_m$ 使如下吉布斯--指数族分布满足全部约束：
+  \begin{keyeq}
+    \begin{equation}\label{eq:it:maxent-dist}
+      p^*\left(x\right) = \frac{1}{Z\left(\boldsymbol{\lambda}\right)}\exp\left(-\sum_{j=1}^m \lambda_j f_j\left(x\right)\right), \qquad Z\left(\boldsymbol{\lambda}\right) \coloneqq \sum_x \exp\left(-\sum_{j=1}^m \lambda_j f_j\left(x\right)\right),
+    \end{equation}
+  \end{keyeq}
+  （连续情形将求和替换为积分），则 $p^*$ 在所有满足相同约束的分布中唯一最大化熵。其中 $Z\left(\boldsymbol{\lambda}\right)$ 称为配分函数（Partition Function）。
+\end{theorem}
+\begin{proof}
+  对任意满足相同期望约束的分布 $p$，由吉布斯不等式（定理~\ref{thm:it:gibbs}）：
+  \[
+    0 \leq D_{\mathrm{KL}}\left(p \,\|\, p^*\right) = -H_{\mathrm{nat}}\left(p\right) + \ln Z\left(\boldsymbol{\lambda}\right) + \sum_{j=1}^m \lambda_j \EE_p\left[f_j\left(X\right)\right] = H_{\mathrm{nat}}\left(p^*\right) - H_{\mathrm{nat}}\left(p\right),
+  \]
+  因 $\EE_p\left[f_j\left(X\right)\right] = c_j = \EE_{p^*}\left[f_j\left(X\right)\right]$，故 $H_{\mathrm{nat}}\left(p\right) \leq H_{\mathrm{nat}}\left(p^*\right)$，等号当且仅当 $p = p^*$。
+\end{proof}
+
+由此可见，数理统计中的核心分布均可由最大熵原理统一导出（见~\tabref{tab:it:maxent-table}），且自然归属于规范指数族（Exponential Family）：
+\begin{equation}\label{eq:it:exp-family}
+  p\left(x \mid \boldsymbol{\theta}\right) = h\left(x\right)\exp\bigl(\boldsymbol{\theta}^{\mathsf{T}}\mathbf{T}\left(x\right) - A\left(\boldsymbol{\theta}\right)\bigr),
+\end{equation}
+其中 $\mathbf{T}\left(x\right)$ 为充分统计量，$\boldsymbol{\theta}$ 为自然参数，$A\left(\boldsymbol{\theta}\right) = \ln Z\left(\boldsymbol{\theta}\right)$ 为对数配分函数。对归一化恒等式求一阶与二阶梯度立得指数族的矩生成性质：
+\[
+  \nabla_{\boldsymbol{\theta}} A\left(\boldsymbol{\theta}\right) = \EE_{\boldsymbol{\theta}}\left[\mathbf{T}\left(X\right)\right], \qquad \nabla_{\boldsymbol{\theta}}^2 A\left(\boldsymbol{\theta}\right) = \operatorname{Cov}_{\boldsymbol{\theta}}\left[\mathbf{T}\left(X\right)\right] \succeq \mathbf{0}.
+\]
+
+\begin{table}[H]
+  \centering
+  \caption{常见支撑集与矩约束下的最大熵分布}\label{tab:it:maxent-table}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{已知支撑集与约束条件} & \textbf{最大熵概率分布} \\
+    \midrule
+    有限离散集 $\left\{1, \dots, n\right\}$（无其他约束） & 离散均匀分布 \\
+    有限连续区间 $\left[a, b\right]$（无其他约束） & 连续均匀分布 $\mathcal{U}\left(a, b\right)$ \\
+    正整数集 $\left\{1, 2, \dots\right\}$，固定均值 $\mu$ & 几何分布 $\operatorname{Geometric}\left(1/\mu\right)$ \\
+    非负半轴 $\left[0, +\infty\right)$，固定均值 $\mu$ & 指数分布 $\operatorname{Exponential}\left(1/\mu\right)$ \\
+    实轴 $\RR$，固定均值 $\mu$ 与方差 $\sigma^2$ & 高斯分布 $\mathcal{N}\left(\mu, \sigma^2\right)$ \\
+    多元实空间 $\RR^d$，固定均值 $\boldsymbol{\mu}$ 与正定协方差 $\boldsymbol{\Sigma}$ & 多元高斯分布 $\mathcal{N}\left(\boldsymbol{\mu}, \boldsymbol{\Sigma}\right)$ \\
+    实轴 $\RR$，固定均值 $\mu$ 与平均绝对偏差 $\expect{\abs{X - \mu}} = b$ & 拉普拉斯分布 $\operatorname{Laplace}\left(\mu, b\right)$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+从信息论视角审视经典统计推断，三大核心概念获得极为透彻的解释：
+\begin{enumerate}
+  \item 极大似然估计（MLE）与前向 KL：设真实数据来自 $P$，则总体平均负对数似然为 $\EE_P\left[-\ln p_{\boldsymbol{\theta}}\left(X\right)\right] = H_{\mathrm{nat}}\left(P\right) + D_{\mathrm{KL}}\left(P \,\|\, P_{\boldsymbol{\theta}}\right)$，故在总体层面最大化似然严格等价于在模型族中最小化前向 KL 散度 $\argmin_{\boldsymbol{\theta}} D_{\mathrm{KL}}\left(P \,\|\, P_{\boldsymbol{\theta}}\right)$；
+  \item 贝叶斯信息增益（Bayesian Information Gain）：设参数先验为 $p\left(\theta\right)$，观测数据 $D$ 后更新为后验 $p\left(\theta \mid D\right)$，单次观测的信息增益定义为 $IG\left(D\right) \coloneqq D_{\mathrm{KL}}\bigl(p\left(\theta \mid D\right) \,\|\, p\left(\theta\right)\bigr)$，关于观测边缘分布取期望恰好等于参数与数据的互信息 $\EE_D\left[IG\left(D\right)\right] = I\left(\theta; D\right)$。在贝叶斯实验设计与主动学习中，选择下一次采样点 $x^* = \argmax_x I\left(\theta; Y_x \mid \mathcal{D}\right)$ 即最大化预期参数不确定性缩减；
+  \item 充分统计量（Sufficient Statistic）：按奈曼--费舍尔因子分解定理，若给定统计量 $T = T\left(\mathbf{X}\right)$ 时样本 $\mathbf{X}$ 的条件分布不再依赖参数 $\theta$，则在贝叶斯模型中 $\theta \to T\left(\mathbf{X}\right) \to \mathbf{X}$ 构成马尔可夫链（即 $I\left(\theta; \mathbf{X} \mid T\right) = 0$），从而在数据处理不等式（定理~\ref{thm:it:dpi}）中精确取等号：
+  \begin{equation}\label{eq:it:sufficient-stat}
+    I\bigl(\theta; T\left(\mathbf{X}\right)\bigr) = I\left(\theta; \mathbf{X}\right).
+  \end{equation}
+  这说明充分统计量在不损失任何关于参数 $\theta$ 的信息的前提下，实现了对原始样本的无损维数压缩。
+\end{enumerate}
+
+\subsection{费舍尔信息、克拉美--罗下界与信息几何}
+
+香农熵度量全局不确定性，而费舍尔信息（Fisher Information）度量参数概率模型对参数微小扰动的局部敏感度。
+
+\begin{definition}{得分函数、费舍尔信息与费舍尔信息矩阵}\label{def:it:fisher}
+  设正则参数族 $p\left(x \mid \boldsymbol{\theta}\right)$（$\boldsymbol{\theta} \in \Theta \subseteq \RR^d$），定义得分函数（Score Function）为对数似然梯度 $\mathbf{s}_{\boldsymbol{\theta}}\left(X\right) \coloneqq \nabla_{\boldsymbol{\theta}} \ln p\left(X \mid \boldsymbol{\theta}\right)$。其费舍尔信息矩阵（Fisher Information Matrix, FIM）定义为得分向量的协方差矩阵（在正则条件下 $\EE_{\boldsymbol{\theta}}\left[\mathbf{s}_{\boldsymbol{\theta}}\left(X\right)\right] = \mathbf{0}$）：
+  \begin{keyeq}
+    \begin{equation}\label{eq:it:fim}
+      \mathbf{F}\left(\boldsymbol{\theta}\right) \coloneqq \EE_{\boldsymbol{\theta}}\bigl[\nabla_{\boldsymbol{\theta}}\ln p\left(X \mid \boldsymbol{\theta}\right)\,\nabla_{\boldsymbol{\theta}}\ln p\left(X \mid \boldsymbol{\theta}\right)^{\mathsf{T}}\bigr] = -\EE_{\boldsymbol{\theta}}\bigl[\nabla_{\boldsymbol{\theta}}^2 \ln p\left(X \mid \boldsymbol{\theta}\right)\bigr] \succeq \mathbf{0}.
+    \end{equation}
+  \end{keyeq}
+  单参数时记作标量 $\mathcal{I}\left(\theta\right)$。对 $n$ 个独立同分布样本，费舍尔信息线性可加：$\mathbf{F}_n\left(\boldsymbol{\theta}\right) = n\mathbf{F}_1\left(\boldsymbol{\theta}\right)$。
+\end{definition}
+
+常见参数分布的单样本费舍尔信息汇总于~\tabref{tab:it:fisher-table}。在正则条件下，任意无偏估计量 $\hat{\boldsymbol{\theta}}$ 的协方差矩阵必受制于克拉美--罗下界（Cram\'er--Rao Lower Bound, CRLB）：
+\begin{keyeq}
+  \begin{equation}\label{eq:it:crlb}
+    \operatorname{Cov}_{\boldsymbol{\theta}}\left(\hat{\boldsymbol{\theta}}\right) \succeq \mathbf{F}_n\left(\boldsymbol{\theta}\right)^{-1}, \qquad \text{单参数即 } \variance{\hat{\theta}} \geq \frac{1}{\mathcal{I}_n\left(\theta\right)},
+  \end{equation}
+\end{keyeq}
+其中 $\succeq$ 表示半正定 Loewner 偏序。达到该下界的无偏估计量称为有效估计量（如高斯均值的样本均值 $\overline{X}$ 方差为 $\sigma^2 / n = 1/\mathcal{I}_n\left(\mu\right)$）。
+
+\begin{table}[H]
+  \centering
+  \caption{常见分布的单样本费舍尔信息}\label{tab:it:fisher-table}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{概率分布与待估参数} & \textbf{单样本费舍尔信息 $\mathcal{I}_1\left(\theta\right)$} \\
+    \midrule
+    $\operatorname{Bernoulli}\left(p\right)$，参数 $p$ & $1 / \bigl(p\left(1 - p\right)\bigr)$ \\
+    $\operatorname{Poisson}\left(\lambda\right)$，参数 $\lambda$ & $1 / \lambda$ \\
+    $\operatorname{Exponential}\left(\lambda\right)$，速率 $\lambda$ & $1 / \lambda^2$ \\
+    $\mathcal{N}\left(\mu, \sigma^2\right)$，未知均值 $\mu$（$\sigma^2$ 已知） & $1 / \sigma^2$ \\
+    $\mathcal{N}\left(\mu, \sigma^2\right)$，未知方差 $v = \sigma^2$（$\mu$ 已知） & $1 / \left(2 v^2\right)$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+信息几何（Information Geometry）进一步将参数化概率族 $\mathcal{M} = \setof{p_{\boldsymbol{\theta}}}{\boldsymbol{\theta} \in \Theta}$ 视作微分流形。对 KL 散度在 $\boldsymbol{\theta}$ 附近作二阶泰勒展开（以自然对数计，一阶项因 $\int \nabla p_{\boldsymbol{\theta}} = 0$ 而精确抵消），可得
+\begin{keyeq}
+  \begin{equation}\label{eq:it:kl-fisher-taylor}
+    D_{\mathrm{KL}}\bigl(p_{\boldsymbol{\theta}} \,\|\, p_{\boldsymbol{\theta} + \dif \boldsymbol{\theta}}\bigr) = \frac{1}{2}\,\dif \boldsymbol{\theta}^{\mathsf{T}}\mathbf{F}\left(\boldsymbol{\theta}\right)\dif \boldsymbol{\theta} + o\bigl(\norm{\dif \boldsymbol{\theta}}^2\bigr).
+  \end{equation}
+\end{keyeq}
+特别地，对有限离散单纯形上的微小扰动 $Q = \left(p_1 + \varepsilon_1, \dots, p_n + \varepsilon_n\right)$（$\sum_i \varepsilon_i = 0$），式~\eqref{eq:it:kl-fisher-taylor}~具体化为 $D_{\mathrm{KL}}\left(P \,\|\, Q\right) = \frac{1}{2}\sum_i \frac{\varepsilon_i^2}{p_i} + O\bigl(\norm{\boldsymbol{\varepsilon}}^3\bigr)$，恰为皮尔逊 $\chi^2$ 散度的一半。由此可见，费舍尔信息矩阵 $\mathbf{F}\left(\boldsymbol{\theta}\right)$ 自然充当概率流形 $\mathcal{M}$ 上的黎曼度量张量 $\dif s^2 = \dif \boldsymbol{\theta}^{\mathsf{T}}\mathbf{F}\left(\boldsymbol{\theta}\right)\dif \boldsymbol{\theta}$。基于该度量，在固定分布变化步长（KL 球约束）下使目标损失 $L\left(\boldsymbol{\theta}\right)$ 下降最快的方向不再是欧氏负梯度 $-\nabla_{\boldsymbol{\theta}} L$，而是由甘利俊一（Shun-ichi Amari）提出的自然梯度（Natural Gradient）：
+\begin{equation}\label{eq:it:nat-grad}
+  \widetilde{\nabla}_{\boldsymbol{\theta}} L = \mathbf{F}\left(\boldsymbol{\theta}\right)^{-1}\nabla_{\boldsymbol{\theta}} L, \qquad \boldsymbol{\theta}_{t + 1} = \boldsymbol{\theta}_t - \eta\,\mathbf{F}\left(\boldsymbol{\theta}_t\right)^{-1}\nabla_{\boldsymbol{\theta}} L\left(\boldsymbol{\theta}_t\right).
+\end{equation}
+自然梯度在重参数化下具有一阶不变性，广泛应用于变分推断、策略梯度强化学习（TRPO/PPO）与大规模概率神经网络优化（工程中常采用阻尼与对角或 Kronecker 近似替代直接矩阵求逆）。
+
+\subsection{机器学习、深度学习与信息量数值估计}
+
+信息论深度塑造了现代机器学习的目标函数、特征选择与生成模型架构：
+\begin{enumerate}
+  \item 决策树与特征选择：ID3 算法选取使标签信息增益 $IG\left(Y, X\right) = H\left(Y\right) - H\left(Y \mid X\right) = I\left(X; Y\right)$ 最大的特征划分节点；C4.5 引入增益率 $GR\left(Y, X\right) = I\left(X; Y\right) / H\left(X\right)$ 以缓解信息增益对高基数特征的偏好；CART 分类树采用基尼不纯度 $G = 1 - \sum_{k=1}^K p_k^2$。在高维特征筛选中，最大相关最小冗余准则（mRMR）通过最大化目标
+  \[
+    \max_S \left[\frac{1}{\card{S}}\sum_{X_i \in S} I\left(X_i; Y\right) - \frac{1}{\card{S}^2}\sum_{X_i, X_j \in S} I\left(X_i; X_j\right)\right]
+  \]
+  在相关性与冗余性之间权衡（但它是一种贪心启发式目标，不能保证捕获例~\ref{exa:it:xor-synergy}~中的高阶 XOR 协同结构）；
+  \item Softmax 交叉熵与 LogSumExp 稳定化：神经网络输出对数几率 $\mathbf{z} = \left(z_1, \dots, z_K\right)^{\mathsf{T}}$ 经 Softmax 映射为概率 $p_k = \mathrm{e}^{z_k} / \sum_j \mathrm{e}^{z_j}$，配合交叉熵 $\mathcal{L} = -\sum_k y_k \ln p_k$ 具有极简梯度 $\pdv{\mathcal{L}}{z_k} = p_k - y_k$。为防止浮点指数溢出，数值计算利用平移恒等式 $\operatorname{LogSumExp}\left(\mathbf{z}\right) \coloneqq \ln\sum_j \mathrm{e}^{z_j} = m + \ln\sum_j \mathrm{e}^{z_j - m}$（$m = \max_j z_j$），直接由 $\mathcal{L} = \operatorname{LogSumExp}\left(\mathbf{z}\right) - z_{\mathrm{true}}$ 稳定求解；
+  \item 变分推断（VI）与变分自编码器（VAE）：当贝叶斯边缘证据 $p\left(x\right) = \int p\left(x, z\right) \dif z$ 难于积分时，在易处理分布族中选择 $q\left(z\right)$ 最小化反向 KL 散度 $D_{\mathrm{KL}}\bigl(q\left(z\right) \,\|\, p\left(z \mid x\right)\bigr)$。利用恒等式
+  \begin{keyeq}
+    \begin{equation}\label{eq:it:elbo}
+      \ln p\left(x\right) = \operatorname{ELBO}\left(q\right) + D_{\mathrm{KL}}\bigl(q\left(z\right) \,\|\, p\left(z \mid x\right)\bigr), \qquad \operatorname{ELBO}\left(q\right) \coloneqq \EE_q\left[\ln p\left(x, z\right) - \ln q\left(z\right)\right],
+    \end{equation}
+  \end{keyeq}
+  由 KL 非负性得 $\operatorname{ELBO}\left(q\right) \leq \ln p\left(x\right)$，最大化证据下界（ELBO）即等价于最小化变分后验误差。在 VAE 中，负 ELBO 化为重建损失与先验正则项之和：
+  \[
+    \mathcal{L}_{\mathrm{VAE}} = -\EE_{q_{\boldsymbol{\phi}}\left(\mathbf{z} \mid \mathbf{x}\right)}\bigl[\ln p_{\boldsymbol{\theta}}\left(\mathbf{x} \mid \mathbf{z}\right)\bigr] + D_{\mathrm{KL}}\bigl(q_{\boldsymbol{\phi}}\left(\mathbf{z} \mid \mathbf{x}\right) \,\|\, p\left(\mathbf{z}\right)\bigr).
+  \]
+  当先验 $p\left(\mathbf{z}\right) = \mathcal{N}\left(\mathbf{0}, \mathbf{I}\right)$ 且编码器输出对角高斯 $q_{\boldsymbol{\phi}}\left(\mathbf{z} \mid \mathbf{x}\right) = \mathcal{N}\bigl(\boldsymbol{\mu}, \diag\left(\boldsymbol{\sigma}^2\right)\bigr)$ 时，该 KL 项具有解析式 $\frac{1}{2}\sum_i \bigl(\mu_i^2 + \sigma_i^2 - 1 - \ln\sigma_i^2\bigr)$。进一步在数据分布上取平均，VAE 的正则项满足信息分解恒等式：
+  \[
+    \EE_{p_{\mathrm{data}}\left(\mathbf{x}\right)}\bigl[D_{\mathrm{KL}}\bigl(q\left(\mathbf{z} \mid \mathbf{x}\right) \,\|\, p\left(\mathbf{z}\right)\bigr)\bigr] = I_q\left(\mathbf{X}; \mathbf{Z}\right) + D_{\mathrm{KL}}\bigl(q\left(\mathbf{z}\right) \,\|\, p\left(\mathbf{z}\right)\bigr),
+  \]
+  其中 $q\left(\mathbf{z}\right) = \int p_{\mathrm{data}}\left(\mathbf{x}\right) q\left(\mathbf{z} \mid \mathbf{x}\right) \dif \mathbf{x}$ 为聚合后验；若优化陷入 $q\left(\mathbf{z} \mid \mathbf{x}\right) = p\left(\mathbf{z}\right)$，则 $I_q\left(\mathbf{X}; \mathbf{Z}\right) = 0$，即出现后验坍塌（Posterior Collapse）；
+  \item 信息瓶颈（Information Bottleneck, IB）、对比学习与大语言模型困惑度：信息瓶颈理论通过求解 $\min_{p\left(z \mid x\right)} \bigl(I\left(X; Z\right) - \beta I\left(Z; Y\right)\bigr)$，力求使中间表征 $Z$ 尽可能压缩输入 $X$ 的无关细节同时保留关于任务标签 $Y$ 的有效信息。在自监督对比学习中，给定 $1$ 个正样本与 $N - 1$ 个独立负样本，InfoNCE 损失
+  \[
+    \mathcal{L}_{\mathrm{InfoNCE}} = -\expect{\ln\frac{\exp\left(s\left(x, y^+\right)/\tau\right)}{\sum_{j=1}^N \exp\left(s\left(x, y_j\right)/\tau\right)}}
+  \]
+  在标准抽样条件下满足互信息下界 $I_{\mathrm{nat}}\left(X; Y\right) \geq \ln N - \mathcal{L}_{\mathrm{InfoNCE}}$（受样本数对数 $\ln N$ 饱和限制）。在大语言模型中，自回归序列的平均负对数似然 $\mathcal{L} = -\frac{1}{n}\sum_{t=1}^n \ln p_{\boldsymbol{\theta}}\left(x_t \mid x_{< t}\right)$ 定义困惑度（Perplexity）$\mathrm{PPL} \coloneqq \mathrm{e}^{\mathcal{L}} = 2^{H_{\mathrm{cross, bit}}}$，直观刻画模型每步预测面对的有效分支数，且直接对应算术编码下的理想压缩率；
+  \item 有限样本信息量估计与置换检验：在分布未知时，用经验频率 $\hat{p}_i = n_i / N$ 代入公式得到的 Plug-in 熵估计量 $\hat{H}_{\mathrm{MLE}} = -\sum_i \hat{p}_i \log_2 \hat{p}_i$ 存在系统性向下偏差（源于熵函数的凹性与琴生不等式）。在固定离散支持集的大样本条件下，Miller--Madow 一阶去偏修正给出
+  \begin{equation}\label{eq:it:miller-madow}
+    \hat{H}_{\mathrm{MM}} = \hat{H}_{\mathrm{MLE}} + \frac{K - 1}{2 N \ln 2},
+  \end{equation}
+  其中 $K$ 为非空类别数。相应地，离散经验互信息在有限样本下常具正向偏差。对连续变量，常用 $k$ 近邻（Kozachenko--Leonenko 微分熵与 KSG 互信息）估计量，或借助 Donsker--Varadhan 变分表示
+  \begin{equation}\label{eq:it:donsker-varadhan}
+    D_{\mathrm{KL}}\left(P \,\|\, Q\right) = \sup_T \Bigl\{\EE_P\left[T\right] - \ln \EE_Q\left[\mathrm{e}^T\right]\Bigr\}
+  \end{equation}
+  构造神经互信息估计器（MINE）。为检验独立性零假设 $H_0 \colon X \perp Y$，可通过随机置换 $Y$ 样本顺序 $B$ 次构造经验零分布并计算蒙特卡洛 $p$ 值 $p_{\mathrm{value}} = \bigl(1 + \sum_{b=1}^B \ind{\{\hat{I}_b \geq \hat{I}_{\mathrm{obs}}\}}\bigr)/\left(B + 1\right)$（对时间序列则须改用块置换或循环移位以保留自相关结构）。
+\end{enumerate}
+
+\section{统计物理、网络信息论、信息论安全与量子信息论}\label{sec:it:advanced-topics}
+
+\subsection{统计物理、算法信息论与最小描述长度}
+
+信息论与统计力学在数学结构上高度同构。在平衡态统计物理中，微观状态数为 $\Omega$ 的等概率孤立系统的玻尔兹曼熵为 $S = k_{\mathrm{B}}\ln\Omega$（$k_{\mathrm{B}} \approx 1.380649 \times 10^{-23}\text{ J/K}$ 为玻尔兹曼常数）；对一般微观状态概率分布 $\left\{p_i\right\}$，吉布斯熵为 $S = -k_{\mathrm{B}}\sum_i p_i \ln p_i = k_{\mathrm{B}} H_{\mathrm{nat}}$。在固定平均能量 $\sum_i p_i E_i = U$ 约束下最大化吉布斯熵（定理~\ref{thm:it:maxent}），即直接导出正则系综的玻尔兹曼分布 $p_{\beta, i} = \mathrm{e}^{-\beta E_i} / Z$（$\beta = 1/\left(k_{\mathrm{B}} T\right)$，$Z = \sum_i \mathrm{e}^{-\beta E_i}$）。平衡态亥姆霍兹自由能为 $F = U - T S = -k_{\mathrm{B}} T \ln Z$；对任意非平衡态分布 $p$，其自由能泛函 $F\left[p\right] = \sum_i p_i E_i + k_{\mathrm{B}} T \sum_i p_i \ln p_i$ 与平衡态自由能之差精确由 KL 散度刻画：
+\begin{equation}\label{eq:it:free-energy-kl}
+  F\left[p\right] - F\left[p_\beta\right] = k_{\mathrm{B}} T\,D_{\mathrm{KL}}\left(p \,\|\, p_\beta\right) \geq 0,
+\end{equation}
+表明热力学自由能最小化等价于向平衡玻尔兹曼分布的 KL 散度最小化。进一步地，兰道尔原理（Landauer's Principle）指出：在温度 $T$ 的等温环境中，将一个未知且等概率的经典比特逻辑不可逆地擦除重置为固定状态，向环境释放的理论最低热量为
+\begin{equation}\label{eq:it:landauer}
+  Q_{\min} = k_{\mathrm{B}} T \ln 2,
+\end{equation}
+在室温 $T = 300$ K 下约为 $2.871 \times 10^{-21}$ J（若该比特初始熵为 $h_2\left(p\right)$ bit，则对应理想下界为 $k_{\mathrm{B}} T\ln 2\cdot h_2\left(p\right)$）。该原理深刻揭示了逻辑不可逆信息擦除的物理热力学代价。
+
+不同于依赖概率分布的香农熵，算法信息论直接衡量单个确定性字符串 $x$ 的内在复杂度。给定通用图灵机 $U$，柯尔莫哥洛夫复杂度（Kolmogorov Complexity）定义为能输出 $x$ 并停机的最短程序比特长度：
+\[
+  K_U\left(x\right) \coloneqq \min_{p:\, U\left(p\right) = x} \card{p}.
+\]
+虽然 $K_U\left(x\right)$ 依赖通用机选择仅差加性常数，且在可计算分布下的期望值紧贴香农熵，但由停机问题可证明 $K_U\left(x\right)$ 一般是不可计算的。作为柯尔莫哥洛夫复杂度的可计算统计近似，最小描述长度（Minimum Description Length, MDL）原理以总编码长度 $L_{\mathrm{total}} = L\left(M\right) + L\left(D \mid M\right)$（模型描述成本加条件数据编码成本）作为模型选择准则，定量体现了奥卡姆剃刀原则，并与统计中的信息准则 $\mathrm{AIC} = 2 k - 2\ln\hat{L}$、$\mathrm{BIC} = k\ln n - 2\ln\hat{L}$ 密切相关。
+
+\subsection{网络信息论、信息论安全与量子信息论}
+
+现代通信往往涉及多发送端、多接收端、安全窃听者乃至量子态载体，由此延展出三大前沿分支：
+\begin{enumerate}
+  \item 网络信息论与 Slepian--Wolf 分布式压缩：网络信息论研究多址接入信道（MAC）、广播信道、干扰信道、中继信道、网络编码与窃听信道（Wiretap Channel）等复杂拓扑的容量区域~\cite{cover-thomas}。其中最具代表性的无损信源结论是 Slepian--Wolf 定理：设相关离散无记忆信源对 $\left(X, Y\right)$ 由两个互不通信的编码器分别以速率 $R_X, R_Y$ 独立压缩，而由单一译码器联合译码，则渐近无损恢复的可达速率区域竟然与联合编码完全一致：
+  \begin{keyeq}
+    \begin{equation}\label{eq:it:slepian-wolf}
+      R_X \geq H\left(X \mid Y\right), \qquad R_Y \geq H\left(Y \mid X\right), \qquad R_X + R_Y \geq H\left(X, Y\right).
+    \end{equation}
+  \end{keyeq}
+  这表明传感器网络中的相关数据源无需在发送端集中汇聚，只需在接收端联合译码即可充分消除相关性冗余；
+  \item 信息论安全与差分隐私：与依赖大整数分解等计算困难假设的现代密码学不同~\cite{katz-lindell}，信息论安全要求即使攻击者拥有无限算力也无法从密文 $C$ 中获取关于明文 $M$ 的任何信息，即香农完美保密（Perfect Secrecy）条件：$I\left(M; C\right) = 0$（等价于 $H\left(M \mid C\right) = H\left(M\right)$）。在无解密错误（$H\left(M \mid C, K\right) = 0$）条件下，立得香农密钥熵定理：
+  \begin{equation}\label{eq:it:shannon-secrecy}
+    H\left(M\right) = H\left(M \mid C\right) - H\left(M \mid C, K\right) = I\left(M; K \mid C\right) \leq H\left(K \mid C\right) \leq H\left(K\right),
+  \end{equation}
+  表明完美保密的密钥熵至少须等于明文熵（一次性密码本 $C = M \oplus K$ 在均匀独立且永不复用的密钥下精确达到该界）。在数据隐私保护领域，R\'enyi 差分隐私（RDP）借助 R\'enyi 散度约束相邻数据集 $D, D'$ 上随机机制 $M$ 的输出差异：$D_\alpha\bigl(M\left(D\right) \,\|\, M\left(D'\right)\bigr) \leq \varepsilon$（当 $\alpha \to +\infty$ 时退化为经典纯 $\varepsilon$-差分隐私）；
+  \item 量子信息论（Quantum Information Theory）：在量子力学中，物理系统状态由希尔伯特空间上的半正定且迹为 $1$ 的密度矩阵 $\boldsymbol{\rho} \succeq \mathbf{0}$（$\tr\left(\boldsymbol{\rho}\right) = 1$）描述。将香农熵、KL 散度与互信息推广至密度算子，依次得到冯·诺依曼熵（von Neumann Entropy）、量子相对熵与量子互信息：
+  \begin{keyeq}
+    \begin{align}
+      S\left(\boldsymbol{\rho}\right) &\coloneqq -\tr\left(\boldsymbol{\rho}\log_2\boldsymbol{\rho}\right) = -\sum_i \lambda_i \log_2 \lambda_i, \label{eq:it:von-neumann} \\
+      D\left(\boldsymbol{\rho} \,\|\, \boldsymbol{\sigma}\right) &\coloneqq \tr\bigl(\boldsymbol{\rho}\left(\log_2\boldsymbol{\rho} - \log_2\boldsymbol{\sigma}\right)\bigr), \label{eq:it:quantum-re} \\
+      I\left(A : B\right) &\coloneqq S\left(\boldsymbol{\rho}_A\right) + S\left(\boldsymbol{\rho}_B\right) - S\left(\boldsymbol{\rho}_{AB}\right), \label{eq:it:quantum-mi}
+    \end{align}
+  \end{keyeq}
+  其中 $\lambda_i$ 为 $\boldsymbol{\rho}$ 的特征值，$\boldsymbol{\rho}_A = \tr_B\left(\boldsymbol{\rho}_{AB}\right)$ 为偏迹约化密度矩阵。纯态满足 $S\left(\boldsymbol{\rho}\right) = 0$，最大混合态 $\frac{1}{d}\mathbf{I}_d$ 达到最大熵 $\log_2 d$。量子信息最奇特的现象之一是纠缠态的负量子条件熵：例如对贝尔态 $\lvert \Phi^+ \rangle = \frac{1}{\sqrt{2}}\left(\lvert 00 \rangle + \lvert 11 \rangle\right)$，联合态为纯态故 $S\left(\boldsymbol{\rho}_{AB}\right) = 0$，但两子系统约化密度矩阵均为 $\frac{1}{2}\mathbf{I}_2$，故 $S\left(\boldsymbol{\rho}_A\right) = S\left(\boldsymbol{\rho}_B\right) = 1$ bit，于是量子互信息高达 $I\left(A : B\right) = 2$ bit，而量子条件熵 $S\left(A \mid B\right) \coloneqq S\left(\boldsymbol{\rho}_{AB}\right) - S\left(\boldsymbol{\rho}_B\right) = -1$ bit $< 0$，这在经典离散香农熵中绝不可能发生，标志着量子纠缠超越经典关联的本质特征。
+\end{enumerate}
+
+最后，从概率论大偏差理论的视角看，KL 散度直接主宰了罕见事件的指数衰减速率~\cite{cover-thomas,durrett-probability}。萨诺夫定理（Sanov's Theorem）表明，独立同分布样本的经验分布 $\hat{P}_n$ 落入分布集合 $A$ 的概率按自然对数 KL 散度呈指数衰减：
+\begin{equation}\label{eq:it:sanov}
+  \prob{\hat{P}_n \in A} \asymp \exp\left(-n\inf_{Q \in A} D_{\mathrm{KL}}\left(Q \,\|\, P\right)\right).
+\end{equation}
+在二元简单假设检验（$H_0 \colon P$ 对 $H_1 \colon Q$）中，Chernoff--Stein 引理指出，当第一类错误率受限于固定常数 $\alpha \in \left(0, 1\right)$ 时，最优第二类错误概率的渐近衰减指数为 $D_{\mathrm{KL}}\left(P \,\|\, Q\right)$；而在贝叶斯均衡设定下，总错误概率的渐近衰减指数则由切尔诺夫信息（Chernoff Information）给出：
+\[
+  C\left(P, Q\right) \coloneqq -\min_{0 \leq s \leq 1} \ln\int p\left(x\right)^s q\left(x\right)^{1 - s} \dif x.
+\]
+
+为便于读者系统回顾与查阅，~\tabref{tab:it:cheatsheet}~将本部分全部核心信息度量与极限公式汇总于一处。
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{信息论核心公式速查汇总}\label{tab:it:cheatsheet}
+  \begin{tabular}{llp{4.5cm}}
+    \toprule
+    \textbf{核心概念} & \textbf{数学表达式} & \textbf{基本性质与含义} \\
+    \midrule
+    香农熵 & $H\left(X\right) = -\sum_x p\left(x\right)\log p\left(x\right)$ & $0 \leq H\left(X\right) \leq \log\card{\mathcal{X}}$，无损压缩极限 \\
+    条件熵与互信息 & $I\left(X; Y\right) = H\left(X\right) - H\left(X \mid Y\right)$ & 非负对称，等于 $0 \iff X \perp Y$ \\
+    交叉熵与 KL 散度 & $H\left(P, Q\right) = H\left(P\right) + D_{\mathrm{KL}}\left(P \,\|\, Q\right)$ & $D_{\mathrm{KL}} \geq 0$，模型失配冗余代价 \\
+    JS 散度 & $\frac{1}{2}D_{\mathrm{KL}}\left(P \,\|\, M\right) + \frac{1}{2}D_{\mathrm{KL}}\left(Q \,\|\, M\right)$ & 对称有界，$\sqrt{D_{\mathrm{JS}}}$ 为距离 \\
+    R\'enyi 熵 & $H_\alpha\left(P\right) = \frac{1}{1 - \alpha}\log\sum_i p_i^\alpha$ & 含 Hartley、Shannon、碰撞与最小熵 \\
+    微分熵与高斯上界 & $h\left(\mathbf{X}\right) \leq \frac{1}{2}\ln\bigl(\left(2\pi\mathrm{e}\right)^d\det\boldsymbol{\Sigma}\bigr)$ & 可负、缩放平移 $\log\abs{\det\mathbf{A}}$ \\
+    克拉夫特与信源界 & $\sum D^{-l_i} \leq 1,\; H_D \leq L^* < H_D + 1$ & 前缀码与唯一可译码基本界 \\
+    信道容量 & $C = \max_{p\left(x\right)} I\left(X; Y\right)$ & 可靠通信速率相变阈值 \\
+    BSC / BEC 容量 & $C_{\mathrm{BSC}} = 1 - h_2\left(p\right),\; C_{\mathrm{BEC}} = 1 - \varepsilon$ & 均匀输入达容量 \\
+    香农--哈特利定理 & $C = B\log_2\left(1 + \mathrm{SNR}\right)$ & 带限 AWGN 信道容量（bit/s） \\
+    率失真函数 & $R\left(D\right) = \min_{\expect{d} \leq D} I\left(X; \hat{X}\right)$ & 有损压缩速率下界 \\
+    高斯率失真函数 & $R\left(D\right) = \max\left\{0, \frac{1}{2}\log_2\left(\sigma^2 / D\right)\right\}$ & 均方误差下反向注水基础 \\
+    马尔可夫熵率 & $\mathcal{H} = -\sum_{i, j}\pi_i p_{ij}\log p_{ij}$ & 平稳过程每步平均新信息 \\
+    传递熵 & $T_{X \to Y} = I\bigl(Y_{t + 1}; X_t^{\left(k\right)} \mid Y_t^{\left(l\right)}\bigr)$ & 时间序列有方向条件互信息 \\
+    费舍尔信息与 CRLB & $\operatorname{Cov}\left(\hat{\boldsymbol{\theta}}\right) \succeq \mathbf{F}_n\left(\boldsymbol{\theta}\right)^{-1}$ & 局部几何度量与估计方差下界 \\
+    证据下界（ELBO） & $\EE_q\left[\ln p\left(x, z\right) - \ln q\left(z\right)\right]$ & $\ln p\left(x\right) - D_{\mathrm{KL}}\bigl(q \,\|\, p\left(z \mid x\right)\bigr)$ \\
+    冯·诺依曼熵 & $S\left(\boldsymbol{\rho}\right) = -\tr\left(\boldsymbol{\rho}\log\boldsymbol{\rho}\right)$ & 量子态混合度与纠缠度量 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

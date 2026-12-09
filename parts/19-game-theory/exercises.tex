@@ -1,0 +1,355 @@
+\chapter{博弈论综合习题与参考答案}\label{ch:gt:exercises}
+
+\section{综合习题}\label{sec:gt:exercises}
+
+本章精选 60 道博弈论综合习题，涵盖策略式博弈与零和博弈、动态与贝叶斯博弈、合作博弈与谈判、演化/随机/微分/平均场博弈、机制设计与拍卖匹配，以及算法博弈论、博弈学习与量化金融应用。全部参考答案与推导要点附于第~\ref{sec:gt:solutions}~节。
+
+\subsection{策略式博弈、纳什均衡与零和博弈}
+
+\begin{mathexercise}[严格支配与迭代剔除]\label{ex:gt:1}
+  考虑双矩阵博弈，行参与者策略为 $\{T, M, B\}$，列参与者策略为 $\{L, C, R\}$，收益矩阵依次为 $(T,L)=(4,3)$、$(T,C)=(5,1)$、$(T,R)=(6,2)$、$(M,L)=(2,1)$、$(M,C)=(8,4)$、$(M,R)=(3,6)$、$(B,L)=(3,0)$、$(B,C)=(9,6)$、$(B,R)=(2,8)$。利用迭代剔除严格被支配策略（IEDS）求解该博弈，并验证所得解是唯一纳什均衡。
+\end{mathexercise}
+
+\begin{mathexercise}[弱支配剔除的顺序依赖性]\label{ex:gt:2}
+  构造一个 $2 \times 2$ 或 $3 \times 2$ 双矩阵博弈，说明不同的弱被支配策略剔除顺序可以导致不同的剩余策略组合，并可能剔除原有的纯策略纳什均衡。
+\end{mathexercise}
+
+\begin{mathexercise}[性别之战的全部纳什均衡]\label{ex:gt:3}
+  在性别之战博弈中，收益双矩阵为 $(L,L)=(3,2)$、$(L,R)=(0,0)$、$(R,L)=(0,0)$、$(R,R)=(2,3)$。求全部纯策略与混合策略纳什均衡，并计算混合策略均衡下双方的期望收益。
+\end{mathexercise}
+
+\begin{mathexercise}[胆小鬼博弈的纯均衡与混合均衡]\label{ex:gt:4}
+  在胆小鬼博弈中，双方可选退让（$Y$）或强硬（$S$），收益为 $(Y,Y)=(2,2)$、$(Y,S)=(0,4)$、$(S,Y)=(4,0)$、$(S,S)=(-5,-5)$。求所有纯策略与混合策略纳什均衡，并检验混合均衡的帕累托效率。
+\end{mathexercise}
+
+\begin{mathexercise}[猎鹿博弈的风险占优分析]\label{ex:gt:5}
+  在猎鹿博弈中，收益为 $(\text{鹿},\text{鹿})=(5,5)$、$(\text{鹿},\text{兔})=(0,3)$、$(\text{兔},\text{鹿})=(3,0)$、$(\text{兔},\text{兔})=(3,3)$。求混合策略纳什均衡中选“猎鹿”的概率 $p^*$，并说明为何 $(\text{兔},\text{兔})$ 是风险占优均衡。
+\end{mathexercise}
+
+\begin{mathexercise}[$2\times 2$ 零和博弈的博弈值与线性规划]\label{ex:gt:6}
+  设双人零和博弈收益矩阵为 $\mathbf{A} = \begin{bmatrix} 3 & -1 \\ -2 & 4 \end{bmatrix}$。分别用无差异原理与线性规划对偶形式求出最优混合策略 $(\mathbf{p}^*, \mathbf{q}^*)$ 与博弈值 $v^*$。
+\end{mathexercise}
+
+\begin{mathexercise}[非方阵零和博弈的图解法]\label{ex:gt:7}
+  设双人零和博弈收益矩阵为 $\mathbf{A} = \begin{bmatrix} 2 & 5 & 1 \\ 4 & 1 & 6 \end{bmatrix}$。求参与者 $1$ 的最优混合策略 $\mathbf{p}^* = (p, 1-p)^{\mathsf{T}}$、参与者 $2$ 的最优混合策略 $\mathbf{q}^*$ 以及博弈值 $v^*$。
+\end{mathexercise}
+
+\begin{mathexercise}[常和博弈与策略等价性]\label{ex:gt:8}
+  证明若策略式博弈对任意 $s \in S$ 满足 $u_1(s) + u_2(s) = C$（常数），且将 $u_i$ 做正仿射变换 $\tilde{u}_i(s) = a_i u_i(s) + b_i$（$a_i > 0$），则该常和博弈与标准零和博弈具有完全相同的混合策略纳什均衡集合。
+\end{mathexercise}
+
+\begin{mathexercise}[胆小鬼博弈中的相关均衡]\label{ex:gt:9}
+  在习题~\ref{ex:gt:4}的胆小鬼博弈中，验证联合分布 $\mu(Y,Y) = 1/3$、$\mu(Y,S) = 1/3$、$\mu(S,Y) = 1/3$、$\mu(S,S) = 0$ 是否构成相关均衡（CE），并比较其期望总收益与混合纳什均衡的期望总收益。
+\end{mathexercise}
+
+\begin{mathexercise}[公共品博弈与搭便车问题]\label{ex:gt:10}
+  在 $n$ 人公共品博弈中，参与者 $i$ 初始禀赋 $w_i = 10$，选择贡献 $c_i \in [0, 10]$，收益为 $u_i(\mathbf{c}) = 10 - c_i + \frac{r}{n}\sum_{j=1}^{n} c_j$（其中 $1 < r < n$）。求唯一纳什均衡与功利主义社会福利最优解，并计算两者福利之比。
+\end{mathexercise}
+
+\subsection{动态博弈、重复博弈与贝叶斯博弈}
+
+\begin{mathexercise}[市场进入博弈的纳什均衡与 SPNE]\label{ex:gt:11}
+  潜在进入者 $A$ 决定进入（$E$）或不进入（$O$）；若进入，在位者 $B$ 选择默许（$A$）或价格战（$F$）。终端收益为 $O \mapsto (0,5)$，$(E,A) \mapsto (3,2)$，$(E,F) \mapsto (-1,-1)$。写出其对应的策略式收益矩阵，求出全部纯策略纳什均衡，并利用逆向归纳法确定唯一 SPNE。
+\end{mathexercise}
+
+\begin{mathexercise}[最后通牒博弈的逆向归纳]\label{ex:gt:12}
+  双人分配总金额 $M = 100$：提议者 $1$ 提出分给响应者 $2$ 的金额 $x \in [0, 100]$，响应者选择接受（收益 $(100-x, x)$）或拒绝（收益 $(0, 0)$）。假定响应者无差异时接受，求唯一 SPNE；若存在“$2$ 拒绝任何 $x < 40$”的纳什均衡，说明其为何不是 SPNE。
+\end{mathexercise}
+
+\begin{mathexercise}[有限重复囚徒困境的坍塌]\label{ex:gt:13}
+  将例~\ref{exa:gt-pd}的囚徒困境精确重复 $T = 10$ 轮（无折现 $\delta = 1$）。用逆向归纳法证明在唯一 SPNE 中双方在每一轮都选择背叛 $(D, D)$。
+\end{mathexercise}
+
+\begin{mathexercise}[无限重复囚徒困境的冷酷触发阈值]\label{ex:gt:14}
+  在一般囚徒困境参数 $T = 6, R = 4, P = 1, S = 0$ 的无限重复博弈中，求冷酷触发策略维持永久合作所需的最小折现因子 $\delta_{\min}$；若改为“背叛一次后惩罚 $k$ 期共同背叛再恢复合作”的有限惩罚触发策略，求 $k = 1$ 时维持合作的最小折现因子。
+\end{mathexercise}
+
+\begin{mathexercise}[无限重复博弈的最小最大收益与可行集]\label{ex:gt:15}
+  在双人博弈 $(C,C)=(3,3)$、$(C,D)=(0,5)$、$(D,C)=(5,0)$、$(D,D)=(1,1)$ 中，计算双方的纯策略与混合策略最小最大收益 $\underline{v}_1, \underline{v}_2$，并写出民间定理刻画的严格个体理性可行收益集合 $F^*$ 的不等式描述。
+\end{mathexercise}
+
+\begin{mathexercise}[不完全信息静态贝叶斯博弈]\label{ex:gt:16}
+  参与者 $1$ 类型已知，参与者 $2$ 以概率 $p \in (0, 1)$ 为友好型 $H$、以概率 $1-p$ 为好战型 $L$。当 $2$ 为 $H$ 时双方收益为 $(U,L)=(2,2),(U,R)=(0,0),(D,L)=(0,0),(D,R)=(1,1)$；当 $2$ 为 $L$ 时为 $(U,L)=(2,0),(U,R)=(0,2),(D,L)=(0,1),(D,R)=(1,0)$。求不同 $p$ 取值下的纯策略贝叶斯纳什均衡。
+\end{mathexercise}
+
+\begin{mathexercise}[斯彭斯教育信号博弈的分离均衡]\label{ex:gt:17}
+  求职者能力为高（$H$，生产率 $2$）或低（$L$，生产率 $1$），先验各占 $1/2$。求职者选择受教育水平 $e \geq 0$，高能力成本 $c_H(e) = e/2$，低能力成本 $c_L(e) = e$。竞争性雇主观测 $e$ 后支付等于期望生产率的工资 $w(e)$。求高能力选择 $e_H > 0$、低能力选择 $e_L = 0$ 构成完美贝叶斯分离均衡的 $e_H$ 取值范围。
+\end{mathexercise}
+
+\begin{mathexercise}[$n$ 企业非对称成本古诺双寡头]\label{ex:gt:18}
+  设逆需求函数为 $P(Q) = 100 - Q$，两家企业边际成本分别为 $c_1 = 10$ 与 $c_2 = 22$。求古诺纳什均衡产量 $(q_1^*, q_2^*)$、市场价格 $P^*$ 与各自利润 $(\pi_1^*, \pi_2^*)$。
+\end{mathexercise}
+
+\begin{mathexercise}[斯塔克尔伯格领导者先动优势对比]\label{ex:gt:19}
+  在逆需求函数 $P(Q) = a - bQ$、共同边际成本 $c$（$a > c, b > 0$）的双寡头市场中，比较古诺均衡、斯塔克尔伯格均衡与完全垄断下的总产量、市场价格以及两家企业利润，定量说明领导者的先动优势与跟随者的利益损失。
+\end{mathexercise}
+
+\begin{mathexercise}[塔洛克竞赛的对称纳什均衡]\label{ex:gt:20}
+  在 $n$ 人塔洛克竞赛中，奖励价值 $V > 0$，成功概率 $P_i = x_i / \sum_{j=1}^{n} x_j$（$r = 1$），线性投入成本 $c_i(x_i) = x_i$。求对称纳什均衡投入 $x^*$ 与总寻租耗散比例 $n x^* / V$，并分析 $n \to \infty$ 时的极限。
+\end{mathexercise}
+
+\subsection{合作博弈与谈判理论}
+
+\begin{mathexercise}[三方手套博弈的核心]\label{ex:gt:21}
+  设参与者 $1$ 拥有一只左手手套，参与者 $2, 3$ 各拥有一只右手手套。每配成一双价值为 $1$，即 $v(\{1,2\}) = v(\{1,3\}) = v(\{1,2,3\}) = 1$，其余子集价值均为 $0$。求该合作博弈的核心 $C(v)$，并解释其经济含义。
+\end{mathexercise}
+
+\begin{mathexercise}[三方手套博弈的夏普利值与核心对比]\label{ex:gt:22}
+  计算习题~\ref{ex:gt:21}中三方手套博弈的夏普利值 $\boldsymbol{\phi}(v)$，判断 $\boldsymbol{\phi}(v)$ 是否位于核心 $C(v)$ 内，并检验该博弈是否为凸合作博弈。
+\end{mathexercise}
+
+\begin{mathexercise}[多数表决博弈的空核心验证]\label{ex:gt:23}
+  考虑三人简单多数表决博弈：任意两人及以上联盟价值为 $1$，单人及空集价值为 $0$。分别用直接不等式求和与邦达列娃--夏普利平衡性定理证明其核心 $C(v) = \varnothing$。
+\end{mathexercise}
+
+\begin{mathexercise}[机场跑道成本分摊博弈]\label{ex:gt:24}
+  三家航空公司 $1, 2, 3$ 所需跑道建设成本分别为 $c_1 = 3$、$c_2 = 5$、$c_3 = 10$，任意非空联盟 $S$ 共建跑道成本为 $c(S) = \max_{i \in S} c_i$。求各公司按夏普利值应分摊的跑道成本，并验证其属于成本核心（即对任意 $S$ 有 $\sum_{i\in S} x_i \leq c(S)$）。
+\end{mathexercise}
+
+\begin{mathexercise}[夏普利值公理验证与虚拟参与者]\label{ex:gt:25}
+  设 $N = \{1, 2, 3\}$，特征函数 $v(\{1\}) = v(\{2\}) = v(\{3\}) = 0$，$v(\{1,2\}) = 6$，$v(\{1,3\}) = 0$，$v(\{2,3\}) = 0$，$v(\{1,2,3\}) = 6$。利用虚拟参与者公理、对称性与效率性直接写出夏普利值，并用显式公式验证。
+\end{mathexercise}
+
+\begin{mathexercise}[三方合作博弈的核仁求解]\label{ex:gt:26}
+  对特征函数 $v(\{1\}) = v(\{2\}) = v(\{3\}) = 0$，$v(\{1,2\}) = 4$，$v(\{1,3\}) = 2$，$v(\{2,3\}) = 2$，$v(\{1,2,3\}) = 6$，求该博弈的核仁 $\operatorname{Nu}(v)$，并验证其属于核心 $C(v)$。
+\end{mathexercise}
+
+\begin{mathexercise}[加权投票博弈的权力指数]\label{ex:gt:27}
+  考虑加权投票系统 $[6; 4, 3, 2]$（总票数 $9$，通过门槛 $6$）。分别计算三位投票者的夏普利--舒比克权力指数与班扎夫权力指数，说明为何票数不同而权力指数可能完全相同。
+\end{mathexercise}
+
+\begin{mathexercise}[纳什谈判解的显式求解]\label{ex:gt:28}
+  设双人谈判的可行效用集为 $F = \setof{(u_1, u_2) \in \mathbb{R}_{\geq 0}^2}{u_1^2 + u_2 \leq 12}$，分歧点为 $\mathbf{d} = (0, 0)$。求标准对称纳什谈判解 $(u_1^*, u_2^*)$。
+\end{mathexercise}
+
+\begin{mathexercise}[加权纳什谈判解与线性前沿]\label{ex:gt:29}
+  设双方分享总收益 $100$，分歧点为 $(d_1, d_2) = (10, 20)$，可行集为 $u_1 + u_2 \leq 100$。若参与者 $1$ 的谈判权重为 $w \in (0, 1)$，求加权纳什谈判解 $(u_1^*, u_2^*)$ 关于 $w$ 的显式表达式。
+\end{mathexercise}
+
+\begin{mathexercise}[鲁宾斯坦交替出价与连续时间极限]\label{ex:gt:30}
+  在鲁宾斯坦交替出价博弈中，设每轮时间间隔为 $\Delta > 0$，折现因子 $\delta_1 = \mathrm{e}^{-r_1 \Delta}$、$\delta_2 = \mathrm{e}^{-r_2 \Delta}$（$r_1, r_2 > 0$）。求首期均衡份额 $(x_1^*(\Delta), x_2^*(\Delta))$ 当 $\Delta \to 0^+$ 时的极限，并解释与相对耐心度的关系。
+\end{mathexercise}
+
+\subsection{演化博弈、随机博弈、微分博弈与平均场博弈}
+
+\begin{mathexercise}[鹰鸽博弈的复制动态与 ESS]\label{ex:gt:31}
+  设鹰鸽博弈中资源价值 $V = 4$，冲突成本 $C = 6$。写出鹰派占比 $x(t)$ 的复制动态微分方程，求出全部平衡点并分析其局部稳定性，证明 $x^* = 2/3$ 是唯一演化稳定策略（ESS）。
+\end{mathexercise}
+
+\begin{mathexercise}[对称协调博弈的 ESS 与混合均衡不稳定性]\label{ex:gt:32}
+  对收益矩阵 $\mathbf{A} = \begin{bmatrix} 4 & 0 \\ 0 & 2 \end{bmatrix}$ 的对称双人演化博弈，求全部对称纳什均衡，并逐一检验哪些是 ESS、哪些是复制动态的渐近稳定点或不稳定点。
+\end{mathexercise}
+
+\begin{mathexercise}[石头剪刀布复制动态的守恒量]\label{ex:gt:33}
+  考虑标准零和石头剪刀布收益矩阵 $\mathbf{A} = \begin{bmatrix} 0 & 1 & -1 \\ -1 & 0 & 1 \\ 1 & -1 & 0 \end{bmatrix}$。证明在内部区域 $\operatorname{int}(\Delta^2)$ 上，函数 $H(\mathbf{x}) = x_1 x_2 x_3$ 沿复制动态轨线保持守恒，从而内部均衡 $(1/3, 1/3, 1/3)$ 是李雅普诺夫稳定但非渐近稳定的中心。
+\end{mathexercise}
+
+\begin{mathexercise}[两状态折现零和随机博弈]\label{ex:gt:34}
+  考虑两状态 $\{s_1, s_2\}$ 折现双人零和随机博弈，折现因子 $\gamma = 1/2$。状态 $s_2$ 为吸收态且每期恒定收益 $0$；在状态 $s_1$ 中双方选 $\{A, B\}$，即时收益矩阵 $\mathbf{R} = \begin{bmatrix} 4 & 0 \\ 0 & 2 \end{bmatrix}$，若双方行动一致则下期停留在 $s_1$，否则以概率 $1$ 转移到吸收态 $s_2$。列出夏普利方程并求 $V^*(s_1)$。
+\end{mathexercise}
+
+\begin{mathexercise}[夏普利算子的压缩性证明]\label{ex:gt:35}
+  证明式~\eqref{eq:gt-shapley-eq}中定义的有限折现双人零和随机博弈夏普利算子 $\mathcal{T}$ 满足 $\norm{\mathcal{T}V - \mathcal{T}W}_\infty \leq \gamma \norm{V - W}_\infty$，从而由巴拿赫不动点定理保证唯一最优价值函数 $V^*$ 的存在。
+\end{mathexercise}
+
+\begin{mathexercise}[一维确定性零和微分博弈的 HJI 方程]\label{ex:gt:36}
+  设状态方程 $\dot{x} = a - b$，控制约束 $a \in [-1, 1]$、$b \in [-1, 1]$，终端收益 $V(T, x) = x$，过程收益 $L = 0$。写出 HJI 方程，验证伊萨克斯条件成立，并求闭环最优控制与价值函数 $V(t, x)$。
+\end{mathexercise}
+
+\begin{mathexercise}[标量线性二次微分博弈的耦合黎卡提方程]\label{ex:gt:37}
+  考虑标量状态系统 $\dot{x} = u_1 + u_2$，参与者 $i \in \{1, 2\}$ 最小化 $J_i = \frac{1}{2}\int_0^T (q_i x^2 + u_i^2)\dif t + \frac{1}{2} s_i x(T)^2$（$q_i, s_i > 0$）。假设反馈价值函数呈二次形式 $V_i(t, x) = \frac{1}{2} P_i(t) x^2$，代入耦合 HJB 方程导出关于 $(P_1(t), P_2(t))$ 的耦合黎卡提微分方程组与反馈控制律。
+\end{mathexercise}
+
+\begin{mathexercise}[平均场博弈的 HJB--Fokker--Planck 耦合结构]\label{ex:gt:38}
+  给定运行成本 $L(x, a, m) = \frac{1}{2} a^2 + F(x, m)$ 与状态动力学 $\dif X_t = a_t \dif t + \sigma \dif W_t$（记 $\nu = \sigma^2/2$）。通过对哈密顿量显式求极小值，化简耦合的 HJB--Fokker--Planck 偏微分方程组~\eqref{eq:gt-mfg-hjb}--\eqref{eq:gt-mfg-fp}，并写出最优反馈漂移 $a^*(t, x)$。
+\end{mathexercise}
+
+\begin{mathexercise}[平均场博弈与平均场控制的本质差异]\label{ex:gt:39}
+  考虑静态线性二次群体拥堵模型：代表性个体选 $a \in \mathbb{R}$，群体均值为 $\bar{a}$，个体成本为 $J(a, \bar{a}) = \frac{1}{2} a^2 + \gamma a \bar{a} - c a$（$c > 0, \gamma > 0$）。分别求解平均场均衡 $a^{\mathrm{MFG}}$（个体将 $\bar{a}$ 视为外生）与平均场控制最优解 $a^{\mathrm{MFC}}$（中央规划者直接最小化 $J(a, a)$），比较二者并计算无政府代价。
+\end{mathexercise}
+
+\begin{mathexercise}[POSG 与普通 MDP 的信息结构对比]\label{ex:gt:40}
+  解释为何在部分可观察随机博弈（POSG）中，即使单智能体 POMDP 可将历史充分压缩为物理状态上的贝叶斯信念分布，多智能体 POSG 仍难以仅用一阶状态信念定义马尔可夫策略。
+\end{mathexercise}
+
+\subsection{机制设计、拍卖理论与双边匹配}
+
+\begin{mathexercise}[公共项目决策的 VCG 克拉克枢轴机制]\label{ex:gt:41}
+  三位居民决定是否共建成本为 $10$ 的公园，各自真实估值分别为 $v_1 = 6$、$v_2 = 5$、$v_3 = 2$（若不建则各得 $0$）。假设按均摊基线每人需承担成本 $10/3$，或直接将建设总成本 $10$ 纳入净社会福利 $\sum v_i - 10$。应用标准 VCG 克拉克枢轴规则，判断公园是否应当建设，并计算三位居民各自的净支付与预算盈余。
+\end{mathexercise}
+
+\begin{mathexercise}[两物品多单位 VCG 拍卖计算]\label{ex:gt:42}
+  某拍卖提供 $2$ 件完全相同的商品，每位竞标者至多获得 $1$ 件，四位竞标者估值依次为 $v_1 = 10$、$v_2 = 8$、$v_3 = 6$、$v_4 = 3$。应用定理~\ref{thm:gt-vcg}求出 VCG 分配结果与每位中标者的支付金额。
+\end{mathexercise}
+
+\begin{mathexercise}[第一价格拍卖与全支付拍卖的收入等价]\label{ex:gt:43}
+  设 $n$ 位风险中性竞标者估值独立同分布于 $U(0, 1)$。在全支付拍卖（All-Pay Auction，所有竞标者无论胜负均需支付自身出价，最高出价者得物品）中，利用收入等价定理直接求出对称均衡出价函数 $b_{\mathrm{AP}}^*(v)$，并验证卖方期望总收入等于第一价格与第二价格拍卖。
+\end{mathexercise}
+
+\begin{mathexercise}[指数分布下的迈尔森最优保留价格]\label{ex:gt:44}
+  设单物品拍卖中竞标者私人估值独立同分布于参数为 $\lambda > 0$ 的指数分布 $F(v) = 1 - \mathrm{e}^{-\lambda v}$（$v \geq 0$）。计算虚拟价值函数 $\phi(v)$，验证分布正则性，并求卖方收益最大化的最优保留价格 $r^*$。
+\end{mathexercise}
+
+\begin{mathexercise}[单竞标者情形的保留价格效应]\label{ex:gt:45}
+  若仅有 $1$ 位买家，估值 $v \sim U(0, 1)$。比较无保留价格（卖方出价 $0$）与迈尔森最优保留价格 $r^* = 1/2$ 下的卖方期望收入与社会总期望福利，阐明收入最大化与配置效率之间的权衡。
+\end{mathexercise}
+
+\begin{mathexercise}[线性薪酬合约中的道德风险问题]\label{ex:gt:46}
+  代理人选择努力 $e \geq 0$，产出 $y = e + \varepsilon$（$\varepsilon \sim \mathcal{N}(0, \sigma^2)$），努力成本 $c(e) = \frac{1}{2} k e^2$，代理人具常绝对风险厌恶效用 $U(w) = -\mathrm{e}^{-\rho w}$ 与保留确定性等价收益 $0$。委托人（风险中性）提供线性合约 $w(y) = \alpha + \beta y$。求在激励相容与参与约束下使委托人期望利润最大化的最优激励系数 $\beta^*$，并分析噪声方差 $\sigma^2$ 与风险厌恶度 $\rho$ 对 $\beta^*$ 的影响。
+\end{mathexercise}
+
+\begin{mathexercise}[共同价值拍卖中的赢家诅咒]\label{ex:gt:47}
+  设拍卖标的真实价值 $V \sim U(0, 1)$，有 $n$ 位竞标者，每人获知独立信号 $s_i = V + \varepsilon_i$ 或直接考虑两人情形：真实价值为 $V = (s_1 + s_2)/2$，其中 $s_1, s_2 \stackrel{\mathrm{i.i.d.}}{\sim} U(0, 1)$。在第二价格拍卖中，证明对称均衡报价为 $b^*(s) = s$，并比较竞标者若天真按无条件期望 $\mathbb{E}[V \mid s_1] = (s_1 + 1/2)/2$ 报价时在获胜条件下的期望净收益（揭示赢家诅咒）。
+\end{mathexercise}
+
+\begin{mathexercise}[$3\times 3$ 市场的盖尔--沙普利算法执行]\label{ex:gt:48}
+  设 $M = \{m_1, m_2, m_3\}$，$W = \{w_1, w_2, w_3\}$，偏好为：$m_1: w_1 \succ w_2 \succ w_3$，$m_2: w_2 \succ w_1 \succ w_3$，$m_3: w_1 \succ w_2 \succ w_3$；$w_1: m_2 \succ m_1 \succ m_3$，$w_2: m_1 \succ m_2 \succ m_3$，$w_3: m_1 \succ m_2 \succ m_3$。分别执行 $M$ 提议与 $W$ 提议的延迟接受算法，比较所得两个稳定匹配并验证提议方最优性。
+\end{mathexercise}
+
+\begin{mathexercise}[稳定性与阻挡对检验]\label{ex:gt:49}
+  在习题~\ref{ex:gt:48}的市场中，检验匹配 $\mu = \{(m_1, w_3), (m_2, w_2), (m_3, w_1)\}$ 是否稳定；若不稳定，找出其全部阻挡对。
+\end{mathexercise}
+
+\begin{mathexercise}[阿罗定理与孔多塞投票悖论]\label{ex:gt:50}
+  设有三位选民对三个候选方案 $\{A, B, C\}$ 的严格偏好分别为 $A \succ B \succ C$、$B \succ C \succ A$ 与 $C \succ A \succ B$。计算两两多数决胜结果，说明该投票循环（孔多塞悖论）如何直观体现社会选择聚合中的传递性困境。
+\end{mathexercise}
+
+\subsection{结构化博弈、算法博弈论、博弈学习与前沿应用}
+
+\begin{mathexercise}[双人拥塞博弈的罗森塔尔势函数]\label{ex:gt:51}
+  两条并行路径 $e_1, e_2$ 的延迟函数为 $c_{e_1}(k) = k$ 与 $c_{e_2}(k) = 2$，两位出行者各自选择一条路径以最小化延迟。写出成本双矩阵、计算所有策略组合对应的罗森塔尔势函数 $\Phi(s)$，并验证其局部极小点恰为纯策略纳什均衡。
+\end{mathexercise}
+
+\begin{mathexercise}[庇古网络与布雷斯悖论的无政府代价]\label{ex:gt:52}
+  (1) 在庇古（Pigou）非原子交通网络中，单位流量 $1$ 从起点到终点可选两条路径：上路延迟 $c_1(x) = x$，下路恒定延迟 $c_2(x) = 1$。求沃德罗普均衡流、社会最优流及无政府代价 $\mathrm{PoA}$；(2) 若对一般仿射延迟网络应用光滑性不等式 $y(x + 1) \leq \frac{5}{3} y^2 + \frac{1}{3} x^2$（非原子情形为 $y x \leq y^2 + \frac{1}{4} x^2$），利用定理~\ref{thm:gt-smoothness}推导非原子仿射路由的 $\mathrm{PoA}$ 上界 $4/3$。
+\end{mathexercise}
+
+\begin{mathexercise}[对称古诺博弈的精确势函数构造]\label{ex:gt:53}
+  考虑 $n$ 企业线性古诺博弈，利润 $\pi_i(\mathbf{q}) = \left(a - b\sum_{j=1}^{n} q_j - c\right) q_i$。验证函数
+  \begin{equation*}
+    \Phi(\mathbf{q}) = (a - c)\sum_{i=1}^{n} q_i - b\sum_{i=1}^{n} q_i^2 - b\sum_{1 \leq i < j \leq n} q_i q_j
+  \end{equation*}
+  是该博弈的精确势函数，并通过对 $\Phi(\mathbf{q})$ 求极大值重新导出古诺均衡产量。
+\end{mathexercise}
+
+\begin{mathexercise}[超模博弈的策略互补性判定]\label{ex:gt:54}
+  设双人连续策略博弈策略空间为 $[0, 1]^2$，收益函数为 $u_1(s_1, s_2) = 2 s_1 s_2 - s_1^2 + s_1$ 与 $u_2(s_1, s_2) = 2 s_1 s_2 - s_2^2 + s_2$。检验策略互补性条件 $\frac{\partial^2 u_i}{\partial s_i \partial s_j} \geq 0$，求出最优反应映射并说明其单调性，求所有纯策略均衡。
+\end{mathexercise}
+
+\begin{mathexercise}[变分不等式求解连续纳什均衡]\label{ex:gt:55}
+  考虑双人成本最小化博弈，可行集 $K = [0, 2] \times [0, 2]$，成本函数 $f_1(x_1, x_2) = x_1^2 + x_1 x_2 - 4 x_1$，$f_2(x_1, x_2) = x_2^2 + x_1 x_2 - 3 x_2$。写出伪梯度算子 $\mathbf{F}(\mathbf{x})$，验证其强单调性，并用变分不等式~\eqref{eq:gt-vi}求唯一纳什均衡。
+\end{mathexercise}
+
+\begin{mathexercise}[双线性鞍点上 GDA 与外梯度法的收敛对比]\label{ex:gt:56}
+  对零和双线性博弈 $\min_{x\in\mathbb{R}} \max_{y\in\mathbb{R}} f(x, y) = xy$，证明同步梯度下降--上升（GDA）迭代满足 $x_{t+1}^2 + y_{t+1}^2 = (1 + \eta^2)(x_t^2 + y_t^2)$，即对任意步长 $\eta > 0$ 均严格发散；再计算外梯度法（Extragradient）的范数变化因子，确定其严格收敛的步长范围。
+\end{mathexercise}
+
+\begin{mathexercise}[乘法权重更新与无后悔收敛]\label{ex:gt:57}
+  在 $m$ 行动在线学习中，每轮收益 $r_{i,t} \in [0, 1]$，采用乘法权重更新（MWU）$w_{i,t+1} = w_{i,t} \exp(\eta r_{i,t})$（初值 $w_{i,1} = 1$）。简述利用势函数 $W_t = \sum_{i=1}^{m} w_{i,t}$ 证明其外部后悔上界为 $R(T) \leq \frac{\ln m}{\eta} + \frac{\eta T}{2}$ 的核心步骤，并选择最优步长 $\eta^*$ 给出 $O(\sqrt{T \ln m})$ 无后悔率。
+\end{mathexercise}
+
+\begin{mathexercise}[双人零和博弈的 NashConv 与可利用性]\label{ex:gt:58}
+  在硬币匹配博弈 $\mathbf{A} = \begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$ 中，设策略组合为 $\mathbf{p} = (0.7, 0.3)^{\mathsf{T}}$、$\mathbf{q} = (0.6, 0.4)^{\mathsf{T}}$。计算 $\operatorname{NashConv}(\mathbf{p}, \mathbf{q})$ 与平均可利用性 $\operatorname{NashConv}/2$。
+\end{mathexercise}
+
+\begin{mathexercise}[尼姆博弈与斯普拉格--格兰迪数]\label{ex:gt:59}
+  (1) 设四堆尼姆博弈的石子数为 $(3, 5, 7, 9)$，计算尼姆和判断先手必胜还是必败；若必胜，给出所有必胜第一步取法；(2) 若单堆取子规则限制为每次只能取 $1$ 或 $2$ 枚石子，计算堆大小 $k = 0, 1, \dots, 6$ 对应的格兰迪数 $g(k)$。
+\end{mathexercise}
+
+\begin{mathexercise}[单期凯尔模型中的信息融入与均衡利润]\label{ex:gt:60}
+  在例~\ref{exa:gt-kyle}的单期高斯凯尔模型中（$v \sim \mathcal{N}(\mu, \sigma_v^2)$，$u \sim \mathcal{N}(0, \sigma_u^2)$），利用均衡解 $\lambda^* = \sigma_v / (2\sigma_u)$、$\beta^* = \sigma_u / \sigma_v$，计算：(1) 知情交易者的事前期望总利润 $\mathbb{E}[(v - p)x]$；(2) 做市商观测订单流 $y$ 后对资产价值的条件方差 $\operatorname{Var}(v \mid y)$，验证恰好有一半的私有信息方差被市场价格吸收。
+\end{mathexercise}
+
+\section{习题参考答案与提示}\label{sec:gt:solutions}
+
+以下按专题顺序给出全部 60 道习题的参考答案与核心推导要点。
+
+\subsection{策略式博弈、纳什均衡与零和博弈解答}
+
+\solitem{ex:gt:1}{第 1 步：对列参与者，$R$ 严格支配 $C$（$2>1, 6>4, 8>6$），剔除 $C$；第 2 步：在剩余列 $\{L, R\}$ 中，对行参与者 $T$ 严格支配 $M$ 与 $B$（$4>2,3$ 且 $6>3,2$），剔除 $M, B$；第 3 步：在仅剩行 $T$ 时，列参与者比较 $3 > 2$ 选择 $L$。故唯一幸存解与唯一纳什均衡为 $(T, L)$，收益 $(4, 3)$。}
+\solitem{ex:gt:2}{取行 $\{T, B\}$、列 $\{L, R\}$，收益 $(T,L)=(1,1),(T,R)=(0,0),(B,L)=(1,0),(B,R)=(1,1)$。两纯策略纳什均衡为 $(T, L)$ 与 $(B, R)$。$T$ 弱被 $B$ 支配，若先剔除 $T$ 再剔除 $L$ 得唯一解 $(B, R)$，丢失了纳什均衡 $(T, L)$；若先剔除列（此时无弱被支配列）则不同，说明弱支配剔除可丢失纳什均衡且依赖顺序。}
+\solitem{ex:gt:3}{两个纯策略纳什均衡为 $(L, L)$ 与 $(R, R)$。设混合策略为 $p = \mathbb{P}(L), q = \mathbb{P}(L)$，无差异条件：$3q = 2(1-q) \implies q^* = 2/5$；$2p = 3(1-p) \implies p^* = 3/5$。混合均衡下双方期望收益均为 $3 \times \frac{2}{5} = \frac{6}{5} = 1.2$。}
+\solitem{ex:gt:4}{纯策略均衡为 $(Y, S)$ 与 $(S, Y)$。对称混合策略中，设选 $Y$ 概率为 $p$，无差异条件 $2p = 4p - 5(1-p) \implies 7p = 5 \implies p^* = 5/7$。混合均衡下每人期望收益为 $2 \times \frac{5}{7} = \frac{10}{7} < 2$，被纯策略组合 $(Y, Y)$ 的 $(2, 2)$ 帕累托支配，故非帕累托最优。}
+\solitem{ex:gt:5}{无差异条件 $5p = 3 \implies p^* = 3/5$。当对方以大于 $2/5$ 的概率选“兔”时，己方最优反应为“兔”，即“兔”的吸引域 $[0, 3/5)$ 严格大于“鹿”的吸引域 $(3/5, 1]$（等价于偏离损失积 $(3-0)^2 = 9 > (5-3)^2 = 4$），故 $(\text{兔}, \text{兔})$ 为风险占优均衡。}
+\solitem{ex:gt:6}{设 $\mathbf{p} = (p, 1-p)^{\mathsf{T}}$、$\mathbf{q} = (q, 1-q)^{\mathsf{T}}$。由无差异条件：$3p - 2(1-p) = -p + 4(1-p) \implies 10p = 6 \implies p^* = 3/5$；$3q - (1-q) = -2q + 4(1-q) \implies 10q = 5 \implies q^* = 1/2$。博弈值 $v^* = 3(1/2) - (1/2) = 1$。线性规划原问题 $\max v$ s.t. $3p - 2(1-p) \geq v, -p + 4(1-p) \geq v$ 亦在 $p^* = 3/5$ 处取到 $v^* = 1$。}
+\solitem{ex:gt:7}{参与者 $1$ 选 $\mathbf{p} = (p, 1-p)^{\mathsf{T}}$ 时，对应三列收益分别为 $4 - 2p$、$1 + 4p$ 与 $6 - 5p$。下包络 $\min(4-2p, 1+4p, 6-5p)$ 的最大值在 $4 - 2p = 1 + 4p$ 与 $1 + 4p = 6 - 5p$ 交点检验：$4 - 2p = 1 + 4p \implies p = 1/2$，此时三列值依次为 $3, 3, 3.5$，最小值 $3$；而 $1+4p=6-5p \implies p=5/9$，第一列为 $26/9 < 3$。故 $p^* = 1/2$，$v^* = 3$，列 $3$ 不活跃（$q_3^* = 0$）。由 $2q_1 + 5q_2 = 4q_1 + q_2$ 且 $q_1 + q_2 = 1$ 得 $\mathbf{q}^* = (2/3, 1/3, 0)^{\mathsf{T}}$。}
+\solitem{ex:gt:8}{对任意混合策略，期望收益满足 $\tilde{U}_i(\sigma) = a_i U_i(\sigma) + b_i$（$a_i > 0$），故 $\arg\max_{\sigma_i} \tilde{U}_i(\sigma_i, \sigma_{-i}) = \arg\max_{\sigma_i} U_i(\sigma_i, \sigma_{-i})$，最优反应不变。取 $a_1 = a_2 = 1$、$b_1 = b_2 = -C/2$ 即得 $\tilde{u}_1 + \tilde{u}_2 = 0$ 的等价零和博弈。}
+\solitem{ex:gt:9}{检验条件期望激励约束：当参与者 $1$ 被建议选 $Y$ 时，对手选 $Y$ 或 $S$ 条件概率各 $1/2$，顺从得 $\frac{1}{2}(2) + \frac{1}{2}(0) = 1$，偏离选 $S$ 得 $\frac{1}{2}(4) + \frac{1}{2}(-5) = -0.5 \leq 1$；当被建议选 $S$ 时，对手必选 $Y$，顺从得 $4 \geq 2$。对称地对参与者 $2$ 亦成立，故 $\mu$ 为相关均衡。其总期望收益为 $\frac{1}{3}(4 + 4 + 4) = 4$，高于混合纳什均衡总收益 $\frac{20}{7} \approx 2.86$。}
+\solitem{ex:gt:10}{因 $\partial u_i / \partial c_i = -1 + r/n < 0$，唯一占优与纳什均衡为 $c_i^* = 0$，社会总福利 $W_{\mathrm{NE}} = 10n$。社会总福利 $W(\mathbf{c}) = 10n + (r - 1)\sum c_i$ 因 $r > 1$ 在全贡献 $c_i^{\mathrm{opt}} = 10$ 时最大，$W_{\mathrm{opt}} = 10nr$。两者福利之比为 $W_{\mathrm{NE}} / W_{\mathrm{opt}} = 1/r$。}
+
+\subsection{动态博弈、重复博弈与贝叶斯博弈解答}
+
+\solitem{ex:gt:11}{策略式矩阵为：$(E,A)=(3,2),(E,F)=(-1,-1),(O,A)=(0,5),(O,F)=(0,5)$。纯策略纳什均衡有两个：$(E, A)$ 与 $(O, F)$。但在 $A$ 进入后的子博弈中，$B$ 比较 $2 > -1$ 必选 $A$，逆向归纳给出唯一 SPNE 为 $(E, A)$；$(O, F)$ 依赖不可信的价格战威胁。}
+\solitem{ex:gt:12}{逆向归纳：对任意 $x \geq 0$，响应者接受得 $x \geq 0$（无差异时接受），故提议者在首期选择 $x^* = 0$，唯一 SPNE 为“提议 $x^* = 0$；对一切 $x \geq 0$ 均接受”。“提议 $40$；仅当 $x \geq 40$ 才接受”虽是纳什均衡，但在 $x = 10$ 的子博弈中拒绝会令响应者得 $0 < 10$，威胁不可信，故非 SPNE。}
+\solitem{ex:gt:13}{在最后一轮 $t = 10$，无论此前历史如何，无后续惩罚，$D$ 为双方严格占优策略，故任何 SPNE 在第 $10$ 轮必选 $(D, D)$。由此第 $9$ 轮的行动不影响第 $10$ 轮结果，逆向归纳第 $9$ 轮必选 $(D, D)$。逐轮倒推至 $t = 1$，唯一 SPNE 为全部 $10$ 轮恒选 $(D, D)$。}
+\solitem{ex:gt:14}{冷酷触发阈值 $\delta_{\min} = \frac{T-R}{T-P} = \frac{6-4}{6-1} = \frac{2}{5} = 0.4$。若改为 $1$ 期惩罚（背叛当期得 $6$、次期得 $1$、此后恢复合作），无单步偏离要求 $4 + 4\delta \geq 6 + 1\cdot\delta \implies 3\delta \geq 2 \implies \delta \geq 2/3$。}
+\solitem{ex:gt:15}{若对手恒选 $D$，己方选 $C$ 得 $0$、选 $D$ 得 $1$，故 $\underline{v}_1 = \underline{v}_2 = 1$（纯策略与混合策略一致）。可行凸包 $F = \operatorname{conv}\{(3,3), (0,5), (5,0), (1,1)\}$，严格个体理性可行集为 $F^* = \setof{(v_1, v_2) \in F}{v_1 > 1,\; v_2 > 1}$。}
+\solitem{ex:gt:16}{先看参与者 $2$ 的条件最优反应：当 $1$ 选 $U$ 时，$H$ 型选 $L$、$L$ 型选 $R$；当 $1$ 选 $D$ 时，$H$ 型选 $R$、$L$ 型选 $L$。验证组合 $(U, (L, R))$：参与者 $1$ 选 $U$ 期望收益 $2p$，选 $D$ 得 $1 - p$，故 $2p \geq 1 - p \iff p \geq 1/3$ 时为 BNE。验证 $(D, (R, L))$：参与者 $1$ 选 $D$ 得 $p$，选 $U$ 得 $2(1-p)$，故 $p \geq 2(1-p) \iff p \geq 2/3$ 时为 BNE。综上，$p \in [1/3, 2/3)$ 仅有 $(U,(L,R))$；$p \in [2/3, 1)$ 两者均为 BNE；$p \in (0, 1/3)$ 无纯策略 BNE。}
+\solitem{ex:gt:17}{在分离均衡中，雇主设定 $w(e) = 2$（若 $e \geq e_H$）与 $w(e) = 1$（若 $e < e_H$）。低能力不模仿高能力要求 $1 \geq 2 - e_H \implies e_H \geq 1$；高能力愿意发信号要求 $2 - e_H/2 \geq 1 \implies e_H \leq 2$。故分离均衡范围为 $e_H \in [1, 2]$（最小成本分离均衡即莱利结果 $e_H = 1$）。}
+\solitem{ex:gt:18}{利润 $\pi_i = (100 - q_1 - q_2 - c_i)q_i$，一阶条件 $2q_1 + q_2 = 90$ 与 $q_1 + 2q_2 = 78$。联立解得 $q_1^* = 34$、$q_2^* = 22$，总产量 $Q^* = 56$，市场价格 $P^* = 44$，利润 $\pi_1^* = 34^2 = 1156$，$\pi_2^* = 22^2 = 484$。}
+\solitem{ex:gt:19}{记 $M \coloneqq a - c$。垄断总产量 $M/(2b)$、价格 $(a+c)/2$、利润 $M^2/(4b)$；古诺总产量 $2M/(3b)$、价格 $(a+2c)/3$、各企业利润 $M^2/(9b)$；斯塔克尔伯格领导者 $q_L^* = M/(2b)$、跟随者 $q_F^* = M/(4b)$、总产量 $3M/(4b)$、价格 $(a+3c)/4$，利润 $\pi_L^* = M^2/(8b) > M^2/(9b)$ 而 $\pi_F^* = M^2/(16b) < M^2/(9b)$。可见总产量上升、价格下降，领导者扩产获益而跟随者受损。}
+\solitem{ex:gt:20}{对 $u_i = V \frac{x_i}{x_i + X_{-i}} - x_i$ 求导得 $V \frac{X_{-i}}{(x_i + X_{-i})^2} = 1$。代入对称解 $x_i = x^*$、$X_{-i} = (n-1)x^*$，解得 $x^* = \frac{n-1}{n^2} V$。总投入占比 $n x^* / V = \frac{n-1}{n} \to 1$（$n \to \infty$），即竞争者越多，奖励价值几乎被寻租成本完全耗散。}
+
+\subsection{合作博弈与谈判理论解答}
+
+\solitem{ex:gt:21}{核心条件：$x_1 + x_2 + x_3 = 1$，$x_i \geq 0$，$x_1 + x_2 \geq 1$，$x_1 + x_3 \geq 1$。由 $x_1 + x_2 \geq 1$ 与总和为 $1$ 得 $x_3 \leq 0 \implies x_3 = 0$；同理 $x_2 = 0$，故 $C(v) = \{(1, 0, 0)\}$。稀缺方（唯一左手手套持有者）凭借市场竞争独占全部合作剩余。}
+\solitem{ex:gt:22}{由对称性 $\phi_2 = \phi_3$。参与者 $1$ 在 $6$ 种排列中排第 $1$ 位时边际贡献为 $0$，排第 $2$ 或第 $3$ 位时边际贡献为 $1$（共 $4$ 种），故 $\phi_1 = 4/6 = 2/3$，从而 $\boldsymbol{\phi}(v) = (2/3, 1/6, 1/6)$。它不在核心 $\{(1,0,0)\}$ 内。检验超模性：取 $S = \{1, 2\}, T = \{1, 3\}$，有 $v(S \cup T) + v(S \cap T) = 1 + 0 < 1 + 1 = v(S) + v(T)$，故非凸合作博弈。}
+\solitem{ex:gt:23}{若 $\mathbf{x} \in C(v)$，则 $x_1 + x_2 \geq 1$、$x_1 + x_3 \geq 1$、$x_2 + x_3 \geq 1$，三式相加得 $2(x_1 + x_2 + x_3) \geq 3 \implies x(N) \geq 3/2 > 1 = v(N)$，矛盾，故 $C(v) = \varnothing$。用平衡性定理：取 $\lambda_{\{1,2\}} = \lambda_{\{1,3\}} = \lambda_{\{2,3\}} = 1/2$ 满足平衡条件，而 $\sum \lambda_S v(S) = 3/2 > 1 = v(N)$，直接证得核心为空。}
+\solitem{ex:gt:24}{将成本分层：第一段成本 $3$ 由 $3$ 家共享，每人 $1$；第二段增量 $5 - 3 = 2$ 由 $\{2, 3\}$ 共享，每人 $1$；第三段增量 $10 - 5 = 5$ 由公司 $3$ 独自承担。夏普利成本分摊为 $x_1 = 1$、$x_2 = 2$、$x_3 = 7$（总和 $10$）。检查各子联盟：$x_1=1\leq 3, x_2=2\leq 5, x_3=7\leq 10, x_1+x_2=3\leq 5, x_1+x_3=8\leq 10, x_2+x_3=9\leq 10$，均在成本核心内。}
+\solitem{ex:gt:25}{对任意 $S$ 均有 $v(S \cup \{3\}) = v(S)$，故 $3$ 为虚拟参与者，$\phi_3 = 0$；参与者 $1$ 与 $2$ 完全对称，由效率性 $\phi_1 + \phi_2 = 6$ 得 $\boldsymbol{\phi}(v) = (3, 3, 0)$。用显式公式：$\phi_1 = \frac{1}{6}(6 - 0) + \frac{2}{6}(6 - 0) = 3$，完全吻合。}
+\solitem{ex:gt:26}{由效率性 $x_1 + x_2 + x_3 = 6$，三个二元联盟超额值分别为 $e(\{1,2\}) = x_3 - 2$、$e(\{1,3\}) = x_2 - 4$、$e(\{2,3\}) = x_1 - 4$，三个单人超额值为 $-x_1, -x_2, -x_3$。为最小化最大超额值，令紧约束 $e(\{3\}) = -x_3$ 与 $e(\{1,2\}) = x_3 - 2$ 相等得 $x_3 = 1$（此时最大超额值为 $-1$）；再在 $x_1 + x_2 = 5$ 下均衡剩余最大超额 $e(\{1,3\}) = x_2 - 4$ 与 $e(\{2,3\}) = x_1 - 4$，解得 $x_1 = x_2 = 5/2$（超额均为 $-3/2 < -1$）。故核仁为 $\operatorname{Nu}(v) = (5/2, 5/2, 1)$，所有联盟超额值均非正，故属于核心。}
+\solitem{ex:gt:27}{所有获胜联盟为 $\{1,2\}$、$\{1,3\}$、$\{1,2,3\}$（以及 $\{2,3\}$ 仅 $5$ 票失败）。$6$ 种排列中关键者依次为：$(1,2,3)\to 2$，$(1,3,2)\to 3$，$(2,1,3)\to 1$，$(2,3,1)\to 1$，$(3,1,2)\to 1$，$(3,2,1)\to 1$，故夏普利--舒比克指数为 $(4/6, 1/6, 1/6) = (2/3, 1/6, 1/6)$。关键联盟数：$\eta_1 = 3$（对应 $\{1,2\},\{1,3\},\{1,2,3\}$），$\eta_2 = 1$（$\{1,2\}$），$\eta_3 = 1$（$\{1,3\}$），故班扎夫指数为 $(3/5, 1/5, 1/5)$。因 $2$ 与 $3$ 在能否与 $1$ 凑足 $6$ 票上完全对称，两者拥有相同的真实投票权力。}
+\solitem{ex:gt:28}{在边界 $u_2 = 12 - u_1^2$ 上最大化 $g(u_1) = u_1(12 - u_1^2) = 12 u_1 - u_1^3$。令 $g'(u_1) = 12 - 3 u_1^2 = 0$ 得 $u_1^* = 2$，代入得 $u_2^* = 8$。因 $g''(2) = -12 < 0$，唯一纳什谈判解为 $(2, 8)$。}
+\solitem{ex:gt:29}{合作净剩余为 $S = 100 - 10 - 20 = 70$。最大化 $(u_1 - 10)^w (u_2 - 20)^{1-w}$ 约束 $u_1 + u_2 = 100$，一阶条件得 $u_1^* - 10 = w S$，$u_2^* - 20 = (1-w)S$，故 $u_1^* = 10 + 70w$，$u_2^* = 20 + 70(1 - w) = 90 - 70w$。}
+\solitem{ex:gt:30}{由洛必达法则，$\lim_{\Delta \to 0^+} x_1^*(\Delta) = \lim_{\Delta \to 0^+} \frac{1 - \mathrm{e}^{-r_2 \Delta}}{1 - \mathrm{e}^{-(r_1+r_2)\Delta}} = \frac{r_2}{r_1 + r_2}$，同理 $x_2^* \to \frac{r_1}{r_1 + r_2}$。出价间隔趋于零时先动优势消失，贴现率越低（越有耐心）的一方获得越大份额。}
+
+\subsection{演化博弈、随机博弈、微分博弈与平均场博弈解答}
+
+\solitem{ex:gt:31}{由例~\ref{exa:gt-hawk-dove}，$\dot{x} = x(1-x)(4 - 6x)/2 = x(1-x)(2 - 3x)$。三个平衡点为 $x = 0, 2/3, 1$。考察符号：$x \in (0, 2/3)$ 时 $\dot{x} > 0$，$x \in (2/3, 1)$ 时 $\dot{x} < 0$，故 $x = 0, 1$ 不稳定，而 $x^* = 2/3$ 全局渐近稳定。检验 ESS：$u(x^*, x^*) = u(y, x^*)$ 对一切 $y$ 成立，且对 $y \neq x^*$ 有 $u(x^*, y) - u(y, y) = 3(x^* - y)^2 > 0$，故 $x^* = 2/3$ 是唯一 ESS。}
+\solitem{ex:gt:32}{对称纳什均衡有三个：纯策略 $(1,0)^{\mathsf{T}}$、$(0,1)^{\mathsf{T}}$ 及混合策略 $\mathbf{x}^* = (1/3, 2/3)^{\mathsf{T}}$。两个纯策略均为严格对称纳什均衡，故皆为 ESS 且为复制动态的渐近稳定点；内部混合均衡满足 $\dot{x}_1 = x_1(1-x_1)(6x_1 - 2)$，在 $x_1 = 1/3$ 处导数为正，既非 ESS 亦非稳定平衡点（为鞍/斥点）。}
+\solitem{ex:gt:33}{因 $\mathbf{A}$ 反对称，平均适应度 $\bar{f}(\mathbf{x}) = \mathbf{x}^{\mathsf{T}}\mathbf{A}\mathbf{x} = 0$，复制动态简化为 $\dot{x}_1 = x_1(x_2 - x_3)$、$\dot{x}_2 = x_2(x_3 - x_1)$、$\dot{x}_3 = x_3(x_1 - x_2)$。对 $\ln H(\mathbf{x}) = \sum_{i=1}^{3} \ln x_i$ 求时间导数得 $\frac{\dif}{\dif t}\ln H = (x_2 - x_3) + (x_3 - x_1) + (x_1 - x_2) = 0$，故 $H(\mathbf{x}) = x_1 x_2 x_3$ 为守恒量，轨线沿 $H = \text{const}$ 闭合振荡，内部均衡为非渐近稳定的中心。}
+\solitem{ex:gt:34}{记 $v \coloneqq V^*(s_1)$，已知 $V^*(s_2) = 0$。在 $s_1$ 处等价单步矩阵为 $\mathbf{M}(v) = \begin{bmatrix} 4 + \frac{1}{2}v & 0 \\ 0 & 2 + \frac{1}{2}v \end{bmatrix}$。对角正矩阵 $\operatorname{diag}(a, b)$ 的零和博弈值为 $\frac{ab}{a+b}$，故夏普利方程为 $v = \frac{(4 + v/2)(2 + v/2)}{6 + v}$。化简得 $6v + v^2 = 8 + 3v + \frac{1}{4}v^2 \implies 3v^2 + 12v - 32 = 0$，取正根得 $v = \frac{-6 + \sqrt{132}}{3} = \frac{2\sqrt{33} - 6}{3} \approx 1.830$。}
+\solitem{ex:gt:35}{对任意 $s \in \mathcal{S}$ 及任意 $V, W \in \mathbb{R}^{\card{\mathcal{S}}}$，利用不等式 $\abs{\max_p\min_q f(p,q) - \max_p\min_q g(p,q)} \leq \max_{p,q}\abs{f(p,q) - g(p,q)}$，得
+\begin{equation*}
+  \abs{(\mathcal{T}V)(s) - (\mathcal{T}W)(s)} \leq \max_{a} \gamma \sum_{s'} P(s' \mid s, a)\abs{V(s') - W(s')} \leq \gamma \norm{V - W}_\infty.
+\end{equation*}
+对 $s$ 取最大值即得 $\norm{\mathcal{T}V - \mathcal{T}W}_\infty \leq \gamma \norm{V - W}_\infty$，压缩率为 $\gamma < 1$。}
+\solitem{ex:gt:36}{哈密顿量 $H = V_x (a - b)$ 分离变量，显然 $\max_{a\in[-1,1]}\min_{b\in[-1,1]} V_x(a-b) = \min_b \max_a V_x(a-b) = \abs{V_x} - \abs{V_x} = 0$，伊萨克斯条件恒成立。HJI 方程退化为 $V_t = 0$ 且 $V(T, x) = x$，故价值函数 $V(t, x) = x$，闭环最优策略 $a^* = 1$、$b^* = 1$。}
+\solitem{ex:gt:37}{第 $i$ 方 HJB 方程为 $-\partial_t V_i = \min_{u_i} \left[\frac{1}{2}q_i x^2 + \frac{1}{2}u_i^2 + \partial_x V_i (u_1 + u_2)\right]$。一阶条件给出线性反馈控制 $u_i^* = -\partial_x V_i = -P_i(t) x$。代回并比较 $x^2/2$ 系数，得到耦合黎卡提微分方程组
+\begin{equation*}
+  -\dot{P}_1 = q_1 - P_1^2 - 2 P_1 P_2, \qquad -\dot{P}_2 = q_2 - P_2^2 - 2 P_1 P_2,
+\end{equation*}
+配以终端条件 $P_1(T) = s_1, P_2(T) = s_2$。}
+\solitem{ex:gt:38}{对 $a$ 最小化 $\frac{1}{2}a^2 + a\cdot\nabla V$ 得唯一最优反馈漂移 $a^*(t, x) = -\nabla V(t, x)$，极小值为 $-\frac{1}{2}\norm{\nabla V}^2$。于是耦合方程组化简为
+\begin{equation*}
+  -\partial_t V - \nu\Delta V + \frac{1}{2}\norm{\nabla V}^2 = F(x, m), \qquad
+  \partial_t m - \nu\Delta m - \nabla\cdot(m\nabla V) = 0.
+\end{equation*}}
+\solitem{ex:gt:39}{MFG 中个体固定 $\bar{a}$ 对 $a$ 求导得 $a + \gamma\bar{a} - c = 0$，由一致性 $\bar{a} = a$ 解得 $a^{\mathrm{MFG}} = \frac{c}{1 + \gamma}$。MFC 中规划者直接最小化 $\frac{1}{2}a^2 + \gamma a^2 - c a$，一阶条件得 $a^{\mathrm{MFC}} = \frac{c}{1 + 2\gamma} < a^{\mathrm{MFG}}$（个体忽略了自身行动对他人造成的拥堵外部性）。记负效用或净社会收益（$c a - (\frac{1}{2}+\gamma)a^2$）：MFC 社会福利为 $\frac{c^2}{2(1+2\gamma)}$，MFG 社会福利为 $\frac{c^2}{2(1+\gamma)^2}$，效率比为 $\frac{1 + 2\gamma}{(1 + \gamma)^2} < 1$。}
+\solitem{ex:gt:40}{在 POSG 中，其他智能体的策略依赖于各自的私有观测历史，因此参与者 $i$ 不仅需要推断环境物理状态 $s_t$ 的后验分布（一阶信念），还必须推断其他参与者对 $s_t$ 与对己方信念的推断（无限阶嵌套的交互信念层级），从而无法将一般 POSG 压缩为有限维状态信念空间上的标准马尔可夫博弈。}
+
+\subsection{机制设计、拍卖理论与双边匹配解答}
+
+\solitem{ex:gt:41}{社会总估值 $6 + 5 + 2 = 13 > 10$，故应当建设公园（净福利 $+3$）。计算克拉克枢轴支付：若剔除居民 $1$，剩余两人估值和 $5 + 2 = 7 < 10$，不建最优（福利 $0$），而实际建设下其余两人净福利为 $7 - 10 = -3$（若成本由机制承担），故 $p_1 = 0 - (5 + 2 - 10) = 3$；若剔除居民 $2$，剩余估值 $6 + 2 = 8 < 10$，故 $p_2 = 0 - (6 + 2 - 10) = 2$；若剔除居民 $3$，剩余估值 $6 + 5 = 11 > 10$ 仍建设，故 $p_3 = (11 - 10) - (11 - 10) = 0$。三人仅共付 $3 + 2 + 0 = 5 < 10$，存在赤字（体现 VCG 不保证严格预算平衡）。若改为基线均摊成本 $10/3$，净估值分别为 $8/3, 5/3, -4/3$，枢轴税收依次为 $4/3, 1/3, 0$，总计超收 $5/3$ 盈余。}
+\solitem{ex:gt:42}{配置效率要求将 $2$ 件物品分给估值最高的两位：竞标者 $1$ 与 $2$。对竞标者 $1$：无其参与时物品分给 $2, 3$（总估值 $8 + 6 = 14$），有其参与时其余人得 $8$，故 $p_1 = 14 - 8 = 6$。同理对竞标者 $2$：$p_2 = (10 + 6) - 10 = 6$。竞标者 $3, 4$ 支付 $0$。即均匀价格等于最高落选者报价 $v_3 = 6$。}
+\solitem{ex:gt:43}{在全支付拍卖对称递增均衡中，估值为 $v$ 的竞标者必支付 $b_{\mathrm{AP}}^*(v)$，而在第一价格拍卖中其期望支付为胜出概率 $v^{n-1}$ 乘以出价 $\frac{n-1}{n}v$。由收入等价定理，两者的期望支付函数必恒等，故 $b_{\mathrm{AP}}^*(v) = \frac{n-1}{n} v^n$。卖方期望总收入为 $n \int_0^1 \frac{n-1}{n} v^n \dif v = \frac{n-1}{n+1}$，与第一、第二价格拍卖完全一致。}
+\solitem{ex:gt:44}{密度 $f(v) = \lambda \mathrm{e}^{-\lambda v}$，生存函数 $1 - F(v) = \mathrm{e}^{-\lambda v}$，故虚拟价值 $\phi(v) = v - \frac{\mathrm{e}^{-\lambda v}}{\lambda \mathrm{e}^{-\lambda v}} = v - \frac{1}{\lambda}$。因 $\phi'(v) = 1 > 0$，分布严格正则。由 $\phi(r^*) = 0$ 得最优保留价格 $r^* = 1/\lambda$（恰好等于分布均值）。}
+\solitem{ex:gt:45}{无保留价格时卖方收入为 $0$，社会总期望福利为 $\mathbb{E}[v] = 1/2$。设置迈尔森最优保留价格 $r^* = 1/2$ 时，交易以概率 $1/2$ 成交，卖方期望收入为 $\frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$；但估值落在 $[0, 1/2)$ 时流拍，社会总期望福利降为 $\int_{1/2}^{1} v \dif v = 3/8 < 1/2$，产生 $1/8$ 的无谓效率损失。}
+\solitem{ex:gt:46}{代理人确定性等价收益为 $\mathrm{CE} = \alpha + \beta e - \frac{1}{2}k e^2 - \frac{1}{2}\rho\sigma^2\beta^2$。由激励相容条件 $\partial \mathrm{CE}/\partial e = 0$ 得 $e^*(\beta) = \beta/k$。参与约束拉紧时总确定性等价剩余为 $e^* - \frac{1}{2}k (e^*)^2 - \frac{1}{2}\rho\sigma^2\beta^2 = \frac{\beta}{k} - \frac{\beta^2}{2k} - \frac{1}{2}\rho\sigma^2\beta^2$。对 $\beta$ 求导令其为零得 $\beta^* = \frac{1}{1 + k\rho\sigma^2}$。噪声 $\sigma^2$ 或风险厌恶度 $\rho$ 越大，激励系数 $\beta^*$ 越低（保险与激励之间的经典权衡）。}
+\solitem{ex:gt:47}{在对称均衡 $b^*(s) = s$ 中，若 $1$ 持信号 $s_1$ 并报 $b$，只要对手信号 $s_2 < b$ 即可胜出且支付 $s_2$，其边际条件收益为 $V(s_1, s_2) - s_2 = (s_1 - s_2)/2$，当且仅当 $s_2 < s_1$ 为正，故 $b^*(s_1) = s_1$ 唯一最优。若天真按无条件期望 $\hat{b}(s) = \frac{s}{2} + \frac{1}{4}$ 报价，当 $s_1 > s_2$ 胜出时期望真实价值为 $\mathbb{E}[(s_1+s_2)/2 \mid s_2 < s_1] = \frac{3}{4} s_1$，而支付为 $\mathbb{E}[\frac{s_2}{2}+\frac{1}{4} \mid s_2 < s_1] = \frac{s_1}{4} + \frac{1}{4}$，当 $s_1 < 1/2$ 时条件期望净收益 $\frac{s_1}{2} - \frac{1}{4} < 0$，即出现赢家诅咒亏损。}
+\solitem{ex:gt:48}{$M$ 提议：第 1 轮 $m_1, m_3 \to w_1$、$m_2 \to w_2$，$w_1$ 留 $m_1$ 拒 $m_3$；第 2 轮 $m_3 \to w_2$，$w_2$ 留 $m_2$ 拒 $m_3$；第 3 轮 $m_3 \to w_3$ 接受，得 $\mu_M = \{(m_1, w_1), (m_2, w_2), (m_3, w_3)\}$。$W$ 提议：第 1 轮 $w_1 \to m_2$、$w_2, w_3 \to m_1$，$m_1$ 留 $w_2$ 拒 $w_3$；第 2 轮 $w_3 \to m_2$，$m_2$ 留 $w_1$ 拒 $w_3$；第 3 轮 $w_3 \to m_3$ 接受，得 $\mu_W = \{(m_1, w_2), (m_2, w_1), (m_3, w_3)\}$。可见 $m_1, m_2$ 均严格偏好 $\mu_M$ 而 $w_1, w_2$ 均严格偏好 $\mu_W$，印证提议方最优性。}
+\solitem{ex:gt:49}{不稳定。检验所有未配对组合：$(m_1, w_1)$ 中 $w_1 \succ_{m_1} w_3$ 且 $m_1 \succ_{w_1} m_3$，是阻挡对；$(m_1, w_2)$ 中 $w_2 \succ_{m_1} w_3$ 且 $m_1 \succ_{w_2} m_2$，是阻挡对；$(m_2, w_1)$ 中 $w_1 \succ_{m_2} w_2$ 不成立（$w_2 \succ_{m_2} w_1$），非阻挡对；$(m_3, w_2)$ 中 $m_2 \succ_{w_2} m_3$ 非阻挡对。全部阻挡对为 $(m_1, w_1)$ 与 $(m_1, w_2)$。}
+\solitem{ex:gt:50}{两两比较：$A$ 对 $B$ 为 $2:1$（$A \succ_{\mathrm{maj}} B$）；$B$ 对 $C$ 为 $2:1$（$B \succ_{\mathrm{maj}} C$）；$C$ 对 $A$ 为 $2:1$（$C \succ_{\mathrm{maj}} A$）。形成集体偏好循环 $A \succ B \succ C \succ A$，违反传递性，说明简单多数决在无限制偏好域上无法给出一致的社会排序。}
+
+\subsection{结构化博弈、算法博弈论、博弈学习与前沿应用解答}
+
+\solitem{ex:gt:51}{成本双矩阵为 $(e_1,e_1)=(2,2)$、$(e_1,e_2)=(1,2)$、$(e_2,e_1)=(2,1)$、$(e_2,e_2)=(2,2)$。罗森塔尔势函数：$\Phi(e_1, e_1) = c_{e_1}(1) + c_{e_1}(2) = 1 + 2 = 3$；$\Phi(e_1, e_2) = \Phi(e_2, e_1) = 1 + 2 = 3$；$\Phi(e_2, e_2) = 2 + 2 = 4$。势函数极小值 $3$ 在 $(e_1, e_1)$、$(e_1, e_2)$、$(e_2, e_1)$ 处取得，三者均无法通过单方偏离严格降本，恰为全部纯策略纳什均衡。}
+\solitem{ex:gt:52}{(1) 沃德罗普均衡中全流量走上路（$x = 1$），延迟 $c_1(1) = c_2(0) = 1$，总成本 $C_{\mathrm{NE}} = 1$。社会总成本 $C(x) = x^2 + (1 - x)$ 在 $x^* = 1/2$ 处取极小值 $C_{\mathrm{opt}} = 3/4$，故 $\mathrm{PoA} = 1 / (3/4) = 4/3$。(2) 对任意非负 $x, y$，由 $(y - x/2)^2 \geq 0$ 立得 $xy \leq y^2 + \frac{1}{4} x^2$，即满足 $(\lambda, \mu) = (1, 1/4)$ 光滑性，由定理~\ref{thm:gt-smoothness}得 $\mathrm{PoA} \leq \frac{1}{1 - 1/4} = \frac{4}{3}$，恰被庇古网络紧致达到。}
+\solitem{ex:gt:53}{直接求偏导：$\frac{\partial \Phi}{\partial q_i} = (a - c) - 2b q_i - b\sum_{j \neq i} q_j = \frac{\partial \pi_i}{\partial q_i}$，故任意单方偏离时 $\Delta \pi_i = \Delta \Phi$，$\Phi$ 为精确势函数。令 $\nabla \Phi = \mathbf{0}$ 且利用对称性得 $(a - c) - b(n + 1)q^* = 0 \implies q_i^* = \frac{a - c}{b(n + 1)}$。}
+\solitem{ex:gt:54}{交叉二阶导 $\frac{\partial^2 u_1}{\partial s_1 \partial s_2} = \frac{\partial^2 u_2}{\partial s_2 \partial s_1} = 2 > 0$，满足严格策略互补性。最优反应为 $\operatorname{BR}_1(s_2) = \min\left(1, s_2 + \frac{1}{2}\right)$ 与 $\operatorname{BR}_2(s_1) = \min\left(1, s_1 + \frac{1}{2}\right)$，均为单调非减函数。联立不动点方程得唯一纯策略纳什均衡 $(s_1^*, s_2^*) = (1, 1)$。}
+\solitem{ex:gt:55}{伪梯度 $\mathbf{F}(\mathbf{x}) = \begin{bmatrix} 2x_1 + x_2 - 4 \\ x_1 + 2x_2 - 3 \end{bmatrix}$，雅可比矩阵 $\mathbf{J}_{\mathbf{F}} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ 对称正定，最小特征值为 $1 > 0$，故 $\mathbf{F}$ 为 $1$-强单调算子，变分不等式具有唯一解。令内部条件 $\mathbf{F}(\mathbf{x}^*) = \mathbf{0}$，联立 $2x_1 + x_2 = 4$ 与 $x_1 + 2x_2 = 3$ 解得 $\mathbf{x}^* = (5/3, 2/3)^{\mathsf{T}} \in (0, 2)^2$，即为唯一纳什均衡。}
+\solitem{ex:gt:56}{GDA 迭代 $x_{t+1} = x_t - \eta y_t, y_{t+1} = y_t + \eta x_t$，平方和 $x_{t+1}^2 + y_{t+1}^2 = (1 + \eta^2)(x_t^2 + y_t^2) > x_t^2 + y_t^2$，恒发散。外梯度法预测 $x_{t+1/2} = x_t - \eta y_t, y_{t+1/2} = y_t + \eta x_t$，校正得 $x_{t+1} = (1 - \eta^2)x_t - \eta y_t$、$y_{t+1} = \eta x_t + (1 - \eta^2)y_t$，平方和因子为 $(1 - \eta^2)^2 + \eta^2 = 1 - \eta^2 + \eta^4$。当 $0 < \eta < 1$ 时该因子严格小于 $1$，指数收敛至鞍点 $(0, 0)$。}
+\solitem{ex:gt:57}{利用 $\mathrm{e}^{\eta r} \leq 1 + \eta r + \eta^2 r^2$（或霍夫丁引理 $\ln\mathbb{E}[\mathrm{e}^{\eta R}] \leq \eta\mathbb{E}[R] + \eta^2/8$，这里取松弛上界 $\eta^2/2$），可得 $\ln(W_{T+1}/W_1) = \sum_{t=1}^{T} \ln\left(\sum_i p_{i,t}\mathrm{e}^{\eta r_{i,t}}\right) \leq \eta \sum_{t=1}^{T} \bar{r}_t + \frac{\eta^2 T}{2}$；另一方面对任意固定行动 $i^*$ 有 $\ln(W_{T+1}/W_1) \geq \ln(w_{i^*, T+1}/m) = \eta \sum_{t=1}^{T} r_{i^*, t} - \ln m$。联立消去即得 $R(T) \leq \frac{\ln m}{\eta} + \frac{\eta T}{2}$。取 $\eta^* = \sqrt{\frac{2\ln m}{T}}$ 得 $R(T) \leq \sqrt{2 T \ln m} = O(\sqrt{T\ln m})$。}
+\solitem{ex:gt:58}{给定 $\mathbf{q} = (0.6, 0.4)^{\mathsf{T}}$，$\mathbf{A}\mathbf{q} = (0.2, -0.2)^{\mathsf{T}}$，故 $\max_{\mathbf{p}'} \mathbf{p}'^{\mathsf{T}}\mathbf{A}\mathbf{q} = 0.2$；给定 $\mathbf{p} = (0.7, 0.3)^{\mathsf{T}}$，$\mathbf{p}^{\mathsf{T}}\mathbf{A} = (0.4, -0.4)$，故 $\min_{\mathbf{q}'} \mathbf{p}^{\mathsf{T}}\mathbf{A}\mathbf{q}' = -0.4$。于是 $\operatorname{NashConv}(\mathbf{p}, \mathbf{q}) = 0.2 - (-0.4) = 0.6$，平均可利用性为 $0.3$。}
+\solitem{ex:gt:59}{(1) 二进制异或：$3 = 0011_2$、$5 = 0101_2$、$7 = 0111_2$、$9 = 1001_2$，尼姆和 $S = 3 \oplus 5 \oplus 7 \oplus 9 = 1000_2 = 8 \neq 0$，先手必胜。需将含最高位 $8$ 的那堆（仅 $9$）减至 $9 \oplus 8 = 1$，故唯一必胜走法是从 $9$ 枚堆中取走 $8$ 枚（余 $1$ 枚）。(2) $g(0) = 0$，$g(1) = \operatorname{mex}\{0\} = 1$，$g(2) = \operatorname{mex}\{0, 1\} = 2$，$g(3) = \operatorname{mex}\{1, 2\} = 0$，$g(4) = \operatorname{mex}\{2, 0\} = 1$，$g(5) = \operatorname{mex}\{0, 1\} = 2$，$g(6) = \operatorname{mex}\{1, 2\} = 0$，一般规律为 $g(k) = k \bmod 3$。}
+\solitem{ex:gt:60}{(1) 给定 $v$ 时条件期望利润为 $(v - \mu - \lambda^* \beta^* (v - \mu))\beta^*(v - \mu) = \frac{1}{2}\beta^*(v - \mu)^2$，对 $v$ 取期望得 $\mathbb{E}[\Pi] = \frac{1}{2}\beta^* \sigma_v^2 = \frac{1}{2}\sigma_u \sigma_v$。(2) 由联合高斯公式，$\operatorname{Var}(v \mid y) = \sigma_v^2 - \frac{\operatorname{Cov}(v, y)^2}{\operatorname{Var}(y)} = \sigma_v^2 - \frac{(\beta^*\sigma_v^2)^2}{(\beta^*)^2\sigma_v^2 + \sigma_u^2} = \sigma_v^2 - \frac{\sigma_u^2 \sigma_v^2}{2\sigma_u^2} = \frac{1}{2}\sigma_v^2$，恰好消除一半不确定性。}

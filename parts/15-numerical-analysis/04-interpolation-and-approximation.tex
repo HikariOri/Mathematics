@@ -1,0 +1,204 @@
+\chapter{函数插值、样条与最佳逼近理论}\label{ch:na:interp-approx}
+
+在实验观测、计算机图形学、信号重建、金融收益率曲线构造以及数值积分与微分公式推导中，我们往往仅掌握未知函数在有限个离散节点上的取值，或是希望用结构更简单的初等函数（多项式、分段多项式、有理函数）替代复杂函数。插值（Interpolation）要求构造的近似函数严格穿过全部给定数据点，而函数逼近（Approximation）则放宽逐点重合要求，转而在整体范数意义下（如平方误差或最大一致误差）寻求最优近似~\cite{burden-faires}。
+
+\section{多项式插值、龙格现象与样条函数}\label{sec:na:interpolation}
+
+\subsection{拉格朗日插值、牛顿差商与重心插值}
+
+给定 $n + 1$ 个互异节点 $\left(x_0, y_0\right), \dots, \left(x_n, y_n\right)$（其中 $y_i = f\left(x_i\right)$），代数插值基本定理保证存在唯一的次数不超过 $n$ 的多项式 $P_n \in \mathcal{P}_n$ 满足插值条件 $P_n\left(x_i\right) = y_i$（$i = 0, 1, \dots, n$）。当 $n = 1$ 时即得最简单的线性插值 $P_1\left(x\right) = y_0 + \frac{x - x_0}{x_1 - x_0}\left(y_1 - y_0\right)$，计算快捷但分段拼接后在节点处一阶导数一般不连续。
+
+对一般次数 $n$，拉格朗日插值（Lagrange Interpolation）通过构造满足 Kronecker 条件 $L_i\left(x_j\right) = \delta_{ij}$ 的基多项式给出显式表示：
+\begin{equation}\label{eq:na:lagrange}
+  P_n\left(x\right) = \sum_{i=0}^{n} y_i L_i\left(x\right), \qquad
+  L_i\left(x\right) \coloneqq \prod_{\substack{j=0 \\ j \neq i}}^{n} \frac{x - x_j}{x_i - x_j}.
+\end{equation}
+多项式插值的截断误差可由 Rolle 定理严格刻画。
+
+\begin{theorem}{多项式插值余项定理}\label{thm:na:interp-rem}
+  设 $x_0, x_1, \dots, x_n \in \left[a, b\right]$ 互不相同，$f \in C^{n+1}\left[a, b\right]$，且 $P_n \in \mathcal{P}_n$ 为 $f$ 在这些节点上的唯一插值多项式。则对任意 $x \in \left[a, b\right]$，存在依赖于 $x$ 的点 $\xi \in \left(\min\left(x, x_0, \dots, x_n\right), \max\left(x, x_0, \dots, x_n\right)\right)$，使得
+  \begin{keyeq}
+    \begin{equation}\label{eq:na:interp-rem}
+      f\left(x\right) - P_n\left(x\right) = \frac{f^{\left(n+1\right)}\left(\xi\right)}{\left(n + 1\right)!}\prod_{i=0}^{n}\left(x - x_i\right).
+    \end{equation}
+  \end{keyeq}
+\end{theorem}
+\begin{proof}
+  若 $x$ 与某个节点 $x_i$ 重合，则两端均为零，结论显然成立。现固定 $x \notin \left\{x_0, \dots, x_n\right\}$，记节点多项式 $\omega_{n+1}\left(t\right) \coloneqq \prod_{i=0}^{n}\left(t - x_i\right)$，并构造辅助函数
+  \[
+    \Phi\left(t\right) \coloneqq f\left(t\right) - P_n\left(t\right) - \frac{f\left(x\right) - P_n\left(x\right)}{\omega_{n+1}\left(x\right)}\omega_{n+1}\left(t\right).
+  \]
+  显然 $\Phi \in C^{n+1}\left[a, b\right]$ 且在 $n + 2$ 个互异点 $x, x_0, \dots, x_n$ 处取值为零。反复应用 Rolle 定理 $n + 1$ 次可知，存在上述开区间内的点 $\xi$ 使 $\Phi^{\left(n+1\right)}\left(\xi\right) = 0$。因 $P_n^{\left(n+1\right)} \equiv 0$ 且 $\omega_{n+1}^{\left(n+1\right)} \equiv \left(n + 1\right)!$，代入即得式~\eqref{eq:na:interp-rem}。
+\end{proof}
+
+直接套用拉格朗日公式在增添新节点时必须全部重算，且直接展开求值耗时 $O\left(n^2\right)$。两种在理论上与拉格朗日多项式完全等价但计算特性各异的表示形式至关重要：
+\begin{enumerate}
+  \item 牛顿差商插值（Newton Divided-difference Interpolation）：递归定义零阶差商 $f\left[x_i\right] \coloneqq f\left(x_i\right)$ 与 $k$ 阶差商
+  \[
+    f\left[x_0, \dots, x_k\right] \coloneqq \frac{f\left[x_1, \dots, x_k\right] - f\left[x_0, \dots, x_{k-1}\right]}{x_k - x_0},
+  \]
+  则插值多项式呈嵌套增量形式：
+  \begin{equation}\label{eq:na:newton-interp}
+    P_n\left(x\right) = f\left[x_0\right] + f\left[x_0, x_1\right]\left(x - x_0\right) + \cdots + f\left[x_0, \dots, x_n\right]\prod_{j=0}^{n-1}\left(x - x_j\right).
+  \end{equation}
+  新增节点 $\left(x_{n+1}, y_{n+1}\right)$ 时只需在差商表尾部追加一斜列并补加一项，无需推翻已有计算。
+  \item 重心拉格朗日插值（Barycentric Lagrange Interpolation）：预计算重心权重 $w_i \coloneqq \bigl(\prod_{j \neq i}\left(x_i - x_j\right)\bigr)^{-1}$ 后，对任意 $x \notin \left\{x_0, \dots, x_n\right\}$ 有
+  \begin{equation}\label{eq:na:barycentric}
+    P_n\left(x\right) = \frac{\displaystyle\sum_{i=0}^{n}\frac{w_i y_i}{x - x_i}}{\displaystyle\sum_{i=0}^{n}\frac{w_i}{x - x_i}},
+  \end{equation}
+  而在节点处直接返回 $y_i$。预计算权重后，每次求值仅需 $O\left(n\right)$ 次运算，且在合理节点分布（如 Chebyshev 节点）下具有极佳的前向与后向数值稳定性。
+\end{enumerate}
+
+\subsection{龙格现象与切比雪夫节点}
+
+插值余项~\eqref{eq:na:interp-rem}~深刻指出：提高插值多项式的次数 $n$ 绝不必然提高精度，因为高阶导数增长与节点多项式 $\omega_{n+1}\left(x\right)$ 在端点附近的剧烈放大可能压倒 $\left(n + 1\right)!$。最著名的反例是龙格（Runge）函数：
+\[
+  f\left(x\right) = \frac{1}{1 + 25 x^2}, \qquad x \in \left[-1, 1\right].
+\]
+该函数在实轴上无限次光滑（实解析），但在复平面 $z = \pm 0.2\mathrm{i}$ 处存在极点；若在 $\left[-1, 1\right]$ 上使用等距节点作高次多项式插值，区间中部的逼近虽渐好，但靠近端点 $\pm 1$ 处会出现幅度随 $n \to \infty$ 指数发散的剧烈振荡——这便是龙格现象（Runge Phenomenon）。
+
+抑制龙格现象有两条经典路径：一是优化全局节点分布以极小化 $\max_{x \in \left[-1, 1\right]} \abs{\omega_{n+1}\left(x\right)}$，二是放弃单一全局高次多项式，改用分段低次样条。对于第一条路径，定义第一类切比雪夫多项式 $T_n\left(x\right) \coloneqq \cos\left(n\arccos x\right)$（$x \in \left[-1, 1\right]$），其满足三项递推 $T_0\left(x\right) = 1$、$T_1\left(x\right) = x$、$T_{n+1}\left(x\right) = 2x T_n\left(x\right) - T_{n-1}\left(x\right)$。由切比雪夫极小偏差定理，首一多项式 $\widetilde{T}_{n+1}\left(x\right) = 2^{-n} T_{n+1}\left(x\right)$ 在一切 $n + 1$ 次首一多项式中具有最小一致范数 $2^{-n}$。因此，选取 $T_{n+1}$ 的全部零点作为切比雪夫节点（Chebyshev Nodes）：
+\begin{keyeq}
+  \begin{equation}\label{eq:na:cheb-nodes}
+    x_k = \cos\left(\frac{\left(2k + 1\right)\pi}{2n + 2}\right), \qquad k = 0, 1, \dots, n,
+  \end{equation}
+\end{keyeq}
+或选取包含端点 $\pm 1$ 的切比雪夫--洛巴托节点（Chebyshev--Lobatto Nodes）$x_k = \cos\left(k\pi / n\right)$（$k = 0, \dots, n$），可使节点在区间两端自然加密，Lebesgue 常数仅按对数律 $O\left(\ln n\right)$ 缓慢增长，从而彻底消除龙格振荡并保证对所有 Lipschitz 连续函数一致收敛。
+
+\subsection{三次样条与其他实用插值方法}
+
+当节点位置由实验固定（无法自由选取切比雪夫节点）或需要局部几何控制时，分段低次多项式插值成为首选。其中最具代表性的是三次样条插值（Cubic Spline Interpolation）：在每个子区间 $\left[x_i, x_{i+1}\right]$（$i = 0, \dots, n - 1$）上定义三次多项式
+\[
+  S_i\left(x\right) = a_i + b_i\left(x - x_i\right) + c_i\left(x - x_i\right)^2 + d_i\left(x - x_i\right)^3,
+\]
+除满足插值条件 $S_i\left(x_i\right) = y_i$ 与 $S_i\left(x_{i+1}\right) = y_{i+1}$ 外，还在所有内部节点 $x_1, \dots, x_{n-1}$ 处施加 $C^2$ 光滑拼接条件：
+\[
+  S_i\left(x_{i+1}\right) = S_{i+1}\left(x_{i+1}\right), \qquad
+  S_i'\left(x_{i+1}\right) = S_{i+1}'\left(x_{i+1}\right), \qquad
+  S_i''\left(x_{i+1}\right) = S_{i+1}''\left(x_{i+1}\right).
+\]
+上述方程共计 $4n - 2$ 个，剩余 $2$ 个自由度由端点边界条件封闭，常见选择见~\tabref{tab:na:spline-bc}。将各节点二阶导数 $M_i \coloneqq S''\left(x_i\right)$ 视作未知量，整个三次样条系统归结为一个严格对角占优的三对角线性方程组，可借 Thomas 算法在 $O\left(n\right)$ 时间内稳定求得。此外，自然三次样条在所有满足插值条件的 $H^2\left[a, b\right]$ 函数中使总弯曲能量 $\int_a^b \left[S''\left(x\right)\right]^2\dif x$ 达到最小。
+
+\begin{table}[H]
+  \centering
+  \caption{三次样条插值的四类标准边界条件}\label{tab:na:spline-bc}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{边界条件类型} & \textbf{数学约束} & \textbf{主要特点与场景} \\
+    \midrule
+    自然样条（Natural Spline） & $S''\left(x_0\right) = S''\left(x_n\right) = 0$ & 最小弯曲能量，无需外部导数信息 \\
+    夹紧样条（Clamped Spline） & 指定 $S'\left(x_0\right) = f'\left(x_0\right)$、$S'\left(x_n\right) = f'\left(x_n\right)$ & 端点精度最高，全局 $O\left(h^4\right)$ 收敛 \\
+    周期样条（Periodic Spline） & $S^{\left(k\right)}\left(x_0\right) = S^{\left(k\right)}\left(x_n\right)$（$k = 0, 1, 2$） & 闭合曲线与周期信号插值 \\
+    非扭结样条（Not-a-knot） & $S'''$ 在 $x_1$ 与 $x_{n-1}$ 处连续 & SciPy/MATLAB 默认边界，无导数时保持高阶精度 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在更广泛的科学与工程应用中，依据数据维数、导数信息、单调性需求与节点规则性，还衍生出丰富的插值方法，如~\tabref{tab:na:other-interp}~所示。其中径向基函数（RBF）插值采用 $s\left(\mathbf{x}\right) = \sum_{i=1}^{n} w_i \phi\left(\norm{\mathbf{x} - \mathbf{x}_i}_2\right)$（如高斯核 $\phi\left(r\right) = \mathrm{e}^{-\left(\varepsilon r\right)^2}$），完全摆脱结构化网格限制，适用于高维散乱点重构，但形状参数 $\varepsilon$ 过小时会引发逼近精度与矩阵条件数之间的权衡。
+
+\begin{table}[H]
+  \centering
+  \caption{科学计算与工程领域常见的扩展插值方法}\label{tab:na:other-interp}
+  \small
+  \begin{tabular}{llp{6.5cm}}
+    \toprule
+    \textbf{方法名称} & \textbf{核心特征} & \textbf{典型应用} \\
+    \midrule
+    Hermite 插值 & 同时匹配节点函数值与导数值 & 有限元高阶基函数、轨道与运动规划 \\
+    PCHIP（保形分段三次插值） & 局部单调保形，避免过冲振荡 & 物理单调数据、金融收益率与分布曲线 \\
+    B-Spline / NURBS & 局部紧支基函数与有理加权控制 & CAD 工业曲面建模、计算机图形学 \\
+    双线性 / 双三次 / 三线性插值 & 张量积结构化规则网格插值 & 二维图像缩放重建、三维体数据渲染 \\
+    径向基函数（RBF） & 仅依赖欧氏距离，无网格需求 & 高维散乱数据重构与代理模型 \\
+    Kriging / 高斯过程 & 统计协方差核插值，附带方差估计 & 地统计学、空间预测与贝叶斯优化 \\
+    有理插值 / 谱插值 & 极点逼近 / 光滑函数指数级精度 & 奇异响应拟合、高精度数值 PDE \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\figref{fig:na:runge-chebyshev}直观对比了等距节点高次插值在区间端点处引发的剧烈龙格振荡，以及切比雪夫节点插值的一致收敛优势。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{na_runge_chebyshev.pdf}
+  \caption{龙格函数在等距节点与切比雪夫节点下的高次多项式插值误差对比}\label{fig:na:runge-chebyshev}
+\end{figure}
+
+\section{最小二乘法、正交多项式与最佳逼近}\label{sec:na:approximation}
+
+\subsection{线性最小二乘、正规方程病态性与加权最小二乘}
+
+面对带有测量噪声或方程个数远超未知数个数的超定系统 $\mathbf{A}\mathbf{x} \approx \mathbf{b}$（$\mathbf{A} \in \RR^{m \times n}$，$m > n$），强行插值会导致严重过拟合，合理的目标是求解线性最小二乘问题（Linear Least Squares）：
+\begin{keyeq}
+  \begin{equation}\label{eq:na:lsq}
+    \min_{\mathbf{x} \in \RR^n} \norm{\mathbf{A}\mathbf{x} - \mathbf{b}}_2^2.
+  \end{equation}
+\end{keyeq}
+记目标函数 $J\left(\mathbf{x}\right) = \left(\mathbf{A}\mathbf{x} - \mathbf{b}\right)^{\mathsf{T}}\left(\mathbf{A}\mathbf{x} - \mathbf{b}\right)$，令其梯度 $\nabla J\left(\mathbf{x}\right) = 2\mathbf{A}^{\mathsf{T}}\left(\mathbf{A}\mathbf{x} - \mathbf{b}\right) = \mathbf{0}$，即得经典正规方程（Normal Equations）：
+\begin{equation}\label{eq:na:normal-eq}
+  \mathbf{A}^{\mathsf{T}}\mathbf{A}\mathbf{x} = \mathbf{A}^{\mathsf{T}}\mathbf{b}.
+\end{equation}
+当 $\mathbf{A}$ 满列秩时 $\mathbf{A}^{\mathsf{T}}\mathbf{A}$ 对称正定，理论唯一解为 $\mathbf{x} = \left(\mathbf{A}^{\mathsf{T}}\mathbf{A}\right)^{-1}\mathbf{A}^{\mathsf{T}}\mathbf{b}$。然而在有限精度浮点算术中，直接构造正规方程存在严重隐患~\cite{trefethen-bau}。
+
+\begin{proposition}{正规方程的条件数平方化}\label{prop:na:normal-cond}
+  设 $\mathbf{A} \in \RR^{m \times n}$（$m \geq n$）满列秩，则正规方程系数矩阵 $\mathbf{A}^{\mathsf{T}}\mathbf{A}$ 的 $2$-范数条件数满足
+  \begin{keyeq}
+    \begin{equation}\label{eq:na:cond-sq}
+      \kappa_2\left(\mathbf{A}^{\mathsf{T}}\mathbf{A}\right) = \left[\kappa_2\left(\mathbf{A}\right)\right]^2.
+    \end{equation}
+  \end{keyeq}
+\end{proposition}
+\begin{proof}
+  设 $\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^{\mathsf{T}}$ 为薄 SVD，其非零奇异值为 $\sigma_1 \geq \cdots \geq \sigma_n > 0$。则 $\mathbf{A}^{\mathsf{T}}\mathbf{A} = \mathbf{V}\boldsymbol{\Sigma}^2\mathbf{V}^{\mathsf{T}}$，其最大与最小特征值（亦即奇异值）分别为 $\sigma_1^2$ 与 $\sigma_n^2$，故 $\kappa_2\left(\mathbf{A}^{\mathsf{T}}\mathbf{A}\right) = \sigma_1^2 / \sigma_n^2 = \left(\sigma_1 / \sigma_n\right)^2 = \left[\kappa_2\left(\mathbf{A}\right)\right]^2$。
+\end{proof}
+
+由式~\eqref{eq:na:cond-sq}~可见，若原设计矩阵条件数仅为 $\kappa_2\left(\mathbf{A}\right) = 10^8$，构造 $\mathbf{A}^{\mathsf{T}}\mathbf{A}$ 会立刻将条件数恶化至 $10^{16}$，在双精度下丧失几乎全部有效数字。因此，高可靠性的数值最小二乘求解器首选 Householder QR 分解（将问题正交约化为上三角方程 $\mathbf{R}\mathbf{x} = \mathbf{Q}^{\mathsf{T}}\mathbf{b}$）或在近似秩亏时采用 SVD 伪逆。
+
+当不同观测值的噪声方差不同或存在相关性（协方差矩阵为正定阵 $\boldsymbol{\Sigma}$）时，可引入对称正定权重矩阵 $\mathbf{W}$（统计最优选择为 $\mathbf{W} = \boldsymbol{\Sigma}^{-1}$），求解加权最小二乘（Weighted Least Squares，WLS）：
+\[
+  \min_{\mathbf{x}} \left(\mathbf{A}\mathbf{x} - \mathbf{b}\right)^{\mathsf{T}}\mathbf{W}\left(\mathbf{A}\mathbf{x} - \mathbf{b}\right)
+  \implies \mathbf{A}^{\mathsf{T}}\mathbf{W}\mathbf{A}\mathbf{x} = \mathbf{A}^{\mathsf{T}}\mathbf{W}\mathbf{b}.
+\]
+实际求解时可对 $\mathbf{W} = \mathbf{L}_W\mathbf{L}_W^{\mathsf{T}}$ 做 Cholesky 分解，转化为等价标准最小二乘 $\min_{\mathbf{x}} \norm{\mathbf{L}_W^{\mathsf{T}}\mathbf{A}\mathbf{x} - \mathbf{L}_W^{\mathsf{T}}\mathbf{b}}_2^2$ 后用 QR 求解。
+
+\subsection{正交多项式、最佳一致逼近与帕德逼近}
+
+将离散最小二乘推广至连续函数空间 $L_w^2\left(a, b\right)$，给定区间 $\left[a, b\right]$ 上的非负权函数 $w\left(x\right)$ 与带权内积 $\inner{f}{g}_w \coloneqq \int_a^b f\left(x\right)g\left(x\right)w\left(x\right)\dif x$。若多项式族 $\left\{P_k\right\}_{k=0}^{\infty}$（$\deg P_k = k$）满足 $\inner{P_m}{P_n}_w = 0$（$m \neq n$），则称之为正交多项式族（Orthogonal Polynomials）。常见经典正交多项式汇总于~\tabref{tab:na:orth-poly}。
+
+\begin{table}[H]
+  \centering
+  \caption{六类经典正交多项式及其定义域与权函数}\label{tab:na:orth-poly}
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{正交多项式族} & \textbf{定义域} & \textbf{权函数 $w\left(x\right)$} & \textbf{主要数值应用} \\
+    \midrule
+    Legendre 多项式 $P_n\left(x\right)$ & $\left[-1, 1\right]$ & $1$ & 最佳平方逼近、Gauss--Legendre 求积 \\
+    第一类 Chebyshev $T_n\left(x\right)$ & $\left[-1, 1\right]$ & $\left(1 - x^2\right)^{-1/2}$ & 插值节点优化、谱方法、近最佳一致逼近 \\
+    第二类 Chebyshev $U_n\left(x\right)$ & $\left[-1, 1\right]$ & $\left(1 - x^2\right)^{1/2}$ & 积分方程与信号滤波器设计 \\
+    Hermite 多项式 $H_n\left(x\right)$ & $\left(-\infty, \infty\right)$ & $\mathrm{e}^{-x^2}$ & 正态分布期望求积、多项式混沌展开 \\
+    Laguerre 多项式 $L_n\left(x\right)$ & $\left[0, \infty\right)$ & $\mathrm{e}^{-x}$ & 半无穷区间积分、指数衰减系统 \\
+    Jacobi 多项式 $P_n^{\left(\alpha, \beta\right)}\left(x\right)$ & $\left[-1, 1\right]$ & $\left(1 - x\right)^\alpha\left(1 + x\right)^\beta$ & 高阶谱元法（$\alpha, \beta > -1$） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在 $L_w^2\left(a, b\right)$ 意义下求 $f$ 的最佳 $n$ 次平方逼近多项式，若直接采用幂基 $\left\{1, x, \dots, x^n\right\}$，正规方程系数矩阵将退化为高度病态的希尔伯特矩阵（或离散情形下的病态 Vandermonde 矩阵）；改用正交多项式基 $\left\{P_0, \dots, P_n\right\}$ 后，法方程瞬间对角化，展开系数直接由独立投影公式 $c_k = \inner{f}{P_k}_w / \inner{P_k}{P_k}_w$ 给出，不仅彻底化解病态性，而且提升次数时已有系数保持不变。
+
+当工程目标不是控制均方误差，而是严格压低区间内每一点的最坏偏差时，需考虑最佳一致逼近（Minimax Approximation）：
+\begin{equation}\label{eq:na:minimax}
+  \min_{p \in \mathcal{P}_n} \max_{x \in \left[a, b\right]} \abs{f\left(x\right) - p\left(x\right)}.
+\end{equation}
+切比雪夫交错定理（Chebyshev Alternation Theorem）指出，$p^* \in \mathcal{P}_n$ 是连续函数 $f \in C\left[a, b\right]$ 的唯一最佳一致逼近，当且仅当误差函数 $f\left(x\right) - p^*\left(x\right)$ 在 $\left[a, b\right]$ 上至少存在 $n + 2$ 个按序排列的偏差点，其误差在这些点上交替达到最大绝对值 $\pm E_n$。著名的 Remez 交换算法正是利用该交错特征迭代更新参考点组以计算最佳一致逼近，被广泛用于标准数学库（\texttt{libm}）和硬件芯片中初等与特殊函数的高精度实现。实践中，切比雪夫级数截断往往已非常接近理论最佳一致逼近，且计算成本低得多。
+
+对于具有极点、尖锐过渡或大自变量渐近行为的函数，多项式逼近能力受限，此时可采用有理形式的帕德逼近（Pad\'e Approximation）：
+\[
+  R_{m/n}\left(x\right) = \frac{a_0 + a_1 x + \cdots + a_m x^m}{1 + b_1 x + \cdots + b_n x^n},
+\]
+令其 Maclaurin 展开与原函数匹配至最高阶 $m + n$。例如 $\mathrm{e}^x$ 的 $\left[1/1\right]$ 帕德逼近为 $\frac{1 + x/2}{1 - x/2}$，其精度达到 $O\left(x^3\right)$，不仅与常微分方程中的梯形法（Crank--Nicolson）稳定函数完全吻合，也是计算矩阵指数的关键模块。
+
+最后，在多项式求值环节，切忌逐项计算高次幂 $x^k$。秦九韶--霍纳算法（Horner's Method）将 $P\left(x\right) = a_n x^n + \cdots + a_1 x + a_0$ 改写为嵌套形式
+\[
+  P\left(x\right) = \left(\cdots\left(\left(a_n x + a_{n-1}\right)x + a_{n-2}\right)x + \cdots\right)x + a_0,
+\]
+将运算量降至最优的 $n$ 次乘法与 $n$ 次加法（并在支持融合乘加 FMA 的现代处理器上进一步提升精度与速度）。针对按三项递推关系定义的正交多项式展开 $S\left(x\right) = \sum_{k=0}^{n} c_k T_k\left(x\right)$，相应的反向递推高效算法称为 Clenshaw 算法，避免了逐项显式求取高阶正交多项式。

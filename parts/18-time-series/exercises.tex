@@ -1,0 +1,339 @@
+\chapter{时间序列分析综合习题与参考答案}\label{ch:ts:exercises}
+
+\section{综合习题}\label{sec:ts:exercises}
+
+本章精选 60 道时间序列分析与金融计量综合习题，按专题覆盖时间序列基础与平稳性、相关性分析、平滑差分、单位根检验、ARIMA 族预测、GARCH 波动率建模、VAR 与协整分析、状态空间与隐马尔可夫推断、谱分析与小波变换、金融技术指标以及长记忆与样本外验证。各题参考答案与推导要点附于第~\ref{sec:ts:solutions}~节。
+
+\subsection{时间序列基础、平稳性与相关性}
+
+\begin{mathexercise}[线性趋势最小二乘估计]\label{ex:ts:1}
+  给定序列 $X = \left(12, 15, 14, 18, 21\right)$（$t = 1, 2, 3, 4, 5$），建立线性趋势模型 $X_t = \beta_0 + \beta_1 t + \varepsilon_t$。用最小二乘法求 $\hat{\beta}_0, \hat{\beta}_1$、残差平方和 $\mathrm{RSS}$ 及第 $6$ 期预测值。
+\end{mathexercise}
+
+\begin{mathexercise}[季节周期与分解]\label{ex:ts:2}
+  设 $X_t = 100 + 2t + 10\sin\left(\pi t / 6\right)$，求趋势项、季节周期 $m$、季节振幅及 $X_3, X_6, X_9, X_{12}$。
+\end{mathexercise}
+
+\begin{mathexercise}[弱平稳性判定]\label{ex:ts:3}
+  设 $\varepsilon_t \iid \mathcal{N}\left(0, 1\right)$，判断下列过程是否弱平稳并说明理由：(1) $A_t = 5 + \varepsilon_t$；(2) $B_t = 2t + \varepsilon_t$；(3) $C_t = t\varepsilon_t$；(4) $D_t = \varepsilon_t + 0.5\varepsilon_{t-1}$；(5) $E_t = \sum_{i = 1}^{t} \varepsilon_i$；(6) $G_t = \left(-1\right)^t \varepsilon_t$。
+\end{mathexercise}
+
+\begin{mathexercise}[严格平稳与弱平稳辨析]\label{ex:ts:4}
+  判断正误并给出理由或反例：(1) 严格平稳必弱平稳；(2) 弱平稳必严格平稳；(3) 严格平稳且二阶矩有限必弱平稳；(4) 对高斯过程，弱平稳等价于严格平稳。
+\end{mathexercise}
+
+\begin{mathexercise}[随机游走的矩与条件预测]\label{ex:ts:5}
+  设随机游走 $X_t = X_{t-1} + \varepsilon_t$，$X_0 = 100$，$\varepsilon_t \iid \mathcal{N}\left(0, 4\right)$。求 $\expect{X_{10}}$、$\variance{X_{10}}$、$\covariance{X_5}{X_{10}}$、$\corr{X_5}{X_{10}}$，以及给定 $X_{10} = 110$ 时 $X_{15}$ 的条件分布与 $\prob{X_{15} > 120 \mid X_{10} = 110}$。
+\end{mathexercise}
+
+\begin{mathexercise}[带漂移随机游走与趋势平稳对比]\label{ex:ts:6}
+  比较 $X_t = 100 + 2t + \varepsilon_t$ 与 $Y_t = Y_{t-1} + 2 + \varepsilon_t$（$Y_0 = 100$，$\varepsilon_t \iid \mathcal{N}\left(0, \sigma^2\right)$）在期望、方差、差分性质与随机冲击持续性上的本质差异。
+\end{mathexercise}
+
+\begin{mathexercise}[滞后算子多项式展开]\label{ex:ts:7}
+  展开下列滞后算子表达式：(1) $\left(1 - B\right)^2 X_t$；(2) $\left(1 - 0.5 B\right)\left(1 - B\right) X_t$；(3) $\left(1 - B\right)\left(1 - B^{12}\right) X_t$。
+\end{mathexercise}
+
+\begin{mathexercise}[样本自协方差与自相关计算]\label{ex:ts:8}
+  对序列 $X = \left(2, 4, 6, 4, 2\right)$，采用分母为 $n$ 的样本自协方差定义计算 $\bar{X}$、$\hat{\gamma}\left(0\right), \hat{\gamma}\left(1\right), \hat{\gamma}\left(2\right)$ 与 $\hat{\rho}\left(1\right), \hat{\rho}\left(2\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[PACF 递推与符号反转]\label{ex:ts:9}
+  已知弱平稳过程满足 $\rho\left(1\right) = 0.6$、$\rho\left(2\right) = 0.2$，求 $\operatorname{PACF}\left(1\right)$、$\operatorname{PACF}\left(2\right)$ 以及二阶线性预测系数 $\phi_{21}, \phi_{22}$，并解释为何 ACF 为正而 PACF 可为负。
+\end{mathexercise}
+
+\begin{mathexercise}[Ljung--Box 白噪声检验]\label{ex:ts:10}
+  某残差序列含 $n = 100$ 个观测，前三阶样本自相关为 $\hat{\rho}\left(1\right) = 0.25$、$\hat{\rho}\left(2\right) = 0.15$、$\hat{\rho}\left(3\right) = -0.10$。计算 $Q_{\mathrm{LB}}$ 并在 $\alpha = 5\%$（$\chi_{0.95, 3}^2 = 7.815$）下判断是否拒绝白噪声原假设。
+\end{mathexercise}
+
+\begin{mathexercise}[无自相关但不独立的反例]\label{ex:ts:11}
+  设 $Z_t \iid \mathcal{N}\left(0, 1\right)$，构造 $X_t = Z_t Z_{t-1}$。证明 $\left\{X_t\right\}$ 是方差为 $1$ 的白噪声，但 $\covariance{X_t^2}{X_{t-1}^2} = 2 > 0$，从而 $X_t$ 与 $X_{t-1}$ 不独立。
+\end{mathexercise}
+
+\subsection{平滑、差分与收益率变换}
+
+\begin{mathexercise}[SMA、WMA 与 EMA 对比]\label{ex:ts:12}
+  给定价格 $X = \left(100, 102, 105, 103, 108\right)$，计算末期的 $\mathrm{SMA}\left(3\right)$、$\mathrm{SMA}\left(5\right)$、线性加权 $\mathrm{WMA}\left(3\right)$ 与 $\mathrm{WMA}\left(5\right)$；另对 $Y = \left(10, 12, 14, 13, 16, 18\right)$ 以 $\mathrm{EMA}_1 = Y_1$ 计算 $\mathrm{EMA}\left(3\right)$（$\alpha = 0.5$）。
+\end{mathexercise}
+
+\begin{mathexercise}[EMA 权重展开与半衰期]\label{ex:ts:13}
+  对递推式 $Y_t = \alpha X_t + \left(1 - \alpha\right) Y_{t-1}$（$0 < \alpha < 1$），证明 $Y_t = \left(1 - \alpha\right)^t Y_0 + \sum_{k = 0}^{t - 1} \alpha\left(1 - \alpha\right)^k X_{t-k}$，求无限历史权重和及 $\alpha = 0.1, 0.2, 0.5$ 时的权重半衰期。
+\end{mathexercise}
+
+\begin{mathexercise}[Holt 线性趋势平滑]\label{ex:ts:14}
+  已知 $\ell_0 = 100, b_0 = 5$，$\alpha = 0.5, \beta = 0.4$，新观测 $X_1 = 108, X_2 = 115$。求 $\left(\ell_1, b_1\right)$、$\left(\ell_2, b_2\right)$ 及未来 $1, 3, 5$ 期预测值。
+\end{mathexercise}
+
+\begin{mathexercise}[Holt--Winters 加法季节平滑]\label{ex:ts:15}
+  设季节周期 $m = 4$，初值 $\ell_0 = 100, b_0 = 2$，季节初值 $\left(s_{-3}, s_{-2}, s_{-1}, s_0\right) = \left(-10, 5, 10, -5\right)$，参数 $\alpha = 0.4, \beta = 0.2, \gamma = 0.3$。观测到 $X_1 = 95$，求 $\ell_1, b_1, s_1$ 与 $\hat{X}_{2 \mid 1}$。
+\end{mathexercise}
+
+\begin{mathexercise}[高阶差分与多项式趋势消除]\label{ex:ts:16}
+  对 $X_t = t^2$（$t = 1, \dots, 7$）求 $\Delta X, \Delta^2 X, \Delta^3 X$，并证明任意 $m$ 次多项式的 $m$ 阶差分为常数、$m + 1$ 阶差分恒为零。
+\end{mathexercise}
+
+\begin{mathexercise}[简单收益率与对数收益率]\label{ex:ts:17}
+  给定价格 $P = \left(100, 110, 99, 108.9\right)$，求各期简单收益率、对数收益率、区间累计收益率及简单收益率的算术平均与几何平均。
+\end{mathexercise}
+
+\subsection{单位根检验与经典 ARIMA 模型}
+
+\begin{mathexercise}[$\mathrm{AR}\left(2\right)$ 因果平稳特征根判别]\label{ex:ts:18}
+  判断下列过程是否存在因果平稳解：(1) $A_t = 0.5 A_{t-1} + 0.2 A_{t-2} + \varepsilon_t$；(2) $B_t = 1.2 B_{t-1} - 0.2 B_{t-2} + \varepsilon_t$；(3) $C_t = 1.5 C_{t-1} - 0.7 C_{t-2} + \varepsilon_t$；(4) $D_t = 0.5 D_{t-1} + 0.8 D_{t-2} + \varepsilon_t$。
+\end{mathexercise}
+
+\begin{mathexercise}[ADF 与 KPSS 统计量及联合诊断]\label{ex:ts:19}
+  (1) 某 ADF 回归得 $\hat{\gamma} = -0.15$、$\operatorname{SE}\left(\hat{\gamma}\right) = 0.04$，在 $1\%$（$-3.50$）、$5\%$（$-2.89$）水平下作判断；(2) 去均值残差 $e = \left(1, -1, 2, -2, 0\right)$，$\hat{\sigma}_{\mathrm{LR}}^2 = 2$，计算 KPSS 统计量并与 $5\%$ 临界值 $0.463$ 比较；(3) 说明 ADF 与 KPSS 同时拒绝各自原假设时的可能成因。
+\end{mathexercise}
+
+\begin{mathexercise}[过度差分的数学后果]\label{ex:ts:20}
+  设 $X_t = \varepsilon_t \sim \mathrm{WN}\left(0, \sigma^2\right)$，对其误作一阶差分 $Y_t = X_t - X_{t-1}$。求 $\gamma_Y\left(0\right), \gamma_Y\left(1\right), \rho_Y\left(1\right), \rho_Y\left(2\right)$，并说明过度差分对模型识别的危害。
+\end{mathexercise}
+
+\begin{mathexercise}[$\mathrm{AR}\left(1\right)$ 矩、预测与预测区间]\label{ex:ts:21}
+  (1) 对 $X_t = 2 + 0.6 X_{t-1} + \varepsilon_t$（$\varepsilon_t \iid \mathcal{N}\left(0, 4\right)$），求长期均值、方差、前三阶 ACF，及 $X_t = 10$ 时未来 $1, 2, 3$ 期预测；(2) 对 $Y_t = 0.8 Y_{t-1} + \eta_t$（$\eta_t \iid \mathcal{N}\left(0, 1\right)$，$Y_t = 5$），求 $h = 1, 2, 5$ 期预测均值、预测方差与 $95\%$ 预测区间。
+\end{mathexercise}
+
+\begin{mathexercise}[Yule--Walker 方程定参]\label{ex:ts:22}
+  已知零均值平稳 $\mathrm{AR}\left(2\right)$ 满足 $\rho\left(1\right) = 0.6$、$\rho\left(2\right) = 0.4$、$\gamma\left(0\right) = 5$。利用 Yule--Walker 方程求 $\phi_1, \phi_2, \sigma_\varepsilon^2$ 并验证因果平稳性。
+\end{mathexercise}
+
+\begin{mathexercise}[$\mathrm{MA}\left(1\right)$ 与 $\mathrm{MA}\left(2\right)$ 统计性质及可逆性]\label{ex:ts:23}
+  (1) 对 $X_t = 5 + \varepsilon_t + 0.5\varepsilon_{t-1}$（$\sigma_\varepsilon^2 = 4$），求均值、方差、$\rho\left(1\right), \rho\left(2\right)$ 并检验可逆性；(2) 对 $Y_t = \varepsilon_t + 0.5\varepsilon_{t-1} + 0.3\varepsilon_{t-2}$（$\sigma_\varepsilon^2 = 1$），求 $\gamma\left(0\right), \gamma\left(1\right), \gamma\left(2\right), \gamma\left(3\right)$ 与特征根。
+\end{mathexercise}
+
+\begin{mathexercise}[$\mathrm{ARMA}\left(1, 1\right)$ 无穷阶 MA 展开]\label{ex:ts:24}
+  给定 $X_t = 0.6 X_{t-1} + \varepsilon_t + 0.4\varepsilon_{t-1}$（$\sigma_\varepsilon^2 = 1$），求 $\mathrm{MA}\left(\infty\right)$ 展开系数 $\psi_k$、长期方差 $\gamma\left(0\right)$ 与前三阶 ACF。
+\end{mathexercise}
+
+\begin{mathexercise}[$\mathrm{ARIMA}\left(1, 1, 1\right)$ 递归预测与逆差分]\label{ex:ts:25}
+  给定 $\Delta X_t = 0.5 + 0.6\Delta X_{t-1} + \varepsilon_t + 0.3\varepsilon_{t-1}$，已知 $X_t = 100, X_{t-1} = 98, \varepsilon_t = 1$。求未来 $1, 2, 3$ 期差分预测、原序列预测及长期平均差分。
+\end{mathexercise}
+
+\begin{mathexercise}[$\mathrm{SARIMA}$ 算子展开]\label{ex:ts:26}
+  给定 $\left(1 - 0.5 B\right)\left(1 - 0.3 B^{12}\right)\left(1 - B\right)\left(1 - B^{12}\right) X_t = \varepsilon_t$，指出其 $\mathrm{SARIMA}$ 阶数，展开差分与自回归乘积算子并写出 $Y_t = \left(1 - B\right)\left(1 - B^{12}\right) X_t$ 的递推方程。
+\end{mathexercise}
+
+\subsection{条件异方差与多元时间序列}
+
+\begin{mathexercise}[条件方差与无条件方差关系]\label{ex:ts:27}
+  设 $r_t = \sigma_t z_t$（$z_t \iid \mathcal{N}\left(0, 1\right)$，$\sigma_t \in \mathcal{F}_{t-1}$），证明 $\expect{r_t \mid \mathcal{F}_{t-1}} = 0$、$\variance{r_t \mid \mathcal{F}_{t-1}} = \sigma_t^2$ 与 $\variance{r_t} = \expect{\sigma_t^2}$。
+\end{mathexercise}
+
+\begin{mathexercise}[$\mathrm{ARCH}\left(1\right)$ 与 $\mathrm{ARCH}\left(2\right)$ 计算]\label{ex:ts:28}
+  (1) 设 $\sigma_t^2 = 0.2 + 0.4\varepsilon_{t-1}^2$，$\varepsilon_{t-1} = -2$，求 $\sigma_t^2, \sigma_t$ 与长期方差；(2) 设 $\sigma_t^2 = 0.1 + 0.3\varepsilon_{t-1}^2 + 0.2\varepsilon_{t-2}^2$，$\varepsilon_{t-1} = 2, \varepsilon_{t-2} = -1.5$，求 $\sigma_t^2$ 与长期方差。
+\end{mathexercise}
+
+\begin{mathexercise}[$\mathrm{GARCH}\left(1, 1\right)$ 递推与冲击半衰期]\label{ex:ts:29}
+  设 $\sigma_t^2 = 0.05 + 0.1\varepsilon_{t-1}^2 + 0.85\sigma_{t-1}^2$，已知 $\sigma_{t-1}^2 = 0.8, \varepsilon_{t-1} = -2$。求当前条件方差、条件波动率、长期方差、持续性参数及波动冲击半衰期。
+\end{mathexercise}
+
+\begin{mathexercise}[$\mathrm{GARCH}\left(1, 1\right)$ 多步预测]\label{ex:ts:30}
+  已知 $\omega = 0.02, \alpha = 0.1, \beta = 0.85$ 与一步预测 $\hat{\sigma}_{t+1 \mid t}^2 = 2$。求第 $2, 5, 10, 20$ 期条件方差预测并指出长期收敛极限。
+\end{mathexercise}
+
+\begin{mathexercise}[$\mathrm{EGARCH}$ 与 $\mathrm{GJR\text{-}GARCH}$ 非对称效应]\label{ex:ts:31}
+  (1) 设 $\ln\sigma_t^2 = -0.1 + 0.9\ln\sigma_{t-1}^2 + 0.2\left(\abs{z_{t-1}} - 0.8\right) - 0.15 z_{t-1}$，$\sigma_{t-1}^2 = 1$，对比 $z_{t-1} = \pm 2$ 时的条件方差比值；(2) 设 $\sigma_t^2 = 0.1 + 0.1\varepsilon_{t-1}^2 + 0.15\ind{\left\{\varepsilon_{t-1} < 0\right\}}\varepsilon_{t-1}^2 + 0.7\sigma_{t-1}^2$（$\sigma_{t-1}^2 = 1$），对比 $\varepsilon_{t-1} = \pm 2$ 时的条件方差并求对称创新下的长期方差。
+\end{mathexercise}
+
+\begin{mathexercise}[ARCH--LM 检验与已实现波动率]\label{ex:ts:32}
+  (1) 对 $T = 200$ 样本作 2 阶残差平方辅助回归得 $R^2 = 0.08$，计算 $\mathrm{LM} = T R^2$ 并在 $5\%$（$\chi_{0.95, 2}^2 = 5.991$）下检验 ARCH 效应；(2) 日内五段对数收益率为 $\left(0.01, -0.02, 0.015, -0.005, 0.01\right)$，求已实现方差 $\mathrm{RV}$、日波动率及按 $252$ 个交易日平方根缩放的年化波动率。
+\end{mathexercise}
+
+\begin{mathexercise}[$\mathrm{VAR}\left(1\right)$ 预测、稳定性与长期均值]\label{ex:ts:33}
+  设 $\mathbf{X}_t = \begin{bmatrix} 1 \\ 2 \end{bmatrix} + \begin{bmatrix} 0.5 & 0.2 \\ 0.1 & 0.6 \end{bmatrix} \mathbf{X}_{t-1} + \boldsymbol{\varepsilon}_t$，当前 $\mathbf{X}_t = \begin{bmatrix} 10 \\ 5 \end{bmatrix}$。求未来 $1, 2, 3$ 期预测、系数矩阵特征值与谱半径，并求长期均值 $\boldsymbol{\mu} = \left(\mathbf{I} - \mathbf{A}\right)^{-1}\mathbf{c}$。
+\end{mathexercise}
+
+\begin{mathexercise}[脉冲响应函数（IRF）与累计响应]\label{ex:ts:34}
+  沿用上题矩阵 $\mathbf{A} = \begin{bmatrix} 0.5 & 0.2 \\ 0.1 & 0.6 \end{bmatrix}$，设初始冲击 $\boldsymbol{\varepsilon}_0 = \left(1, 0\right)^{\mathsf{T}}$。计算 $h = 0, 1, 2, 3$ 期响应及无穷期累计响应 $\sum_{h = 0}^{\infty} \mathbf{A}^h \boldsymbol{\varepsilon}_0$。
+\end{mathexercise}
+
+\begin{mathexercise}[协整证明与 Engle--Granger 检验]\label{ex:ts:35}
+  (1) 设 $X_t = X_{t-1} + \varepsilon_t$，$Y_t = 2 X_t + 5 + u_t$（$\varepsilon_t, u_t$ 独立白噪声），证明 $X_t, Y_t$ 均为 $I\left(1\right)$ 且协整，写出一个协整向量；(2) 回归 $Y_t = 3 + 1.5 X_t + \hat{u}_t$ 的残差协整检验统计量为 $-4.2$（$5\%$ 临界值 $-3.34$），判断协整性并在 $X_t = 100, Y_t = 160$ 时求均衡价差。
+\end{mathexercise}
+
+\begin{mathexercise}[VECM 误差修正半衰期与矩阵推导]\label{ex:ts:36}
+  (1) 设价差 $u_t = Y_t - 2 X_t$，$\Delta X_{t+1} = 0.1 u_t$，$\Delta Y_{t+1} = -0.2 u_t$，当前 $X_t = 50, Y_t = 110$，求 $X_{t+1}, Y_{t+1}, u_{t+1}$、递推关系及价差半衰期；(2) 从 $\mathrm{VAR}\left(2\right)$ 出发推导 $\Delta \mathbf{X}_t = \boldsymbol{\Pi}\mathbf{X}_{t-1} + \boldsymbol{\Gamma}_1 \Delta \mathbf{X}_{t-1} + \boldsymbol{\varepsilon}_t$ 中 $\boldsymbol{\Pi}$ 与 $\boldsymbol{\Gamma}_1$ 的表达式。
+\end{mathexercise}
+
+\begin{mathexercise}[Johansen 检验与 Granger 因果检验]\label{ex:ts:37}
+  (1) 某三变量系统（$T = 100$）特征值为 $\hat{\lambda}_1 = 0.30, \hat{\lambda}_2 = 0.10, \hat{\lambda}_3 = 0.02$，计算 $r = 0, 1, 2$ 的 Trace 与 MaxEigen 统计量；(2) Granger 检验中 $\mathrm{RSS}_{\mathrm{R}} = 120, \mathrm{RSS}_{\mathrm{U}} = 100, p = 2, N - k_{\mathrm{U}} = 95$，求 $F$ 统计量并说明其统计含义。
+\end{mathexercise}
+
+\subsection{状态空间模型、HMM 与频域/小波分析}
+
+\begin{mathexercise}[一维卡尔曼滤波三步递推]\label{ex:ts:38}
+  设随机游走状态模型 $x_t = x_{t-1} + w_t$（$Q = 1$）、$y_t = x_t + v_t$（$R = 4$），初值 $\hat{x}_{0 \mid 0} = 100, P_{0 \mid 0} = 4$，依次观测 $y_1 = 106, y_2 = 103, y_3 = 110$。完成前 3 步预测与更新。
+\end{mathexercise}
+
+\begin{mathexercise}[卡尔曼增益敏感性与稳态 Riccati 方程]\label{ex:ts:39}
+  对标量滤波增益 $K = P / \left(P + R\right)$，求 $\pdv{K}{P}$ 与 $\pdv{K}{R}$ 的符号并作直觉解释；进一步求 $Q = 1, R = 4$ 时稳态预测方差 $P_\infty$ 满足的代数 Riccati 方程及其正根。
+\end{mathexercise}
+
+\begin{mathexercise}[二维局部线性趋势卡尔曼更新]\label{ex:ts:40}
+  设 $\mathbf{F} = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$、$\mathbf{H} = \begin{bmatrix} 1 & 0 \end{bmatrix}$、$\mathbf{Q} = \begin{bmatrix} 1 & 0 \\ 0 & 0.1 \end{bmatrix}$、$R = 3$，初值 $\hat{\mathbf{x}}_{0 \mid 0} = \left(100, 2\right)^{\mathsf{T}}$、$\mathbf{P}_{0 \mid 0} = \mathbf{I}_2$，观测 $y_1 = 105$。求一步更新后的 $\hat{\mathbf{x}}_{1 \mid 1}$、$\mathbf{K}_1$ 与 $\mathbf{P}_{1 \mid 1}$。
+\end{mathexercise}
+
+\begin{mathexercise}[两状态马尔可夫转移与平稳分布]\label{ex:ts:41}
+  设牛熊状态转移矩阵 $\mathbf{A} = \begin{bmatrix} 0.9 & 0.1 \\ 0.2 & 0.8 \end{bmatrix}$，当前处于牛市。求 $1$ 期与 $2$ 期后状态分布、长期平稳分布及两状态的期望连续停留时长。
+\end{mathexercise}
+
+\begin{mathexercise}[HMM 前向算法与 Viterbi 解码]\label{ex:ts:42}
+  沿用上题转移矩阵 $\mathbf{A}$，初值 $\boldsymbol{\pi} = \left(0.6, 0.4\right)$，发射矩阵 $\mathbf{B} = \begin{bmatrix} 0.8 & 0.2 \\ 0.3 & 0.7 \end{bmatrix}$（列对应涨 $U$、跌 $D$）。对观测序列 $O = \left(U, U, D\right)$，用前向算法求 $\prob{O}$，用 Viterbi 算法求最可能状态路径。
+\end{mathexercise}
+
+\begin{mathexercise}[DFT 计算与帕塞瓦尔能量守恒]\label{ex:ts:43}
+  (1) 计算序列 $x = \left(1, 0, -1, 0\right)$ 的 4 点 DFT 及其功率谱；(2) 计算 $y = \left(2, 1, 0, 1\right)$ 的 4 点 DFT 并验证帕塞瓦尔等式 $\sum_{n = 0}^{3} \abs{y_n}^2 = \frac{1}{4}\sum_{k = 0}^{3} \abs{Y_k}^2$。
+\end{mathexercise}
+
+\begin{mathexercise}[奈奎斯特频率与混叠现象]\label{ex:ts:44}
+  设采样频率 $f_{\mathrm{s}} = 100\,\mathrm{Hz}$，求奈奎斯特频率 $f_{\mathrm{N}}$；判断 $30\,\mathrm{Hz}$ 与 $70\,\mathrm{Hz}$ 正弦信号的采样表现（求混叠频率），并求无混叠采样 $120\,\mathrm{Hz}$ 信号的最低采样率。
+\end{mathexercise}
+
+\begin{mathexercise}[白噪声与 $\mathrm{AR}\left(1\right)$ 的功率谱密度]\label{ex:ts:45}
+  (1) 推导 $\varepsilon_t \sim \mathrm{WN}\left(0, 4\right)$ 的功率谱并验证 $\int_{-\pi}^{\pi} S_\varepsilon\left(\omega\right)\dif\omega = 4$；(2) 对 $X_t = 0.8 X_{t-1} + \varepsilon_t$（$\sigma_\varepsilon^2 = 1$），推导 $S_X\left(\omega\right)$ 并计算 $S_X\left(0\right), S_X\left(\pi/2\right), S_X\left(\pi\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[两层 Haar 离散小波分解]\label{ex:ts:46}
+  对 $X = \left(4, 6, 10, 12\right)$ 应用正交 Haar 小波 $a_k = \left(x_{2k} + x_{2k+1}\right) / \sqrt{2}$、$d_k = \left(x_{2k} - x_{2k+1}\right) / \sqrt{2}$ 完成两层分解，并验证分解前后总能量守恒。
+\end{mathexercise}
+
+\subsection{金融技术指标、长记忆与样本外评估}
+
+\begin{mathexercise}[MACD 递推计算]\label{ex:ts:47}
+  对 $C = \left(10, 12, 14, 13, 15, 16\right)$ 计算 $\mathrm{MACD}\left(3, 5, 3\right)$（$\mathrm{EMA}\left(3\right)$ 取 $\alpha = 1/2$，$\mathrm{EMA}\left(5\right)$ 取 $\alpha = 1/3$，均以首值初始化），列出第 $1$ 至第 $6$ 期的 $\mathrm{DIF}$、$\mathrm{DEA}$ 与柱状图。
+\end{mathexercise}
+
+\begin{mathexercise}[RSI 与 KDJ 计算]\label{ex:ts:48}
+  (1) 对 $C = \left(100, 102, 101, 105, 103, 106, 105\right)$ 计算 $\mathrm{RSI}\left(3\right)$（前 3 个变动取算术均值初始化，随后 Wilder 平滑）；(2) 若 $HH = 115, LL = 100, C = 113$ 且前值 $K = D = 50$，求当期 $\mathrm{RSV}, K, D, J$。
+\end{mathexercise}
+
+\begin{mathexercise}[布林带与 Rolling Z-Score 恒等式]\label{ex:ts:49}
+  对 $C = \left(98, 100, 102, 104, 106\right)$ 采用总体标准差计算布林带 $\left(5, 2\right)$、带宽 $\mathrm{BW}$、$Z$-Score 与 $\%B$，并验证 $\%B = \frac{1}{2} + \frac{Z}{2k}$。
+\end{mathexercise}
+
+\begin{mathexercise}[ATR 跳空修正与 VWAP/OBV]\label{ex:ts:50}
+  (1) 昨日收盘 $104$，当日最高 $112$、最低 $108$，求真实波幅 $\mathrm{TR}$ 并说明与 $H - L$ 的差异；(2) 三笔成交（价格, 数量）为 $\left(100, 10\right), \left(105, 20\right), \left(110, 70\right)$，比较 $\mathrm{VWAP}$ 与简单均价；(3) 价格序列 $\left(100, 103, 101, 101, 105\right)$ 配成交量 $\left(1000, 1500, 1200, 800, 2000\right)$，以 $\mathrm{OBV}_1 = 0$ 求完整 $\mathrm{OBV}$。
+\end{mathexercise}
+
+\begin{mathexercise}[ROC、CCI、MFI 与一目均衡表时序]\label{ex:ts:51}
+  (1) 证明 $\mathrm{ROC}\left(n\right) = 100\left(\mathrm{e}^{R\left(n\right)} - 1\right)$；(2) 对 $TP = \left(10, 12, 14, 16, 18\right)$ 计算末期 $\mathrm{CCI}$；(3) 解释一目均衡表中绘制在 $t = 100$ 处的迟行线为何不得在 $t = 100$ 实时策略中读取。
+\end{mathexercise}
+
+\begin{mathexercise}[斐波那契回撤与黄金比例]\label{ex:ts:52}
+  价格从 $100$ 涨至 $180$，计算 $23.6\%, 38.2\%, 50\%, 61.8\%, 78.6\%$ 回撤位，并证明黄金比例 $\varphi = \left(1 + \sqrt{5}\right) / 2$ 满足 $\varphi^{-1} + \varphi^{-2} = 1$。
+\end{mathexercise}
+
+\begin{mathexercise}[SMA 与 EMA 的数字滤波器传递函数]\label{ex:ts:53}
+  推导 $\mathrm{SMA}\left(N\right)$ 与 $\mathrm{EMA}\left(\alpha\right)$ 的 $Z$ 变换传递函数 $H\left(z\right)$，并求 $\mathrm{SMA}\left(N\right)$ 的群延迟 $\tau_{\mathrm{g}}$ 与 $\mathrm{EMA}$ 在 $\omega = 0, \pi$ 处的幅频增益。
+\end{mathexercise}
+
+\begin{mathexercise}[赫斯特指数与分数阶差分权重]\label{ex:ts:54}
+  (1) 已知 $R/S$ 在 $n = 10, 100, 1000$ 时依次为 $3.9811, 15.8489, 63.0957$，估计赫斯特指数 $H$；(2) 证明分数阶差分 $\left(1 - B\right)^d = \sum_{k = 0}^{\infty} w_k B^k$ 满足 $w_0 = 1$、$w_k = -w_{k-1}\frac{d - k + 1}{k}$，并求 $d = 0.5$ 时 $w_0, \dots, w_4$。
+\end{mathexercise}
+
+\begin{mathexercise}[CUSUM 结构突变检测]\label{ex:ts:55}
+  给定 $X = \left(10, 11, 9, 10, 10, 15, 16, 14, 15, 15\right)$ 与基准 $\mu_0 = 10$，计算累积和 $S_t = \sum_{i = 1}^{t} \left(X_i - \mu_0\right)$，确定首次超过阈值 $8$ 的时刻并说明检测延迟现象。
+\end{mathexercise}
+
+\begin{mathexercise}[熵率与滞后互信息]\label{ex:ts:56}
+  设二元序列 $X_t \in \left\{0, 1\right\}$（对数以 $2$ 为底），分别求以下三种情形的单期熵、熵率与 $I\left(X_t; X_{t-1}\right)$：(A) 独立等概率；(B) 独立且 $\prob{X_t = 1} = 0.9$；(C) $X_1 \sim \mathrm{Bernoulli}\left(0.5\right)$ 且后续恒有 $X_t = X_1$。
+\end{mathexercise}
+
+\begin{mathexercise}[动态时间规整（DTW）]\label{ex:ts:57}
+  对 $X = \left(1, 2, 3\right)$ 与 $Y = \left(1, 1, 2, 3\right)$（局部代价 $d\left(i, j\right) = \left(x_i - y_j\right)^2$），构造累积距离矩阵 $\mathbf{D}$，求最优规整路径与总距离。
+\end{mathexercise}
+
+\begin{mathexercise}[点预测误差指标与信息准则对比]\label{ex:ts:58}
+  (1) 设真实值 $\left(100, 105, 110, 108, 115\right)$、预测值 $\left(102, 103, 107, 110, 114\right)$，计算 $\mathrm{ME}, \mathrm{MAE}, \mathrm{MSE}, \mathrm{RMSE}$；(2) $n = 100$ 下三个模型的 $\left(k, \ln\hat{L}\right)$ 依次为 $\mathrm{A}\left(2, -120\right)$、$\mathrm{B}\left(5, -115\right)$、$\mathrm{C}\left(8, -112\right)$，分别按 $\mathrm{AIC}, \mathrm{AICc}, \mathrm{BIC}$ 排序选模。
+\end{mathexercise}
+
+\begin{mathexercise}[对数价格预测的条件期望与区间]\label{ex:ts:59}
+  设当前价格 $P_t = 100$，对数价格服从带漂移随机游走 $\Delta \ln P_s = 0.001 + \varepsilon_s$（$\varepsilon_s \iid \mathcal{N}\left(0, 0.02^2\right)$）。求 $h = 5, 10, 20$ 期后的对数均值、对数方差、价格条件中位数、价格条件期望及 $95\%$ 预测区间。
+\end{mathexercise}
+
+\begin{mathexercise}[滚动交叉验证与前视偏差诊断]\label{ex:ts:60}
+  (1) $1000$ 期数据以初训 $500$ 期、测试窗口 $100$ 期、步长 $100$ 期划分，写出扩展窗口与滚动窗口全部 $5$ 折的训练/测试区间；若标签依赖未来 $10$ 期数据，说明训练集末端如何做清洗隔离（Purging）；(2) 指出全样本标准化、中心移动平均、卡尔曼平滑生成实时信号与幸存者偏差分别属于何种数据泄漏。
+\end{mathexercise}
+
+\section{习题参考答案与提示}\label{sec:ts:solutions}
+
+以下按专题顺序给出全部 60 道习题的参考答案与核心推导要点。
+
+\subsection{时间序列基础、平稳性与相关性解答}
+
+\solitem{ex:ts:1}{$\bar{t} = 3,\; \bar{X} = 16$；$\hat{\beta}_1 = \frac{\left(-2\right)\left(-4\right) + \left(-1\right)\left(-1\right) + 0 + 1\left(2\right) + 2\left(5\right)}{4 + 1 + 0 + 1 + 4} = 2.1$，$\hat{\beta}_0 = 16 - 2.1 \times 3 = 9.7$；拟合值 $\left(11.8, 13.9, 16.0, 18.1, 20.2\right)$，$\mathrm{RSS} = 5.9$；第 $6$ 期预测 $\hat{X}_6 = 22.3$。}
+\solitem{ex:ts:2}{趋势项 $100 + 2t$，季节周期 $m = 2\pi / \left(\pi / 6\right) = 12$，振幅 $10$；$X_3 = 116, X_6 = 112, X_9 = 108, X_{12} = 124$。}
+\solitem{ex:ts:3}{(1) 平稳（均值 $5$、方差 $1$、滞后协方差 $0$）；(2) 不平稳（均值 $2t$ 随时间变）；(3) 不平稳（方差 $t^2$ 随时间变）；(4) 平稳（$\mathrm{MA}\left(1\right)$，均值 $0$、方差 $1.25$、$\gamma\left(1\right) = 0.5$）；(5) 不平稳（随机游走，方差 $t$）；(6) 平稳（均值 $0$、方差 $1$、非零滞后协方差 $0$）。}
+\solitem{ex:ts:4}{(1) 错，反例为独立同分布柯西序列（无二阶矩）；(2) 错，弱平稳仅限制前两阶矩，高阶矩或分布形状可随时间变化；(3) 对；(4) 对，多元高斯分布由均值与协方差矩阵唯一确定。}
+\solitem{ex:ts:5}{$\expect{X_{10}} = 100$，$\variance{X_{10}} = 40$，$\covariance{X_5}{X_{10}} = 4 \min\left(5, 10\right) = 20$，$\corr{X_5}{X_{10}} = 20 / \sqrt{20 \times 40} = 1 / \sqrt{2} \approx 0.7071$；条件分布 $X_{15} \mid X_{10} = 110 \sim \mathcal{N}\left(110, 20\right)$，$\prob{X_{15} > 120 \mid X_{10} = 110} = 1 - \Phi\left(10 / \sqrt{20}\right) = 1 - \Phi\left(\sqrt{5}\right) \approx 0.0127$。}
+\solitem{ex:ts:6}{两者期望均为 $100 + 2t$，但 $\variance{X_t} = \sigma^2$ 恒定，而 $\variance{Y_t} = t\sigma^2$ 发散；$X_t$ 为趋势平稳（减去 $100 + 2t$ 即平稳，冲击只影响当期），$Y_t$ 为差分平稳（一阶差分 $\Delta Y_t = 2 + \varepsilon_t$ 平稳，每次冲击永久累积在水平中）。}
+\solitem{ex:ts:7}{(1) $X_t - 2 X_{t-1} + X_{t-2}$；(2) $X_t - 1.5 X_{t-1} + 0.5 X_{t-2}$；(3) $X_t - X_{t-1} - X_{t-12} + X_{t-13}$。}
+\solitem{ex:ts:8}{$\bar{X} = 3.6$，中心化序列 $\left(-1.6, 0.4, 2.4, 0.4, -1.6\right)$；$\hat{\gamma}\left(0\right) = 2.24$，$\hat{\gamma}\left(1\right) = 0.128$，$\hat{\gamma}\left(2\right) = -1.504$；$\hat{\rho}\left(1\right) \approx 0.0571$，$\hat{\rho}\left(2\right) \approx -0.6714$。}
+\solitem{ex:ts:9}{$\operatorname{PACF}\left(1\right) = \rho\left(1\right) = 0.6$；$\operatorname{PACF}\left(2\right) = \phi_{22} = \frac{0.2 - 0.36}{1 - 0.36} = -0.25$；由 $\phi_{21} + \phi_{22}\rho\left(1\right) = \rho\left(1\right)$ 得 $\phi_{21} = 0.75$。因 $X_{t-1}$ 传递的正相关（$0.6^2 = 0.36$）超过观测到的 $\rho\left(2\right) = 0.2$，剔除中间项后直接偏相关为负。}
+\solitem{ex:ts:10}{$Q_{\mathrm{LB}} = 100 \times 102 \left(\frac{0.0625}{99} + \frac{0.0225}{98} + \frac{0.01}{97}\right) \approx 9.8328 > 7.815$，拒绝白噪声原假设，残差存在显著线性自相关。}
+\solitem{ex:ts:11}{由独立性 $\expect{X_t} = \expect{Z_t}\expect{Z_{t-1}} = 0$，$\variance{X_t} = 1 \times 1 = 1$；对 $k \geq 1$，$\expect{X_t X_{t-k}} = \expect{Z_t}\expect{Z_{t-1} Z_{t-k} Z_{t-k-1}} = 0$。但 $\expect{X_t^2 X_{t-1}^2} = \expect{Z_t^2}\expect{Z_{t-1}^4}\expect{Z_{t-2}^2} = 1 \times 3 \times 1 = 3$，故 $\covariance{X_t^2}{X_{t-1}^2} = 3 - 1 = 2 > 0$，平方项相关故原序列不独立。}
+
+\subsection{平滑、差分与收益率变换解答}
+
+\solitem{ex:ts:12}{$\mathrm{SMA}\left(3\right) = 105.3333$，$\mathrm{SMA}\left(5\right) = 103.6$，$\mathrm{WMA}\left(3\right) = 105.8333$，$\mathrm{WMA}\left(5\right) = 104.7333$；$Y$ 的 $\mathrm{EMA}\left(3\right)$ 为 $\left(10, 11, 12.5, 12.75, 14.375, 16.1875\right)$。}
+\solitem{ex:ts:13}{数学归纳即证递推展开；无限历史权重和 $\sum_{k=0}^\infty \alpha\left(1 - \alpha\right)^k = 1$；半衰期 $h = \ln\left(0.5\right) / \ln\left(1 - \alpha\right)$，当 $\alpha = 0.1, 0.2, 0.5$ 时分别约为 $6.5788, 3.1063, 1$ 期。}
+\solitem{ex:ts:14}{$\ell_1 = 0.5\left(108\right) + 0.5\left(105\right) = 106.5$，$b_1 = 0.4\left(6.5\right) + 0.6\left(5\right) = 5.6$；$\ell_2 = 113.55, b_2 = 6.18$；未来 $1, 3, 5$ 期预测依次为 $119.73, 132.09, 144.45$。}
+\solitem{ex:ts:15}{$\ell_1 = 0.4\left(95 - \left(-10\right)\right) + 0.6\left(102\right) = 103.2$，$b_1 = 0.2\left(3.2\right) + 0.8\left(2\right) = 2.24$，$s_1 = 0.3\left(95 - 102\right) + 0.7\left(-10\right) = -9.1$；$\hat{X}_{2 \mid 1} = \ell_1 + b_1 + s_{-2} = 103.2 + 2.24 + 5 = 110.44$。}
+\solitem{ex:ts:16}{$\Delta X = \left(3, 5, 7, 9, 11, 13\right)$，$\Delta^2 X = \left(2, 2, 2, 2, 2\right)$，$\Delta^3 X = \left(0, 0, 0, 0\right)$；每次差分将 $m$ 次多项式的首项 $a_m t^m$ 变为 $m a_m t^{m-1}$，次数降 $1$，经 $m$ 次差分得常数 $m! a_m$，再差分恒为零。}
+\solitem{ex:ts:17}{各期简单收益率 $10\%, -10\%, 10\%$，对数收益率 $0.09531, -0.10536, 0.09531$；累计简单收益率 $8.9\%$，累计对数收益率 $0.08526$；算术平均 $3.3333\%$，几何平均 $\left(1.089\right)^{1/3} - 1 \approx 2.8829\%$。}
+
+\subsection{单位根检验与经典 ARIMA 模型解答}
+
+\solitem{ex:ts:18}{特征方程 $1 - \phi_1 z - \phi_2 z^2 = 0$ 的根分别为：(1) $-3.8117, 1.3117$（模均大于 $1$，因果平稳）；(2) $1, 5$（含单位根 $z = 1$，非平稳）；(3) $1.0714 \pm 0.5297\mathrm{i}$（模 $\approx 1.195 > 1$，因果平稳）；(4) $-1.4734, 0.8484$（存在单位圆内根，非平稳）。}
+\solitem{ex:ts:19}{(1) $\mathrm{ADF} = -0.15 / 0.04 = -3.75 < -3.50$，在 $1\%$ 与 $5\%$ 水平均拒绝单位根；(2) $S = \left(1, 0, 2, 0, 0\right)$，$\mathrm{KPSS} = 5 / \left(25 \times 2\right) = 0.1 < 0.463$，不拒绝平稳；(3) 两者同时拒绝常提示存在结构突变、分段趋势或长记忆/非线性机制。}
+\solitem{ex:ts:20}{$\gamma_Y\left(0\right) = 2\sigma^2$，$\gamma_Y\left(1\right) = -\sigma^2$，$\rho_Y\left(1\right) = -0.5$，$\rho_Y\left(2\right) = 0$。过度差分会人为引入不可逆单位根 $\mathrm{MA}\left(1\right)$ 因子并使方差翻倍。}
+\solitem{ex:ts:21}{(1) $\mu = 5$，$\gamma\left(0\right) = 6.25$，ACF 为 $0.6, 0.36, 0.216$，预测值 $8, 6.8, 6.08$；(2) 均值 $4, 3.2, 1.6384$，预测方差 $1, 1.64, 2.4795$，$95\%$ 区间依次为 $\left[2.04, 5.96\right]$、$\left[0.6900, 5.7100\right]$ 与 $\left[-1.4479, 4.7247\right]$。}
+\solitem{ex:ts:22}{由 $\phi_1 + 0.6\phi_2 = 0.6$ 与 $0.6\phi_1 + \phi_2 = 0.4$ 解得 $\phi_1 = 0.5625, \phi_2 = 0.0625$；$\sigma_\varepsilon^2 = \gamma\left(0\right)\left(1 - \phi_1\rho\left(1\right) - \phi_2\rho\left(2\right)\right) = 3.1875$；因 $\phi_1 + \phi_2 < 1,\; \phi_2 - \phi_1 < 1,\; \abs{\phi_2} < 1$，满足因果平稳。}
+\solitem{ex:ts:23}{(1) 均值 $5$、方差 $5$、$\rho\left(1\right) = 0.4$、$\rho\left(2\right) = 0$，特征根 $z = -2$ 位于单位圆外，可逆；(2) $\gamma\left(0\right) = 1.34$、$\gamma\left(1\right) = 0.65$、$\gamma\left(2\right) = 0.3$、$\gamma\left(3\right) = 0$，特征根 $-0.8333 \pm 1.6245\mathrm{i}$（模大于 $1$，可逆）。}
+\solitem{ex:ts:24}{$\left(1 - 0.6 B\right) X_t = \left(1 + 0.4 B\right)\varepsilon_t$，展开 $\psi\left(B\right) = \left(1 + 0.4 B\right)\sum_{j=0}^\infty 0.6^j B^j$ 得 $\psi_0 = 1$、$\psi_k = 0.6^{k-1}$（$k \geq 1$）；$\gamma\left(0\right) = 1 + \frac{1}{1 - 0.36} = 2.5625$；前 3 阶 ACF 约 $0.7561, 0.4537, 0.2722$。}
+\solitem{ex:ts:25}{模型为 $\mathrm{ARIMA}\left(1, 1, 1\right)$，$\Delta X_t = 2$；差分预测 $\widehat{\Delta X}_{t+1} = 0.5 + 0.6\left(2\right) + 0.3\left(1\right) = 2$，$\widehat{\Delta X}_{t+2} = 1.7$，$\widehat{\Delta X}_{t+3} = 1.52$；原序列预测 $102, 103.7, 105.22$；长期平均差分 $0.5 / 0.4 = 1.25$。}
+\solitem{ex:ts:26}{$\mathrm{SARIMA}\left(1, 1, 0\right)\left(1, 1, 0\right)_{12}$；差分算子 $1 - B - B^{12} + B^{13}$；自回归算子 $1 - 0.5 B - 0.3 B^{12} + 0.15 B^{13}$；递推方程 $Y_t = 0.5 Y_{t-1} + 0.3 Y_{t-12} - 0.15 Y_{t-13} + \varepsilon_t$（含交互滞后 $13$ 阶）。}
+
+\subsection{条件异方差与多元时间序列解答}
+
+\solitem{ex:ts:27}{因 $\sigma_t \in \mathcal{F}_{t-1}$ 且 $z_t \perp \mathcal{F}_{t-1}$，$\expect{r_t \mid \mathcal{F}_{t-1}} = \sigma_t \expect{z_t} = 0$，$\variance{r_t \mid \mathcal{F}_{t-1}} = \sigma_t^2 \expect{z_t^2} = \sigma_t^2$；由全方差公式 $\variance{r_t} = \expect{\sigma_t^2} + \variance{0} = \expect{\sigma_t^2}$。}
+\solitem{ex:ts:28}{(1) $\sigma_t^2 = 1.8$，$\sigma_t \approx 1.3416$，长期方差 $0.2 / 0.6 \approx 0.3333$；(2) $\sigma_t^2 = 0.1 + 1.2 + 0.45 = 1.75$，长期方差 $0.1 / 0.5 = 0.2$。}
+\solitem{ex:ts:29}{$\sigma_t^2 = 0.05 + 0.4 + 0.68 = 1.13$，$\sigma_t \approx 1.0630$；长期方差 $\bar{\sigma}^2 = 0.05 / 0.05 = 1$；持续性 $\alpha + \beta = 0.95$；半衰期 $\ln\left(0.5\right) / \ln\left(0.95\right) \approx 13.5134$ 期。}
+\solitem{ex:ts:30}{长期方差 $\bar{\sigma}^2 = 0.02 / 0.05 = 0.4$；代入 $\hat{\sigma}_{t+h \mid t}^2 = 0.4 + 0.95^{h-1}\left(1.6\right)$ 得第 $2, 5, 10, 20$ 期依次为 $1.92, 1.7032, 1.4084, 1.0038$，长期收敛至 $0.4$。}
+\solitem{ex:ts:31}{(1) $z = 2$ 时 $\ln\sigma_t^2 = -0.16 \Rightarrow \sigma_t^2 \approx 0.8521$；$z = -2$ 时 $\ln\sigma_t^2 = 0.44 \Rightarrow \sigma_t^2 \approx 1.5527$，比值 $\mathrm{e}^{0.6} \approx 1.8221$；(2) $+2$ 得 $1.2$，$-2$ 得 $1.8$；对称创新下 $\expect{\ind{\left\{\varepsilon < 0\right\}}} = 0.5$，长期方差 $\bar{\sigma}^2 = 0.1 / \left(1 - 0.1 - 0.075 - 0.7\right) = 0.8$。}
+\solitem{ex:ts:32}{(1) $\mathrm{LM} = 200 \times 0.08 = 16 > 5.991$，存在显著 ARCH 效应；(2) $\mathrm{RV} = 0.00085$，日波动率 $\approx 2.9155\%$，年化波动率 $\sqrt{252\,\mathrm{RV}} \approx 46.2817\%$。}
+\solitem{ex:ts:33}{预测依次为 $\left(7, 6\right)^{\mathsf{T}}$、$\left(5.7, 6.3\right)^{\mathsf{T}}$、$\left(5.11, 6.35\right)^{\mathsf{T}}$；特征值 $0.7, 0.4$，谱半径 $0.7 < 1$（稳定）；长期均值 $\boldsymbol{\mu} = \left(4.4444, 6.1111\right)^{\mathsf{T}}$。}
+\solitem{ex:ts:34}{$\mathbf{A}^h \boldsymbol{\varepsilon}_0$ 在 $h = 0, 1, 2, 3$ 时依次为 $\left(1, 0\right)^{\mathsf{T}}$、$\left(0.5, 0.1\right)^{\mathsf{T}}$、$\left(0.27, 0.11\right)^{\mathsf{T}}$、$\left(0.157, 0.093\right)^{\mathsf{T}}$；累计响应 $\left(\mathbf{I} - \mathbf{A}\right)^{-1}\boldsymbol{\varepsilon}_0 = \left(2.2222, 0.5556\right)^{\mathsf{T}}$。}
+\solitem{ex:ts:35}{(1) $\Delta X_t = \varepsilon_t \sim I\left(0\right)$，$\Delta Y_t = 2\varepsilon_t + \Delta u_t \sim I\left(0\right)$，且 $Y_t - 2 X_t - 5 = u_t \sim I\left(0\right)$，协整向量可取 $\left(-2, 1\right)^{\mathsf{T}}$；(2) $-4.2 < -3.34$ 支持协整，均衡预测 $\hat{Y}_t = 153$，当前价差 $7$。}
+\solitem{ex:ts:36}{(1) $u_t = 10$，$X_{t+1} = 51, Y_{t+1} = 108, u_{t+1} = 6$，满足 $u_{t+1} = 0.6 u_t$，半衰期 $\ln\left(0.5\right) / \ln\left(0.6\right) \approx 1.3569$ 期；(2) 两边减 $\mathbf{X}_{t-1}$ 并凑项 $\mathbf{A}_2\left(\mathbf{X}_{t-1} - \mathbf{X}_{t-2}\right)$ 即得 $\boldsymbol{\Pi} = \mathbf{A}_1 + \mathbf{A}_2 - \mathbf{I}$、$\boldsymbol{\Gamma}_1 = -\mathbf{A}_2$。}
+\solitem{ex:ts:37}{(1) $\mathrm{Trace}$ 在 $r = 0, 1, 2$ 时依次为 $48.2238, 12.5563, 2.0203$，$\mathrm{MaxEigen}$ 依次为 $35.6675, 10.5361, 2.0203$；(2) $F = \frac{\left(120 - 100\right) / 2}{100 / 95} = 9.5$，拒绝零假设，说明滞后 $X$ 显著提升对 $Y$ 的线性预测精度。}
+
+\subsection{状态空间模型、HMM 与频域/小波分析解答}
+
+\solitem{ex:ts:38}{$t = 1$: $P_{1 \mid 0} = 5, K_1 = 5/9 \approx 0.5556, \hat{x}_{1 \mid 1} \approx 103.3333, P_{1 \mid 1} \approx 2.2222$；$t = 2$: $P_{2 \mid 1} \approx 3.2222, K_2 \approx 0.4462, \hat{x}_{2 \mid 2} \approx 103.1846, P_{2 \mid 2} \approx 1.7846$；$t = 3$: $P_{3 \mid 2} \approx 2.7846, K_3 \approx 0.4104, \hat{x}_{3 \mid 3} \approx 105.9819, P_{3 \mid 3} \approx 1.6417$。}
+\solitem{ex:ts:39}{$\pdv{K}{P} = \frac{R}{\left(P + R\right)^2} > 0$（预测越不确定越信任观测），$\pdv{K}{R} = -\frac{P}{\left(P + R\right)^2} < 0$（观测噪声越大越信任先验）；稳态方程 $P_\infty = \frac{P_\infty R}{P_\infty + R} + Q \Rightarrow P_\infty^2 - Q P_\infty - Q R = 0$，代入得 $P_\infty = \frac{1 + \sqrt{17}}{2} \approx 2.5616$。}
+\solitem{ex:ts:40}{预测 $\hat{\mathbf{x}}_{1 \mid 0} = \left(102, 2\right)^{\mathsf{T}}$，$\mathbf{P}_{1 \mid 0} = \begin{bmatrix} 3 & 1 \\ 1 & 1.1 \end{bmatrix}$，$S_1 = 6$，$\mathbf{K}_1 = \left(0.5, 1/6\right)^{\mathsf{T}}$；更新得 $\hat{\mathbf{x}}_{1 \mid 1} = \left(103.5, 2.5\right)^{\mathsf{T}}$，$\mathbf{P}_{1 \mid 1} = \begin{bmatrix} 1.5 & 0.5 \\ 0.5 & 0.9333 \end{bmatrix}$。}
+\solitem{ex:ts:41}{$1$ 期后 $\left(0.9, 0.1\right)$，$2$ 期后 $\left(0.83, 0.17\right)$；平稳分布 $\boldsymbol{\pi} = \left(2/3, 1/3\right)$；牛市期望停留 $1 / 0.1 = 10$ 期，熊市期望停留 $1 / 0.2 = 5$ 期。}
+\solitem{ex:ts:42}{前向变量 $f_1 = \left(0.48, 0.12\right)$，$f_2 = \left(0.3648, 0.0432\right)$，$f_3 = \left(0.067392, 0.049728\right)$，总概率 $\prob{O} = 0.11712$；Viterbi 最优隐藏状态路径为（牛, 牛, 牛）（路径得分 $0.062208$）。}
+\solitem{ex:ts:43}{(1) $X = \left(0, 2, 0, 2\right)$，功率谱 $\left(0, 4, 0, 4\right)$；(2) $Y = \left(4, 2, 0, 2\right)$，时域能量 $4 + 1 + 0 + 1 = 6$，频域归一化能量 $\left(16 + 4 + 0 + 4\right) / 4 = 6$，相等。}
+\solitem{ex:ts:44}{$f_{\mathrm{N}} = 50\,\mathrm{Hz}$；$30\,\mathrm{Hz}$ 正常无混叠，$70\,\mathrm{Hz}$ 混叠至 $\abs{100 - 70} = 30\,\mathrm{Hz}$；无混叠采样 $120\,\mathrm{Hz}$ 需满足 $f_{\mathrm{s}} > 240\,\mathrm{Hz}$。}
+\solitem{ex:ts:45}{(1) $S_\varepsilon\left(\omega\right) = 4 / \left(2\pi\right) = 2 / \pi$，在 $\left[-\pi, \pi\right]$ 积分恰为 $4$；(2) $S_X\left(\omega\right) = \frac{1}{2\pi\left(1.64 - 1.6\cos\omega\right)}$，$S_X\left(0\right) \approx 3.9789$、$S_X\left(\pi/2\right) \approx 0.0970$、$S_X\left(\pi\right) \approx 0.0491$（正自相关低频占优）。}
+\solitem{ex:ts:46}{第 1 层 $a^{\left(1\right)} = \left(5\sqrt{2}, 11\sqrt{2}\right)$、$d^{\left(1\right)} = \left(-\sqrt{2}, -\sqrt{2}\right)$；第 2 层 $a^{\left(2\right)} = \left(16\right)$、$d^{\left(2\right)} = \left(-6\right)$；原能量 $16 + 36 + 100 + 144 = 296$，变换后 $256 + 36 + 2 + 2 = 296$，严格守恒。}
+
+\subsection{金融技术指标、长记忆与样本外评估解答}
+
+\solitem{ex:ts:47}{$\mathrm{DIF}$ 依次为 $0, 0.3333, 0.7222, 0.5648, 0.7515, 0.8552$；$\mathrm{DEA}$ 为 $0, 0.1667, 0.4444, 0.5046, 0.6281, 0.7416$；柱状图依次为 $0, 0.1667, 0.2778, 0.0602, 0.1235, 0.1136$。}
+\solitem{ex:ts:48}{(1) 第 $4$ 至 $7$ 期 $\mathrm{RSI}\left(3\right)$ 依次为 $85.7143, 60.0000, 76.1194, 63.3540$；(2) $\mathrm{RSV} = 86.6667$，$K = 62.2222$，$D = 54.0741$，$J = 3K - 2D = 78.5185$。}
+\solitem{ex:ts:49}{$\mathrm{MB} = 102$，$\sigma = \sqrt{8} \approx 2.8284$，$\mathrm{UB} = 107.6569$，$\mathrm{LB} = 96.3431$，$\mathrm{BW} \approx 0.1109$，$Z = \sqrt{2} \approx 1.4142$，$\%B \approx 0.8536 = 0.5 + \sqrt{2} / 4$。}
+\solitem{ex:ts:50}{(1) $\mathrm{TR} = \max\left\{4, 8, 4\right\} = 8$，因存在向上跳空大于 $H - L = 4$；(2) $\mathrm{VWAP} = 10800 / 100 = 108$，简单均价 $105$；(3) $\mathrm{OBV} = \left(0, 1500, 300, 300, 2300\right)$。}
+\solitem{ex:ts:51}{(1) 由 $C_t / C_{t-n} = \mathrm{e}^{R\left(n\right)}$ 立得；(2) $\mathrm{SMA} = 14$，$\mathrm{MD} = 2.4$，$\mathrm{CCI} = \frac{18 - 14}{0.015 \times 2.4} \approx 111.1111$；(3) 绘制在 $t = 100$ 的迟行线实际等于 $C_{126}$，属于未来数据。}
+\solitem{ex:ts:52}{回撤位依次为 $161.12, 149.44, 140.00, 130.56, 117.12$；由 $\varphi^2 - \varphi - 1 = 0$ 两边同除以 $\varphi^2$ 即证 $\varphi^{-1} + \varphi^{-2} = 1$。}
+\solitem{ex:ts:53}{$H_{\mathrm{SMA}}\left(z\right) = \frac{1 - z^{-N}}{N\left(1 - z^{-1}\right)}$，群延迟 $\tau_{\mathrm{g}} = \left(N - 1\right) / 2$；$H_{\mathrm{EMA}}\left(z\right) = \frac{\alpha}{1 - \left(1 - \alpha\right) z^{-1}}$，在 $\omega = 0$ 处增益为 $1$，在 $\omega = \pi$ 处幅频增益为 $\alpha / \left(2 - \alpha\right)$。}
+\solitem{ex:ts:54}{(1) 对数斜率 $\log_{10}\left(15.8489 / 3.9811\right) = 0.6$，故 $H \approx 0.6$；(2) 由 $w_k = \left(-1\right)^k \binom{d}{k}$ 求比值 $w_k / w_{k-1}$ 即证；$d = 0.5$ 时 $w = \left(1, -0.5, -0.125, -0.0625, -0.0390625\right)$。}
+\solitem{ex:ts:55}{$S = \left(0, 1, 0, 0, 0, 5, 11, 15, 20, 25\right)$，第 $7$ 期首次超过 $8$，而真实均值跃升发生于第 $6$ 期，体现了在线变点检测的固有延迟。}
+\solitem{ex:ts:56}{(A) 单期熵 $1\,\mathrm{bit}$，熵率 $1\,\mathrm{bit}$，互信息 $0$；(B) 单期熵与熵率均为 $0.4690\,\mathrm{bit}$，互信息 $0$；(C) 单期熵 $1\,\mathrm{bit}$，熵率 $0\,\mathrm{bit}$，互信息 $1\,\mathrm{bit}$。}
+\solitem{ex:ts:57}{累积矩阵 $\mathbf{D} = \begin{bmatrix} 0 & 0 & 1 & 5 \\ 1 & 1 & 0 & 1 \\ 5 & 5 & 1 & 0 \end{bmatrix}$，总距离 $D\left(3, 4\right) = 0$，最优路径 $\left(1, 1\right) \to \left(1, 2\right) \to \left(2, 3\right) \to \left(3, 4\right)$。}
+\solitem{ex:ts:58}{(1) 误差 $\left(-2, 2, 3, -2, 1\right)$，$\mathrm{ME} = 0.4, \mathrm{MAE} = 2.4, \mathrm{MSE} = 6, \mathrm{RMSE} \approx 2.4495$；(2) $\mathrm{AIC}$ 为 $244, 240, 240$（B/C 并列）；$\mathrm{AICc}$ 为 $244.12, 240.64, 241.58$（选 B）；$\mathrm{BIC}$ 为 $249.21, 253.03, 260.84$（选 A）。}
+\solitem{ex:ts:59}{$m_h = \ln 100 + 0.001 h$，$v_h = 0.0004 h$，条件期望 $\mathrm{e}^{m_h + v_h / 2}$：$h = 5$ 中位数 $100.5013$、期望 $100.6018$、区间 $\left[92.0670, 109.7082\right]$；$h = 10$ 中位数 $101.0050$、期望 $101.2072$、区间 $\left[89.2293, 114.3349\right]$；$h = 20$ 中位数 $102.0201$、期望 $102.4290$、区间 $\left[85.6152, 121.5685\right]$。}
+\solitem{ex:ts:60}{(1) 测试折依次为 $501\text{--}600, \dots, 901\text{--}1000$，扩展训练集 $1\text{--}500, \dots, 1\text{--}900$，滚动训练集 $1\text{--}500, 101\text{--}600, \dots, 401\text{--}900$；若标签跨未来 $10$ 期，首折训练样本特征最晚截断至第 $490$ 期以防标签重叠；(2) 依次为跨期标准化泄漏、直接前视偏差、隐状态未来观测泄漏与样本选择（幸存者）偏差。}

@@ -1,0 +1,190 @@
+\chapter{渐近均分性与无损信源编码}\label{ch:it:source-coding}
+
+在香农通信系统的经典架构中，信息处理包含两个方向截然相反的核心编码环节：信源编码（Source Coding）旨在消除信源统计分布中的冗余，以尽可能少的比特无损表示数据；信道编码（Channel Coding）则有目的地向数据中注入结构化冗余，以抵御信道噪声并实现可靠传输。本章聚焦无损信源编码的数学极限与构造方法：首先通过大数定律建立渐近均分性（AEP）与典型集理论，从概率几何的视角阐明“为何香农熵决定数据压缩的理论极限”；随后证明克拉夫特--麦克米伦不等式与香农第一定理，并系统介绍霍夫曼编码、算术编码与现代通用字典压缩算法~\cite{cover-thomas,mackay-info}。
+
+\section{渐近均分性与典型集}\label{sec:it:aep}
+
+\subsection{渐近均分性定理}
+
+大数定律指出，独立同分布随机变量的样本均值依概率（及几乎必然）收敛于其数学期望~\cite{durrett-probability}。将其应用于随机自信息量 $-\log_2 p\left(X_i\right)$，便立即得到信息论中最具洞察力的渐近定律——渐近均分性（Asymptotic Equipartition Property, AEP）。
+
+\begin{theorem}{渐近均分性（AEP）}\label{thm:it:aep}
+  设离散随机变量序列 $X_1, X_2, \dots, X_n \iid p\left(x\right)$，记联合概率 $p\left(X_1, \dots, X_n\right) = \prod_{i=1}^n p\left(X_i\right)$。若 $H\left(X\right) < +\infty$，则随着块长 $n \to \infty$，有
+  \begin{keyeq}
+    \begin{equation}\label{eq:it:aep}
+      -\frac{1}{n}\log_2 p\left(X_1, X_2, \dots, X_n\right) \xrightarrow{\mathrm{a.s.}} H\left(X\right),
+    \end{equation}
+  \end{keyeq}
+  从而亦依概率收敛于 $H\left(X\right)$。
+\end{theorem}
+\begin{proof}
+  由独立同分布假设，随机变量 $Z_i \coloneqq -\log_2 p\left(X_i\right)$（$i = 1, 2, \dots$）相互独立同分布，且其数学期望为 $\expect{Z_i} = -\sum_x p\left(x\right)\log_2 p\left(x\right) = H\left(X\right) < +\infty$。将联合概率的对数拆分为和：
+  \[
+    -\frac{1}{n}\log_2 p\left(X_1, \dots, X_n\right) = -\frac{1}{n}\sum_{i=1}^n \log_2 p\left(X_i\right) = \frac{1}{n}\sum_{i=1}^n Z_i.
+  \]
+  直接应用柯尔莫哥洛夫强大数定律，即得上式几乎必然（进而依概率）收敛于 $H\left(X\right)$。
+\end{proof}
+
+\subsection{典型集及其概率几何特征}
+
+AEP 揭示了一个惊人的高维概率集中现象：对于长度足够大的独立同分布序列 $x^n = \left(x_1, \dots, x_n\right) \in \mathcal{X}^n$，几乎全部概率质量都集中于所有可能序列中极小的一个子集之内，且该子集内每个序列的发生概率都近似相等，约为 $2^{-n H\left(X\right)}$。
+
+\begin{definition}{典型集（Typical Set）}\label{def:it:typical-set}
+  给定 $\varepsilon > 0$ 与块长 $n \geq 1$，关于分布 $p\left(x\right)$ 的 $\varepsilon$-典型集 $A_\varepsilon^{\left(n\right)} \subseteq \mathcal{X}^n$ 定义为
+  \begin{equation}\label{eq:it:typical-set}
+    A_\varepsilon^{\left(n\right)} \coloneqq \setof{\left(x_1, \dots, x_n\right) \in \mathcal{X}^n}{2^{-n\left(H\left(X\right) + \varepsilon\right)} \leq p\left(x_1, \dots, x_n\right) \leq 2^{-n\left(H\left(X\right) - \varepsilon\right)}}.
+  \end{equation}
+\end{definition}
+
+等价地，$x^n \in A_\varepsilon^{\left(n\right)}$ 当且仅当 $\abs{-\frac{1}{n}\log_2 p\left(x^n\right) - H\left(X\right)} \leq \varepsilon$。
+
+\begin{theorem}{典型集的三大性质}\label{thm:it:typical-props}
+  对任意 $\varepsilon > 0$，典型集 $A_\varepsilon^{\left(n\right)}$ 满足：
+  \begin{enumerate}
+    \item 若 $x^n \in A_\varepsilon^{\left(n\right)}$，则 $H\left(X\right) - \varepsilon \leq -\frac{1}{n}\log_2 p\left(x^n\right) \leq H\left(X\right) + \varepsilon$；
+    \item 概率集中性：当 $n$ 充分大时，$\prob{X^n \in A_\varepsilon^{\left(n\right)}} > 1 - \varepsilon$；
+    \item 集合势的指数刻画：对一切 $n \geq 1$ 有 $\card{A_\varepsilon^{\left(n\right)}} \leq 2^{n\left(H\left(X\right) + \varepsilon\right)}$；且当 $n$ 充分大时，
+    \begin{equation}\label{eq:it:typical-size}
+      \left(1 - \varepsilon\right) 2^{n\left(H\left(X\right) - \varepsilon\right)} \leq \card{A_\varepsilon^{\left(n\right)}} \leq 2^{n\left(H\left(X\right) + \varepsilon\right)}.
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  性质 1 即为定义的直接重述；性质 2 直接来自定理~\ref{thm:it:aep}~的依概率收敛性。为证性质 3，对典型集内所有序列的概率求和：
+  \[
+    1 = \sum_{x^n \in \mathcal{X}^n} p\left(x^n\right) \geq \sum_{x^n \in A_\varepsilon^{\left(n\right)}} p\left(x^n\right) \geq \sum_{x^n \in A_\varepsilon^{\left(n\right)}} 2^{-n\left(H\left(X\right) + \varepsilon\right)} = \card{A_\varepsilon^{\left(n\right)}} 2^{-n\left(H\left(X\right) + \varepsilon\right)},
+  \]
+  移项即得上界 $\card{A_\varepsilon^{\left(n\right)}} \leq 2^{n\left(H\left(X\right) + \varepsilon\right)}$。另一方面，当 $n$ 充分大使得 $\prob{A_\varepsilon^{\left(n\right)}} > 1 - \varepsilon$ 时，
+  \[
+    1 - \varepsilon < \sum_{x^n \in A_\varepsilon^{\left(n\right)}} p\left(x^n\right) \leq \card{A_\varepsilon^{\left(n\right)}} 2^{-n\left(H\left(X\right) - \varepsilon\right)},
+  \]
+  由此立得下界 $\card{A_\varepsilon^{\left(n\right)}} \geq \left(1 - \varepsilon\right) 2^{n\left(H\left(X\right) - \varepsilon\right)}$。
+\end{proof}
+
+\begin{example}[偏置伯努利序列的典型集压缩]\label{exa:it:aep-bernoulli}
+  考虑长度为 $n = 1000$ 的独立同分布序列 $X^n \iid \operatorname{Bernoulli}\left(0.1\right)$。单符号熵为 $H\left(X\right) = h_2\left(0.1\right) \approx 0.4690$ bit。虽然全部可能的二元序列总数高达 $2^{1000}$，但典型集的元素个数在指数尺度上仅约为 $2^{n H\left(X\right)} \approx 2^{469}$，占全空间的微不足道比例 $2^{-531}$，却几乎承载了全部概率质量。因此，若只对典型集内的序列按索引编排（至多需 $\lceil n\left(H\left(X\right) + \varepsilon\right) \rceil + 1$ 比特，并加 $1$ 比特前缀标志区分典型与非典型序列，非典型序列仍用原长 $n\log_2\card{\mathcal{X}}$ 比特编码），则期望每符号码长满足
+  \[
+    \frac{1}{n}\expect{\ell\left(X^n\right)} \leq \left(1 - \varepsilon\right)\left(H\left(X\right) + \varepsilon\right) + \varepsilon \log_2\card{\mathcal{X}} + \frac{2}{n},
+  \]
+  随着 $n \to \infty$ 与 $\varepsilon \to 0^+$，该平均码长可任意逼近香农熵 $H\left(X\right)$。需要留意的是，由于总序列数仍为 $2^{1000}$，鸽巢原理决定了不可能将“每一个”可能序列同时无损压缩到不足 $1000$ 比特——压缩算法实质上是把短码字分配给高概率典型序列，而让极罕见的非典型序列付出更长码字的代价。
+\end{example}
+
+\section{前缀码、霍夫曼编码与通用压缩}\label{sec:it:coding-algs}
+
+\subsection{唯一可译码与克拉夫特--麦克米伦不等式}
+
+典型集分组方案需要极大的块长方能逼近熵极限。在实际变长信源编码中，我们为字母表 $\mathcal{X}$ 中的每个符号 $x$ 分配一个 $D$ 进制码字 $C\left(x\right) \in \mathcal{D}^*$（$\card{\mathcal{D}} = D$，常用 $D = 2$），码长记为 $l\left(x\right)$，平均码长为 $L\left(C\right) \coloneqq \sum_{x \in \mathcal{X}} p\left(x\right) l\left(x\right)$。为保证任意拼接的码字流都能无歧义还原，引入以下层次概念：
+\begin{enumerate}
+  \item 非奇异码（Nonsingular Code）：不同符号映射到不同码字；
+  \item 唯一可译码（Uniquely Decodable Code）：任意有限符号串的拼接码字互不相同；
+  \item 前缀码（Prefix Code，又称即时码 Instantaneous Code）：没有任何一个码字是另一个码字的前缀，因此接收端一旦读完一个完整码字即可立即译出，无需前瞻后续符号。
+\end{enumerate}
+
+所有前缀码自然都是唯一可译码；令人赞叹的是，前缀码与全体唯一可译码所允许的码长集合完全一致，均由克拉夫特--麦克米伦不等式精确刻画。
+
+\begin{theorem}{克拉夫特--麦克米伦不等式（Kraft--McMillan Inequality）}\label{thm:it:kraft}
+  设字母表大小为 $m$，码字长度为正整数 $l_1, l_2, \dots, l_m$：
+  \begin{enumerate}
+    \item 若存在码长为 $l_1, \dots, l_m$ 的 $D$ 进制唯一可译码（特别是前缀码），则必满足
+    \begin{keyeq}
+      \begin{equation}\label{eq:it:kraft}
+        \sum_{i=1}^m D^{-l_i} \leq 1;
+      \end{equation}
+    \end{keyeq}
+    \item 反之，对任意满足式~\eqref{eq:it:kraft}~的正整数集合 $\left\{l_1, \dots, l_m\right\}$，必存在具有对应码长的 $D$ 进制前缀码。
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  先证前缀码的充要性。将 $D$ 进制编码对应于高度为 $l_{\max} = \max_i l_i$ 的满 $D$ 叉树：第 $l$ 层的节点对应长度为 $l$ 的码字。若某个长度为 $l_i$ 的节点被选为码字，由前缀条件其子树中全部 $D^{l_{\max} - l_i}$ 个底层叶节点都不能再被其他码字占用；各码字占用的底层叶节点集合互不相交，且总叶节点数为 $D^{l_{\max}}$，故 $\sum_{i=1}^m D^{l_{\max} - l_i} \leq D^{l_{\max}}$，两端同除以 $D^{l_{\max}}$ 即得式~\eqref{eq:it:kraft}。反之，将满足式~\eqref{eq:it:kraft}~的码长按升序 $l_1 \leq l_2 \leq \cdots \leq l_m$ 排列，贪心地从左至右依次在第 $l_i$ 层选取尚未被禁用子树覆盖的第一个节点即可构造出合法前缀码（因在选取第 $j$ 个节点前，已占用的深度 $l_j$ 节点比例为 $\sum_{i=1}^{j - 1} D^{l_j - l_i} < D^{l_j}$，必存在可用节点）。
+
+  再证唯一可译码的必要性（麦克米伦定理）。对任意正整数 $k$，展开 $k$ 次幂：
+  \[
+    \left(\sum_{i=1}^m D^{-l_i}\right)^k = \sum_{i_1, \dots, i_k} D^{-\left(l_{i_1} + \cdots + l_{i_k}\right)} = \sum_{l = k}^{k l_{\max}} N\left(l\right) D^{-l},
+  \]
+  其中 $N\left(l\right)$ 表示长度为 $l$ 的 $k$ 符号拼接码字总数。由唯一可译性，所有拼接码字互不相同，故 $N\left(l\right) \leq D^l$，于是
+  \[
+    \left(\sum_{i=1}^m D^{-l_i}\right)^k \leq \sum_{l = k}^{k l_{\max}} D^l D^{-l} \leq k l_{\max}.
+  \]
+  两边取 $k$ 次方根并令 $k \to \infty$，因 $\lim_{k \to \infty} \left(k l_{\max}\right)^{1/k} = 1$，立即得出 $\sum_{i=1}^m D^{-l_i} \leq 1$。
+\end{proof}
+
+\subsection{香农信源编码定理与错误分布代价}
+
+将克拉夫特不等式与吉布斯不等式结合，便立即给出最优无损前缀码（乃至全部唯一可译码）平均码长的严格上下界。
+
+\begin{theorem}{香农信源编码定理（无损变长编码界）}\label{thm:it:source-coding}
+  设离散随机变量 $X$ 的概率分布为 $p_1, \dots, p_m$。任何 $D$ 进制唯一可译码的平均码长 $L$ 均满足下界
+  \begin{equation}\label{eq:it:shannon-lower}
+    L \geq H_D\left(X\right) \coloneqq -\sum_{i=1}^m p_i \log_D p_i,
+  \end{equation}
+  等号成立当且仅当对一切 $i$ 有 $p_i = D^{-l_i}$。另一方面，最优 $D$ 进制前缀码的平均码长 $L^*$ 满足
+  \begin{keyeq}
+    \begin{equation}\label{eq:it:shannon-bounds}
+      H_D\left(X\right) \leq L^* < H_D\left(X\right) + 1.
+    \end{equation}
+  \end{keyeq}
+\end{theorem}
+\begin{proof}
+  对任意唯一可译码，记 $c \coloneqq \sum_{i=1}^m D^{-l_i} \leq 1$，并构造辅助概率分布 $q_i \coloneqq D^{-l_i} / c$。由吉布斯不等式 $D_{\mathrm{KL}}\left(P \,\|\, Q\right) \geq 0$（以 $D$ 为底），有
+  \[
+    L - H_D\left(X\right) = \sum_{i=1}^m p_i \log_D\frac{p_i}{D^{-l_i}} = \sum_{i=1}^m p_i \log_D\frac{p_i}{q_i} + \log_D\frac{1}{c} = D_{\mathrm{KL}}\left(P \,\|\, Q\right) + \log_D\frac{1}{c} \geq 0,
+  \]
+  等号当且仅当 $c = 1$ 且 $p_i = q_i = D^{-l_i}$。为证上界，令香农码长为 $l_i \coloneqq \lceil -\log_D p_i \rceil$，则满足 $-\log_D p_i \leq l_i < -\log_D p_i + 1$。验证克拉夫特和：$\sum_i D^{-l_i} \leq \sum_i D^{\log_D p_i} = \sum_i p_i = 1$，故存在对应前缀码，其平均码长满足 $L^* \leq \sum_i p_i l_i < \sum_i p_i\left(-\log_D p_i + 1\right) = H_D\left(X\right) + 1$。
+\end{proof}
+
+逐符号编码至多产生不足 $1$ 符号的取整冗余；若对独立同分布信源将连续 $n$ 个符号打包为联合超符号 $X^n = \left(X_1, \dots, X_n\right)$ 再作最优前缀编码，利用 $H_D\left(X^n\right) = n H_D\left(X\right)$，每符号平均码长 $L_n^* / n$ 满足
+\begin{equation}\label{eq:it:block-source-coding}
+  H_D\left(X\right) \leq \frac{L_n^*}{n} < H_D\left(X\right) + \frac{1}{n},
+\end{equation}
+随块长 $n \to \infty$，多余的取整开销被 $n$ 个符号均摊而趋于零，从而平均码长渐近精确达到信源熵 $H_D\left(X\right)$。此外，若真实信源分布为 $P$，编码器却依据错误模型 $Q$ 选取香农码长 $l_i = \lceil -\log_2 Q\left(x_i\right) \rceil$，则平均码长满足
+\begin{equation}\label{eq:it:wrong-code-cost}
+  H\left(P\right) + D_{\mathrm{KL}}\left(P \,\|\, Q\right) \leq L < H\left(P\right) + D_{\mathrm{KL}}\left(P \,\|\, Q\right) + 1,
+\end{equation}
+再次从操作意义上确证了 KL 散度作为“分布失配引起的每符号额外编码比特数”的深刻含义。
+
+\subsection{霍夫曼编码、算术编码与现代通用压缩}
+
+香农码虽给出了逼近熵的上界，却未必是给定分布下平均码长最短的前缀码。大卫·霍夫曼（David A. Huffman）于 1952 年提出的贪心二叉树构造法给出了逐符号最优前缀码。
+
+\begin{proposition}{霍夫曼编码的最优性}\label{prop:it:huffman}
+  对于离散分布 $p_1 \geq p_2 \geq \cdots \geq p_m > 0$，反复将当前概率最小的两个符号（或合并节点）合并为一个新节点（其概率为两者之和，并分别赋予分支比特 $0$ 与 $1$），直至归约为单一根节点。由此生成的二进制前缀码在所有二进制唯一可译码中达到最小平均码长 $L^*$。
+\end{proposition}
+\begin{proof}
+  最优前缀树必满足三条规范性质：(1) 概率越大的符号码长不大于概率较小的符号（否则交换码字可严格减小 $L$）；(2) 最深层的两个最长码字必有相同长度且互为兄弟节点（否则可将单独叶节点上移缩短码长而不破坏前缀性）；(3) 可以通过调整将概率最小的两个符号 $p_{m - 1}, p_m$ 置于该最深层兄弟位置而不增加 $L$。合并此对兄弟节点后，总平均码长恰好减少 $p_{m - 1} + p_m$（与原问题剩余部分结构完全同构），从而将 $m$ 符号最优问题归约为 $m - 1$ 符号最优问题，由数学归纳法即证全局最优性。
+\end{proof}
+
+\begin{example}[霍夫曼编码的精确达熵情形]\label{exa:it:huffman-dyadic}
+  考虑四符号信源 $\left\{A, B, C, D\right\}$，概率分别为 $0.5, 0.25, 0.125, 0.125$。按霍夫曼算法先合并 $C, D$（得 $0.25$），再与 $B$ 合并（得 $0.5$），最后与 $A$ 合并，得到码字：$A \mapsto 0$（长 $1$）、$B \mapsto 10$（长 $2$）、$C \mapsto 110$（长 $3$）、$D \mapsto 111$（长 $3$）。平均码长为
+  \[
+    L = 0.5\left(1\right) + 0.25\left(2\right) + 0.125\left(3\right) + 0.125\left(3\right) = 1.75\text{ bit}.
+  \]
+  而信源熵恰为 $H\left(X\right) = 0.5\left(1\right) + 0.25\left(2\right) + 2\left(0.125\right)\left(3\right) = 1.75$ bit。因各符号概率皆为 $2$ 的负整数次幂（二进分布），霍夫曼编码精确达到了香农下界，相较 $2$ bit 的定长编码节省了 $12.5\%$ 码长。
+\end{example}
+
+尽管霍夫曼编码逐符号最优，但当某个符号概率接近 $1$ 时（如 $p = 0.99$），受限于单符号码长必须为至少 $1$ 比特的整数，其压缩效率会显著偏离熵 $h_2\left(0.99\right) \approx 0.0808$ bit；而构造长分组霍夫曼树的码表规模又随块长 $n$ 呈指数爆炸。算术编码（Arithmetic Coding）通过彻底摆脱“每个符号分配整数比特”的束缚优雅地解决了这一难题：它将整个长度为 $n$ 的符号序列 $x^n$ 递归映射到单位区间 $\left[0, 1\right)$ 内的一个子区间 $\left[L_n, U_n\right)$。初始区间为 $\left[0, 1\right)$；每读入一个符号，即按当前符号的条件概率分布将现有区间线性细分为互不相交的子区间，并选定对应当前符号的子区间继续迭代。
+
+由于独立同分布情形下最终区间宽度恰好等于序列概率 $U_n - L_n = p\left(x^n\right)$，只需选取一个完全落入 $\left[L_n, U_n\right)$ 的二进有理区间 $\left[k / 2^r, \left(k + 1\right)/2^r\right)$，输出整数 $k$ 的 $r$ 位二进制展开即可唯一恢复原序列（配合序列长度或结束符）。取 $r = \lceil -\log_2 p\left(x^n\right) \rceil + 1$ 即可保证存在这样的二进子区间，因此整条序列仅需约 $-\log_2 p\left(x^n\right) + 2$ 比特，平均每符号码长满足
+\[
+  \frac{1}{n}\expect{\ell\left(X^n\right)} \leq H\left(X\right) + \frac{2}{n},
+\]
+无需构建指数规模码表即可对任意长序列逼近信源熵（且极易与自适应上下文概率模型结合）。在实际工程中，算术编码常以整数运算的区间编码（Range Coding）或基于有限状态机的非对称数字系统（ANS）实现；而在信源概率分布未知时，LZ77、LZ78 与 LZW 等基于滑动窗口或动态字典的通用压缩算法（Universal Source Coding）则能在无需先验分布的条件下，对任意平稳遍历信源渐近达到熵率。~\tabref{tab:it:compression-algs}~汇总了主流无损数据压缩算法的核心机制与特点。
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{常见无损数据压缩算法对比}\label{tab:it:compression-algs}
+  \begin{tabular}{lp{4.8cm}p{4.6cm}}
+    \toprule
+    \textbf{算法名称} & \textbf{核心数学思想} & \textbf{主要特点与适用场景} \\
+    \midrule
+    香农--法诺编码 & 按概率降序递归近等分构造前缀码 & 概念直观，一般次优于霍夫曼码 \\
+    霍夫曼编码 & 贪心合并最小概率节点构造二叉树 & 逐符号最优前缀码，编解码极快 \\
+    算术编码 & 将整个符号序列递归映射到 $\left[0, 1\right)$ 子区间 & 突破整数字长限制，紧贴熵极限 \\
+    区间编码（Range Coding） & 算术编码的整数重归一化实现 & 工程实用性强，便于字节级输出 \\
+    ANS（非对称数字系统） & 将概率信息编码为单整数状态转移 & 兼具算术编码压缩率与近霍夫曼速度 \\
+    LZ77 / LZ78 / LZW & 滑动窗口匹配或动态维护字符串字典 & 通用无模型压缩（gzip、zlib、PNG 基础） \\
+    游程编码（RLE） & 用“符号 + 连续重复次数”替代长串 & 极简，仅适用于强连续重复数据 \\
+    Burrows--Wheeler 变换 & 块级循环排序以聚集相同上下文符号 & 预处理变换，常与 MTF 及熵编码联用 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

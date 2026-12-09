@@ -1,0 +1,1080 @@
+\chapter{密码学综合习题与参考答案}\label{ch:crypto:exercises}
+
+\section{综合习题}\label{sec:crypto:exercises}
+
+本章系统收录 120 道密码学综合习题，按十五个核心专题由浅入深组织，涵盖数论与有限域、概率论与信息论、古典密码、对称密码、哈希与消息认证、公钥加密与椭圆曲线、数字签名、可证明安全、密码分析与协议、秘密分享与安全多方计算、零知识证明与双线性配对、同态加密、后量子与量子密码以及区块链与密码工程。全部 120 道习题的参考答案与证明提示集中附于第~\ref{sec:crypto:solutions}~节。文中采用的小模数、小群或简化分组密码示例仅用于数学原理演练，不具备生产环境安全性。
+
+\subsection{数论与模运算}
+
+\begin{mathexercise}[基本模运算]\label{ex:crypto:1}
+  计算下列各式在最小非负剩余系中的值：
+  (1) $137 \bmod 17$；
+  (2) $-37 \bmod 11$；
+  (3) $\left(123 + 456\right) \bmod 19$；
+  (4) $37 \times 53 \bmod 29$；
+  (5) $2^{100} \bmod 7$。
+  并说明如何避免在计算中直接构造巨大的整数幂。
+\end{mathexercise}
+
+\begin{mathexercise}[欧几里得算法与扩展欧几里得算法]\label{ex:crypto:2}
+  使用欧几里得算法计算 $\gcd\left(252, 198\right)$，进一步使用扩展欧几里得算法求整数 $x, y$，使得
+  \[
+    252x + 198y = \gcd\left(252, 198\right),
+  \]
+  并写出完整的递推与回代过程。
+\end{mathexercise}
+
+\begin{mathexercise}[模乘法逆元]\label{ex:crypto:3}
+  求下列模乘法逆元：
+  (1) $7^{-1} \pmod{26}$；
+  (2) $17^{-1} \pmod{3120}$；
+  (3) $23^{-1} \pmod{101}$；
+  (4) $12^{-1} \pmod{18}$。
+  若模逆元不存在，请解释原因，并证明整数 $a$ 模 $n$ 存在乘法逆元的充要条件。
+\end{mathexercise}
+
+\begin{mathexercise}[欧拉函数]\label{ex:crypto:4}
+  计算：(1) $\varphi\left(36\right)$；(2) $\varphi\left(100\right)$；(3) $\varphi\left(1024\right)$；(4) $\varphi\left(61 \times 53\right)$。
+  进一步证明：对任意素数 $p$ 与正整数 $k$，均有 $\varphi\left(p^k\right) = p^{k-1}\left(p - 1\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[费马小定理与欧拉定理]\label{ex:crypto:5}
+  不直接计算巨大整数，求下列各式的值：
+  (1) $3^{2026} \bmod 11$；
+  (2) $7^{222} \bmod 40$；
+  (3) $123456^{789} \bmod 13$。
+  并分别说明费马小定理与欧拉定理的适用条件。
+\end{mathexercise}
+
+\begin{mathexercise}[中国剩余定理]\label{ex:crypto:6}
+  分别使用逐步代入法与中国剩余定理（CRT）构造公式求解同余方程组
+  \[
+    \begin{cases}
+      x \equiv 2 \pmod{3}, \\
+      x \equiv 3 \pmod{5}, \\
+      x \equiv 2 \pmod{7}.
+    \end{cases}
+  \]
+  进一步判断下列非互素模同余方程组是否有解，若有解则求出通解：
+  \[
+    \begin{cases}
+      x \equiv 2 \pmod{6}, \\
+      x \equiv 5 \pmod{9}.
+    \end{cases}
+  \]
+\end{mathexercise}
+
+\begin{mathexercise}[快速模幂算法]\label{ex:crypto:7}
+  使用平方--乘（Square-and-Multiply）算法计算 $7^{45} \bmod 33$，写出指数 $45$ 的二进制表示以及每一步的平方、乘法与取模结果，并分析该算法的时间复杂度。
+\end{mathexercise}
+
+\begin{mathexercise}[卡迈克尔数与素性测试]\label{ex:crypto:8}
+  完成以下任务：
+  (1) 证明 $561 = 3 \times 11 \times 17$ 是合数；
+  (2) 证明对任意与 $561$ 互素的整数 $a$，均有 $a^{560} \equiv 1 \pmod{561}$；
+  (3) 解释为何这说明费马素性测试不够可靠；
+  (4) 设计并给出 Miller--Rabin 素性测试的算法实现要点；
+  (5) 若进行 $20$ 轮独立均匀随机底数的 Miller--Rabin 测试，计算奇合数被误判为可能素数的概率上界。
+\end{mathexercise}
+
+\subsection{抽象代数与有限域}
+
+\begin{mathexercise}[群、环与域的辨析]\label{ex:crypto:9}
+  判断以下代数结构是否构成群、环或域，并指明对应运算：
+  (1) $\left(\ZZ, +\right)$；
+  (2) $\left(\ZZ_6, +, \times\right)$；
+  (3) $\left(\ZZ_7, +, \times\right)$；
+  (4) $\left(\ZZ_{15}^*, \times\right)$；
+  (5) $\left(\RR \setminus \left\{0\right\}, \times\right)$。
+  并解释为什么域中全体非零元素在乘法下必然构成群。
+\end{mathexercise}
+
+\begin{mathexercise}[循环群与生成元]\label{ex:crypto:10}
+  考虑乘法群 $G = \ZZ_{11}^*$，计算 $2^k \bmod 11$（$k = 0, 1, \dots, 9$），并回答：
+  (1) $2$ 是否为 $G$ 的生成元？
+  (2) 元素 $3$ 的阶是多少？
+  (3) 找出 $G$ 的全部生成元；
+  (4) $G$ 一共有多少个子群？
+\end{mathexercise}
+
+\begin{mathexercise}[拉格朗日定理及其密码学意义]\label{ex:crypto:11}
+  设 $G$ 为有限群，$H \leq G$。证明 $\card{H} \mid \card{G}$，进一步证明对任意 $g \in G$ 有 $\ord\left(g\right) \mid \card{G}$，并说明该定理对 Diffie--Hellman 参数选择的重要意义。
+\end{mathexercise}
+
+\begin{mathexercise}[素数域上的运算]\label{ex:crypto:12}
+  在有限域 $\FF_{17}$ 中计算：
+  (1) $13 + 9$；
+  (2) $7 - 12$；
+  (3) $8 \times 15$；
+  (4) $5 / 7$；
+  (5) $3^{-1}$；
+  (6) 方程 $x^2 = 4$ 的全部解。
+\end{mathexercise}
+
+\begin{mathexercise}[扩域构造]\label{ex:crypto:13}
+  考虑商环 $\FF_4 = \FF_2\left[x\right] / \left(x^2 + x + 1\right)$，记 $\alpha \coloneqq x \bmod \left(x^2 + x + 1\right)$。完成以下任务：
+  (1) 证明 $x^2 + x + 1$ 在 $\FF_2$ 上不可约；
+  (2) 列出 $\FF_4$ 中的全部元素；
+  (3) 计算 $\alpha^2, \alpha^3, \alpha^{-1}$；
+  (4) 写出 $\FF_4$ 完整的加法表与乘法表。
+\end{mathexercise}
+
+\begin{mathexercise}[AES 中的有限域运算]\label{ex:crypto:14}
+  AES 使用有限域 $\FF_{2^8} = \FF_2\left[x\right] / \left(x^8 + x^4 + x^3 + x + 1\right)$。将十六进制字节 \texttt{0x57} 与 \texttt{0x83} 表示为 $\FF_2$ 上的多项式，进一步计算 $\texttt{0x57} \oplus \texttt{0x83}$ 以及有限域乘积 $\texttt{0x57} \cdot \texttt{0x83}$，要求给出多项式模约简过程。
+\end{mathexercise}
+
+\begin{mathexercise}[多项式商环与负循环约简]\label{ex:crypto:15}
+  考虑商环 $R = \ZZ_{17}\left[x\right] / \left(x^4 + 1\right)$，令 $a\left(x\right) = 2 + x + 3x^3$，$b\left(x\right) = 1 + 2x^2$。求 $c\left(x\right) = a\left(x\right)b\left(x\right) \pmod{x^4 + 1}$，解释为何计算中可直接代换 $x^4 = -1$，并说明这一关系在格密码学与同态加密中的作用。
+\end{mathexercise}
+
+\begin{mathexercise}[数论变换（NTT）]\label{ex:crypto:16}
+  在有限域 $\FF_{17}$ 中取四次本原单位根 $\omega = 4$。给定向量 $\mathbf{a} = \left(1, 2, 3, 4\right)$，定义四点 NTT 为
+  \[
+    A_k = \sum_{j=0}^{3} a_j \omega^{jk} \pmod{17}, \qquad k = 0, 1, 2, 3.
+  \]
+  完成以下任务：
+  (1) 验证 $\omega = 4$ 在 $\FF_{17}^*$ 中的乘法阶为 $4$；
+  (2) 计算四点 NTT 向量 $\mathbf{A} = \left(A_0, A_1, A_2, A_3\right)$；
+  (3) 推导逆 NTT 公式；
+  (4) 证明 NTT 将长度为 $4$ 的循环卷积转换为逐点乘法；
+  (5) 比较朴素多项式乘法与快速 NTT 的时间复杂度。
+\end{mathexercise}
+
+\subsection{概率论与信息论}
+
+\begin{mathexercise}[密钥空间与穷举搜索]\label{ex:crypto:17}
+  某密码系统采用均匀随机的 $128$ 位密钥。求密钥空间大小、随机一次猜中密钥的概率，以及在无更优算法且可确认正确密钥时，不重复穷举所需的期望尝试次数。若每秒可测试 $10^{15}$ 个密钥，估算平均搜索时间（以年为单位）。
+\end{mathexercise}
+
+\begin{mathexercise}[香农熵与最小熵]\label{ex:crypto:18}
+  设随机变量 $X$ 取值于 $\left\{\mathrm{A}, \mathrm{B}, \mathrm{C}, \mathrm{D}\right\}$，对应概率分别为 $1/2, 1/4, 1/8, 1/8$。计算香农熵 $H\left(X\right) = -\sum_x p\left(x\right) \log_2 p\left(x\right)$ 与最小熵 $H_\infty\left(X\right) = -\log_2 \max_x p\left(x\right)$，并比较二者的密码学含义。
+\end{mathexercise}
+
+\begin{mathexercise}[口令的有效熵]\label{ex:crypto:19}
+  假设用户从 $62$ 个字符中独立均匀随机地选取 $8$ 个字符组成口令，计算口令空间大小与理论熵 $H = 8 \log_2 62$。若用户实际上仅从 $10^6$ 个常用口令中均匀选取一个，其熵是多少？解释为何相同的字符长度并不意味着相同的安全强度。
+\end{mathexercise}
+
+\begin{mathexercise}[生日悖论与哈希碰撞]\label{ex:crypto:20}
+  对于理想的 $32$ 位哈希函数，利用近似公式
+  \[
+    P \approx 1 - \mathrm{e}^{-q\left(q-1\right)/2^{33}},
+  \]
+  计算分别进行 $q = 1000, 10000, 65536$ 次独立哈希查询后至少发生一次碰撞的近似概率，并进一步估算碰撞概率达到 $50\%$ 所需的哈希次数。
+\end{mathexercise}
+
+\begin{mathexercise}[一次一密的完美保密性证明]\label{ex:crypto:21}
+  设明文 $M$ 与密钥 $K$ 均取值于 $\left\{0, 1\right\}^n$，且 $K$ 均匀随机并独立于 $M$，密文定义为 $C = M \oplus K$。证明对任意 $m, c \in \left\{0, 1\right\}^n$ 均有 $\prob{M = m \mid C = c} = \prob{M = m}$，并进一步证明互信息 $I\left(M; C\right) = 0$。最后讨论若密钥分布不均匀，该结论是否仍然成立。
+\end{mathexercise}
+
+\begin{mathexercise}[完美保密体制的密钥长度下界]\label{ex:crypto:22}
+  设某加密系统满足信息论完美保密条件 $H\left(M \mid C\right) = H\left(M\right)$ 且满足正确解密条件 $H\left(M \mid C, K\right) = 0$。证明 $H\left(K\right) \geq H\left(M\right)$，并解释该结论对信息论安全密码系统的意义。
+\end{mathexercise}
+
+\begin{mathexercise}[随机数 Nonce 碰撞预算]\label{ex:crypto:23}
+  假设系统使用均匀随机的 $96$ 位 Nonce，在同一密钥下加密 $10^9$ 条消息。估算至少发生一次 Nonce 碰撞的概率；进一步求解 $q \approx \sqrt{2 \cdot 2^{96} \cdot 10^{-9}}$，解释该数值的含义，并说明为何不能仅凭碰撞概率决定 AEAD 的安全使用上限。
+\end{mathexercise}
+
+\begin{mathexercise}[模偏置与无偏拒绝采样]\label{ex:crypto:24}
+  假设随机变量 $X \sim U\left\{0, 1, \dots, 255\right\}$，目标生成 $Y \sim U\left\{0, 1, \dots, 9\right\}$。分析直接使用 $Y = X \bmod 10$ 所得各个取值的精确概率；设计一种无偏的拒绝采样算法，并计算平均需要抽取多少次 $X$。
+\end{mathexercise}
+
+\subsection{古典密码学}
+
+\begin{mathexercise}[凯撒密码]\label{ex:crypto:25}
+  采用 $\mathrm{A} = 0, \mathrm{B} = 1, \dots, \mathrm{Z} = 25$ 的编码，使用位移密钥 $k = 7$ 的凯撒密码加密明文 \texttt{CRYPTOGRAPHY}。写出明文数字序列、加密公式、密文以及解密过程。
+\end{mathexercise}
+
+\begin{mathexercise}[仿射密码]\label{ex:crypto:26}
+  使用仿射加密函数 $E\left(x\right) = \left(5x + 8\right) \bmod 26$ 加密明文 \texttt{HELLO}，求出对应的解密函数 $D\left(y\right) = a^{-1}\left(y - b\right) \bmod 26$，并验证解密可恢复原始明文。
+\end{mathexercise}
+
+\begin{mathexercise}[仿射密码的密钥空间]\label{ex:crypto:27}
+  考虑一般模 $26$ 仿射密码 $E\left(x\right) = ax + b \pmod{26}$。求全部合法参数 $a$，计算有效密钥对 $\left(a, b\right)$ 的总数，并给出其最大理论密钥熵。
+\end{mathexercise}
+
+\begin{mathexercise}[维吉尼亚密码]\label{ex:crypto:28}
+  给定明文 \texttt{ATTACKATDAWN} 与密钥 \texttt{LEMON}，使用维吉尼亚密码（Vigen\`ere Cipher）计算密文，并解释为何重复使用短周期密钥会泄露语言的统计结构。
+\end{mathexercise}
+
+\begin{mathexercise}[希尔矩阵密码]\label{ex:crypto:29}
+  设加密矩阵
+  \[
+    \mathbf{A} = \begin{bmatrix} 3 & 3 \\ 2 & 5 \end{bmatrix},
+  \]
+  采用二维列向量编码，在模 $26$ 下利用 $\mathbf{c} = \mathbf{A}\mathbf{m} \bmod 26$ 加密明文 \texttt{HELP}。进一步求 $\mathbf{A}^{-1} \pmod{26}$，并利用逆矩阵恢复明文。
+\end{mathexercise}
+
+\begin{mathexercise}[希尔密码矩阵的可逆性]\label{ex:crypto:30}
+  判断以下两个矩阵能否用于模 $26$ 下的希尔密码：
+  \[
+    \mathbf{A} = \begin{bmatrix} 2 & 4 \\ 1 & 3 \end{bmatrix}, \qquad
+    \mathbf{B} = \begin{bmatrix} 3 & 5 \\ 7 & 8 \end{bmatrix}.
+  \]
+  证明一般整数方阵 $\mathbf{M}$ 在环 $\ZZ_n$ 上可逆的充要条件为 $\gcd\left(\det \mathbf{M}, n\right) = 1$。
+\end{mathexercise}
+
+\begin{mathexercise}[异或运算与一次一密密钥复用]\label{ex:crypto:31}
+  给定比特串 $M = 10110110$ 与 $K = 01101001$，计算密文 $C = M \oplus K$ 并验证 $C \oplus K = M$。进一步证明：若使用同一一次一密密钥 $K$ 加密两条明文 $M_1, M_2$，则必有 $C_1 \oplus C_2 = M_1 \oplus M_2$。
+\end{mathexercise}
+
+\begin{mathexercise}[卡方频率分析实验]\label{ex:crypto:32}
+  设计一个基于卡方统计量的凯撒密码自动频率分析程序：对每个候选位移量 $k \in \left\{0, 1, \dots, 25\right\}$，计算
+  \[
+    \chi^2 = \sum_{i=0}^{25} \frac{\left(O_i - E_i\right)^2}{E_i},
+  \]
+  其中 $O_i$ 为字母实际出现次数，$E_i$ 为基于英文语言频率的期望次数。说明如何比较长文本与短文本的识别效果，并解释为何该统计方法不适用于正确实现的现代认证加密。
+\end{mathexercise}
+
+\subsection{对称密码学}
+
+\begin{mathexercise}[分组密码与流密码核心概念]\label{ex:crypto:33}
+  解释以下概念并分别举出代表性算法：分组密码（Block Cipher）、流密码（Stream Cipher）、轮密钥（Round Key）、密钥扩展（Key Schedule）、替换盒（S-box）与置换盒（P-box）。进一步说明分组长度与密钥长度的区别。
+\end{mathexercise}
+
+\begin{mathexercise}[Feistel 网络]\label{ex:crypto:34}
+  Feistel 网络的一轮变换定义为 $L_{i+1} = R_i$ 与 $R_{i+1} = L_i \oplus F\left(R_i, K_i\right)$。设 $L_0 = 1010$，$R_0 = 1100$，$K_0 = 0110$，轮函数取 $F\left(R, K\right) = R \oplus K$。计算 $L_1, R_1$，推导一般 Feistel 网络的逆变换，并证明即使 $F$ 不可逆，整个 Feistel 结构依然可逆。
+\end{mathexercise}
+
+\begin{mathexercise}[S-box 的置换性与非线性]\label{ex:crypto:35}
+  给定一个简化的 $3$-bit S-box：输入 $0, 1, 2, 3, 4, 5, 6, 7$ 依次映射为输出 $6, 5, 0, 3, 7, 2, 1, 4$。完成以下任务：
+  (1) 判断该 S-box 是否为置换；
+  (2) 求其逆 S-box；
+  (3) 判断该 S-box 是否为 $\FF_2^3$ 上的仿射映射；
+  (4) 对输入差分 $\Delta x = 1$，统计全部输出差分的分布；
+  (5) 解释非线性对现代对称密码设计的重要性。
+\end{mathexercise}
+
+\begin{mathexercise}[AES 的 ShiftRows 与 MixColumns]\label{ex:crypto:36}
+  给定十六进制 AES 状态矩阵与列向量
+  \[
+    \mathbf{S} = \begin{bmatrix}
+      \texttt{00} & \texttt{01} & \texttt{02} & \texttt{03} \\
+      \texttt{04} & \texttt{05} & \texttt{06} & \texttt{07} \\
+      \texttt{08} & \texttt{09} & \texttt{0A} & \texttt{0B} \\
+      \texttt{0C} & \texttt{0D} & \texttt{0E} & \texttt{0F}
+    \end{bmatrix}, \qquad
+    \mathbf{v} = \begin{bmatrix}
+      \texttt{D4} \\ \texttt{BF} \\ \texttt{5D} \\ \texttt{30}
+    \end{bmatrix}.
+  \]
+  计算经 \texttt{ShiftRows} 变换后的状态矩阵，并在 AES 所定义的有限域 $\FF_{2^8}$ 中计算 \texttt{MixColumns} 变换结果
+  \[
+    \mathbf{v}' = \begin{bmatrix}
+      \texttt{02} & \texttt{03} & \texttt{01} & \texttt{01} \\
+      \texttt{01} & \texttt{02} & \texttt{03} & \texttt{01} \\
+      \texttt{01} & \texttt{01} & \texttt{02} & \texttt{03} \\
+      \texttt{03} & \texttt{01} & \texttt{01} & \texttt{02}
+    \end{bmatrix} \mathbf{v}.
+  \]
+\end{mathexercise}
+
+\begin{mathexercise}[ECB、CBC 与 CTR 模式手算]\label{ex:crypto:37}
+  构造一个仅用于教学的 $8$ 位分组密码 $E_K\left(x\right) = \left(x + K\right) \bmod 256$。设密钥 $K = 17$，明文分组序列为 $P = \left(100, 100, 200\right)$。分别计算：(1) ECB 模式密文；(2) 取初始向量 $\mathrm{IV} = 42$ 时的 CBC 模式密文；(3) 计数器输入依次为 $0, 1, 2$ 时的 CTR 模式密文。比较三种模式的输出，并指出哪一种模式会直接暴露重复明文块。
+\end{mathexercise}
+
+\begin{mathexercise}[流密码与密钥流复用风险]\label{ex:crypto:38}
+  设 $C_1 = M_1 \oplus S$ 与 $C_2 = M_2 \oplus S$ 为同一密钥流 $S$ 加密的两条密文。证明密钥流复用会直接泄露两明文的异或关系，并进一步解释：(1) 为何 CTR 与 ChaCha20 必须严格管理 Nonce；(2) 为何随机生成 Nonce 并不意味着永不重复；(3) 为何 AES-GCM 的 Nonce 复用还会破坏消息完整性。
+\end{mathexercise}
+
+\begin{mathexercise}[AEAD 网络消息格式设计]\label{ex:crypto:39}
+  设计一个使用 AEAD 加密网络消息的报文格式
+  \[
+    \mathrm{Version} \parallel \mathrm{MessageType} \parallel \mathrm{SequenceNumber} \parallel \mathrm{Nonce} \parallel \mathrm{Ciphertext} \parallel \mathrm{Tag}.
+  \]
+  说明哪些字段适合作为关联认证数据（AAD），哪些字段应被加密，哪些字段需公开传输。进一步设计接收端面对密文篡改、认证标签错误、消息重放、协议版本不匹配与消息长度异常时的处理流程。
+\end{mathexercise}
+
+\begin{mathexercise}[认证加密编程实验设计]\label{ex:crypto:40}
+  设计使用成熟密码库完成 AES-GCM 与 ChaCha20-Poly1305 的编程实验方案，要求覆盖随机密钥生成、Nonce 管理、数据加解密、AAD 认证、密文单字节篡改检测、错误密钥解密测试，以及对 $1\,\mathrm{KB}$、$1\,\mathrm{MB}$、$10\,\mathrm{MB}$ 数据的性能基准测试；并分析为何解密认证失败时应用程序绝不可继续使用未经认证的明文。
+\end{mathexercise}
+
+\subsection{哈希、MAC、KDF 与随机数}
+
+\begin{mathexercise}[哈希函数的理想安全强度]\label{ex:crypto:41}
+  对输出长度为 $160$ 位、$256$ 位与 $512$ 位的理想密码学哈希函数，分别给出经典通用攻击下的原像搜索复杂度、第二原像搜索复杂度与碰撞搜索复杂度，并解释为何 $256$ 位哈希并不等同于具备 $256$ 位抗碰撞强度。
+\end{mathexercise}
+
+\begin{mathexercise}[雪崩效应与汉明距离]\label{ex:crypto:42}
+  定义两等长比特串的汉明距离 $d_H\left(x, y\right) = \sum_{i=1}^{n} \ind{x_i \neq y_i}$。考察 $H_1 = \operatorname{SHA256}\left(\text{\texttt{hello}}\right)$ 与 $H_2 = \operatorname{SHA256}\left(\text{\texttt{Hello}}\right)$ 之间的汉明距离；设计实验对 $1000$ 条随机消息各翻转单个比特以统计输出汉明距离的样本均值与方差，并推导理想随机输出模型下的理论期望与方差。
+\end{mathexercise}
+
+\begin{mathexercise}[默克尔树构造与包含性证明]\label{ex:crypto:43}
+  设有 $8$ 个数据块 $D_1, D_2, \dots, D_8$，构造一棵二叉默克尔树（Merkle Tree）。回答：
+  (1) 构造树根一共需要多少次哈希运算（含叶子哈希）？
+  (2) 为第 $5$ 个叶子 $D_5$ 构造包含性证明需要哪些兄弟节点？
+  (3) 验证该包含性证明需要多少次哈希？
+  (4) 若树有 $2^{20}$ 个叶子且每个哈希值占 $32$ 字节（不计索引等元数据），单个包含性证明的大小是多少？
+\end{mathexercise}
+
+\begin{mathexercise}[哈希、MAC 与数字签名对比]\label{ex:crypto:44}
+  Alice 欲向 Bob 发送文件并使 Bob 确信文件未被篡改。分别分析 $H\left(M\right)$、$H\left(K \parallel M\right)$、$\operatorname{HMAC}_K\left(M\right)$ 与 $\operatorname{Sign}_{sk}\left(M\right)$ 四种机制在完整性、真实性与公开可验证性上的差异，并解释为何不能仅将密钥前缀拼接消息后取哈希就视为安全 MAC。
+\end{mathexercise}
+
+\begin{mathexercise}[HKDF 与密钥分离]\label{ex:crypto:45}
+  设某协议已协商得到共享秘密 $S$，利用 HKDF 派生四把独立密钥 $K_{\mathrm{enc}}, K_{\mathrm{auth}}, K_{\mathrm{client}}, K_{\mathrm{server}}$。写出提取（Extract）与扩展（Expand）两阶段公式，为各密钥设计无歧义的 \texttt{info} 参数，并辨析盐值（Salt）、上下文（Context）、域分离（Domain Separation）与密钥分离（Key Separation）的差异。
+\end{mathexercise}
+
+\begin{mathexercise}[口令哈希与计算成本]\label{ex:crypto:46}
+  设某教学模型中，快速通用哈希允许每秒测试 $10^{10}$ 次口令猜测，而专用口令哈希在同等资源下仅允许每秒测试 $10^4$ 次。若口令从 $10^9$ 个候选中均匀随机选取，分别计算两种方案下的平均搜索时间。进一步解释：(1) 盐值（Salt）如何抑制多用户预计算攻击；(2) 胡椒值（Pepper）与 Salt 的区别；(3) 内存困难函数（Memory-hard Function）为何能提高大规模并行破解成本。
+\end{mathexercise}
+
+\begin{mathexercise}[基于 HMAC 的 API 认证设计]\label{ex:crypto:47}
+  设计一个基于 HMAC-SHA256 的教学用 API 消息认证模块，认证输入包含
+  \[
+    \mathrm{Method} \parallel \mathrm{Path} \parallel \mathrm{Timestamp} \parallel \mathrm{Nonce} \parallel \mathrm{Body}.
+  \]
+  说明如何实现无歧义序列化、安全随机密钥生成、常数时间标签比较、时间戳窗口检查与 Nonce 防重放机制，以及篡改与重放测试要点。
+\end{mathexercise}
+
+\begin{mathexercise}[PRNG 与 CSPRNG]\label{ex:crypto:48}
+  比较标准伪随机数接口（如 \texttt{random.getrandbits(128)}）与操作系统密码学随机接口（如 \texttt{secrets.randbits(128)}、\texttt{os.urandom(16)}）在生成密码密钥时的适用性。证明：若一个确定性生成器仅有 $32$ 位种子，则即便其输出 $256$ 位字符串，所有可能输出至多只有 $2^{32}$ 种。最后解释为何通过随机性统计测试并不等价于具备密码学安全性。
+\end{mathexercise}
+
+\subsection{RSA、DH、ElGamal 与 KEM}
+
+\begin{mathexercise}[RSA 完整手算]\label{ex:crypto:49}
+  设素数 $p = 11$，$q = 17$，公钥指数 $e = 7$。计算模数 $n = pq$、欧拉函数值 $\varphi\left(n\right) = \left(p - 1\right)\left(q - 1\right)$ 及私钥指数 $d = e^{-1} \pmod{\varphi\left(n\right)}$。对明文 $m = 42$ 计算密文 $c = m^e \bmod n$，再使用私钥解密验证结果。
+\end{mathexercise}
+
+\begin{mathexercise}[RSA 正确性证明]\label{ex:crypto:50}
+  设 $n = pq$ 为两互异奇素数之积，且 $ed \equiv 1 \pmod{\varphi\left(n\right)}$。证明对任意整数 $0 \leq m < n$ 均有 $m^{ed} \equiv m \pmod{n}$。要求分别讨论 $\gcd\left(m, n\right) = 1$ 与 $\gcd\left(m, n\right) \neq 1$ 两种情形，并在第二种情形下利用费马小定理与中国剩余定理完成证明。
+\end{mathexercise}
+
+\begin{mathexercise}[RSA-CRT 加速解密]\label{ex:crypto:51}
+  设 $p = 61$，$q = 53$，$e = 17$，$d = 2753$，给定密文 $c = 2790$。计算 $d_p = d \bmod \left(p - 1\right)$、$d_q = d \bmod \left(q - 1\right)$，继而求 $m_p = c^{d_p} \bmod p$ 与 $m_q = c^{d_q} \bmod q$，最后由 CRT 恢复明文 $m$，并解释 CRT 加速 RSA 私钥运算的原理。
+\end{mathexercise}
+
+\begin{mathexercise}[教科书 RSA 的安全缺陷]\label{ex:crypto:52}
+  对教科书 RSA 加密 $E\left(m\right) = m^e \bmod n$，证明其乘法同态性 $E\left(m_1\right)E\left(m_2\right) \equiv E\left(m_1 m_2\right) \pmod{n}$。进一步回答：
+  (1) 为何确定性 RSA 不满足 IND-CPA 安全性？
+  (2) 密文可塑性（Malleability）指什么？
+  (3) RSA-OAEP 与 RSA-PSS 分别适用于何种密码任务？
+  (4) 为何不得将教科书 RSA 直接用于生产系统？
+\end{mathexercise}
+
+\begin{mathexercise}[Diffie--Hellman 密钥交换手算]\label{ex:crypto:53}
+  给定公开参数 $p = 23$，$g = 5$。设 Alice 的秘密指数为 $a = 6$，Bob 的秘密指数为 $b = 15$。计算双方公开值 $A = g^a \bmod p$、$B = g^b \bmod p$ 以及共享秘密 $K = B^a \bmod p = A^b \bmod p$，并指出公开信道可见数据与必须保密的数据。
+\end{mathexercise}
+
+\begin{mathexercise}[DLP、CDH 与 DDH 归约关系]\label{ex:crypto:54}
+  设 $G = \langle g \rangle$ 为素数阶循环群。分别写出离散对数问题（DLP）、计算型 Diffie--Hellman 问题（CDH）与判定型 Diffie--Hellman 问题（DDH）的形式化定义，证明多项式时间归约链
+  \[
+    \mathrm{DDH} \leq_P \mathrm{CDH} \leq_P \mathrm{DLP},
+  \]
+  并讨论 DLP 困难是否足以推出 DDH 困难，以及为何需区分计算问题与判定问题。
+\end{mathexercise}
+
+\begin{mathexercise}[ElGamal 加解密与同态性]\label{ex:crypto:55}
+  在乘法群 $\ZZ_{23}^*$ 中取生成元 $g = 5$、私钥 $x = 6$、明文 $m = 10$ 与临时随机数 $r = 3$。计算公钥 $h = g^x \bmod 23$ 及密文 $c_1 = g^r \bmod 23$、$c_2 = m h^r \bmod 23$，利用 $m = c_2 \left(c_1^x\right)^{-1} \pmod{23}$ 完成解密验证，并证明 ElGamal 加密满足乘法同态性质。
+\end{mathexercise}
+
+\begin{mathexercise}[混合加密与 KEM 文件保护系统]\label{ex:crypto:56}
+  使用 $\mathrm{KEM}$、$\mathrm{HKDF}$ 与 $\mathrm{AEAD}$ 设计一个大文件混合加密教学系统，写出 $\operatorname{KeyGen}$、$\operatorname{Encaps}$、$\operatorname{Decaps}$ 及文件分块加解密流程。进一步分析：为何不直接以公钥密码加密整个文件、如何确保不同文件使用独立密钥、如何验证公钥真实性、如何防止分块重排或截断，以及 KEM 本身是否提供发送者认证。
+\end{mathexercise}
+
+\subsection{椭圆曲线密码学与数字签名}
+
+\begin{mathexercise}[椭圆曲线非奇异性与点验证]\label{ex:crypto:57}
+  考察定义在 $\FF_{17}$ 上的教学椭圆曲线 $E \colon y^2 = x^3 + 2x + 2 \pmod{17}$。验证其判别条件 $4a^3 + 27b^2 \not\equiv 0 \pmod{17}$，并判断点 $\left(5, 1\right), \left(6, 3\right), \left(0, 6\right), \left(2, 4\right)$ 是否位于曲线 $E$ 上。
+\end{mathexercise}
+
+\begin{mathexercise}[椭圆曲线点加与倍点]\label{ex:crypto:58}
+  在曲线 $E \colon y^2 = x^3 + 2x + 2 \pmod{17}$ 上，令 $P = \left(5, 1\right)$，$Q = \left(6, 3\right)$。计算 $P + Q$、$2P$、$-P$ 与 $P + \left(-P\right)$，要求写出斜率、模逆元与坐标计算步骤。
+\end{mathexercise}
+
+\begin{mathexercise}[标量乘法与 ECDLP]\label{ex:crypto:59}
+  沿用曲线 $E \colon y^2 = x^3 + 2x + 2 \pmod{17}$ 与基点 $G = \left(5, 1\right)$。计算 $2G, 3G, 4G, 5G, 7G$，枚举整个循环子群 $\langle G \rangle$ 以确定 $\ord\left(G\right)$；对公开点 $Q = \left(0, 6\right)$，求满足 $Q = kG$ 的最小正整数 $k$，并解释为何枚举法无法推广到真实大阶椭圆曲线群。
+\end{mathexercise}
+
+\begin{mathexercise}[ECDH 密钥交换]\label{ex:crypto:60}
+  在曲线 $E \colon y^2 = x^3 + 2x + 2 \pmod{17}$ 及基点 $G = \left(5, 1\right)$ 上，设 Alice 私钥 $a = 5$、Bob 私钥 $b = 7$。计算双方公开点 $A = 5G$、$B = 7G$ 及共享秘密点 $S_A = 5B$ 与 $S_B = 7A$，并验证 $S_A = S_B$。
+\end{mathexercise}
+
+\begin{mathexercise}[ECDSA 签名与验证手算]\label{ex:crypto:61}
+  继续使用上述曲线及基点 $G = \left(5, 1\right)$（其阶为 $n = 19$）。设私钥 $d = 7$、消息摘要整数 $z = 9$、临时标量 $k = 3$。计算公钥 $Q = dG$、临时点 $R = kG$、$r = x_R \bmod 19$ 与 $s = k^{-1}\left(z + rd\right) \bmod 19$ 得到签名 $\left(r, s\right)$；再完整执行 ECDSA 验证：计算 $w = s^{-1} \pmod{19}$、$u_1 = zw \bmod 19$、$u_2 = rw \bmod 19$ 与 $X = u_1 G + u_2 Q$，检验 $x_X \bmod 19 = r$。
+\end{mathexercise}
+
+\begin{mathexercise}[ECDSA 临时标量复用的危害]\label{ex:crypto:62}
+  在 ECDSA 数学模型中，设两条不同消息的签名复用了同一临时标量 $k$，即
+  \[
+    s_1 \equiv k^{-1}\left(z_1 + rd\right) \pmod{n}, \qquad
+    s_2 \equiv k^{-1}\left(z_2 + rd\right) \pmod{n}.
+  \]
+  从线性同余方程组的角度推导为何该复用会直接暴露临时标量与私钥，并讨论确定性签名、CSPRNG 与侧信道防护在签名实现中的作用。
+\end{mathexercise}
+
+\begin{mathexercise}[Schnorr 数字签名手算]\label{ex:crypto:63}
+  在素数模 $p = 23$ 的阶为 $q = 11$ 的乘法子群中取生成元 $g = 2$。设私钥 $x = 7$、临时随机数 $r = 4$，并假设哈希挑战为 $e = 3$。计算公钥 $Y = g^x \bmod 23$、承诺 $R = g^r \bmod 23$ 与响应 $s = \left(r + ex\right) \bmod 11$，最后验证 $g^s \equiv R Y^e \pmod{23}$。
+\end{mathexercise}
+
+\begin{mathexercise}[主流数字签名机制综合比较]\label{ex:crypto:64}
+  从数学安全假设、签名生成与验证特性、随机数要求、聚合与多签能力、门限签名支持、抗量子能力及典型应用场景七个维度，系统比较 RSA-PSS、ECDSA、EdDSA、Schnorr 与 BLS 五类数字签名体制。
+\end{mathexercise}
+
+\subsection{现代密码学安全理论}
+
+\begin{mathexercise}[可忽略函数]\label{ex:crypto:65}
+  判断以下函数关于安全参数 $\lambda$ 是否可忽略并给出证明：
+  (1) $2^{-\lambda}$；
+  (2) $\lambda^{-3}$；
+  (3) $2^{-\sqrt{\lambda}}$；
+  (4) $\lambda^{-\log_2 \lambda}$；
+  (5) $1 / \log_2 \lambda$。
+  进一步证明：两个非负可忽略函数之和仍为可忽略函数。
+\end{mathexercise}
+
+\begin{mathexercise}[计算不可区分性]\label{ex:crypto:66}
+  给定两个概率分布族 $\left\{X_\lambda\right\}$ 与 $\left\{Y_\lambda\right\}$，写出计算不可区分性（Computational Indistinguishability）的严格定义。比较完美不可区分性、统计不可区分性与计算不可区分性的强弱关系，并回答：计算不可区分的两个分布是否必然在统计意义下接近？
+\end{mathexercise}
+
+\begin{mathexercise}[PRG、PRF 与 PRP]\label{ex:crypto:67}
+  设确定性映射 $G \colon \left\{0, 1\right\}^n \to \left\{0, 1\right\}^{2n}$。证明其像集大小至多为 $2^n$，进一步证明输出分布 $G\left(U_n\right)$ 与均匀分布 $U_{2n}$ 之间的统计距离至少为 $1 - 2^{-n}$。解释为何如此巨大的统计距离并不必然破坏伪随机数生成器（PRG）的计算安全性，并比较 PRG、PRF 与 PRP 的输入输出结构及安全实验。
+\end{mathexercise}
+
+\begin{mathexercise}[IND-CPA 安全游戏与经验优势]\label{ex:crypto:68}
+  完整描述公钥或对称加密的 IND-CPA 安全实验。若某攻击者在 $10000$ 次独立实验中猜中挑战比特 $6200$ 次，计算其经验成功概率 $\widehat{P}$ 与经验攻击优势 $\widehat{\operatorname{Adv}} = \abs{\widehat{P} - 1/2}$，并讨论有限次数值实验能否直接证明或否定渐近安全性质。
+\end{mathexercise}
+
+\begin{mathexercise}[确定性公钥加密的 IND-CPA 不安全性]\label{ex:crypto:69}
+  设公钥加密算法 $c = E\left(pk, m\right)$ 是完全确定性的且满足正确解密条件。构造利用两条互异等长消息的区分敌手，计算其成功概率与攻击优势，从而证明确定性公钥加密不可能满足一般的 IND-CPA 安全性。
+\end{mathexercise}
+
+\begin{mathexercise}[IND-CCA 层级与不可伪造性]\label{ex:crypto:70}
+  分别阐述 $\mathrm{IND\text{-}CPA}$、$\mathrm{IND\text{-}CCA1}$、$\mathrm{IND\text{-}CCA2}$、$\mathrm{EUF\text{-}CMA}$ 与 $\mathrm{SUF\text{-}CMA}$ 的安全定义。证明蕴含关系
+  \[
+    \mathrm{IND\text{-}CCA2} \Rightarrow \mathrm{IND\text{-}CCA1} \Rightarrow \mathrm{IND\text{-}CPA},
+  \]
+  并解释为何不能直接套用加密不可区分性来定义数字签名的安全性。
+\end{mathexercise}
+
+\begin{mathexercise}[ElGamal 的 IND-CPA 安全归约]\label{ex:crypto:71}
+  设 $G = \langle g \rangle$ 为满足 DDH 困难性假设的素数阶循环群，ElGamal 公钥为 $h = g^x$，密文为 $\left(g^r, m h^r\right)$。给定 DDH 实例 $\left(g, g^a, g^b, T\right)$，构造安全归约：将任何有效的 IND-CPA 敌手转化为有效的 DDH 区分器，并分别分析 $T = g^{ab}$ 与 $T \leftarrow G$ 两种情形下挑战密文的分布。
+\end{mathexercise}
+
+\begin{mathexercise}[游戏跳跃法与混合加密组合安全]\label{ex:crypto:72}
+  对混合加密框架 $\mathrm{KEM} + \mathrm{KDF} + \mathrm{AEAD}$ 运用游戏跳跃法（Game Hopping）分析机密性：设计 $\mathrm{Game}_0$（真实混合加密）、$\mathrm{Game}_1$（将 KEM 共享秘密替换为均匀随机值）与 $\mathrm{Game}_2$（将派生密钥替换为均匀随机密钥），推导优势上界
+  \[
+    \operatorname{Adv}_{\mathrm{Hybrid}} \leq \epsilon_{\mathrm{KEM}} + \epsilon_{\mathrm{KDF}} + \epsilon_{\mathrm{AEAD}},
+  \]
+  并说明该不等式成立所需的具体前提，以及它是否自动涵盖身份认证、防重放与侧信道安全。
+\end{mathexercise}
+
+\subsection{密码分析与密码协议}
+
+\begin{mathexercise}[差分密码分析与差分分布表]\label{ex:crypto:73}
+  沿用习题~\ref{ex:crypto:35}~中的 $3$-bit S-box，定义差分分布表（DDT）为
+  \[
+    \operatorname{DDT}\left(a, b\right) \coloneqq \card{\setof{x \in \FF_2^3}{S\left(x\right) \oplus S\left(x \oplus a\right) = b}}.
+  \]
+  完成：(1) 计算完整的 $8 \times 8$ 差分分布表；(2) 证明每行元素之和均为 $8$；(3) 证明对置换型 S-box，当 $a \neq 0$ 时 $\operatorname{DDT}\left(a, 0\right) = 0$；(4) 求最大非平凡差分概率；(5) 说明如何依据该指标评价 S-box 抗差分分析质量。
+\end{mathexercise}
+
+\begin{mathexercise}[线性密码分析与 Walsh 谱]\label{ex:crypto:74}
+  继续使用习题~\ref{ex:crypto:35}~的 S-box。定义二进制内积 $a \cdot x \coloneqq \bigoplus_i a_i x_i$ 与 Walsh 型线性近似表
+  \[
+    W\left(a, b\right) \coloneqq \sum_{x \in \FF_2^3} \left(-1\right)^{a \cdot x \oplus b \cdot S\left(x\right)}.
+  \]
+  计算 $W\left(1, 1\right)$、$W\left(2, 3\right)$ 与 $W\left(3, 5\right)$，推导关系
+  \[
+    \prob{a \cdot x = b \cdot S\left(x\right)} = \frac{1}{2} + \frac{W\left(a, b\right)}{16},
+  \]
+  并说明如何枚举完整线性近似表以找出最大非平凡绝对概率偏差。
+\end{mathexercise}
+
+\begin{mathexercise}[中间相遇攻击（Meet-in-the-Middle）]\label{ex:crypto:75}
+  考虑教学用双重加密体制 $C = E_{K_2}\left(E_{K_1}\left(M\right)\right)$，其中两把独立密钥 $K_1, K_2$ 长度均为 $n$ 位。分析：
+  (1) 直接穷举两把密钥的复杂度；
+  (2) 利用中间状态存储表降低搜索复杂度的具体方法及其时间、空间复杂度；
+  (3) 为何双重加密不能使有效安全强度翻倍；
+  (4) 为何通常需要额外已知明密文对以排除偶然碰撞匹配。
+\end{mathexercise}
+
+\begin{mathexercise}[认证密钥交换协议设计]\label{ex:crypto:76}
+  分析普通未认证 Diffie--Hellman 协议在主动攻击者存在时的安全缺陷；设计一个基于数字签名的认证 DH 协议草图，将 $A, B, \mathrm{ID}_A, \mathrm{ID}_B$ 与协议上下文绑定到签名或认证握手记录中，并解释为何仅签署单方公开 DH 参数不足以防范中间人与身份混淆攻击。
+\end{mathexercise}
+
+\begin{mathexercise}[挑战--响应协议与重放防护]\label{ex:crypto:77}
+  考察简化挑战--响应认证 $T = \operatorname{HMAC}_K\left(r\right)$，其中 $r$ 为验证者发出的挑战。分析挑战重复、响应转发、身份混淆、跨协议复用与消息重放风险，并设计包含协议名称、身份、角色、会话标识与随机挑战的改进认证数据结构。
+\end{mathexercise}
+
+\begin{mathexercise}[PKI 与 TLS 1.3 握手剖析]\label{ex:crypto:78}
+  分别说明 TLS 1.3 握手中 ECDHE、Certificate、CertificateVerify、HKDF、Finished 与 AEAD 六个组件的功能与协作关系，并分析在临时 ECDH 握手模式下，为何服务器长期签名私钥未来泄露时历史通信仍可保持机密性。
+\end{mathexercise}
+
+\begin{mathexercise}[侧信道防护与常数时间比较]\label{ex:crypto:79}
+  考虑按字节循环比较两数组并在首个不等字节处立即返回 \texttt{False} 的传统相等性检测函数。从密码工程角度分析：
+  (1) 为何执行时间会泄露秘密数据；
+  (2) 为何安全实现须防范缓存、条件分支与秘密相关的内存访问模式；
+  (3) 常数时间实现（Constant-time）、掩码（Masking）与盲化（Blinding）分别解决什么问题；
+  (4) 为何仅在高级语言源码中消除分支不足以保证机器码层面的常数时间性；
+  (5) 应采用何种标准安全比较接口予以替代。
+\end{mathexercise}
+
+\begin{mathexercise}[密码协议综合安全审查]\label{ex:crypto:80}
+  某教学通信系统同时采用 AES、RSA 与 SHA-256，但包含八处设计缺陷：
+  (A) 使用 AES-ECB 加密消息；
+  (B) 使用普通 PRNG 生成会话密钥；
+  (C) 使用未认证 DH 交换密钥；
+  (D) 使用教科书 RSA 加密密钥；
+  (E) 将文件与其 SHA-256 摘要一并明文发送；
+  (F) 使用同一密钥与 Nonce 加密多条消息；
+  (G) 不检查消息重复；
+  (H) 忽略证书域名验证。
+  逐项指出安全风险、受损安全目标及修复方案，并给出基于标准协议的替代架构。
+\end{mathexercise}
+
+\subsection{秘密分享与安全多方计算}
+
+\begin{mathexercise}[加法秘密分享]\label{ex:crypto:81}
+  在 $\ZZ_{101}$ 中分享秘密 $s = 42$。已知前两个份额为 $s_1 = 17$、$s_2 = 83$，求第三个份额 $s_3$ 使 $s \equiv s_1 + s_2 + s_3 \pmod{101}$。证明若 $s_1, s_2$ 独立均匀随机选取，则任意两个份额的联合分布均不泄露秘密 $s$ 的任何信息。
+\end{mathexercise}
+
+\begin{mathexercise}[Shamir 门限秘密分享]\label{ex:crypto:82}
+  在有限域 $\FF_{17}$ 中取多项式 $f\left(x\right) = 5 + 3x + 2x^2$ 构造 $\left(3, 5\right)$ 门限秘密分享方案。计算 $f\left(1\right), f\left(2\right), f\left(3\right), f\left(4\right), f\left(5\right)$，写出五个参与者持有的份额，并解释为何任意三个不同份额即可唯一恢复秘密。
+\end{mathexercise}
+
+\begin{mathexercise}[拉格朗日插值恢复秘密]\label{ex:crypto:83}
+  给定 $\FF_{17}$ 上的三个份额 $\left(1, 10\right)$、$\left(2, 2\right)$ 与 $\left(4, 15\right)$，使用拉格朗日插值公式
+  \[
+    s = \sum_{i=1}^{3} y_i \prod_{j \neq i} \frac{-x_j}{x_i - x_j}
+  \]
+  逐项计算拉格朗日系数并恢复秘密 $s = f\left(0\right)$，验证所得结果与习题~\ref{ex:crypto:82}~一致。
+\end{mathexercise}
+
+\begin{mathexercise}[Shamir 秘密分享的信息论安全证明]\label{ex:crypto:84}
+  设 $f\left(x\right) = s + \sum_{j=1}^{t-1} a_j x^j \in \FF_q\left[x\right]$，其中系数 $a_1, \dots, a_{t-1}$ 独立均匀地取自 $\FF_q$。证明任意 $k < t$ 个互异非零位置上的份额向量与秘密 $s$ 在统计上完全独立（提示：可利用范德蒙德矩阵的满行秩或计数满足插值约束的多项式个数）。
+\end{mathexercise}
+
+\begin{mathexercise}[门限密码学与分布式密钥管理]\label{ex:crypto:85}
+  某机构有 $7$ 位密钥管理者，采用 $\left(4, 7\right)$ 门限方案。假设份额正确分发且互异，回答：
+  (1) 最多允许多少位管理者离线而仍能恢复秘密？
+  (2) 最多允许多少位管理者串通而不泄露秘密？
+  (3) 若有恶意方提交错误份额，普通 Shamir 方案能否保证正确恢复？
+  (4) 可验证秘密分享（VSS）、分布式密钥生成（DKG）与门限签名分别解决什么问题？
+  (5) 门限签名与“先重构完整私钥再签名”有何本质区别？
+\end{mathexercise}
+
+\begin{mathexercise}[基于秘密分享的安全求和协议]\label{ex:crypto:86}
+  三方分别持有私密输入 $x_1 = 12$、$x_2 = 25$、$x_3 = 31$。利用模 $101$ 加法秘密分享，为每人构造三个份额以在不公开各自输入的条件下计算总和 $S = x_1 + x_2 + x_3$，写出一个合法的 $3 \times 3$ 份额矩阵。分析当两方串通且精确总和公开时，第三方输入是否仍能保密。
+\end{mathexercise}
+
+\begin{mathexercise}[Beaver 三元组与安全乘法]\label{ex:crypto:87}
+  在 $\FF_{101}$ 中设秘密输入 $x = 13$、$y = 19$，预处理三元组满足 $a = 7$、$b = 11$、$c = ab$。计算公开掩码值 $d = x - a$ 与 $e = y - b$，利用恒等式 $xy = c + db + ea + de$ 恢复乘积。进一步推导当 $x, y, a, b, c$ 均为加法秘密分享时各参与方计算乘积份额的公式，并解释为何同一 Beaver 三元组不可重复使用。
+\end{mathexercise}
+
+\begin{mathexercise}[多医院隐私统计 MPC 方案设计]\label{ex:crypto:88}
+  三家医院希望联合计算全体患者某项指标的均值 $\mu = \frac{1}{N}\sum_{i=1}^N x_i$ 与方差 $\sigma^2 = \frac{1}{N}\sum_{i=1}^N x_i^2 - \mu^2$ 而不公开原始病历。设计基于 MPC 的协同方案，须兼顾样本量与统计量汇总、小数与负数的定点编码、模数溢出防范、半诚实与恶意敌手模型差异，以及输出统计量本身的隐私泄露与差分隐私互补机制。
+\end{mathexercise}
+
+\subsection{零知识证明与双线性配对}
+
+\begin{mathexercise}[Pedersen 承诺的性质证明]\label{ex:crypto:89}
+  在素数阶 $q$ 的循环群中，设 $g, h$ 为生成元且提交者不知 $\log_g h$，Pedersen 承诺定义为 $C = g^m h^r$。证明其同时满足完美隐藏性（Perfect Hiding）、基于离散对数困难性的计算绑定性（Computational Binding）以及加法同态性 $C_1 C_2 = g^{m_1 + m_2} h^{r_1 + r_2}$，并讨论参数生成过程在安全模型中的重要性。
+\end{mathexercise}
+
+\begin{mathexercise}[Schnorr 零知识证明手算]\label{ex:crypto:90}
+  给定参数 $p = 23$、$q = 11$、$g = 2$。设证明者秘密见证 $x = 6$，公开陈述 $Y = g^x \bmod 23$；证明者随机选取 $r = 7$，验证者发出挑战 $e = 4$。计算承诺 $t = g^r \bmod 23$ 与响应 $z = \left(r + ex\right) \bmod 11$，并验证 $g^z \equiv t Y^e \pmod{23}$。
+\end{mathexercise}
+
+\begin{mathexercise}[$\Sigma$-协议的三大安全性质证明]\label{ex:crypto:91}
+  对 Schnorr 识别协议（$t = g^r$，$z = r + ex$，验证 $g^z = t Y^e$），严格证明其满足完备性（Completeness）、特殊可靠性（Special Soundness）与诚实验证者零知识性（HVZK）。提示：特殊可靠性可通过两条共享承诺而挑战不同的合法转录提取见证；零知识性可由模拟器先均匀选取 $e, z$ 再反推承诺 $t$ 构造。
+\end{mathexercise}
+
+\begin{mathexercise}[Fiat--Shamir 变换]\label{ex:crypto:92}
+  将交互式 Schnorr 证明 $\left(t, e, z\right)$ 经由 $e = H\left(\mathrm{Context}, Y, t\right)$ 转换为非交互式零知识证明，写出证明生成与验证算法。分析为何哈希挑战须绑定公开陈述、承诺与协议上下文，并说明为何 Fiat--Shamir 变换不能无条件套用于任意交互式协议。
+\end{mathexercise}
+
+\begin{mathexercise}[算术电路与 R1CS 约束]\label{ex:crypto:93}
+  欲证明秘密 $x$ 满足 $y = x^3 + 2x + 5$。引入中间变量 $v_1 = x^2$、$v_2 = v_1 x$ 及变量向量 $\mathbf{z} = \left(1, x, v_1, v_2, y\right)^\top$，将计算过程改写为 R1CS 约束形式 $\left(\mathbf{a}_i^\top \mathbf{z}\right)\left(\mathbf{b}_i^\top \mathbf{z}\right) = \mathbf{c}_i^\top \mathbf{z}$。写出全部约束矩阵 $\mathbf{A}, \mathbf{B}, \mathbf{C}$，并检验 $x = 3, y = 38$ 对应的见证向量是否满足全部约束。
+\end{mathexercise}
+
+\begin{mathexercise}[KZG 多项式承诺演算与配对验证]\label{ex:crypto:94}
+  在 $\FF_{17}$ 中给定多项式 $f\left(X\right) = X^3 + 2X^2 + 3X + 4$，计算求值 $y = f\left(2\right)$ 与商多项式 $q\left(X\right) = \left(f\left(X\right) - y\right) / \left(X - 2\right)$。再考察阶为 $17$ 的理想双线性配对群，记秘密设置参数为 $\tau$、承诺 $C = \left[f\left(\tau\right)\right]_1$、求值证明 $\pi = \left[q\left(\tau\right)\right]_1$，推导 KZG 的配对验证等式，并解释为何真实系统中任何证明者都不得获知 $\tau$。
+\end{mathexercise}
+
+\begin{mathexercise}[BLS 签名与签名聚合]\label{ex:crypto:95}
+  设双线性配对 $e \colon G_1 \times G_2 \to G_T$，群 $G_2$ 生成元为 $P_2$。BLS 公钥与签名定义为 $\mathrm{PK} = x P_2$、$\sigma = x H\left(m\right)$。证明验证等式 $e\left(\sigma, P_2\right) = e\left(H\left(m\right), \mathrm{PK}\right)$，进一步推导聚合签名 $\sigma_{\mathrm{agg}} = \sum_i \sigma_i$ 的验证等式，并辨析聚合签名与多重签名的区别及公钥持有证明（PoP）或消息域分离的必要性。
+\end{mathexercise}
+
+\begin{mathexercise}[零知识余额范围证明系统设计]\label{ex:crypto:96}
+  设计一个零知识证明方案，使用户向验证者证明自身账户余额满足 $1000 \leq B \leq 100000$ 而不暴露具体余额。说明陈述（Statement）与见证（Witness）的构成、余额与可信承诺的绑定方式、为何在有限域中不能仅用减法而须采用范围证明（Range Proof），比较 SNARK、STARK 与 Bulletproofs 的适用性，并指出证明公开后不可避免暴露的信息。
+\end{mathexercise}
+
+\subsection{同态加密}
+
+\begin{mathexercise}[部分同态加密的性质与边界]\label{ex:crypto:97}
+  分别证明教科书 RSA 与 ElGamal 满足乘法同态性，并分析 Paillier 加密的加法同态性。进一步回答：(1) 加密同态性与代数群同态有何联系？(2) 为何支持密文同态运算与传统 IND-CCA2 安全性存在冲突？(3) 同态加密能否自动保证服务器按约定正确执行计算？
+\end{mathexercise}
+
+\begin{mathexercise}[Paillier 加法同态手算]\label{ex:crypto:98}
+  设 $p = 3$，$q = 5$，$n = 15$，$g = n + 1 = 16$，加密函数为 $E\left(m; r\right) = g^m r^n \bmod n^2$。取 $m_1 = 4, r_1 = 2$ 与 $m_2 = 7, r_2 = 1$，计算密文 $c_1 = E\left(m_1; r_1\right)$、$c_2 = E\left(m_2; r_2\right)$ 及同态乘积 $c_{\mathrm{sum}} = c_1 c_2 \bmod 225$。利用 Paillier 解密公式 $D\left(c\right) = L\left(c^\lambda \bmod n^2\right) \mu \bmod n$（其中 $L\left(u\right) = \left(u - 1\right)/n$，$\lambda = \lcm\left(p - 1, q - 1\right)$，$\mu = L\left(g^\lambda \bmod n^2\right)^{-1} \bmod n$），验证解密结果等于 $11$。
+\end{mathexercise}
+
+\begin{mathexercise}[密文态仿射变换]\label{ex:crypto:99}
+  设服务器持有密文向量，对应私密输入为 $\mathbf{x} = \begin{bmatrix} 2 & 3 & 5 \end{bmatrix}^\top$，公开权重矩阵与偏置向量为
+  \[
+    \mathbf{W} = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 0 & 1 \end{bmatrix}, \qquad
+    \mathbf{b} = \begin{bmatrix} 1 \\ -2 \end{bmatrix}.
+  \]
+  计算明文结果 $\mathbf{y} = \mathbf{W}\mathbf{x} + \mathbf{b}$，并写出采用 Paillier 加密时服务器在不解密 $\mathbf{x}$ 的条件下构造 $\mathbf{y}$ 各分量密文的运算表达式。
+\end{mathexercise}
+
+\begin{mathexercise}[电路乘法深度优化]\label{ex:crypto:100}
+  对多项式 $f\left(x\right) = x^8 + 3x^4 + 2x^2 + 7$，分别按“逐次相乘生成 $x, x^2, \dots, x^8$”与“重复平方生成 $x^2, x^4, x^8$”两种策略构造密文求值电路。比较二者的密文乘法次数与乘法深度，并解释为何同态加密更看重乘法深度而非单纯的运算总数。
+\end{mathexercise}
+
+\begin{mathexercise}[同态加密噪声增长模型]\label{ex:crypto:101}
+  假设某简化教学同态加密模型初始噪声为 $N_0 = 2$，密文加法满足 $N_{\mathrm{new}} = N_1 + N_2$，密文乘法满足 $N_{\mathrm{new}} = 2 N_1 N_2$，正确解密阈值为 $N < 1000$。分别计算连续执行自加法与连续执行自乘法时最多可承受的运算次数，并说明为何真实全同态加密的噪声分析不能简单套用此递推式。
+\end{mathexercise}
+
+\begin{mathexercise}[CKKS 缩放编码与重缩放]\label{ex:crypto:102}
+  在 CKKS 近似同态方案中，取实数 $x = 1.25$、$y = 2.75$ 与编码尺度 $\Delta = 2^{20}$，按简化标量编码 $\tilde{x} = \lfloor \Delta x \rceil$ 计算 $\tilde{x}, \tilde{y}, \tilde{x} + \tilde{y}$ 与 $\tilde{x}\tilde{y}$。解释为何乘法后尺度膨胀为 $\Delta^2$、重缩放（Rescaling）如何将其调整回约 $\Delta$，并讨论 CKKS 误差来源与浮点数舍入误差的异同。
+\end{mathexercise}
+
+\begin{mathexercise}[FHE 方案选型与核心技术]\label{ex:crypto:103}
+  从 Paillier、BFV、BGV、CKKS 与 TFHE 中，分别为精确整数求和、模整数矩阵运算、加密浮点神经网络推理、加密比较与布尔逻辑以及深层复杂计算五类任务匹配合适方案；说明 BFV、BGV、CKKS 与 TFHE 的核心差异，并解释自举（Bootstrapping）、重线性化（Relinearization）、密钥切换（Key Switching）、模数切换（Modulus Switching）与 SIMD 打包（Packing）的作用。
+\end{mathexercise}
+
+\begin{mathexercise}[基于同态加密的隐私机器学习推理]\label{ex:crypto:104}
+  设计基于同态加密的逻辑回归推理系统 $y = \sigma\left(\mathbf{W}\mathbf{x} + \mathbf{b}\right)$，其中 $\sigma\left(t\right) = \frac{1}{1 + \mathrm{e}^{-t}}$，并以多项式 $\sigma\left(t\right) \approx \frac{1}{2} + \frac{t}{4} - \frac{t^3}{48}$ 近似激活函数。完成：(1) 推导该近似在 $t = 0$ 处的来源；(2) 设计乘法深度尽可能低的求值电路；(3) 分析输入范围与近似误差的关系；(4) 阐明选用 CKKS 的理由；(5) 讨论服务器计算作弊、输出信息泄露与模型权重保密问题。
+\end{mathexercise}
+
+\subsection{后量子密码学与量子密码学}
+
+\begin{mathexercise}[二维格的基本运算]\label{ex:crypto:105}
+  给定列基矩阵 $\mathbf{B} = \begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}$，格定义为 $\mathcal{L}\left(\mathbf{B}\right) = \setof{\mathbf{B}\mathbf{z}}{\mathbf{z} \in \ZZ^2}$。完成：
+  (1) 计算 $\mathbf{B}\begin{bmatrix} 2 & -1 \end{bmatrix}^\top$；
+  (2) 求格的基本区域面积；
+  (3) 求一个最短非零格向量及其欧氏长度并证明其最短性；
+  (4) 判断 $\begin{bmatrix} 3 & 4 \end{bmatrix}^\top$ 是否属于 $\mathcal{L}\left(\mathbf{B}\right)$；
+  (5) 求距离目标点 $\begin{bmatrix} 2 & 2 \end{bmatrix}^\top$ 最近的格点。
+\end{mathexercise}
+
+\begin{mathexercise}[格基幺模变换]\label{ex:crypto:106}
+  给定 $\mathbf{B} = \begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}$ 与 $\mathbf{U} = \begin{bmatrix} 1 & 4 \\ 0 & 1 \end{bmatrix}$，计算 $\mathbf{B}' = \mathbf{B}\mathbf{U}$ 并验证 $\mathcal{L}\left(\mathbf{B}'\right) = \mathcal{L}\left(\mathbf{B}\right)$。推广证明：对任意整数幺模矩阵 $\mathbf{U} \in \mathrm{GL}_n\left(\ZZ\right)$（即 $\det \mathbf{U} = \pm 1$），恒有 $\mathcal{L}\left(\mathbf{B}\mathbf{U}\right) = \mathcal{L}\left(\mathbf{B}\right)$，并说明该结论与 LLL、BKZ 格基约化算法的联系。
+\end{mathexercise}
+
+\begin{mathexercise}[LWE 样本计算与问题变体]\label{ex:crypto:107}
+  设模数 $q = 17$，公开矩阵、秘密向量与误差向量分别为
+  \[
+    \mathbf{A} = \begin{bmatrix} 2 & 3 \\ 5 & 7 \\ 11 & 4 \end{bmatrix}, \qquad
+    \mathbf{s} = \begin{bmatrix} 4 \\ 6 \end{bmatrix}, \qquad
+    \mathbf{e} = \begin{bmatrix} 1 \\ -1 \\ 2 \end{bmatrix}.
+  \]
+  计算 LWE 样本向量 $\mathbf{b} = \mathbf{A}\mathbf{s} + \mathbf{e} \pmod{17}$。比较有噪声与无噪声线性方程组求解的复杂度差异，并阐明 Search-LWE 与 Decision-LWE 的区别。
+\end{mathexercise}
+
+\begin{mathexercise}[SIS 短整数解问题]\label{ex:crypto:108}
+  给定模数 $q = 7$ 与矩阵
+  \[
+    \mathbf{A} = \begin{bmatrix} 1 & 2 & 3 \\ 2 & 1 & 4 \end{bmatrix},
+  \]
+  寻找至少一个非零整数向量 $\mathbf{z} = \left(z_1, z_2, z_3\right)^\top$，使其同时满足 $\mathbf{A}\mathbf{z} \equiv \mathbf{0} \pmod{7}$ 与 $\norm{\mathbf{z}}_\infty \leq 2$。进一步解释矩阵维度、模数大小与短向量范数界如何影响 SIS 问题的困难程度。
+\end{mathexercise}
+
+\begin{mathexercise}[简化 LWE 公钥加密模型]\label{ex:crypto:109}
+  设秘密向量为 $\mathbf{s}$，公开 LWE 样本为 $\mathbf{b} \equiv \mathbf{A}\mathbf{s} + \mathbf{e} \pmod{q}$。加密消息比特 $\mu \in \left\{0, 1\right\}$ 时，随机选取二进制向量 $\mathbf{r} \in \left\{0, 1\right\}^m$ 并计算 $\mathbf{u} = \mathbf{A}^\top \mathbf{r} \bmod q$ 与 $v = \left(\mathbf{b}^\top \mathbf{r} + \left\lfloor q / 2 \right\rfloor \mu\right) \bmod q$。证明
+  \[
+    v - \mathbf{s}^\top \mathbf{u} \equiv \mathbf{e}^\top \mathbf{r} + \left\lfloor \frac{q}{2} \right\rfloor \mu \pmod{q},
+  \]
+  推导基于模 $q$ 环形距离的正确解密条件，并解释噪声在安全性与正确性间的权衡，以及标准 LWE、Ring-LWE 与 Module-LWE 的代数结构差异。
+\end{mathexercise}
+
+\begin{mathexercise}[NIST 后量子密码标准比较]\label{ex:crypto:110}
+  从密码功能、数学困难假设、密钥与密文或签名尺寸权衡、与 RSA/ECC 的对比以及混合经典--后量子部署中的角色五个角度，比较 ML-KEM、ML-DSA 与 SLH-DSA 三种后量子标准算法，并讨论为何“后量子安全”并非无条件绝对安全。
+\end{mathexercise}
+
+\begin{mathexercise}[Shor 算法与 Grover 算法的影响]\label{ex:crypto:111}
+  对 $128$ 位与 $256$ 位理想对称密钥空间，分别给出经典穷举与 Grover 量子搜索的渐近查询复杂度。进一步回答：(1) Shor 算法危及哪些主流公钥体制？(2) 为何不能将 RSA 与 ECC 在量子计算下的安全退化简单理解为有效密钥位数减半？(3) 为何量子查询复杂度不等同于实际物理运行时间？
+\end{mathexercise}
+
+\begin{mathexercise}[BB84 量子密钥分发与窃听检测]\label{ex:crypto:112}
+  考虑量子叠加态 $\lvert + \rangle = \left(\lvert 0 \rangle + \lvert 1 \rangle\right) / \sqrt{2}$。计算：(1) 在计算基 $\left\{\lvert 0 \rangle, \lvert 1 \rangle\right\}$ 下测得 $0$ 与 $1$ 的概率；(2) 在对角基 $\left\{\lvert + \rangle, \lvert - \rangle\right\}$ 下测得 $+$ 与 $-$ 的概率；(3) BB84 协议中通信双方独立随机选基时的匹配概率；(4) 在理想截获--重发攻击模型下，双方匹配基样本中比特错误率恒为 $25\%$ 的推导过程；(5) 为何 QKD 仍必须依赖经认证的经典信道。
+\end{mathexercise}
+
+\subsection{区块链与密码工程}
+
+\begin{mathexercise}[哈希链与区块防篡改]\label{ex:crypto:113}
+  设区块链哈希链满足 $h_i = H\left(h_{i-1} \parallel B_i\right)$，共包含 $100$ 个区块。若第 $20$ 个区块数据被篡改，分析对后续区块哈希的影响及需重新计算的区块数量，并说明为何仅重算全部受影响哈希并不足以让修改后的链被分布式网络接受。
+\end{mathexercise}
+
+\begin{mathexercise}[工作量证明（PoW）的概率模型]\label{ex:crypto:114}
+  假设 $256$ 位哈希函数输出均匀随机，PoW 目标阈值为 $T = 2^{216}$。计算单次尝试成功概率 $p = \prob{H < T}$、期望尝试次数、尝试次数方差、算力为 $10^{10}$ 次/秒时的期望出块等待时间，以及在泊松过程近似下 $60$ 秒内至少出块一次的概率，并指明上述模型所依赖的概率假设。
+\end{mathexercise}
+
+\begin{mathexercise}[PoW 难度动态调整]\label{ex:crypto:115}
+  某简化区块链的目标平均出块间隔为 $600$ 秒，最近一个调整周期的实际平均出块时间为 $450$ 秒。若按 $T_{\mathrm{new}} = T_{\mathrm{old}} \cdot \frac{t_{\mathrm{actual}}}{t_{\mathrm{target}}}$ 更新目标阈值，计算目标阈值及与其成反比的难度指标的调整比例，并分析随机出块过程为何会引发难度估计波动。
+\end{mathexercise}
+
+\begin{mathexercise}[可验证随机函数（VRF）与领导者选举]\label{ex:crypto:116}
+  设各节点 $i$ 利用 VRF 计算 $\left(y_i, \pi_i\right) = \operatorname{VRF}\left(sk_i, \mathrm{seed}\right)$ 并将 $n$ 位输出 $y_i$ 解释为非负整数；当 $y_i < T_i$ 时成为本轮领导者候选人。推导单节点当选概率 $p_i = T_i / 2^n$，并在理想独立模型下进一步求：无候选人的概率、至少有一名候选人的概率、恰有一名候选人的概率，以及候选人总数的期望与方差。
+\end{mathexercise}
+
+\begin{mathexercise}[默克尔储备证明的局限与增强]\label{ex:crypto:117}
+  某交易平台公布全部客户余额构建的默克尔树根哈希。说明用户如何验证自身余额被纳入树中，并深入讨论：普通默克尔树能否证明总负债与对应资产持有量、默克尔求和树（Merkle Sum Tree）与零知识范围证明如何增强可验证性，以及为何仍离不开独立审计与外部资产真实性核验。
+\end{mathexercise}
+
+\begin{mathexercise}[密钥管理与信封加密架构]\label{ex:crypto:118}
+  利用数据加密密钥（DEK）、密钥加密密钥（KEK）、密钥管理系统（KMS）与 AEAD 设计大规模敏感文件存储架构，覆盖文件加密、DEK 保护存储、解密授权、KEK 轮换、DEK 泄露应急响应及日志备份恢复策略，并解释为何轮换 KEK 不必重新加密全部原始数据文件。
+\end{mathexercise}
+
+\begin{mathexercise}[密码算法安全强度与短板效应]\label{ex:crypto:119}
+  给出 AES-128、AES-256、RSA-2048、RSA-3072、典型 $256$ 位阶 ECC 以及 SHA-256、SHA-512 在经典攻击模型下的近似安全强度，辨析密钥长度、原像抗性、抗碰撞性与系统整体安全强度。若某系统组合使用约 $128$ 位强度的 AEAD 与约 $112$ 位强度的公钥机制，能否宣称系统整体具备 $128$ 位安全强度？
+\end{mathexercise}
+
+\begin{mathexercise}[端到端加密通信系统综合架构设计]\label{ex:crypto:120}
+  设计一个端到端加密（E2EE）通信系统架构，支持用户身份认证、共享密钥建立、前向保密性、消息认证加密、密钥持续演进、防重放、大文件传输、多设备登录以及后量子平滑迁移。梳理所选数学结构、密码原语、协议流程、安全假设与密钥生命周期，并从 IND-CCA、不可伪造性、协议认证、前向保密、侧信道、恶意服务器与终端设备安全等维度开展系统化审查。
+\end{mathexercise}
+
+\section{习题参考答案与提示}\label{sec:crypto:solutions}
+
+以下按专题顺序逐题给出全部 120 道习题的参考答案、关键推导步骤与架构设计要点。
+
+\subsection{数论与模运算解答}
+
+\solitem{ex:crypto:1}{(1) $1$；(2) $7$；(3) $9$；(4) $18$；(5) $2$。对第 (5) 问，由 $2^3 \equiv 1 \pmod{7}$ 得 $2^{100} = \left(2^3\right)^{33} \cdot 2 \equiv 2 \pmod{7}$。在模幂运算中可在每一步乘积或平方后立即取模，或利用群元素的周期性与快速模幂算法，避免中间结果指数膨胀。}
+
+\solitem{ex:crypto:2}{欧几里得算法辗转相除过程为：$252 = 1 \times 198 + 54$，$198 = 3 \times 54 + 36$，$54 = 1 \times 36 + 18$，$36 = 2 \times 18 + 0$，故 $\gcd\left(252, 198\right) = 18$。回代得 $18 = 54 - 36 = 54 - \left(198 - 3 \times 54\right) = 4 \times 54 - 198 = 4\left(252 - 198\right) - 198 = 4 \times 252 - 5 \times 198$，因此一组特解为 $x = 4, y = -5$。}
+
+\solitem{ex:crypto:3}{(1) $15$；(2) $2753$；(3) $22$；(4) 不存在（因 $\gcd\left(12, 18\right) = 6 \neq 1$）。整数 $a$ 模 $n$ 存在乘法逆元等价于存在整数 $x, y$ 使 $ax + ny = 1$，由裴蜀定理可知该等式成立当且仅当 $\gcd\left(a, n\right) = 1$。}
+
+\solitem{ex:crypto:4}{(1) $\varphi\left(36\right) = 12$；(2) $\varphi\left(100\right) = 40$；(3) $\varphi\left(1024\right) = 512$；(4) $\varphi\left(61 \times 53\right) = 60 \times 52 = 3120$。证明：在 $\left\{1, 2, \dots, p^k\right\}$ 中，不与 $p^k$ 互素的整数恰为 $p$ 的倍数 $p, 2p, \dots, p^{k-1} \cdot p$，共 $p^{k-1}$ 个，故 $\varphi\left(p^k\right) = p^k - p^{k-1} = p^{k-1}\left(p - 1\right)$。}
+
+\solitem{ex:crypto:5}{(1) 由费马小定理 $3^{10} \equiv 1 \pmod{11}$，得 $3^{2026} \equiv 3^6 = 729 \equiv 3 \pmod{11}$；(2) $\varphi\left(40\right) = 16$ 且 $7^4 = 2401 \equiv 1 \pmod{40}$，故 $7^{222} \equiv 7^2 = 49 \equiv 9 \pmod{40}$；(3) $123456 \equiv 8 \pmod{13}$ 且 $789 \equiv 9 \pmod{12}$，故 $8^9 = \left(8^2\right)^4 \cdot 8 \equiv \left(-1\right)^4 \cdot 8 = 8 \pmod{13}$。费马小定理要求模数 $p$ 为素数且 $p \nmid a$；欧拉定理推广至任意正整数模数 $n$，仅要求 $\gcd\left(a, n\right) = 1$。}
+
+\solitem{ex:crypto:6}{对第一组方程，CRT 构造给出 $x \equiv 2 \times 35 \times 2 + 3 \times 21 \times 1 + 2 \times 15 \times 1 = 233 \equiv 23 \pmod{105}$，通解为 $x = 23 + 105k$（$k \in \ZZ$）。对第二组方程，因 $\gcd\left(6, 9\right) = 3$ 且 $2 \equiv 5 \pmod{3}$，故相容有解，通解为 $x \equiv 14 \pmod{18}$。}
+
+\solitem{ex:crypto:7}{指数 $45 = \left(101101\right)_2 = 32 + 8 + 4 + 1$。依次平方取模 $33$ 得 $7^1 \equiv 7$，$7^2 \equiv 16$，$7^4 \equiv 25$，$7^8 \equiv 31$，$7^{16} \equiv 4$，$7^{32} \equiv 16$。合并对应比特位为 $1$ 的项：$7^{45} \equiv 16 \times 31 \times 25 \times 7 \equiv 10 \pmod{33}$。设指数为 $b$，所需模乘次数为 $O\left(\log b\right)$，若计入大整数单次模乘复杂度 $M\left(\log n\right)$，总时间复杂度为 $O\left(M\left(\log n\right)\log b\right)$。}
+
+\solitem{ex:crypto:8}{(1) $561 = 3 \times 11 \times 17$ 为合数；(2) 因 $2, 10, 16$ 均整除 $560$，对任意 $\gcd\left(a, 561\right) = 1$ 由费马小定理得 $a^{560} \equiv 1$ 分别对模 $3, 11, 17$ 成立，由 CRT 得 $a^{560} \equiv 1 \pmod{561}$；(3) 这表明 $561$ 是卡迈克尔数，可绕过全部互素底数的费马检验，因此费马测试不可靠；(4) Miller--Rabin 将 $n - 1 = 2^s d$（$d$ 为奇数）分解，每轮均匀随机取 $a \in \left\{2, \dots, n - 2\right\}$，检验 $a^d \equiv 1 \pmod{n}$ 或存在 $0 \leq r < s$ 使 $a^{2^r d} \equiv n - 1 \pmod{n}$；(5) 每轮误判概率至多 $1/4$，故 $20$ 轮误判上界为 $4^{-20} = 2^{-40} \approx 9.095 \times 10^{-13}$。}
+
+\subsection{抽象代数与有限域解答}
+
+\solitem{ex:crypto:9}{(1) $\left(\ZZ, +\right)$ 为阿贝尔群；(2) $\left(\ZZ_6, +, \times\right)$ 为交换环而非域（$2, 3$ 为零因子），加法下为群；(3) $\left(\ZZ_7, +, \times\right)$ 为有限域，加法下为群；(4) $\left(\ZZ_{15}^*, \times\right)$ 为乘法阿贝尔群；(5) $\left(\RR \setminus \left\{0\right\}, \times\right)$ 为乘法阿贝尔群。域的公理要求非零元素对乘法封闭、满足结合律、存在单位元 $1 \neq 0$ 且每个非零元素均有乘法逆元，故构成乘法群。}
+
+\solitem{ex:crypto:10}{幂次序列 $2^k \bmod 11$（$k = 0, \dots, 9$）依次为 $1, 2, 4, 8, 5, 10, 9, 7, 3, 6$。(1) $2$ 的阶为 $10 = \card{G}$，是生成元；(2) $3 \equiv 2^8 \pmod{11}$，故 $\ord\left(3\right) = 10 / \gcd\left(10, 8\right) = 5$；(3) 全部生成元为 $2^m \bmod 11$（$\gcd\left(m, 10\right) = 1$），即 $2, 6, 7, 8$；(4) 循环群子群与群阶正因数一一对应，共 $4$ 个子群，阶分别为 $1, 2, 5, 10$。}
+
+\solitem{ex:crypto:11}{子群 $H$ 的所有左陪集 $gH$ 构成 $G$ 的划分，且每块大小均为 $\card{H}$，故 $\card{G} = \left[G : H\right]\card{H}$，即 $\card{H} \mid \card{G}$。取 $H = \langle g \rangle$ 即得 $\ord\left(g\right) = \card{\langle g \rangle} \mid \card{G}$。在 Diffie--Hellman 中，若群阶含小素因子且未校验公钥所属子群，攻击者可发起小子群限制攻击泄露私钥模小因子的余数，因此常选择大素数阶子群或安全素数群。}
+
+\solitem{ex:crypto:12}{在 $\FF_{17}$ 中：(1) $5$；(2) $12$；(3) $1$；(4) 因 $7^{-1} = 5$，故 $5 / 7 = 25 \equiv 8$；(5) $3^{-1} = 6$；(6) $x^2 = 4$ 的全部解为 $x = 2$ 与 $x = 15$。}
+
+\solitem{ex:crypto:13}{(1) $f\left(x\right) = x^2 + x + 1$ 满足 $f\left(0\right) = f\left(1\right) = 1 \neq 0$，无一次因子，因而在 $\FF_2$ 上不可约；(2) 全部元素为 $\FF_4 = \left\{0, 1, \alpha, \alpha + 1\right\}$；(3) $\alpha^2 = \alpha + 1$，$\alpha^3 = \alpha^2 + \alpha = 1$，$\alpha^{-1} = \alpha^2 = \alpha + 1$；(4) 加法表满足特征 $2$ 性质 $u + u = 0$，且 $1 + \alpha = \alpha + 1$；非零元素乘法表满足 $\alpha \cdot \alpha = \alpha + 1$、$\alpha \cdot \left(\alpha + 1\right) = 1$、$\left(\alpha + 1\right)^2 = \alpha$。}
+
+\solitem{ex:crypto:14}{多项式表示为 $\texttt{0x57} = x^6 + x^4 + x^2 + x + 1$，$\texttt{0x83} = x^7 + x + 1$。有限域加法即逐位异或：$\texttt{0x57} \oplus \texttt{0x83} = \texttt{0xD4}$。无进位多项式乘积为 $x^{13} + x^{11} + x^9 + x^8 + x^6 + x^5 + x^4 + x^3 + 1$（十六进制 \texttt{0x2B79}）；以不可约多项式 $m\left(x\right) = x^8 + x^4 + x^3 + x + 1$（\texttt{0x11B}）约简：$\texttt{0x2B79} \oplus \texttt{0x2360} = \texttt{0x0819}$，再异或 $\texttt{0x08D8}$ 得最终乘积 $\texttt{0xC1}$。}
+
+\solitem{ex:crypto:15}{在 $\ZZ_{17}\left[x\right]$ 中展开乘积得 $a\left(x\right)b\left(x\right) = 2 + x + 4x^2 + 5x^3 + 6x^5$。在商环 $\ZZ_{17}\left[x\right]/\left(x^4 + 1\right)$ 中理想由 $x^4 + 1$ 生成，故同余类满足 $x^4 \equiv -1$，从而 $x^5 \equiv -x$，约简得 $c\left(x\right) = 2 + \left(1 - 6\right)x + 4x^2 + 5x^3 \equiv 2 + 12x + 4x^2 + 5x^3 \pmod{17}$。该关系实现了负循环卷积，是 Ring-LWE、Module-LWE（如 ML-KEM）与 RLWE 类同态加密加速多项式乘法的核心结构。}
+
+\solitem{ex:crypto:16}{(1) $4^1 = 4$，$4^2 = 16 \equiv -1$，$4^4 \equiv 1 \pmod{17}$，故 $\ord\left(4\right) = 4$；(2) 代入定义算得四点 NTT 为 $\mathbf{A} = \left(10, 7, 15, 6\right)$；(3) 逆变换为 $a_j = 4^{-1} \sum_{k=0}^{3} A_k \omega^{-jk} \pmod{17}$，其中 $4^{-1} \equiv 13 \pmod{17}$；(4) 将循环卷积 $c_n = \sum_{j=0}^{3} a_j b_{\left(n-j\right)\bmod 4}$ 代入变换式并交换求和次序，由 $\omega^{nk} = \omega^{jk}\omega^{\left(n-j\right)k}$ 即得 $C_k = A_k B_k$；(5) 长度为 $N$ 时，朴素乘法复杂度为 $O\left(N^2\right)$，快速 NTT 降至 $O\left(N \log N\right)$。}
+
+\subsection{概率论与信息论解答}
+
+\solitem{ex:crypto:17}{密钥空间大小 $\card{\mathcal{K}} = 2^{128}$，单次随机猜中概率为 $2^{-128}$，不重复穷举期望尝试次数为 $\left(2^{128} + 1\right)/2 \approx 2^{127}$。按每秒 $10^{15}$ 次计算，平均搜索时间约为 $2^{127} / \left(10^{15} \times 3.15576 \times 10^7\right) \approx 5.39 \times 10^{15}$ 年。}
+
+\solitem{ex:crypto:18}{香农熵 $H\left(X\right) = \frac{1}{2}\cdot 1 + \frac{1}{4}\cdot 2 + \frac{1}{8}\cdot 3 + \frac{1}{8}\cdot 3 = 1.75$ 比特；最小熵 $H_\infty\left(X\right) = -\log_2\left(1/2\right) = 1$ 比特。香农熵刻画平均编码长度与平均不确定性，而最小熵刻画最可能取值被一次猜中的最坏情况，密钥提取与安全性分析常以最小熵为准。}
+
+\solitem{ex:crypto:19}{均匀随机口令空间大小为 $62^8 = 218340105584896$，理论熵为 $8\log_2 62 \approx 47.63$ 比特；若仅从 $10^6$ 个常用口令中均匀选取，熵骤降至 $\log_2 10^6 \approx 19.93$ 比特。密码强度取决于攻击者视角下的实际概率分布而非表面字符集大小，非均匀人类选词习惯会大幅削弱有效熵。}
+
+\solitem{ex:crypto:20}{代入近似式得：$q = 1000$ 时 $P \approx 0.01163\%$；$q = 10000$ 时 $P \approx 1.1573\%$；$q = 65536$ 时 $P \approx 39.3465\%$。令 $P = 0.5$ 解得 $q \approx \sqrt{2 \cdot 2^{32} \ln 2} \approx 77163$ 次。}
+
+\solitem{ex:crypto:21}{因 $K$ 均匀随机且独立于 $M$，有 $\prob{C = c \mid M = m} = \prob{K = m \oplus c} = 2^{-n}$，进而由全概率公式得 $\prob{C = c} = \sum_m \prob{M = m} \cdot 2^{-n} = 2^{-n}$。由贝叶斯公式得 $\prob{M = m \mid C = c} = \prob{M = m}$，故 $H\left(M \mid C\right) = H\left(M\right)$ 且 $I\left(M; C\right) = H\left(M\right) - H\left(M \mid C\right) = 0$。若密钥分布不均匀，密文会携带明文与密钥分布的卷积偏差，无法对任意明文分布维持完美保密性。}
+
+\solitem{ex:crypto:22}{由条件互信息分解及条件熵非负性与单调性得
+  \[
+    H\left(M\right) = H\left(M \mid C\right) = I\left(M; K \mid C\right) + H\left(M \mid C, K\right) = I\left(M; K \mid C\right) \leq H\left(K \mid C\right) \leq H\left(K\right).
+  \]
+  该香农定理表明信息论完美保密要求密钥熵至少等于明文熵，决定了密钥长度无法短于待保密信息量，也是现代密码转向计算安全性的根本动因。}
+
+\solitem{ex:crypto:23}{对 $q = 10^9$，碰撞概率近似为 $P \approx q^2 / 2^{97} = 10^{18} / 2^{97} \approx 6.31 \times 10^{-12}$。求解 $q \approx \sqrt{2 \cdot 2^{96} \cdot 10^{-9}} \approx 1.259 \times 10^{10}$，它表示将随机 $96$ 位 Nonce 碰撞概率控制在 $10^{-9}$ 以下的粗略消息条数预算。AEAD 实际使用上限还受分组密码切换界、消息总块数、认证标签伪造概率及实现限制共同约束，不可仅凭 Nonce 碰撞概率决定。}
+
+\solitem{ex:crypto:24}{直接取模时，$0$ 至 $5$ 各有 $26$ 个原像（概率 $26/256$），$6$ 至 $9$ 各有 $25$ 个原像（概率 $25/256$），存在模偏置。无偏拒绝采样法为：当 $X \geq 250$（即 $X \in \left\{250, \dots, 255\right\}$）时丢弃重抽，否则输出 $Y = X \bmod 10$。单次接受概率为 $250/256$，期望采样次数为 $256/250 = 1.024$。}
+
+\subsection{古典密码学解答}
+
+\solitem{ex:crypto:25}{明文 \texttt{CRYPTOGRAPHY} 编码为 $\left(2, 17, 24, 15, 19, 14, 6, 17, 0, 15, 7, 24\right)$。按加密式 $c = \left(m + 7\right) \bmod 26$ 得到密文序列 $\left(9, 24, 5, 22, 0, 21, 13, 24, 7, 22, 14, 5\right)$，对应密文 \texttt{JYFWAVNYHWOF}。解密按 $m = \left(c - 7\right) \bmod 26$ 逐字母逆移恢复原明文。}
+
+\solitem{ex:crypto:26}{\texttt{HELLO} 编码为 $\left(7, 4, 11, 11, 14\right)$，经 $E\left(x\right) = \left(5x + 8\right) \bmod 26$ 映射为 $\left(17, 2, 11, 11, 0\right)$，即密文 \texttt{RCLLA}。因 $5^{-1} \equiv 21 \pmod{26}$，解密函数为 $D\left(y\right) = 21\left(y - 8\right) \bmod 26$，代入密文可逐位恢复 \texttt{HELLO}。}
+
+\solitem{ex:crypto:27}{要求 $\gcd\left(a, 26\right) = 1$，故全部合法 $a$ 为 $1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25$，共 $\varphi\left(26\right) = 12$ 个；$b \in \ZZ_{26}$ 有 $26$ 种取值，故有效密钥对共 $12 \times 26 = 312$ 个，最大理论密钥熵为 $\log_2 312 \approx 8.285$ 比特。}
+
+\solitem{ex:crypto:28}{重复密钥流为 \texttt{LEMONLEMONLE}，逐位模 $26$ 相加得密文 \texttt{LXFOPVEFRNHR}。短周期密钥会使间隔等于周期整数倍的位置共用同一位移表，攻击者借卡西斯基检验或重合指数确定周期后，即可将密文拆分为若干独立凯撒密文并实施频率分析。}
+
+\solitem{ex:crypto:29}{明文分为两列向量 $\texttt{HE} = \begin{bmatrix} 7 & 4 \end{bmatrix}^\top$ 与 $\texttt{LP} = \begin{bmatrix} 11 & 15 \end{bmatrix}^\top$，乘以 $\mathbf{A}$ 模 $26$ 得 $\begin{bmatrix} 7 & 8 \end{bmatrix}^\top$（\texttt{HI}）与 $\begin{bmatrix} 0 & 19 \end{bmatrix}^\top$（\texttt{AT}），故密文为 \texttt{HIAT}。又 $\det \mathbf{A} = 9$ 且 $9^{-1} \equiv 3 \pmod{26}$，得逆矩阵
+  \[
+    \mathbf{A}^{-1} \equiv 3 \begin{bmatrix} 5 & -3 \\ -2 & 3 \end{bmatrix} \equiv \begin{bmatrix} 15 & 17 \\ 20 & 9 \end{bmatrix} \pmod{26},
+  \]
+  左乘密文向量即可还原 \texttt{HELP}。}
+
+\solitem{ex:crypto:30}{计算行列式得 $\det \mathbf{A} = 2$（$\gcd\left(2, 26\right) = 2 \neq 1$，不可逆），$\det \mathbf{B} = -11 \equiv 15 \pmod{26}$（$\gcd\left(15, 26\right) = 1$，可逆）。充分性：若 $\gcd\left(\det \mathbf{M}, n\right) = 1$，则 $\det \mathbf{M}$ 在 $\ZZ_n$ 中有逆元，故 $\mathbf{M}^{-1} = \left(\det \mathbf{M}\right)^{-1}\adj\left(\mathbf{M}\right) \bmod n$ 存在；必要性：若 $\mathbf{M}\mathbf{M}^{-1} \equiv \mathbf{I} \pmod{n}$，取行列式得 $\left(\det \mathbf{M}\right)\left(\det \mathbf{M}^{-1}\right) \equiv 1 \pmod{n}$，故 $\gcd\left(\det \mathbf{M}, n\right) = 1$。}
+
+\solitem{ex:crypto:31}{逐位异或得 $C = 11011111$，再与 $K$ 异或即还原 $M = 10110110$。若同一密钥 $K$ 重复使用，则 $C_1 \oplus C_2 = \left(M_1 \oplus K\right) \oplus \left(M_2 \oplus K\right) = M_1 \oplus M_2$，密钥完全消去，两明文的统计冗余与明文差值将直接暴露。}
+
+\solitem{ex:crypto:32}{程序流程：遍历 $k = 0, 1, \dots, 25$ 生成全部候选明文，统计各字母频数 $O_i$ 并与英文理论频数 $E_i$ 计算 $\chi^2$，选取 $\chi^2$ 最小的候选结果。长文本频率趋近语言分布因而识别准确率高，短文本抽样方差大可能误判。现代认证加密满足语义安全（IND-CPA/CCA），密文与均匀随机串计算不可区分，彻底消除单字母及高阶统计特征。}
+
+\subsection{对称密码学解答}
+
+\solitem{ex:crypto:33}{分组密码（如 AES）对固定长度数据块施行可逆置换；流密码（如 ChaCha20）生成伪随机密钥流并与明文异或；密钥扩展从主密钥派生各轮使用的轮密钥；S-box 提供核心非线性混淆，P-box（或线性混合层）提供比特扩散。分组长度决定单次置换的数据块大小（影响工作模式碰撞界），密钥长度决定秘密参数空间大小，二者相互独立（如 AES 固定 $128$ 位分组，支持 $128/192/256$ 位密钥）。}
+
+\solitem{ex:crypto:34}{计算 $F\left(R_0, K_0\right) = 1100 \oplus 0110 = 1010$，故 $L_1 = R_0 = 1100$，$R_1 = 1010 \oplus 1010 = 0000$。一般逆变换为 $R_i = L_{i+1}$ 与 $L_i = R_{i+1} \oplus F\left(L_{i+1}, K_i\right)$。由于逆过程仅需正向调用 $F$ 而不必求 $F^{-1}$，因此即使 $F$ 不可逆，Feistel 网络整体仍严格可逆。}
+
+\solitem{ex:crypto:35}{(1) 输出覆盖 $\left\{0, 1, \dots, 7\right\}$ 且无重复，是双射置换；(2) 逆置换表 $S^{-1}\left(0, \dots, 7\right) = \left(2, 6, 5, 3, 7, 1, 0, 4\right)$；(3) 对输入差分 $\Delta x = 1$，输出差分取值 $3$ 出现 $4$ 次（概率 $1/2$）、取值 $5$ 出现 $4$ 次（概率 $1/2$），其余为 $0$；(4) 仿射映射在固定输入差分下输出差分必恒为常数，而此处出现两种输出差分，故非仿射映射；(5) 若密码仅含线性/仿射变换，多轮复合后仍为整体线性系统，易被高斯消元与线性分析攻破，非线性是实现混淆的核心。}
+
+\solitem{ex:crypto:36}{\texttt{ShiftRows} 将第 $r$ 行（$r = 0, 1, 2, 3$）循环左移 $r$ 字节，结果为
+  \[
+    \begin{bmatrix}
+      \texttt{00} & \texttt{01} & \texttt{02} & \texttt{03} \\
+      \texttt{05} & \texttt{06} & \texttt{07} & \texttt{04} \\
+      \texttt{0A} & \texttt{0B} & \texttt{08} & \texttt{09} \\
+      \texttt{0F} & \texttt{0C} & \texttt{0D} & \texttt{0E}
+    \end{bmatrix}.
+  \]
+  在 AES 域 $\FF_{2^8}$ 中逐行点乘计算 \texttt{MixColumns} 得 $\mathbf{v}' = \begin{bmatrix} \texttt{04} & \texttt{66} & \texttt{81} & \texttt{E5} \end{bmatrix}^\top$。}
+
+\solitem{ex:crypto:37}{(1) ECB：$\left(117, 117, 217\right)$；(2) CBC（$\mathrm{IV} = 42$）：$C_1 = \left(\left(100 \oplus 42\right) + 17\right) \bmod 256 = 95$，$C_2 = \left(\left(100 \oplus 95\right) + 17\right) \bmod 256 = 76$，$C_3 = \left(\left(200 \oplus 76\right) + 17\right) \bmod 256 = 149$，即 $\left(95, 76, 149\right)$；(3) CTR：密钥流 $\left(17, 18, 19\right)$ 逐块异或明文得 $\left(117, 118, 219\right)$。ECB 模式将相同的第一、二明文块映射为相同密文块 $117$，直接泄露明文重复结构。}
+
+\solitem{ex:crypto:38}{$C_1 \oplus C_2 = \left(M_1 \oplus S\right) \oplus \left(M_2 \oplus S\right) = M_1 \oplus M_2$。(1) CTR 与 ChaCha20 的密钥流由密钥与 Nonce/计数器决定，复用 Nonce 会重演密钥流；(2) 随机 Nonce 受生日悖论限制，样本数接近 $2^{L/2}$ 时碰撞概率急剧上升；(3) 在 AES-GCM 中，Nonce 复用不仅破坏机密性，还会使 GHASH 多项式方程泄露认证子密钥 $H$，令敌手能够伪造任意消息的合法认证标签。}
+
+\solitem{ex:crypto:39}{版本号、消息类型与序列号等需路由或解析但不得篡改的头部字段应作为 AAD 纳入认证；业务负载放入密文部分；Nonce 随报文公开传输且保证同密钥下唯一。接收端应先验证报文长度与协议版本边界，再执行 AEAD 解密与标签校验；仅当认证通过后方能交付明文并更新防重放窗口；任何标签错误、长度异常或重放均应立即丢弃且不返回泄露内部状态的细粒度错误提示。}
+
+\solitem{ex:crypto:40}{实现要点：使用 \texttt{AESGCM.generate\_key(bit\_length=256)} 或安全随机生成 $256$ 位密钥与唯一 $96$ 位 Nonce，调用 \texttt{encrypt(nonce, plaintext, aad)} 与 \texttt{decrypt(nonce, ciphertext, aad)}，翻转密文首字节或替换错误密钥时须捕获 \texttt{InvalidTag} 异常；性能测试采用高精度计时器 \texttt{time.perf\_counter()} 多次取中位数并记录平台与硬件加速（AES-NI）情况。绝不可释放未经认证的明文，否则敌手可借助解密错误或后续处理行为构造密文 oracle 攻击。}
+
+\subsection{哈希、MAC、KDF 与随机数解答}
+
+\solitem{ex:crypto:41}{对输出长度 $n \in \left\{160, 256, 512\right\}$ 的理想哈希函数，经典通用原像与第二原像搜索复杂度均为 $O\left(2^n\right)$（对应 $2^{160}, 2^{256}, 2^{512}$），而受生日攻击制约，碰撞搜索复杂度仅为 $O\left(2^{n/2}\right)$（对应 $2^{80}, 2^{128}, 2^{256}$）。因此 $256$ 位理想哈希的抗碰撞强度至多为 $128$ 位。}
+
+\solitem{ex:crypto:42}{经 SHA-256 计算，\texttt{hello} 与 \texttt{Hello} 两摘要的汉明距离为 $125$。在理想随机输出模型下，翻转单比特后每个输出比特以概率 $1/2$ 独立翻转，汉明距离服从二项分布 $D \sim \operatorname{Binomial}\left(256, 1/2\right)$，理论期望 $\expect{D} = 128$，理论方差 $\variance{D} = 64$（标准差 $8$）。}
+
+\solitem{ex:crypto:43}{(1) 叶子层 $8$ 次、向上三层依次 $4, 2, 1$ 次，共 $8 + 4 + 2 + 1 = 15$ 次哈希；(2) 验证 $D_5$ 需兄弟节点哈希 $h_6, h_{78}, h_{1234}$；(3) 若从原始数据 $D_5$ 出发需 $4$ 次哈希（先算 $h_5$，再逐层合并 $3$ 次），若已知 $h_5$ 则需 $3$ 次；(4) $2^{20}$ 个叶子树高为 $20$，证明包含 $20$ 个哈希值，总大小为 $20 \times 32 = 640$ 字节。}
+
+\solitem{ex:crypto:44}{普通哈希 $H\left(M\right)$ 无密钥，仅在摘要经可信信道获取时才提供完整性，无法防主动篡改；$H\left(K \parallel M\right)$ 对 Merkle--Damg\aa rd 构造存在长度扩展攻击，不具备通用 MAC 安全性；$\operatorname{HMAC}_K\left(M\right)$ 基于共享密钥提供完整性与消息真实性，但不具公开可验证性；数字签名 $\operatorname{Sign}_{sk}\left(M\right)$ 同时提供完整性、真实性与第三方公开可验证性。}
+
+\solitem{ex:crypto:45}{提取阶段计算伪随机密钥 $\mathrm{PRK} = \operatorname{HMAC}\left(\mathrm{salt}, S\right)$；扩展阶段按 $K_i = \mathrm{HKDF\text{-}Expand}\left(\mathrm{PRK}, \mathrm{info}_i, L_i\right)$ 派生，各 \texttt{info} 可采用带版本与用途的无歧义域标签（如 \texttt{protocol-v1/enc}、\texttt{protocol-v1/auth}、\texttt{protocol-v1/client}、\texttt{protocol-v1/server}）并绑定双方身份与握手上下文。Salt 用于提取阶段提升熵均匀性，Context 绑定会话环境，Domain Separation 防止跨协议/跨算法输入混淆，Key Separation 确保不同用途密钥相互独立。}
+
+\solitem{ex:crypto:46}{不重复搜索期望尝试 $5 \times 10^8$ 次：快速哈希平均耗时 $5 \times 10^8 / 10^{10} = 0.05$ 秒；专用口令哈希平均耗时 $5 \times 10^8 / 10^4 = 50000$ 秒（约 $13.89$ 小时）。(1) 独立随机 Salt 使每个账户哈希域互异，摧毁彩虹表与跨用户批量预计算；(2) Salt 公开随密文存储，Pepper 为系统级秘密密钥；(3) 内存困难函数（如 Argon2id）迫使每次猜测消耗大量高速内存带宽，显著抑制 GPU/ASIC 大规模并行攻击。}
+
+\solitem{ex:crypto:47}{序列化应采用长度前缀编码（如每字段前附 $8$ 字节大端长度）彻底消除拼接歧义；密钥应调用密码学安全接口 \texttt{secrets.\allowbreak token\_bytes(32)} 生成；标签校验须调用常数时间接口 \texttt{hmac.\allowbreak compare\_digest}；服务端应校验时间戳处于允许偏差窗口内并在窗口期内缓存已见 Nonce 以拒绝重放。测试应覆盖单字节篡改、字段边界挪移、过期时间戳与重复提交。}
+
+\solitem{ex:crypto:48}{\texttt{random} 基于梅森旋转算法（Mersenne Twister），其内部状态可由连续输出线性重构，严禁用于密码学密钥生成；\texttt{secrets} 与 \texttt{os.urandom} 调用操作系统熵池驱动的 CSPRNG，适合生成密钥。对确定性映射 $G \colon \left\{0, 1\right\}^{32} \to \left\{0, 1\right\}^{256}$，其像集大小必满足 $\card{\im G} \leq \card{\dom G} = 2^{32}$。统计测试仅检验有限个预设分布特征，无法证明输出对多项式时间敌手具备不可预测性。}
+
+\subsection{RSA、DH、ElGamal 与 KEM 解答}
+
+\solitem{ex:crypto:49}{$n = 11 \times 17 = 187$，$\varphi\left(n\right) = 10 \times 16 = 160$，$d = 7^{-1} \bmod 160 = 23$。加密得 $c = 42^7 \bmod 187 = 15$，解密验证 $15^{23} \bmod 187 = 42$。}
+
+\solitem{ex:crypto:50}{设 $ed = 1 + k\left(p - 1\right)\left(q - 1\right)$（$k \in \NN$）。当 $\gcd\left(m, n\right) = 1$ 时，由欧拉定理 $m^{\varphi\left(n\right)} \equiv 1 \pmod{n}$ 直接得 $m^{ed} = m \cdot \left(m^{\varphi\left(n\right)}\right)^k \equiv m \pmod{n}$。对一般情形（含 $\gcd\left(m, n\right) \neq 1$）：若 $p \nmid m$，由费马小定理 $m^{p-1} \equiv 1 \pmod{p}$ 得 $m^{ed} \equiv m \pmod{p}$；若 $p \mid m$，两边模 $p$ 均为 $0$，仍成立。同理 $m^{ed} \equiv m \pmod{q}$。因 $\gcd\left(p, q\right) = 1$，由 CRT 得 $m^{ed} \equiv m \pmod{pq}$。}
+
+\solitem{ex:crypto:51}{$d_p = 2753 \bmod 60 = 53$，$d_q = 2753 \bmod 52 = 49$；算得 $m_p = 2790^{53} \bmod 61 = 4$，$m_q = 2790^{49} \bmod 53 = 12$。解同余方程组 $m \equiv 4 \pmod{61}$ 且 $m \equiv 12 \pmod{53}$ 得 $m = 65$。CRT 将一次全长模数下的指数运算转化为两个半长模数下的模幂与一次合并，模长减半使单次模乘与指数长度均约减半，整体加速约 $4$ 倍。}
+
+\solitem{ex:crypto:52}{乘法同态性：$E\left(m_1\right)E\left(m_2\right) \equiv m_1^e m_2^e = \left(m_1 m_2\right)^e \equiv E\left(m_1 m_2\right) \pmod{n}$。(1) 因算法无随机化，敌手可用公钥加密候选消息并与挑战密文比对，立破 IND-CPA；(2) 可塑性指敌手可不解密便将密文改造为另一关联明文的合法密文；(3) RSA-OAEP 用于安全公钥加密，RSA-PSS 用于概率化数字签名；(4) 教科书 RSA 还面临小指数、共模、选择密文等攻击，严禁直接部署于生产系统。}
+
+\solitem{ex:crypto:53}{公开值 $A = 5^6 \bmod 23 = 8$，$B = 5^{15} \bmod 23 = 19$；共享秘密 $K = 19^6 \bmod 23 = 8^{15} \bmod 23 = 2$。公开信道可见参数为 $p, g, A, B$，双方私钥 $a, b$ 与共享秘密 $K$ 必须严格保密。}
+
+\solitem{ex:crypto:54}{DLP：给定 $\left(g, g^a\right)$ 求 $a$；CDH：给定 $\left(g, g^a, g^b\right)$ 求 $g^{ab}$；DDH：区分 $\left(g, g^a, g^b, g^{ab}\right)$ 与 $\left(g, g^a, g^b, g^c\right)$。归约：若有 DLP 求解器，可求出 $a$ 并计算 $\left(g^b\right)^a = g^{ab}$ 解决 CDH，故 $\mathrm{CDH} \leq_P \mathrm{DLP}$；若有 CDH 求解器，可算得 $g^{ab}$ 并与第四分量比对解决 DDH，故 $\mathrm{DDH} \leq_P \mathrm{CDH}$。反之不成立（如部分双线性配对群上 DDH 容易而 DLP 仍困难），因此区分计算与判定假设是严谨安全归约的基础。}
+
+\solitem{ex:crypto:55}{公钥 $h = 5^6 \bmod 23 = 8$；密文 $c_1 = 5^3 \bmod 23 = 10$，$c_2 = 10 \times 8^3 \bmod 23 = 14$。解密：$c_1^6 = 10^6 \bmod 23 = 6$，$6^{-1} \equiv 4 \pmod{23}$，故 $m = 14 \times 4 \bmod 23 = 10$。同态性：两密文 $\left(g^{r_1}, m_1 h^{r_1}\right)$ 与 $\left(g^{r_2}, m_2 h^{r_2}\right)$ 按分量相乘得 $\left(g^{r_1+r_2}, m_1 m_2 h^{r_1+r_2}\right)$，恰为明文乘积 $m_1 m_2$ 的合法密文。}
+
+\solitem{ex:crypto:56}{流程：接收方运行 $\left(pk, sk\right) \leftarrow \operatorname{KeyGen}\left(\right)$；发送方执行 $\left(c_K, S\right) \leftarrow \operatorname{Encaps}\left(pk\right)$，经 $K_{\mathrm{file}} = \operatorname{HKDF}\left(S, \mathrm{context}\right)$ 派生文件密钥，并按块加密 $\left(C_i, T_i\right) = \operatorname{AEAD.Enc}\left(K_{\mathrm{file}}, N_i, M_i, A_i\right)$；接收方通过 $S = \operatorname{Decaps}\left(sk, c_K\right)$ 恢复密钥并逐块验签解密。公钥运算远慢于对称密码且明文长度受限；每次封装产生新鲜共享秘密并在 HKDF 中绑定文件唯一标识实现密钥独立；公钥真实性须借 PKI/签名验证；每块 AAD 应绑定文件 ID、块号与末块标志（或总块数）以防重排、删除与截断；标准 KEM 不提供发送者认证。}
+
+\subsection{椭圆曲线密码学与数字签名解答}
+
+\solitem{ex:crypto:57}{判别式检验：$4a^3 + 27b^2 = 4 \times 8 + 27 \times 4 = 140 \equiv 4 \not\equiv 0 \pmod{17}$，曲线非奇异。逐点代入 $y^2 \equiv x^3 + 2x + 2 \pmod{17}$：$\left(5, 1\right)$ 满足 $1 \equiv 137 \equiv 1$，$\left(6, 3\right)$ 满足 $9 \equiv 230 \equiv 9$，$\left(0, 6\right)$ 满足 $36 \equiv 2$，均在曲线上；$\left(2, 4\right)$ 满足 $16 \not\equiv 14$，不在曲线上。}
+
+\solitem{ex:crypto:58}{对 $P + Q$：斜率 $s = \left(3 - 1\right)\left(6 - 5\right)^{-1} = 2$，$x_3 = 2^2 - 5 - 6 \equiv 10 \pmod{17}$，$y_3 = 2\left(5 - 10\right) - 1 \equiv 6 \pmod{17}$，故 $P + Q = \left(10, 6\right)$。对倍点 $2P$：斜率 $s = \left(3 \times 5^2 + 2\right) \cdot 2^{-1} \equiv 77 \times 9 \equiv 13 \pmod{17}$，算得 $x_3 = 13^2 - 10 \equiv 6$，$y_3 = 13\left(5 - 6\right) - 1 \equiv 3 \pmod{17}$，即 $2P = \left(6, 3\right)$。逆元 $-P = \left(5, -1 \bmod 17\right) = \left(5, 16\right)$，且 $P + \left(-P\right) = \mathcal{O}$。}
+
+\solitem{ex:crypto:59}{倍点序列 $kG$（$k = 1, \dots, 19$）依次为：$\left(5, 1\right)$、$\left(6, 3\right)$、$\left(10, 6\right)$、$\left(3, 1\right)$、$\left(9, 16\right)$、$\left(16, 13\right)$、$\left(0, 6\right)$、$\left(13, 7\right)$、$\left(7, 6\right)$、$\left(7, 11\right)$、$\left(13, 10\right)$、$\left(0, 11\right)$、$\left(16, 4\right)$、$\left(9, 1\right)$、$\left(3, 16\right)$、$\left(10, 11\right)$、$\left(6, 14\right)$、$\left(5, 16\right)$、$\mathcal{O}$。故 $\ord\left(G\right) = 19$，且对应 $Q = \left(0, 6\right)$ 的离散对数为 $k = 7$。真实密码学曲线子群阶约为 $2^{256}$ 量级，即便使用 Pollard-$\rho$ 算法也需约 $2^{128}$ 步，穷举完全不可行。}
+
+\solitem{ex:crypto:60}{查上题表得 $A = 5G = \left(9, 16\right)$，$B = 7G = \left(0, 6\right)$。共享秘密点为 $S_A = 5B = 35G = 16G = \left(10, 11\right)$，同理 $S_B = 7A = 35G = \left(10, 11\right)$，验证 $S_A = S_B$。}
+
+\solitem{ex:crypto:61}{公钥 $Q = 7G = \left(0, 6\right)$，临时点 $R = 3G = \left(10, 6\right)$，故 $r = 10$。又 $3^{-1} \equiv 13 \pmod{19}$，算得 $s = 13\left(9 + 10 \times 7\right) \equiv 13 \times 3 \equiv 1 \pmod{19}$，签名为 $\left(10, 1\right)$。验证：$w = 1^{-1} = 1$，$u_1 = 9$，$u_2 = 10$，$X = 9G + 10\left(7G\right) = 79G \equiv 3G = \left(10, 6\right)$，满足 $x_X \bmod 19 = 10 = r$，验证通过。}
+
+\solitem{ex:crypto:62}{两式同乘 $k$ 并相减得 $k\left(s_1 - s_2\right) \equiv z_1 - z_2 \pmod{n}$。只要 $s_1 \not\equiv s_2 \pmod{n}$（对素数阶 $n$ 即差值可逆），攻击者便可直接解出临时标量 $k \equiv \left(z_1 - z_2\right)\left(s_1 - s_2\right)^{-1} \pmod{n}$，再由 $d \equiv r^{-1}\left(k s_1 - z_1\right) \pmod{n}$ 彻底恢复私钥 $d$。因此 RFC 6979 确定性签名（或高质量 CSPRNG 加熵混合）与常数时间/盲化侧信道防护对签名安全至关重要。}
+
+\solitem{ex:crypto:63}{公钥 $Y = 2^7 \bmod 23 = 13$，承诺 $R = 2^4 \bmod 23 = 16$，响应 $s = \left(4 + 3 \times 7\right) \bmod 11 = 3$。验证左侧 $g^s = 2^3 \bmod 23 = 8$，右侧 $R Y^e = 16 \times 13^3 \equiv 16 \times 12 = 192 \equiv 8 \pmod{23}$，等式成立。}
+
+\solitem{ex:crypto:64}{五类签名核心特征：RSA-PSS 基于 RSA 求逆困难性，验证快但密钥与签名较大，生态成熟；ECDSA 基于 ECDLP，应用广泛但对临时随机数泄露极度敏感；EdDSA 基于扭曲爱德华兹曲线 ECDLP，采用规范化确定性随机数生成，抗实现失误能力强；Schnorr 基于离散对数，线性代数结构简洁，极易构造多签（MuSig）与门限签名；BLS 基于双线性配对群困难性，天然支持非交互式高效签名聚合与简洁门限签名。上述五类体制均不抗 Shor 量子算法。}
+
+\subsection{现代密码学安全理论解答}
+
+\solitem{ex:crypto:65}{(1) $2^{-\lambda}$ 可忽略；(2) $\lambda^{-3}$ 不可忽略（取多项式 $p\left(\lambda\right) = \lambda^3$）；(3) $2^{-\sqrt{\lambda}}$ 可忽略（对任意 $c > 0$，当 $\lambda$ 充分大时 $\sqrt{\lambda} > c \log_2 \lambda$）；(4) $\lambda^{-\log_2 \lambda}$ 可忽略（指数 $\log_2 \lambda$ 超过任意常数 $c$）；(5) $1 / \log_2 \lambda$ 不可忽略。求和封闭性：设 $\epsilon_1, \epsilon_2 \geq 0$ 可忽略，对任意正多项式 $p\left(\lambda\right)$，存在 $\lambda_1, \lambda_2$ 使 $\lambda \geq \lambda_i$ 时 $\epsilon_i\left(\lambda\right) < \frac{1}{2p\left(\lambda\right)}$，于是当 $\lambda \geq \max\left\{\lambda_1, \lambda_2\right\}$ 时 $\epsilon_1\left(\lambda\right) + \epsilon_2\left(\lambda\right) < \frac{1}{p\left(\lambda\right)}$。}
+
+\solitem{ex:crypto:66}{若对任意概率多项式时间（PPT）区分器 $D$ 均存在可忽略函数 $\operatorname{negl}\left(\lambda\right)$ 使
+  \[
+    \abs{\prob{D\left(X_\lambda\right) = 1} - \prob{D\left(Y_\lambda\right) = 1}} \leq \operatorname{negl}\left(\lambda\right),
+  \]
+  则称分布族 $\left\{X_\lambda\right\}$ 与 $\left\{Y_\lambda\right\}$ 计算不可区分。三者满足严格强弱关系：完美不可区分 $\Rightarrow$ 统计不可区分 $\Rightarrow$ 计算不可区分，逆命题一般不成立；两个计算不可区分的分布其统计距离可以接近 $1$（如 PRG 输出与真随机分布）。}
+
+\solitem{ex:crypto:67}{令像集 $S \coloneqq \im\left(G\right) \subseteq \left\{0, 1\right\}^{2n}$，由映射定义显然 $\card{S} \leq 2^n$。于是 $\prob{G\left(U_n\right) \in S} = 1$ 而 $\prob{U_{2n} \in S} = \card{S}/2^{2n} \leq 2^{-n}$，从而统计距离满足 $\Delta\left(G\left(U_n\right), U_{2n}\right) \geq \prob{G\left(U_n\right) \in S} - \prob{U_{2n} \in S} \geq 1 - 2^{-n}$。由于判定给定串是否落入 $S$ 对 PPT 敌手困难，巨大的统计距离并不妨碍计算不可区分性。PRG 将短种子拉伸为伪随机长串（与均匀分布不可区分），PRF 是带密钥的伪随机函数族（与真随机函数不可区分），PRP 则是带密钥的可逆伪随机置换族（与随机置换不可区分）。}
+
+\solitem{ex:crypto:68}{IND-CPA 实验中，挑战者生成密钥（公钥体制下向敌手公开 $pk$），敌手可向加密预言机发起多项式次查询，随后提交两条等长挑战明文 $m_0, m_1$；挑战者均匀掷币 $b \leftarrow \left\{0, 1\right\}$ 并返回 $c^* = \operatorname{Enc}\left(m_b\right)$；敌手继续查询后输出猜测 $b'$，若 $b' = b$ 则胜。本题经验成功概率 $\widehat{P} = 6200 / 10000 = 0.62$，经验优势 $\widehat{\operatorname{Adv}} = \abs{0.62 - 0.5} = 0.12$。固定参数下的有限次实验只能给出统计证据或发现明显漏洞，不能直接形式化证明渐近安全性。}
+
+\solitem{ex:crypto:69}{敌手任选两条等长互异明文 $m_0 \neq m_1$ 提交给挑战者，收到挑战密文 $c^* = E\left(pk, m_b\right)$。由于加密完全确定且敌手掌握公钥 $pk$，敌手自行计算 $c_0 = E\left(pk, m_0\right)$ 与 $c_1 = E\left(pk, m_1\right)$。由正确解密条件必有 $c_0 \neq c_1$，于是敌手只需将 $c^*$ 与 $c_0, c_1$ 比对即可以概率 $1$ 正确输出 $b' = b$，攻击优势为 $1/2$（非可忽略），故不满足 IND-CPA。}
+
+\solitem{ex:crypto:70}{$\mathrm{IND\text{-}CPA}$ 仅允许加密查询；$\mathrm{IND\text{-}CCA1}$ 额外允许在收到挑战密文前进行解密查询；$\mathrm{IND\text{-}CCA2}$ 允许在收到挑战密文后继续对除 $c^*$ 外的任意密文进行自适应解密查询。由于更强攻击模型严格包含较弱模型的敌手能力，故 $\mathrm{IND\text{-}CCA2} \Rightarrow \mathrm{IND\text{-}CCA1} \Rightarrow \mathrm{IND\text{-}CPA}$。$\mathrm{EUF\text{-}CMA}$ 要求敌手无法为任何未询问过的新消息伪造有效签名，$\mathrm{SUF\text{-}CMA}$ 进一步禁止为已签名消息伪造不同签名。数字签名的核心目标是不可伪造性而非隐藏消息内容，因此不可套用加密不可区分性定义。}
+
+\solitem{ex:crypto:71}{给定 DDH 挑战 $\left(g, g^a, g^b, T\right)$，归约算法 $\mathcal{B}$ 设 ElGamal 公钥 $h = g^a$ 并发送给 IND-CPA 敌手 $\mathcal{A}$。当 $\mathcal{A}$ 提交等长挑战消息 $m_0, m_1 \in G$ 时，$\mathcal{B}$ 均匀随机取 $\beta \in \left\{0, 1\right\}$ 并返回挑战密文 $c^* = \left(g^b, m_\beta T\right)$。若 $T = g^{ab}$，则 $c^*$ 与真实 ElGamal 加密分布完全一致，$\mathcal{A}$ 猜中 $\beta$ 的概率为 $\frac{1}{2} + \epsilon$；若 $T$ 为群 $G$ 上均匀随机元素，则 $m_\beta T$ 在 $G$ 上均匀分布且独立于 $\beta$，此时 $\mathcal{A}$ 猜中概率恰为 $\frac{1}{2}$。于是 $\mathcal{B}$ 在 $\mathcal{A}$ 猜中时输出 $1$、否则输出 $0$，其 DDH 区分优势恰等于 $\epsilon$，完成归约。}
+
+\solitem{ex:crypto:72}{记 $\mathrm{Game}_i$ 中敌手猜中挑战比特的概率为 $P_i$，理想随机情形概率为 $P_{\mathrm{rand}} = 1/2$。由三角不等式得
+  \[
+    \abs{P_0 - P_{\mathrm{rand}}} \leq \abs{P_0 - P_1} + \abs{P_1 - P_2} + \abs{P_2 - P_{\mathrm{rand}}} \leq \epsilon_{\mathrm{KEM}} + \epsilon_{\mathrm{KDF}} + \epsilon_{\mathrm{AEAD}}.
+  \]
+  三步跳跃依次依赖 KEM 共享秘密不可区分性、KDF 伪随机性（或熵提取性）以及 AEAD 在均匀随机密钥与合规 Nonce 下的机密性。该简化框架仅刻画被动机密性，未自动涵盖实体认证、防重放、密钥泄露及侧信道防护，若要证明完整 IND-CCA 还须细化解密/解封装预言机的模拟。}
+
+\subsection{密码分析与密码协议解答}
+
+\solitem{ex:crypto:73}{(1) 完整 $8 \times 8$ 差分分布表（行标 $a = 0, \dots, 7$，列标 $b = 0, \dots, 7$）为
+  \[
+    \operatorname{DDT} = \begin{bmatrix}
+      8 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+      0 & 0 & 0 & 4 & 0 & 4 & 0 & 0 \\
+      0 & 0 & 0 & 0 & 0 & 0 & 8 & 0 \\
+      0 & 0 & 0 & 4 & 0 & 4 & 0 & 0 \\
+      0 & 4 & 0 & 0 & 0 & 0 & 0 & 4 \\
+      0 & 0 & 4 & 0 & 4 & 0 & 0 & 0 \\
+      0 & 4 & 0 & 0 & 0 & 0 & 0 & 4 \\
+      0 & 0 & 4 & 0 & 4 & 0 & 0 & 0
+    \end{bmatrix}.
+  \]
+  (2) 对固定 $a$，每个 $x \in \FF_2^3$ 唯一对应一个输出差分 $b = S\left(x\right) \oplus S\left(x \oplus a\right)$，故每行元素之和为 $\card{\FF_2^3} = 8$；(3) $S$ 为双射，当 $a \neq 0$ 时 $x \neq x \oplus a \Rightarrow S\left(x\right) \neq S\left(x \oplus a\right)$，故 $\operatorname{DDT}\left(a, 0\right) = 0$；(4) $\operatorname{DDT}\left(2, 6\right) = 8$，最大非平凡差分概率为 $8/8 = 1$；(5) 最大非平凡差分均匀度越小，S-box 抗差分分析能力越强；本题 S-box 存在确定性非零差分传播，极不安全。}
+
+\solitem{ex:crypto:74}{直接逐项求和得 $W\left(1, 1\right) = 0$，$W\left(2, 3\right) = -4$，$W\left(3, 5\right) = -4$。设满足 $a \cdot x = b \cdot S\left(x\right)$ 的输入个数为 $N_{\mathrm{eq}}$，则 $W\left(a, b\right) = N_{\mathrm{eq}} - \left(8 - N_{\mathrm{eq}}\right) = 2 N_{\mathrm{eq}} - 8$，移项除以 $16$ 即得 $\prob{a \cdot x = b \cdot S\left(x\right)} = N_{\mathrm{eq}} / 8 = \frac{1}{2} + \frac{W\left(a, b\right)}{16}$。遍历所有非平凡掩码对 $\left(a, b\right) \neq \left(0, 0\right)$ 算得 $\max \abs{W\left(a, b\right)} = 8$，对应最大绝对概率偏差为 $8/16 = 1/2$（存在精确线性关系）。}
+
+\solitem{ex:crypto:75}{(1) 直接穷举两把 $n$ 位密钥的时间复杂度为 $O\left(2^{2n}\right)$；(2) 中间相遇攻击利用 $E_{K_1}\left(M\right) = D_{K_2}\left(C\right)$：预先枚举所有 $K_1$ 并存储映射表 $\left(E_{K_1}\left(M\right), K_1\right)$，再枚举所有 $K_2$ 计算 $D_{K_2}\left(C\right)$ 并查表碰撞，时间与空间复杂度均降至 $O\left(2^n\right)$；(3) 因此双重加密无法将有效安全强度从 $n$ 位提升至 $2n$ 位；(4) 单对明密文在分组长度 $b$ 下约产生 $2^{2n - b}$ 个候选密钥对，须用额外已知明密文对逐一筛除偶然碰撞。}
+
+\solitem{ex:crypto:76}{未认证 DH 无法确认通信对端身份，主动中间人（MITM）可分别与 Alice、Bob 建立两套独立共享密钥并窃听或篡改全部流量。改进草图：双方交换临时公开值 $A = g^a$ 与 $B = g^b$ 后，使用各自长期私钥签署完整握手上下文，如 $\sigma_A = \operatorname{Sign}\left(sk_A, \operatorname{Encode}\left(A, B, \mathrm{ID}_A, \mathrm{ID}_B, \mathrm{context}\right)\right)$，Bob 对称签发 $\sigma_B$，双方验证证书与签名并增加密钥确认 MAC。仅签署单方公开值无法将双方临时公钥、身份角色与会话参数绑定为同一会话，仍易受身份错配或跨会话反射攻击。}
+
+\solitem{ex:crypto:77}{简化协议 $T = \operatorname{HMAC}_K\left(r\right)$ 缺少方向与上下文绑定：若挑战重复则可直接重放旧响应；若双向共用密钥，敌手可将验证者发出的挑战反射给验证者自身完成伪冒（反射攻击）；不同协议或会话间的认证标签亦可能发生跨协议混淆。改进数据结构应采用无歧义编码：
+  \[
+    T = \operatorname{HMAC}_K\left(\operatorname{Encode}\left(\mathrm{Protocol}, \mathrm{Role}, \mathrm{ID}_A, \mathrm{ID}_B, \mathrm{SessionID}, r\right)\right),
+  \]
+  并保证挑战 $r$ 具备高熵新鲜度且单次有效。}
+
+\solitem{ex:crypto:78}{TLS 1.3 各组件职责：ECDHE 协商临时共享秘密；Certificate 借助 PKI 证书链绑定服务器身份与长期公钥；CertificateVerify 用长期私钥对握手记录哈希签名以证明私钥持有；HKDF 从共享秘密与握手记录分阶段提取并分离握手密钥与应用流量密钥；Finished 以 MAC 验证整个握手转录未被篡改且双方密钥一致；AEAD 保护后续应用数据的机密性与完整性。由于会话密钥源于仅驻留内存、握手结束即销毁的临时 ECDHE 私钥而非长期签名私钥，故长期签名私钥未来泄露无法解密历史抓包流量，从而提供前向保密性。}
+
+\solitem{ex:crypto:79}{(1) 遇首个不等字节即提前返回，使执行时间随匹配前缀长度单调变化，攻击者可逐字节实施时序攻击伪造 MAC；(2) 依赖秘密数据的查表索引、条件分支或内存访存会留下 CPU 缓存命中差异与分支预测痕迹；(3) 常数时间消除秘密相关的控制流与访存时间差，掩码通过随机拆分为共享项抑制功耗/电磁泄露，盲化在公钥运算前引入随机因子隐藏指数或基数；(4) 编译器优化可能把源码中的无分支表达式重新编译为条件跳转指令，因此须审视汇编输出或调用经验证的底层原语；(5) Python 中应使用 \texttt{hmac.compare\_digest(a, b)}。}
+
+\solitem{ex:crypto:80}{逐项审查与修复：(A) ECB 泄露明文模式且无完整性，改用 AES-GCM 或 ChaCha20-Poly1305 等 AEAD；(B) 普通 PRNG 可预测，改用系统 CSPRNG；(C) 未认证 DH 遭 MITM 攻击，改用经证书/签名认证的密钥交换；(D) 教科书 RSA 不满足 IND-CPA/CCA 且具可塑性，改用 RSA-OAEP 或标准 KEM；(E) 裸哈希不防主动篡改，改用 MAC 或数字签名；(F) 同密钥复用 Nonce 摧毁流/AEAD 机密性与 GCM 认证，须严格管理唯一 Nonce；(G) 无防重放易遭重放攻击，应引入单调序列号、挑战与滑动窗口状态；(H) 忽略证书域名校验令任意合法证书均可冒充服务端，须执行完整证书链与主机名验证。标准网络传输应优先采用正确配置的 TLS 1.3。}
+
+\subsection{秘密分享与安全多方计算解答}
+
+\solitem{ex:crypto:81}{计算得 $s_3 = \left(42 - 17 - 83\right) \bmod 101 = -58 \bmod 101 = 43$。证明：无论秘密 $s$ 取何值，前两份额 $\left(s_1, s_2\right)$ 均在 $\ZZ_{101}^2$ 上独立均匀分布；对包含 $s_3$ 的任意两份额（如 $s_1, s_3$），固定 $s$ 后映射 $\left(s_1, s_2\right) \mapsto \left(s_1, \left(s - s_1 - s_2\right) \bmod 101\right)$ 为 $\ZZ_{101}^2$ 上的双射，故 $\left(s_1, s_3\right)$ 亦均匀分布且与 $s$ 统计独立，不泄露任何信息。}
+
+\solitem{ex:crypto:82}{在 $\FF_{17}$ 中求值：$f\left(1\right) = 10$，$f\left(2\right) = 19 \equiv 2$，$f\left(3\right) = 32 \equiv 15$，$f\left(4\right) = 49 \equiv 15$，$f\left(5\right) = 70 \equiv 2$。五个份额依次为 $\left(1, 10\right), \left(2, 2\right), \left(3, 15\right), \left(4, 15\right), \left(5, 2\right)$。由于域上次数不超过 $2$ 的多项式由任意 $3$ 个互异横坐标上的取值唯一确定，因此任意 $3$ 个份额均可经拉格朗日插值唯一恢复 $s = f\left(0\right) = 5$。}
+
+\solitem{ex:crypto:83}{在 $\FF_{17}$ 中计算三个拉格朗日基系数：
+  \[
+    L_1\left(0\right) = \frac{\left(-2\right)\left(-4\right)}{\left(1 - 2\right)\left(1 - 4\right)} = \frac{8}{3} \equiv 8 \times 6 \equiv 14, \quad
+    L_2\left(0\right) = \frac{\left(-1\right)\left(-4\right)}{\left(2 - 1\right)\left(2 - 4\right)} = -2 \equiv 15, \quad
+    L_3\left(0\right) = \frac{\left(-1\right)\left(-2\right)}{\left(4 - 1\right)\left(4 - 2\right)} = \frac{1}{3} \equiv 6.
+  \]
+  代入得 $s = \left(10 \times 14 + 2 \times 15 + 15 \times 6\right) \bmod 17 = 260 \bmod 17 = 5$，与习题~\ref{ex:crypto:82}~一致。}
+
+\solitem{ex:crypto:84}{设敌手获得 $k < t$ 个互异非零点 $x_1, \dots, x_k \in \FF_q^*$ 处的份额 $\mathbf{y} = \left(y_1, \dots, y_k\right)^\top$。对任意固定候选秘密 $s \in \FF_q$，条件 $f\left(x_i\right) = y_i$ 构成关于 $t - 1$ 个随机系数 $\left(a_1, \dots, a_{t-1}\right)^\top$ 的 $k$ 元线性方程组，其系数矩阵是截断范德蒙德矩阵（第 $i$ 行为 $\left(x_i, x_i^2, \dots, x_i^{t-1}\right)$），因 $x_i$ 互异且非零，该矩阵具有满行秩 $k$。故解空间大小恒为 $q^{t-1-k}$，从而 $\prob{\mathbf{Y} = \mathbf{y} \mid S = s} = q^{t-1-k} / q^{t-1} = q^{-k}$，完全独立于 $s$，证得信息论安全。}
+
+\solitem{ex:crypto:85}{(1) 需要至少 $4$ 人在线，故最多允许 $7 - 4 = 3$ 位离线；(2) 门限为 $4$，最多允许 $4 - 1 = 3$ 位串通而不泄露秘密；(3) 不能，普通 Shamir 方案缺乏份额合法性校验，恶意错误份额会污染插值结果；(4) VSS 借助承诺验证份额与秘密多项式的一致性，DKG 使各方在不依赖可信中心的前提下协同生成分布式密钥份额，门限签名令至少 $t$ 方直接协作输出合法签名；(5) 门限签名全程无需在任何单点内存中重构完整私钥，彻底消除了单点泄露风险。}
+
+\solitem{ex:crypto:86}{每行对应一方输入的模 $101$ 加法分享，一组有效份额矩阵为
+  \[
+    \mathbf{S} = \begin{bmatrix}
+      10 & 20 & 83 \\
+      30 & 40 & 56 \\
+      8 & 9 & 14
+    \end{bmatrix} \pmod{101}.
+  \]
+  三方分别对各自收到的列求和得本地和份额 $48, 69, 52$，公开相加得 $48 + 69 + 52 \equiv 68 \pmod{101}$，恰等于 $12 + 25 + 31 = 68$。若两方串通且公开精确总和 $S$，则由 $x_3 = S - x_1 - x_2$ 可立即反推出第三方输入；这属于目标函数输出本身固有的信息泄露，而非密码协议执行过程的额外泄露。}
+
+\solitem{ex:crypto:87}{算得 $c = 7 \times 11 = 77$，$d = 13 - 7 = 6$，$e = 19 - 11 = 8$，代入恒等式得 $xy = 77 + 6 \times 11 + 8 \times 7 + 6 \times 8 = 247 \equiv 45 \pmod{101}$（与 $13 \times 19 = 247 \equiv 45$ 吻合）。在加法秘密分享下，各方先本地计算 $d_i = x_i - a_i$、$e_i = y_i - b_i$ 并重构公开 $d, e$，随后各方本地计算 $z_i = c_i + d b_i + e a_i$（并约定仅由第 $1$ 方额外加上公开项 $de$）。若重复使用同一 Beaver 三元组，公开的 $d, d'$ 之差将直接暴露不同私密输入 $x - x'$ 的差值，破坏隐私性。}
+
+\solitem{ex:crypto:88}{各医院先本地汇总样本量 $N_i$、样本和 $S_i = \sum_j x_{ij}$ 与平方和 $Q_i = \sum_j x_{ij}^2$，再通过安全求和协议得总计 $N = \sum_i N_i$、$S = \sum_i S_i$、$Q = \sum_i Q_i$，进而计算 $\mu = S/N$ 与 $\sigma^2 = Q/N - \left(S/N\right)^2$。小数通过乘以固定缩放因子转定点整数编码，负数采用模 $p$ 补码区间编码，模数 $p$ 须严格大于最大可能平方和与缩放后界限以防溢出。半诚实模型假设各方依规执行，恶意模型须结合 MAC（如 SPDZ）或零知识证明防作弊。因精确统计量仍可能推知个体特征，可叠加差分隐私噪声与最小样本量阈值，实现“计算过程保密（MPC）+ 输出结果脱敏（DP）”的双重保护。}
+
+\subsection{零知识证明与双线性配对解答}
+
+\solitem{ex:crypto:89}{完美隐藏性：对任意固定 $m$，均匀随机 $r \in \ZZ_q$ 使 $h^r$ 在群 $G$ 中均匀分布，从而 $C = g^m h^r$ 在 $G$ 上均匀分布且与 $m$ 统计独立。计算绑定性：若敌手找到不同开启 $\left(m, r\right) \neq \left(m', r'\right)$ 使 $g^m h^r = g^{m'} h^{r'}$，则 $m \neq m'$ 时立得 $h = g^{\left(m - m'\right)\left(r' - r\right)^{-1} \bmod q}$，解出 $\log_g h$ 与 DLP 困难假设矛盾。加法同态性：$C_1 C_2 = g^{m_1}h^{r_1} \cdot g^{m_2}h^{r_2} = g^{m_1 + m_2} h^{r_1 + r_2}$。参数生成必须可验证无陷门（如 hash-to-curve 透明生成 $h$），否则知晓 $\log_g h$ 的实体可任意打开承诺，彻底摧毁绑定性。}
+
+\solitem{ex:crypto:90}{公开陈述 $Y = 2^6 \bmod 23 = 18$；承诺 $t = 2^7 \bmod 23 = 13$；响应 $z = \left(7 + 4 \times 6\right) \bmod 11 = 9$。验证左侧 $g^z = 2^9 \bmod 23 = 6$，右侧 $t Y^e = 13 \times 18^4 \equiv 13 \times 4 = 52 \equiv 6 \pmod{23}$，验证通过。}
+
+\solitem{ex:crypto:91}{完备性：诚实证明者满足 $g^z = g^{r + ex} = g^r \left(g^x\right)^e = t Y^e$。特殊可靠性：设两条具有相同承诺 $t$ 而不同挑战 $e \neq e'$ 的合法转录为 $\left(t, e, z\right)$ 与 $\left(t, e', z'\right)$，由 $g^z = t Y^e$ 与 $g^{z'} = t Y^{e'}$ 相除得 $g^{z - z'} = Y^{e - e'}$，故可提取秘密见证 $x = \left(z - z'\right)\left(e - e'\right)^{-1} \bmod q$。诚实验证者零知识性：模拟器不掌握 $x$，先独立均匀选取 $e, z \in \ZZ_q$ 并令 $t \coloneqq g^z Y^{-e}$，所生成转录 $\left(t, e, z\right)$ 与真实诚实交互具有完全相同的联合分布。}
+
+\solitem{ex:crypto:92}{非交互式证明生成：取随机 $r \in \ZZ_q$，计算 $t = g^r$、$e = H\left(\mathrm{Context}, Y, t\right) \bmod q$ 与 $z = \left(r + ex\right) \bmod q$，输出 $\pi = \left(t, z\right)$；验证者重算 $e = H\left(\mathrm{Context}, Y, t\right) \bmod q$ 并检验 $g^z = t Y^e$。哈希输入必须包含陈述 $Y$、承诺 $t$ 及协议上下文，以防敌手事后篡改陈述、跨协议重放或制造弱 Fiat--Shamir 漏洞。Fiat--Shamir 变换在随机预言机模型下适用于满足特殊可靠性等条件的公开掷币协议，但对任意交互式协议或具体标准模型哈希函数并无无条件通用安全性保证。}
+
+\solitem{ex:crypto:93}{三条约束为 $x \cdot x = v_1$、$v_1 \cdot x = v_2$ 与 $\left(5 + 2x + v_2\right) \cdot 1 = y$，对应矩阵为
+  \[
+    \mathbf{A} = \begin{bmatrix} 0 & 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 & 0 \\ 5 & 2 & 0 & 1 & 0 \end{bmatrix}, \qquad
+    \mathbf{B} = \begin{bmatrix} 0 & 1 & 0 & 0 & 0 \\ 0 & 1 & 0 & 0 & 0 \\ 1 & 0 & 0 & 0 & 0 \end{bmatrix}, \qquad
+    \mathbf{C} = \begin{bmatrix} 0 & 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 0 & 1 \end{bmatrix},
+  \]
+  满足 Hadamard 逐元素乘积约束 $\left(\mathbf{A}\mathbf{z}\right) \odot \left(\mathbf{B}\mathbf{z}\right) = \mathbf{C}\mathbf{z}$。当 $x = 3, y = 38$ 时，$\mathbf{z} = \left(1, 3, 9, 27, 38\right)^\top$，算得 $\mathbf{A}\mathbf{z} = \left(3, 9, 38\right)^\top$、$\mathbf{B}\mathbf{z} = \left(3, 3, 1\right)^\top$、$\mathbf{C}\mathbf{z} = \left(9, 27, 38\right)^\top$，逐项相乘全部成立。}
+
+\solitem{ex:crypto:94}{在 $\FF_{17}$ 中计算 $y = f\left(2\right) = 8 + 8 + 6 + 4 = 26 \equiv 9 \pmod{17}$；做多项式除法得 $q\left(X\right) = \left(X^3 + 2X^2 + 3X - 5\right) / \left(X - 2\right) = X^2 + 4X + 11$。由多项式恒等式 $f\left(\tau\right) - y = q\left(\tau\right)\left(\tau - 2\right)$ 与双线性配对性质，记 $\left[a\right]_i = a P_i$，验证等式为
+  \[
+    e\left(C - \left[y\right]_1, P_2\right) = e\left(\pi, \left[\tau\right]_2 - 2 P_2\right).
+  \]
+  若证明者获知秘密陷门 $\tau$，即可对任意虚假值 $y'$ 直接计算伪造证明 $\pi' = (\tau - 2)^{-1}(C - [y']_1)$，彻底破坏求值绑定性。}
+
+\solitem{ex:crypto:95}{由双线性性得 $e\left(\sigma, P_2\right) = e\left(x H\left(m\right), P_2\right) = e\left(H\left(m\right), x P_2\right) = e\left(H\left(m\right), \mathrm{PK}\right)$。对聚合签名 $\sigma_{\mathrm{agg}} = \sum_i \sigma_i$，配对验证等式为
+  \[
+    e\left(\sigma_{\mathrm{agg}}, P_2\right) = \prod_i e\left(H\left(m_i\right), \mathrm{PK}_i\right),
+  \]
+  若全部签名者签署同一消息 $m$，则可进一步合并为单次配对校验 $e\left(\sigma_{\mathrm{agg}}, P_2\right) = e\left(H\left(m\right), \sum_i \mathrm{PK}_i\right)$。聚合签名侧重压缩不同消息与不同签名者的多个签名，多重签名侧重多方对同一消息的联合授权；两者均须防范流氓公钥攻击，常通过公钥持有证明（PoP）或将公钥哈希进消息域实现防御。}
+
+\solitem{ex:crypto:96}{陈述为公开承诺与上下界 $\left(C_B, L, U\right)$（$L = 1000, U = 100000$），见证为余额及盲化因子 $\left(B, r\right)$。电路同时约束 $C_B = \operatorname{Commit}\left(B, r\right)$ 与范围关系 $B - L \geq 0$、$U - B \geq 0$，并且承诺 $C_B$ 须由银行签名或锚定在可信账本状态树中以防用户自编余额。因有限域算术模 $p$ 回绕无自然序关系，必须用比特分解等范围证明阻止负数回绕为大整数。Bulletproofs 无可信设置且范围证明紧凑，SNARK 验证极快但部分方案需可信设置，STARK 透明抗量子但证明体积较大。证明本身必然公开“余额落入 $\left[1000, 100000\right]$”这一谓词真值。}
+
+\subsection{同态加密解答}
+
+\solitem{ex:crypto:97}{教科书 RSA 满足 $E\left(m_1\right)E\left(m_2\right) \equiv \left(m_1 m_2\right)^e = E\left(m_1 m_2\right) \pmod{n}$；ElGamal 密文按分量相乘得 $E\left(m_1 m_2\right)$；Paillier 满足 $E\left(m_1; r_1\right)E\left(m_2; r_2\right) \equiv g^{m_1 + m_2}\left(r_1 r_2\right)^n = E\left(m_1 + m_2; r_1 r_2\right) \pmod{n^2}$。(1) 加密映射将明文群运算同态映入密文群运算；(2) 同态运算本质上赋予密文合法可塑性，与传统 IND-CCA2 要求的非可塑性直接冲突（敌手可变换挑战密文并提交解密预言机）；(3) 同态加密只保障数据机密性，不保证计算完整性，防服务器作弊须结合可验证计算或零知识证明。}
+
+\solitem{ex:crypto:98}{私钥参数 $\lambda = \lcm\left(2, 4\right) = 4$，$g^\lambda \bmod 225 = 16^4 \bmod 225 = 61$，$L\left(61\right) = 4$，$\mu = 4^{-1} \bmod 15 = 4$。计算密文：$c_1 = 16^4 \cdot 2^{15} \bmod 225 = 173$，$c_2 = 16^7 \cdot 1^{15} \bmod 225 = 106$；同态相乘得 $c_{\mathrm{sum}} = 173 \times 106 \bmod 225 = 113$。解密：$113^4 \bmod 225 = 211$，$L\left(211\right) = 14$，最终 $m = 14 \times 4 \bmod 15 = 11 = 4 + 7$，验证成立。}
+
+\solitem{ex:crypto:99}{明文结果为 $\mathbf{y} = \mathbf{W}\mathbf{x} + \mathbf{b} = \begin{bmatrix} 24 & 11 \end{bmatrix}^\top$。记 $c_i = E\left(x_i\right)$，利用 Paillier 加法同态与明文标量幂乘同态，服务器在密文空间 $\ZZ_{n^2}^*$ 中直接计算
+  \[
+    c'_1 = c_1 \cdot c_2^2 \cdot c_3^3 \cdot E\left(1\right) \bmod n^2, \qquad
+    c'_2 = c_1^4 \cdot c_3 \cdot E\left(-2\right) \bmod n^2,
+  \]
+  其中负偏置 $-2$ 按模 $n$ 补码编码为 $n - 2$ 参与加密。}
+
+\solitem{ex:crypto:100}{不计公开系数标量乘与加法：逐次相乘链 $x \to x^2 \to x^3 \to \dots \to x^8$ 需 $7$ 次密文乘法，乘法深度为 $7$；重复平方链 $x \to x^2 \to x^4 \to x^8$ 仅需 $3$ 次密文乘法，乘法深度为 $3$。在分层 FHE 中，噪声增长与模数链消耗主要随电路乘法深度呈指数或逐层累积，决定密文参数尺寸与是否必须触发昂贵的自举操作，因此最小化乘法深度至关重要。}
+
+\solitem{ex:crypto:101}{连续自加法满足 $N_k = 2^{k+1}$，$N_8 = 512 < 1000 < 1024 = N_9$，故最多承受 $8$ 次自加法；连续自乘法序列为 $N_0 = 2 \to N_1 = 8 \to N_2 = 128 \to N_3 = 32768$，故最多承受 $2$ 次自乘法。真实 FHE 的噪声是环多项式随机变量，其增长受密钥分布、模数切换、重线性化噪声、启发式中心极限定理界及具体方案架构共同支配，无法用此确定性标量递推精确刻画。}
+
+\solitem{ex:crypto:102}{尺度 $\Delta = 2^{20} = 1048576$，编码得 $\tilde{x} = 1310720$、$\tilde{y} = 2883584$、$\tilde{x} + \tilde{y} = 4194304$、$\tilde{x}\tilde{y} = 3779571220480$；后者除以 $\Delta^2$ 恰得 $xy = 3.4375$。两缩放值相乘自然使尺度平方变为 $\Delta^2$，若不控制将迅速溢出密文模数；重缩放通过同时除以一个模数因子（约 $\Delta$）并舍入，将尺度降回约 $\Delta$ 同时消耗一层模数链。CKKS 将计算噪声直接并入近似实数有效位的最低几位，与浮点舍入误差相似但受额外密码噪声与模数预算约束，不保证逐位精确一致。}
+
+\solitem{ex:crypto:103}{推荐匹配：精确整数求和可选 Paillier/BFV/BGV；模整数矩阵运算选 BFV/BGV；加密浮点推理选 CKKS；加密比较与布尔逻辑选 TFHE；深层复杂计算选带自举机制的 FHE（如 TFHE 或支持自举的 CKKS/BGV）。BFV/BGV 面向精确模整数与 SIMD 批处理，CKKS 面向近似复数/实数计算，TFHE 擅长低延迟单门自举与查表非线性函数。核心技术中，自举在密文态同态刷新噪声，重线性化把乘法后膨胀的密文维数降回标准维数，密钥切换转换加密所依私钥，模数切换按层压缩噪声与模数，SIMD 打包利用 CRT 将向量装入单密文槽并行计算。}
+
+\solitem{ex:crypto:104}{(1) 对 $\sigma\left(t\right) = \left(1 + \mathrm{e}^{-t}\right)^{-1}$ 在 $t = 0$ 处做泰勒展开即得 $\sigma\left(t\right) = \frac{1}{2} + \frac{t}{4} - \frac{t^3}{48} + \frac{t^5}{480} + O\left(t^7\right)$；(2) 先算 $t^2 = t \cdot t$，再算 $t^3 = t^2 \cdot t$ 并线性组合，仅需密文乘法深度 $2$（不含线性层与公开系数乘）；(3) 当输入 $\abs{t}$ 增大超出零点小邻域时，低阶泰勒多项式误差急剧发散甚至越出 $\left[0, 1\right]$ 区间，工程上常结合输入归一化、切比雪夫（Chebyshev）或极小极大（Minimax）多项式逼近控制全区间最大误差；(4) CKKS 原生支持实数向量 SIMD 批处理与小数系数乘加；(5) 同态加密本身不防服务器返回虚假计算结果、不防查询者通过大量预测输出反推模型参数（模型窃取），且明文权重若需保护也须加密或采用混合 MPC/FHE 协议。}
+
+\subsection{后量子密码学与量子密码学解答}
+
+\solitem{ex:crypto:105}{(1) $\mathbf{B}\begin{bmatrix} 2 \\ -1 \end{bmatrix} = \begin{bmatrix} 3 \\ -1 \end{bmatrix}$；(2) 基本区域面积 $\abs{\det \mathbf{B}} = \abs{2 \times 3 - 1 \times 1} = 5$；(3) 任意格点 $\left(x, y\right)^\top = \mathbf{B}\left(z_1, z_2\right)^\top$ 满足 $2y - x = 5z_2 \equiv 0 \pmod{5}$，检查所有满足 $x^2 + y^2 < 5$ 的非零整点 $\left(\pm 1, 0\right), \left(0, \pm 1\right), \left(\pm 1, \pm 1\right), \left(\pm 2, 0\right), \left(0, \pm 2\right)$ 均不满足 $2y - x \equiv 0 \pmod{5}$，而基向量 $\left(2, 1\right)^\top$ 长度为 $\sqrt{5}$，故最短非零格向量为 $\pm \left(2, 1\right)^\top$，长度 $\sqrt{5}$；(4) $\left(3, 4\right)^\top = \mathbf{B}\left(1, 1\right)^\top \in \mathcal{L}\left(\mathbf{B}\right)$；(5) 距离 $\left(2, 2\right)^\top$ 最近的格点为 $\left(2, 1\right)^\top$，欧氏距离为 $1$。}
+
+\solitem{ex:crypto:106}{算得 $\mathbf{B}' = \mathbf{B}\mathbf{U} = \begin{bmatrix} 2 & 9 \\ 1 & 7 \end{bmatrix}$。对任意整数幺模矩阵 $\mathbf{U}$（$\det \mathbf{U} = \pm 1$），其逆矩阵 $\mathbf{U}^{-1} = \left(\det \mathbf{U}\right)^{-1}\adj\left(\mathbf{U}\right)$ 仍为整数矩阵，故 $\mathbf{U}\ZZ^n = \ZZ^n$，从而 $\mathcal{L}\left(\mathbf{B}\mathbf{U}\right) = \mathbf{B}\mathbf{U}\ZZ^n = \mathbf{B}\ZZ^n = \mathcal{L}\left(\mathbf{B}\right)$。LLL 与 BKZ 算法正是在不改变格本身的前提下，通过一系列幺模初等变换寻找更短、更接近正交的优质格基。}
+
+\solitem{ex:crypto:107}{计算 $\mathbf{A}\mathbf{s} = \begin{bmatrix} 26 & 62 & 68 \end{bmatrix}^\top$，加噪声 $\mathbf{e}$ 得 $\mathbf{A}\mathbf{s} + \mathbf{e} = \begin{bmatrix} 27 & 61 & 70 \end{bmatrix}^\top$，模 $17$ 约简得 $\mathbf{b} = \begin{bmatrix} 10 & 10 & 2 \end{bmatrix}^\top \pmod{17}$。无噪声线性方程组可在多项式时间内用高斯消元彻底求解；加入小噪声后消元过程会令噪声迅速放大并淹没信号，高维下求解困难。Search-LWE 要求恢复秘密向量 $\mathbf{s}$，Decision-LWE 要求区分 $\left(\mathbf{A}, \mathbf{A}\mathbf{s} + \mathbf{e}\right)$ 与均匀随机对 $\left(\mathbf{A}, \mathbf{u}\right)$。}
+
+\solitem{ex:crypto:108}{一个合法短整数解为 $\mathbf{z} = \left(1, -1, -2\right)^\top$：检验 $\mathbf{A}\mathbf{z} = \begin{bmatrix} -7 \\ -7 \end{bmatrix} \equiv \begin{bmatrix} 0 \\ 0 \end{bmatrix} \pmod{7}$ 且 $\norm{\mathbf{z}}_\infty = 2 \leq 2$。增大维度 $n$、合理选取模数 $q$ 与收紧范数界 $\beta$ 会显著提高短向量求解（近似 SVP）的格约化难度；反之若 $\beta$ 过宽或维度过低，则易被 LLL/BKZ 直接找到短解。}
+
+\solitem{ex:crypto:109}{代入 $\mathbf{b} \equiv \mathbf{A}\mathbf{s} + \mathbf{e} \pmod{q}$ 得
+  \[
+    v - \mathbf{s}^\top \mathbf{u} \equiv \left(\mathbf{A}\mathbf{s} + \mathbf{e}\right)^\top \mathbf{r} + \left\lfloor \frac{q}{2} \right\rfloor \mu - \mathbf{s}^\top \mathbf{A}^\top \mathbf{r} = \mathbf{e}^\top \mathbf{r} + \left\lfloor \frac{q}{2} \right\rfloor \mu \pmod{q}.
+  \]
+  只要累积噪声的绝对值未跨越 $0$ 与 $\left\lfloor q/2 \right\rfloor$ 在模 $q$ 环上的中点（偶数模数下充分条件为 $\abs{\mathbf{e}^\top \mathbf{r}} < q/4$，奇数模数下可取保守充分条件 $\abs{\mathbf{e}^\top \mathbf{r}} < \left\lfloor q/2 \right\rfloor / 2$），判决即可准确恢复 $\mu$。噪声太小易遭格攻击破解，噪声太大则引发解密失败；标准 LWE 基于无结构模整数矩阵，Ring-LWE 借助商环多项式大幅压缩密钥并用 NTT 加速，Module-LWE 则采用商环上的小维矩阵与向量，在效率与安全灵活性间取得折中。}
+
+\solitem{ex:crypto:110}{ML-KEM（FIPS 203）是基于模格（Module-LWE）的密钥封装机制，密钥与密文紧凑且速度极快；ML-DSA（FIPS 204）是基于模格（Module-LWE/SIS）的数字签名，综合性能均衡；SLH-DSA（FIPS 205）是无状态哈希基签名，仅依赖底层哈希安全假设，抗代数结构突破能力最强但签名尺寸较大、签发较慢。相较 RSA/ECC，三者密钥与签名普遍更大，当前工程常采用 X25519 + ML-KEM 等混合模式平滑过渡。“后量子安全”意指目前尚未发现多项式时间量子或经典攻击算法，而非无条件信息论安全，其长期安全性仍受未来新算法与侧信道研究检验。}
+
+\solitem{ex:crypto:111}{$128$ 位密钥：经典穷举 $O\left(2^{128}\right)$，Grover 量子查询 $O\left(2^{64}\right)$；$256$ 位密钥：经典穷举 $O\left(2^{256}\right)$，Grover 量子查询 $O\left(2^{128}\right)$。(1) Shor 算法在多项式时间内破解整数分解与有限群离散对数，彻底危及 RSA、DH、DSA、ECDH、ECDSA、EdDSA 与配对密码；(2) Shor 算法带来的是指数级到多项式级的复杂度坍塌，而非如 Grover 般的二次根号加速，因此单纯加倍 RSA/ECC 密钥长度无法抵御 Shor 攻击；(3) 量子查询复杂度忽略了单次量子预言机门电路深度、量子纠错码开销以及难以并行化导致的串行延迟。}
+
+\solitem{ex:crypto:112}{(1) 在计算基下 $\abs{\langle 0 \vert + \rangle}^2 = \abs{\langle 1 \vert + \rangle}^2 = 1/2$，测得 $0$ 与 $1$ 的概率均为 $1/2$；(2) 在对角基下测得 $+$ 的概率为 $1$，测得 $-$ 的概率为 $0$；(3) 通信双方独立均匀选基，匹配概率为 $1/2$；(4) 截获--重发模型中，窃听者选错基的概率为 $1/2$，选错基测量并重发后使接收方（与发送方同基）测得错误比特的条件概率为 $1/2$，故匹配基样本中的总比特错误率为 $\frac{1}{2} \times \frac{1}{2} = \frac{1}{4} = 25\%$；(5) 若经典后处理信道未经身份认证，主动中间人可分别与双方运行独立 QKD 会话，因此 QKD 必须依赖预共享密钥或后量子签名认证经典信道。}
+
+\subsection{区块链与密码工程解答}
+
+\solitem{ex:crypto:113}{篡改第 $20$ 个区块会改变 $h_{20}$，进而雪崩式级联改变第 $21$ 至第 $100$ 个区块的全部链式哈希，正常抗碰撞哈希下需重算第 $20$ 至第 $100$ 个区块，共计 $81$ 个区块。然而单凭重算哈希远不足以令网络接受修改后的分支：在分布式共识中，攻击者还须满足目标难度（PoW 需超越诚实全网累积工作量，PoS 需掌控多数权益验证签名）并通过所有节点的交易有效性与最终性规则校验。}
+
+\solitem{ex:crypto:114}{单次成功概率 $p = T / 2^{256} = 2^{216} / 2^{256} = 2^{-40}$。尝试次数 $N$ 服从几何分布，期望 $\expect{N} = 1/p = 2^{40} = 1099511627776$，方差 $\variance{N} = \left(1 - p\right)/p^2 = \left(1 - 2^{-40}\right) / 2^{-80} \approx 2^{80}$。算力 $10^{10}$ 次/秒时，期望等待时间 $\expect{\tau} = 2^{40} / 10^{10} \approx 109.9512$ 秒。在泊松过程近似下，$60$ 秒内至少出块一次的概率为 $P = 1 - \mathrm{e}^{-60 / 109.9512} \approx 42.06\%$。上述结论依赖各次哈希尝试近似独立同分布、输出均匀且全网有效算力恒定的假设。}
+
+\solitem{ex:crypto:115}{目标阈值调整比例为 $T_{\mathrm{new}} / T_{\mathrm{old}} = 450 / 600 = 0.75$（目标阈值收紧 $25\%$）；难度与目标阈值成反比，调整比例为 $D_{\mathrm{new}} / D_{\mathrm{old}} = 1 / 0.75 = 4/3$（难度上调约 $33.33\%$）。由于泊松随机出块间隔本身具有较大方差，有限统计窗口内的样本平均出块时间会围绕真实期望随机波动，从而导致难度估计出现抖动与滞后。}
+
+\solitem{ex:crypto:116}{因理想 $n$ 位 VRF 输出在 $\left\{0, 1, \dots, 2^n - 1\right\}$ 上均匀分布，故 $p_i = \prob{y_i < T_i} = T_i / 2^n$。在独立性假设下，候选人总数 $N = \sum_i X_i$（$X_i \sim \operatorname{Bernoulli}\left(p_i\right)$）服从泊松二项分布：无候选人概率 $\prob{N = 0} = \prod_i \left(1 - p_i\right)$；至少一名概率 $\prob{N \geq 1} = 1 - \prod_i \left(1 - p_i\right)$；恰有一名概率 $\prob{N = 1} = \sum_i p_i \prod_{j \neq i} \left(1 - p_j\right)$；期望 $\expect{N} = \sum_i p_i$；方差 $\variance{N} = \sum_i p_i\left(1 - p_i\right)$。}
+
+\solitem{ex:crypto:117}{用户凭自身账户叶子与平台提供的默克尔认证路径逐层重算哈希，比对公开树根即可确认自身余额被纳入树中。但普通默克尔树无法证明总负债（节点不含余额求和且可能隐藏账户或掺入负余额），亦无法证明平台实际持有且未抵押对应链上/链下资产。引入默克尔求和树并在每个内部节点附加零知识非负范围证明可确保总负债计算诚实且无负余额抵扣；但储备证明仍须结合链上地址签名归属权验证、独立第三方审计与链下负债核查方能形成完整闭环。}
+
+\solitem{ex:crypto:118}{信封加密基本架构为：每个文件生成独立随机 DEK 并以 AEAD 加密数据，再交由 KMS 托管的 KEK 加密（封装）该 DEK，随密文头存储加密后的 DEK；解密时经访问控制授权后由 KMS 解封装 DEK 并在内存中完成文件解密与擦除。轮换 KEK 时仅需对少量体积很小的密文 DEK 重新解封装并用新 KEK 重封装，无须重新加密海量原始文件。若某 DEK 泄露，仅轮换 KEK 无效，必须撤销旧 DEK、生成新 DEK 并重加密受影响文件，同时配合不可篡改审计日志与异地密钥备份恢复策略。}
+
+\solitem{ex:crypto:119}{经典攻击模型下的近似安全强度：AES-128 为 $128$ 位、AES-256 为 $256$ 位、RSA-2048 约 $112$ 位、RSA-3072 约 $128$ 位、典型 $256$ 位阶 ECC 约 $128$ 位、SHA-256 原像 $256$ 位与碰撞 $128$ 位、SHA-512 原像 $512$ 位与碰撞 $256$ 位。密钥长度仅衡量表面比特数，须按已知最优攻击折算等效安全比特；系统整体安全强度遵循木桶短板效应，若会话建立所用公钥机制仅具约 $112$ 位安全强度，则不可宣称系统整体具备 $128$ 位安全强度。}
+
+\solitem{ex:crypto:120}{参考系统架构按层次协同设计：身份层采用长期身份签名密钥对与可信公钥核验机制（如安全码比对与密钥透明日志）；初始会话建立采用经身份绑定的认证密钥交换协议（如 X3DH 结合混合 X25519 + ML-KEM 实现后量子平滑过渡）；密钥派生统一由 HKDF 严格绑定协议版本、方向与会话上下文；消息传输采用 AES-256-GCM 或 ChaCha20-Poly1305 提供 AEAD 保护，并结合双棘轮（Double Ratchet）持续演进链密钥以兼顾前向保密与泄密后自愈（PCS）；防重放依托棘轮消息序号与有限跳过密钥缓存；大文件使用独立随机密钥分块 AEAD 加密（绑定块号与末块标志）再经 E2EE 通道传输密钥与根摘要；多设备支持为各设备颁发独立身份密钥并由主设备签名授权与吊销。综合审查须确认加密满足 IND-CCA、签名满足 EUF-CMA、底层原语采用常数时间实现、服务端即便完全恶意亦仅见密文与元数据，并在终端安全存储、设备失窃撤销、云端备份加密与元数据最小化层面落实纵深防御。}

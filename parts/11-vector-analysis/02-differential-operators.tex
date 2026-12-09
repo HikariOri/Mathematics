@@ -1,0 +1,394 @@
+\chapter{矢量微分算子、矩阵微积分与恒等式}\label{ch:va:diff-ops}
+
+矢量分析的微分理论围绕三大核心空间算子展开：刻画标量场最陡增长率的梯度、刻画矢量场局部净流出强度的散度，以及刻画矢量场局部旋转趋势的旋度~\cite{marsden-tromba}。本章首先系统建立梯度、散度、旋度与拉普拉斯算子的坐标定义与几何意义，随后通过雅可比矩阵与海森矩阵从线性代数视角统一揭示这些算子的本质，最后借助爱因斯坦求和约定与列维–奇维塔符号系统证明全书的核心矢量微分恒等式。
+
+\section{Nabla 算子、梯度、散度、旋度与拉普拉斯算子}\label{sec:va:grad-div-curl-lap}
+
+\subsection{Nabla 微分算子总览}
+
+在三维笛卡尔坐标系下，形式引入矢量微分算子（Nabla 算子，又称 Del 算子）：
+\begin{equation}\label{eq:va:nabla}
+  \nabla \coloneqq \mathbf{e}_x\pdv{}{x} + \mathbf{e}_y\pdv{}{y} + \mathbf{e}_z\pdv{}{z}.
+\end{equation}
+需要格外警惕的是，$\nabla$ 在形式上具有矢量的分量结构，但本质上是一个线性微分算子，因此运算时必须同时遵循矢量代数规则与微分作用的乘积法则，不能将其视作可随意交换次序的普通矢量。\tabref{tab:va:nabla-ops}~总结了由 $\nabla$ 派生的核心空间微分运算；为避免歧义，本部分统一用 $\Delta f = \nabla^2 f$ 表示标量拉普拉斯算子，用 $\mathbf{H}_f$ 表示海森矩阵。
+
+\begin{table}[H]
+  \centering
+  \caption{由 $\nabla$ 算子派生的核心空间微分运算总览}\label{tab:va:nabla-ops}
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{运算名称} & \textbf{数学符号} & \textbf{输入对象} & \textbf{输出对象} \\
+    \midrule
+    梯度（Gradient） & $\nabla f = \grad f$ & 标量场 & 矢量场 \\
+    方向导数（Directional Derivative） & $D_{\mathbf{u}}f = \mathbf{u} \cdot \nabla f$ & 标量场 & 标量场 \\
+    散度（Divergence） & $\nabla \cdot \mathbf{F} = \divop\mathbf{F}$ & 矢量场 & 标量场 \\
+    旋度（Curl） & $\nabla \times \mathbf{F} = \curl\mathbf{F}$ & 三维矢量场 & 三维矢量场 \\
+    拉普拉斯算子（Laplacian） & $\Delta f = \nabla^2 f$ & 标量场 & 标量场 \\
+    雅可比矩阵（Jacobian） & $\mathbf{J}_{\mathbf{F}} = D\mathbf{F}$ & 矢量场 & 矩阵场 \\
+    海森矩阵（Hessian） & $\mathbf{H}_f = \mathbf{J}_{\nabla f}$ & 标量场 & 对称矩阵场 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{梯度、方向导数与最速下降}
+
+\begin{definition}{梯度与方向导数}\label{def:va:grad-dir}
+  设标量场 $f \colon \Omega \subseteq \RR^3 \to \RR$ 可微，其梯度（Gradient）定义为矢量场
+  \begin{keyeq}
+    \begin{equation}\label{eq:va:gradient}
+      \nabla f \coloneqq \begin{bmatrix}
+        \pdv{f}{x} \\[5pt]
+        \pdv{f}{y} \\[5pt]
+        \pdv{f}{z}
+      \end{bmatrix}.
+    \end{equation}
+  \end{keyeq}
+  对任意单位方向矢量 $\mathbf{u} \in \RR^3$（$\norm{\mathbf{u}} = 1$），$f$ 在点 $\mathbf{r}$ 沿方向 $\mathbf{u}$ 的方向导数定义为
+  \begin{equation}\label{eq:va:dir-deriv}
+    D_{\mathbf{u}}f\left(\mathbf{r}\right)
+    \coloneqq \lim_{h \to 0}\frac{f\left(\mathbf{r} + h\mathbf{u}\right) - f\left(\mathbf{r}\right)}{h}
+    = \nabla f\left(\mathbf{r}\right) \cdot \mathbf{u}
+    = \norm{\nabla f\left(\mathbf{r}\right)}\cos\theta,
+  \end{equation}
+  其中 $\theta$ 为 $\nabla f\left(\mathbf{r}\right)$ 与 $\mathbf{u}$ 的夹角。
+\end{definition}
+
+式~\eqref{eq:va:dir-deriv}~直接揭示了梯度的三条基本几何性质：
+\begin{enumerate}
+  \item 在 $\nabla f\left(\mathbf{r}\right) \neq \mathbf{0}$ 处，$\cos\theta$ 于 $\theta = 0$ 取最大值 $1$，故梯度方向是函数值局部增加最快的方向，负梯度方向则是局部下降最快的方向；
+  \item 梯度的模长 $\norm{\nabla f\left(\mathbf{r}\right)}$ 等于该点处所有单位方向上的最大方向变化率；
+  \item 若光滑曲线 $\mathbf{r}\left(t\right)$ 完全位于等值面 $f\left(x, y, z\right) = c$ 上，对恒等式 $f\left(\mathbf{r}\left(t\right)\right) \equiv c$ 应用链式法则立得 $\nabla f\left(\mathbf{r}\left(t\right)\right) \cdot \mathbf{r}'\left(t\right) = 0$，因此非零梯度处处垂直于经过该点的正则等值面。
+\end{enumerate}
+
+在数值优化与机器学习中，梯度的最速下降性质引出梯度下降法（Gradient Descent）：
+\[
+  \mathbf{x}_{k+1} = \mathbf{x}_k - \eta\nabla f\left(\mathbf{x}_k\right),
+\]
+其中 $\eta > 0$ 为步长（学习率）。需注意的是，负梯度仅刻画局部一阶最陡下降方向，若步长 $\eta$ 过大仍可能导致目标函数值上升甚至迭代发散。例如对二次场 $f\left(x, y, z\right) = x^2 + 2y^2 + 3z^2$，梯度为 $\nabla f = \left(2x, 4y, 6z\right)^{\mathsf{T}}$，在点 $\left(1, 2, 3\right)$ 处取 $\left(2, 8, 18\right)^{\mathsf{T}}$，其方向垂直于椭球等值面 $x^2 + 2y^2 + 3z^2 = 36$ 并指向函数增长一侧。
+
+\subsection{散度与无散场}
+
+\begin{definition}{散度（Divergence）}\label{def:va:divergence}
+  设可微三维矢量场 $\mathbf{F} = \left(P, Q, R\right)^{\mathsf{T}}$，其散度定义为标量场
+  \begin{keyeq}
+    \begin{equation}\label{eq:va:divergence}
+      \nabla \cdot \mathbf{F} \coloneqq \pdv{P}{x} + \pdv{Q}{y} + \pdv{R}{z}.
+    \end{equation}
+  \end{keyeq}
+  从几何与物理观点看，散度表示某点邻域内单位体积的净向外通量密度，其不依赖特定坐标系的内蕴定义为
+  \begin{equation}\label{eq:va:div-intrinsic}
+    \left(\nabla \cdot \mathbf{F}\right)\left(\mathbf{r}\right)
+    = \lim_{\operatorname{diam}\left(V\right) \to 0}
+      \frac{1}{\abs{V}}\oiint_{\partial V} \mathbf{F} \cdot \mathbf{n}\dif S,
+  \end{equation}
+  其中 $V$ 为包含 $\mathbf{r}$ 的正则闭区域，$\abs{V}$ 为其体积，$\mathbf{n}$ 为边界曲面 $\partial V$ 的单位外法向量。
+\end{definition}
+
+考察三个典型例子：径向发散场 $\mathbf{F} = \left(x, y, z\right)^{\mathsf{T}}$ 处处有 $\nabla \cdot \mathbf{F} = 3 > 0$（正源）；径向收缩场 $\mathbf{F} = \left(-x, -y, -z\right)^{\mathsf{T}}$ 处处有 $\nabla \cdot \mathbf{F} = -3 < 0$（汇）；旋转场 $\mathbf{F} = \left(-y, x, 0\right)^{\mathsf{T}}$ 则满足 $\nabla \cdot \mathbf{F} = 0$。
+
+处处满足 $\nabla \cdot \mathbf{F} = 0$ 的矢量场称为无散场（Solenoidal / Divergence-Free Field）。不可压缩流体的速度场满足 $\nabla \cdot \mathbf{v} = 0$，电磁学中的磁感应强度恒满足 $\nabla \cdot \mathbf{B} = 0$（不存在孤立磁单极子）。无散仅意味着局部净流出为零，绝不意味着场静止或无旋——无散场完全可以具有高度复杂的涡旋结构。
+
+\subsection{旋度、涡量与无旋场}
+
+\begin{definition}{旋度（Curl）}\label{def:va:curl}
+  设可微三维矢量场 $\mathbf{F} = \left(P, Q, R\right)^{\mathsf{T}}$，其旋度定义为三维矢量场
+  \begin{keyeq}
+    \begin{equation}\label{eq:va:curl}
+      \nabla \times \mathbf{F}
+      \coloneqq \begin{vmatrix}
+        \mathbf{e}_x & \mathbf{e}_y & \mathbf{e}_z \\
+        \partial_x & \partial_y & \partial_z \\
+        P & Q & R
+      \end{vmatrix}
+      = \begin{bmatrix}
+        \pdv{R}{y} - \pdv{Q}{z} \\[5pt]
+        \pdv{P}{z} - \pdv{R}{x} \\[5pt]
+        \pdv{Q}{x} - \pdv{P}{y}
+      \end{bmatrix}.
+    \end{equation}
+  \end{keyeq}
+  旋度沿任意单位法向 $\mathbf{n}$ 的投影等于该法平面内单位面积的局部环流密度（内蕴定义）：
+  \begin{equation}\label{eq:va:curl-intrinsic}
+    \left(\nabla \times \mathbf{F}\right)\left(\mathbf{r}\right) \cdot \mathbf{n}
+    = \lim_{\operatorname{diam}\left(S\right) \to 0}
+      \frac{1}{\abs{S}}\oint_{\partial S} \mathbf{F} \cdot \mathrm{d}\mathbf{r},
+  \end{equation}
+  其中微小曲面片 $S$ 以 $\mathbf{n}$ 为法向，边界闭曲线 $\partial S$ 的绕行方向与 $\mathbf{n}$ 满足右手定则。
+\end{definition}
+
+旋度的物理直觉可在流体中置入微小叶轮来理解：叶轮的角速度轴向与旋度同向。事实上，若刚体以常角速度 $\boldsymbol{\Omega} = \left(\omega_x, \omega_y, \omega_z\right)^{\mathsf{T}}$ 旋转，其速度场为 $\mathbf{v} = \boldsymbol{\Omega} \times \mathbf{r} = \left(\omega_y z - \omega_z y,\, \omega_z x - \omega_x z,\, \omega_x y - \omega_y x\right)^{\mathsf{T}}$，直接按式~\eqref{eq:va:curl}~计算立得
+\[
+  \nabla \cdot \mathbf{v} = 0, \qquad
+  \nabla \times \mathbf{v} = 2\boldsymbol{\Omega}.
+\]
+特别地，对平面刚体旋转场 $\mathbf{F} = \left(-y, x, 0\right)^{\mathsf{T}}$，有 $\nabla \times \mathbf{F} = \left(0, 0, 2\right)^{\mathsf{T}}$。流体力学中称速度场的旋度 $\boldsymbol{\omega} \coloneqq \nabla \times \mathbf{v}$ 为涡量（Vorticity），局部流体微团刚体式旋转的角速度恰为 $\boldsymbol{\omega} / 2$。
+
+处处满足 $\nabla \times \mathbf{F} = \mathbf{0}$ 的矢量场称为无旋场（Irrotational Field）。例如 $\mathbf{F} = \left(2x, 2y, 2z\right)^{\mathsf{T}} = \nabla\left(x^2 + y^2 + z^2\right)$ 是无旋场。第~\ref{ch:va:theorems-helmholtz}~章将看到，在单连通开区域内无旋等价于存在全局标量势，而在带孔洞的非单连通区域内，即便场线呈闭合圆形且局部处处无旋，整体环流仍可能非零。
+
+\subsection{拉普拉斯算子、调和函数与经典偏微分方程}
+
+\begin{definition}{标量与矢量拉普拉斯算子}\label{def:va:laplacian}
+  设 $f$ 为二阶可微标量场，$\mathbf{F} = \left(F_x, F_y, F_z\right)^{\mathsf{T}}$ 为二阶可微三维矢量场。
+  \begin{enumerate}
+    \item 标量拉普拉斯算子定义为梯度的散度，在笛卡尔坐标下为
+    \begin{keyeq}
+      \begin{equation}\label{eq:va:scalar-lap}
+        \Delta f \coloneqq \nabla \cdot \left(\nabla f\right) = \nabla^2 f
+        = \pdv[2]{f}{x} + \pdv[2]{f}{y} + \pdv[2]{f}{z}.
+      \end{equation}
+    \end{keyeq}
+    \item 矢量拉普拉斯算子在坐标无关意义下由二重旋度恒等式定义为
+    \begin{keyeq}
+      \begin{equation}\label{eq:va:vector-lap}
+        \Delta\mathbf{F} \coloneqq \nabla\left(\nabla \cdot \mathbf{F}\right) - \nabla \times \left(\nabla \times \mathbf{F}\right).
+      \end{equation}
+    \end{keyeq}
+    在笛卡尔坐标系下（因基矢恒定），它恰退化为逐分量作用：$\Delta\mathbf{F} = \left(\Delta F_x, \Delta F_y, \Delta F_z\right)^{\mathsf{T}}$。但在柱坐标、球坐标等曲线坐标系中，由于局部基矢随位置变化，切不可直接对物理分量逐一施加标量拉普拉斯算子，必须依据式~\eqref{eq:va:vector-lap}~计算。
+  \end{enumerate}
+\end{definition}
+
+拉普拉斯算子度量标量场在各正交方向上二阶曲率的总和，并精确刻画函数在一点的取值与其邻域球面平均值的偏差。对 $\RR^n$ 中充分光滑的标量场 $f$，在半径为 $\varepsilon$ 的小球面 $\partial B_\varepsilon\left(\mathbf{x}\right)$ 上做泰勒展开并球面平均，可得渐近关系
+\begin{equation}\label{eq:va:lap-mean}
+  \frac{1}{\abs{\partial B_\varepsilon\left(\mathbf{x}\right)}}\oiint_{\partial B_\varepsilon\left(\mathbf{x}\right)} f\dif S
+  = f\left(\mathbf{x}\right) + \frac{\varepsilon^2}{2n}\Delta f\left(\mathbf{x}\right) + o\left(\varepsilon^2\right).
+\end{equation}
+因此 $\Delta f\left(\mathbf{x}\right) > 0$ 表示邻域均值高于中心值，$\Delta f\left(\mathbf{x}\right) < 0$ 表示邻域均值低于中心值。
+
+满足 Laplace 方程 $\Delta f = 0$ 的二阶连续可微函数称为调和函数（Harmonic Function），例如 $f\left(x, y\right) = x^2 - y^2$ 与 $\mathrm{e}^x\cos y$ 均为平面调和函数。调和函数满足精确的平均值性质（球面平均值恒等于球心值）与极值原理：在有界连通区域内，非常数调和函数不可能在区域内部取得局部极大值或极小值，其极值必在边界上达到~\cite{rudin-pma}。\tabref{tab:va:laplacian-pdes}~列出由拉普拉斯算子构筑的八类经典数学物理偏微分方程。
+
+\begin{table}[H]
+  \centering
+  \caption{由拉普拉斯算子构筑的经典偏微分方程}\label{tab:va:laplacian-pdes}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{方程名称} & \textbf{数学形式} & \textbf{典型物理背景} \\
+    \midrule
+    Laplace 方程 & $\Delta u = 0$ & 无源静电势、稳态温度分布、无源引力势 \\
+    Poisson 方程 & $\Delta u = f$ & 有源静电势与引力势 \\
+    热传导方程（Heat） & $u_t = \alpha\Delta u$ & 固体与介质中的热扩散 \\
+    扩散方程（Diffusion） & $u_t = D\Delta u$ & 化学浓度扩散、载流子输运 \\
+    波动方程（Wave） & $u_{tt} = c^2\Delta u$ & 声波、电磁波与机械波传播 \\
+    Helmholtz 方程 & $\Delta u + k^2 u = 0$ & 简谐单频波动、声学与电磁散射 \\
+    双调和方程（Biharmonic） & $\Delta^2 u = 0$ & 弹性薄板弯曲、低雷诺数 Stokes 流 \\
+    Schr\"odinger 方程 & $\mathrm{i}\hbar u_t = -\dfrac{\hbar^2}{2m}\Delta u + Vu$ & 非相对论量子力学波函数演化 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\figref{fig:va:div-curl}对比了典型纯源散度场与纯涡旋度场的二维流线几何特征，直观呈现散度与旋度的物理意义。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{va_div_curl_fields.pdf}
+  \caption{二维矢量场的源/汇散度分布与涡旋旋度场流线可视化}\label{fig:va:div-curl}
+\end{figure}
+
+\section{雅可比矩阵、海森矩阵与局部运动分解}\label{sec:va:jacobian-hessian}
+
+\subsection{雅可比矩阵、局部线性化与速度梯度分解}
+
+对于可微矢量值映射 $\mathbf{F} \colon \Omega \subseteq \RR^n \to \RR^m$，其雅可比矩阵（Jacobian Matrix）定义为所有一阶偏导数组成的 $m \times n$ 矩阵
+\begin{equation}\label{eq:va:jacobian}
+  \mathbf{J}_{\mathbf{F}}\left(\mathbf{x}\right) \coloneqq \left[\pdv{F_i}{x_j}\right]_{m \times n}.
+\end{equation}
+在三维情形 $\mathbf{F} = \left(P, Q, R\right)^{\mathsf{T}}$ 下，
+\[
+  \mathbf{J}_{\mathbf{F}} = \begin{bmatrix}
+    P_x & P_y & P_z \\
+    Q_x & Q_y & Q_z \\
+    R_x & R_y & R_z
+  \end{bmatrix}.
+\]
+雅可比矩阵给出矢量场在 $\mathbf{x}$ 附近的一阶线性近似 $\mathbf{F}\left(\mathbf{x} + \Delta\mathbf{x}\right) = \mathbf{F}\left(\mathbf{x}\right) + \mathbf{J}_{\mathbf{F}}\left(\mathbf{x}\right)\Delta\mathbf{x} + o\left(\norm{\Delta\mathbf{x}}\right)$，在自治动力系统 $\dot{\mathbf{x}} = \mathbf{F}\left(\mathbf{x}\right)$ 中，平衡点附近的局部稳定性正由 $\mathbf{J}_{\mathbf{F}}$ 的特征值实部决定。
+
+从矩阵分析视角看，散度与旋度并非孤立概念，而是分别抽取了雅可比矩阵的迹与反对称部分。将三维速度场 $\mathbf{v}$ 的雅可比矩阵 $\mathbf{J}_{\mathbf{v}}$ 分解为对称部分与反对称部分：
+\[
+  \mathbf{J}_{\mathbf{v}} = \mathbf{D} + \mathbf{W}, \qquad
+  \mathbf{D} \coloneqq \frac{1}{2}\left(\mathbf{J}_{\mathbf{v}} + \mathbf{J}_{\mathbf{v}}^{\mathsf{T}}\right), \qquad
+  \mathbf{W} \coloneqq \frac{1}{2}\left(\mathbf{J}_{\mathbf{v}} - \mathbf{J}_{\mathbf{v}}^{\mathsf{T}}\right),
+\]
+其中 $\mathbf{D}$ 称为应变率张量（Rate-of-Strain Tensor），$\mathbf{W}$ 称为旋转张量（Spin Tensor）。进一步从 $\mathbf{D}$ 中分离出各向同性部分（标量迹的均分），即得流体微团局部运动的三重正交分解（Cauchy--Stokes 分解）：
+\begin{keyeq}
+  \begin{equation}\label{eq:va:vel-grad-decomp}
+    \mathbf{J}_{\mathbf{v}} = \frac{\nabla \cdot \mathbf{v}}{3}\mathbf{I} + \mathbf{D}_0 + \mathbf{W}, \qquad
+    \nabla \cdot \mathbf{v} = \tr\left(\mathbf{J}_{\mathbf{v}}\right),
+  \end{equation}
+\end{keyeq}
+其中 $\mathbf{D}_0 \coloneqq \mathbf{D} - \frac{1}{3}\left(\tr\mathbf{D}\right)\mathbf{I}$ 为无迹对称矩阵。三项分别对应三种基本局部运动：各向同性体积膨胀或收缩（由散度 $\nabla \cdot \mathbf{v}$ 控制）、一阶保体积的纯剪切形状变形（由 $\mathbf{D}_0$ 控制），以及局部刚体旋转（$\mathbf{W}\Delta\mathbf{x} = \frac{1}{2}\left(\nabla \times \mathbf{v}\right) \times \Delta\mathbf{x}$，由旋度控制）。
+
+\begin{example}[线性二维矢量场的散度、旋度与相轨线]\label{exa:va:linear-2d}
+  考察二维线性矢量场 $\mathbf{F}\left(x, y\right) = \left(ax - by, bx + ay\right)^{\mathsf{T}}$（$a, b \in \RR$）。其雅可比矩阵为
+  \[
+    \mathbf{J}_{\mathbf{F}} = \begin{bmatrix} a & -b \\ b & a \end{bmatrix},
+  \]
+  故散度 $\nabla \cdot \mathbf{F} = \tr\left(\mathbf{J}_{\mathbf{F}}\right) = 2a$，旋度的 $z$ 分量 $\left(\nabla \times \mathbf{F}\right)_z = 2b$：参数 $a$ 纯粹控制面积膨胀（$a > 0$）或收缩（$a < 0$），参数 $b$ 纯粹控制逆时针（$b > 0$）或顺时针（$b < 0$）旋转。对应的常微分方程 $\dot{\mathbf{x}} = \mathbf{J}_{\mathbf{F}}\mathbf{x}$ 的特征值为 $\lambda_{1,2} = a \pm b\mathrm{i}$，初值 $\mathbf{x}_0 = \left(x_0, y_0\right)^{\mathsf{T}}$ 处的解析轨线为
+  \[
+    \begin{bmatrix} x\left(t\right) \\ y\left(t\right) \end{bmatrix}
+    = \mathrm{e}^{at}\begin{bmatrix} \cos bt & -\sin bt \\ \sin bt & \cos bt \end{bmatrix}
+      \begin{bmatrix} x_0 \\ y_0 \end{bmatrix}.
+  \]
+  由此直观可见：特征值实部（散度的一半）决定轨线的指数衰减或发散，虚部（旋度分量的一半）决定角频率；当 $a = 0, b \neq 0$ 时轨线为闭合圆（纯旋转场），当 $b = 0, a \neq 0$ 时轨线为径向射线（纯发散或收缩场），当 $ab \neq 0$ 时形成对数螺线。
+\end{example}
+
+\subsection{海森矩阵与驻点二阶判别}
+
+对于二阶可微标量场 $f \colon \Omega \subseteq \RR^n \to \RR$，其海森矩阵（Hessian Matrix）定义为梯度场的雅可比矩阵：
+\[
+  \mathbf{H}_f\left(\mathbf{x}\right) \coloneqq \mathbf{J}_{\nabla f}\left(\mathbf{x}\right) = \left[\frac{\partial^2 f}{\partial x_i \partial x_j}\right]_{n \times n}.
+\]
+在 $f \in C^2\left(\Omega\right)$ 条件下，由 Schwarz 混合偏导对称定理知 $\mathbf{H}_f^{\mathsf{T}} = \mathbf{H}_f$ 为实对称矩阵。标量场在 $\mathbf{x}$ 处的二阶 Taylor 展开可紧凑记为
+\begin{equation}\label{eq:va:taylor-2nd}
+  f\left(\mathbf{x} + \mathbf{h}\right)
+  = f\left(\mathbf{x}\right) + \nabla f\left(\mathbf{x}\right)^{\mathsf{T}}\mathbf{h}
+  + \frac{1}{2}\mathbf{h}^{\mathsf{T}}\mathbf{H}_f\left(\mathbf{x}\right)\mathbf{h}
+  + o\left(\norm{\mathbf{h}}^2\right).
+\end{equation}
+在驻点 $\nabla f\left(\mathbf{x}_0\right) = \mathbf{0}$ 处，海森矩阵的定性决定了局部极值类型（见~\tabref{tab:va:hessian-crit}）。同时注意到
+\[
+  \Delta f = \tr\left(\mathbf{H}_f\right) = \sum_{i=1}^{n} \lambda_i\left(\mathbf{H}_f\right).
+\]
+由此可见拉普拉斯算子仅提取了海森矩阵全部特征值之和，因而 $\Delta f > 0$ 绝不能保证海森矩阵正定。例如对 $f\left(x, y\right) = 3x^2 - y^2$，原点处 $\mathbf{H}_f = \diag\left(6, -2\right)$ 为不定矩阵（原点是鞍点），然而 $\Delta f = 6 - 2 = 4 > 0$。
+
+\begin{table}[H]
+  \centering
+  \caption{驻点处海森矩阵定性与局部极值判别}\label{tab:va:hessian-crit}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{海森矩阵 $\mathbf{H}_f\left(\mathbf{x}_0\right)$ 的定性} & \textbf{驻点 $\mathbf{x}_0$ 的局部性质} \\
+    \midrule
+    正定（全部特征值 $> 0$） & 严格局部极小值点 \\
+    负定（全部特征值 $< 0$） & 严格局部极大值点 \\
+    不定（同时存在正、负特征值） & 鞍点（非极值点） \\
+    半正定或半负定但非定（含零特征值） & 二阶判别失效，需结合更高阶项分析 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{矢量微分恒等式与指标记号}\label{sec:va:identities-index}
+
+\subsection{一阶乘积恒等式与四条核心二阶恒等式}
+
+熟练运用矢量微分恒等式是化简流体力学、电磁学与弹性力学方程的关键。设标量场 $f, g$ 与矢量场 $\mathbf{A}, \mathbf{B}, \mathbf{F}$ 具有所需的连续偏导数。
+
+\begin{proposition}{一阶矢量微分乘积与复合恒等式}\label{prop:va:first-order-id}
+  对光滑标量场 $f, g$、光滑一元函数 $h$ 与光滑三维矢量场 $\mathbf{A}, \mathbf{B}$，成立：
+  \begin{enumerate}
+    \item 梯度法则：$\nabla\left(fg\right) = f\nabla g + g\nabla f$，$\nabla h\left(f\right) = h'\left(f\right)\nabla f$，$\nabla\left(f / g\right) = \left(g\nabla f - f\nabla g\right) / g^2$（$g \neq 0$）；
+    \item 散度法则：
+    \begin{align}
+      \nabla \cdot \left(f\mathbf{A}\right) &= f\left(\nabla \cdot \mathbf{A}\right) + \mathbf{A} \cdot \nabla f, \label{eq:va:div-prod} \\
+      \nabla \cdot \left(\mathbf{A} \times \mathbf{B}\right) &= \mathbf{B} \cdot \left(\nabla \times \mathbf{A}\right) - \mathbf{A} \cdot \left(\nabla \times \mathbf{B}\right); \label{eq:va:div-cross}
+    \end{align}
+    \item 旋度法则：
+    \begin{align}
+      \nabla \times \left(f\mathbf{A}\right) &= \nabla f \times \mathbf{A} + f\left(\nabla \times \mathbf{A}\right), \label{eq:va:curl-prod} \\
+      \nabla \times \left(\mathbf{A} \times \mathbf{B}\right) &= \mathbf{A}\left(\nabla \cdot \mathbf{B}\right) - \mathbf{B}\left(\nabla \cdot \mathbf{A}\right) + \left(\mathbf{B} \cdot \nabla\right)\mathbf{A} - \left(\mathbf{A} \cdot \nabla\right)\mathbf{B}; \label{eq:va:curl-cross}
+    \end{align}
+    \item 点积的梯度与对流项分解：
+    \begin{equation}\label{eq:va:grad-dot}
+      \nabla\left(\mathbf{A} \cdot \mathbf{B}\right)
+      = \left(\mathbf{A} \cdot \nabla\right)\mathbf{B} + \left(\mathbf{B} \cdot \nabla\right)\mathbf{A}
+        + \mathbf{A} \times \left(\nabla \times \mathbf{B}\right) + \mathbf{B} \times \left(\nabla \times \mathbf{A}\right).
+    \end{equation}
+    特别地，取 $\mathbf{A} = \mathbf{B} = \mathbf{v}$，立即得到流体力学中的 Lamb 向量恒等式：
+    \begin{keyeq}
+      \begin{equation}\label{eq:va:lamb-id}
+        \left(\mathbf{v} \cdot \nabla\right)\mathbf{v}
+        = \nabla\left(\frac{1}{2}\norm{\mathbf{v}}^2\right) - \mathbf{v} \times \left(\nabla \times \mathbf{v}\right).
+      \end{equation}
+    \end{keyeq}
+  \end{enumerate}
+\end{proposition}
+
+\begin{theorem}{四条核心二阶矢量微分恒等式}\label{thm:va:second-order-id}
+  设标量场 $f$ 与三维矢量场 $\mathbf{F}$ 均属于 $C^2$ 类，则恒成立：
+  \begin{keyeq}
+    \begin{align}
+      \nabla \times \left(\nabla f\right) &= \mathbf{0}, \label{eq:va:curl-grad} \\
+      \nabla \cdot \left(\nabla \times \mathbf{F}\right) &= 0, \label{eq:va:div-curl} \\
+      \nabla \cdot \left(\nabla f\right) &= \Delta f, \label{eq:va:div-grad} \\
+      \nabla \times \left(\nabla \times \mathbf{F}\right) &= \nabla\left(\nabla \cdot \mathbf{F}\right) - \Delta\mathbf{F}. \label{eq:va:curl-curl}
+    \end{align}
+  \end{keyeq}
+\end{theorem}
+
+式~\eqref{eq:va:curl-grad}~与式~\eqref{eq:va:div-curl}~被称为“梯度的旋度恒为零”与“旋度的散度恒为零”，它们不仅是势函数与规范自由度理论的基石，也保证了 Maxwell 方程组的相容性；在微分形式语言中，二者均统一为外微分幂零性 $\mathrm{d}^2 = 0$。
+
+\subsection{Einstein 求和约定与 Levi-Civita 符号}
+
+面对高阶或嵌套的矢量恒等式，逐一展开 $x, y, z$ 分量既冗长又容易出错。采用指标记号可将绝大多数矢量恒等式的证明压缩至寥寥数行~\cite{marsden-tromba}。
+
+在三维笛卡尔坐标 $\left(x_1, x_2, x_3\right)$ 下，引入 Einstein 求和约定（Einstein Summation Convention）：凡在同一乘积项中恰好出现两次的拉丁指标，默认对该指标从 $1$ 到 $3$ 求和（称为哑指标）；仅出现一次的指标称为自由指标，等式两侧的自由指标必须完全一致。记 $\partial_i \coloneqq \partial / \partial x_i$，则点积、梯度与散度分别简写为
+\[
+  \mathbf{A} \cdot \mathbf{B} = A_i B_i, \qquad
+  \left(\nabla f\right)_i = \partial_i f, \qquad
+  \nabla \cdot \mathbf{A} = \partial_i A_i.
+\]
+
+进一步定义两个基本各向同性张量符号：
+\begin{enumerate}
+  \item Kronecker $\delta$ 符号（单位矩阵分量）：
+  \[
+    \delta_{ij} \coloneqq \begin{cases} 1, & i = j, \\ 0, & i \neq j, \end{cases}
+    \qquad \text{满足替换性质}\ \delta_{ij} A_j = A_i,\quad \delta_{ii} = 3.
+  \]
+  \item 三维 Levi-Civita 全反对称符号：
+  \[
+    \varepsilon_{ijk} \coloneqq \begin{cases}
+      +1, & \left(i, j, k\right)\ \text{为}\ \left(1, 2, 3\right)\ \text{的偶排列}, \\
+      -1, & \left(i, j, k\right)\ \text{为}\ \left(1, 2, 3\right)\ \text{的奇排列}, \\
+      0, & \text{存在重复指标}.
+    \end{cases}
+  \]
+  它对任意偶置换保持不变（$\varepsilon_{ijk} = \varepsilon_{jki} = \varepsilon_{kij}$），对任意两指标对换变号（$\varepsilon_{ijk} = -\varepsilon_{jik}$）。
+\end{enumerate}
+
+借助 $\varepsilon_{ijk}$，叉积与旋度的第 $i$ 个分量立即写为
+\begin{equation}\label{eq:va:index-cross-curl}
+  \left(\mathbf{A} \times \mathbf{B}\right)_i = \varepsilon_{ijk} A_j B_k, \qquad
+  \left(\nabla \times \mathbf{A}\right)_i = \varepsilon_{ijk}\partial_j A_k.
+\end{equation}
+
+\begin{lemma}{Levi-Civita 单指标缩并恒等式（$\varepsilon$--$\delta$ 恒等式）}\label{lem:va:eps-delta}
+  对任意 $j, k, l, m \in \left\{1, 2, 3\right\}$，成立
+  \begin{keyeq}
+    \begin{equation}\label{eq:va:eps-delta}
+      \varepsilon_{ijk}\varepsilon_{ilm} = \delta_{jl}\delta_{km} - \delta_{jm}\delta_{kl}.
+    \end{equation}
+  \end{keyeq}
+\end{lemma}
+\begin{proof}
+  若 $j = k$ 或 $l = m$，等式左右两端均显然为零。设 $j \neq k$ 且 $l \neq m$：当且仅当 $\left\{j, k\right\} = \left\{l, m\right\}$ 时，存在唯一的 $i \in \left\{1, 2, 3\right\} \setminus \left\{j, k\right\}$ 使 $\varepsilon_{ijk}\varepsilon_{ilm} \neq 0$。进一步，若 $\left(j, k\right) = \left(l, m\right)$，则 $\varepsilon_{ijk}\varepsilon_{ilm} = \left(\varepsilon_{ijk}\right)^2 = +1$，右端为 $1 - 0 = +1$；若 $\left(j, k\right) = \left(m, l\right)$，则 $\varepsilon_{ijk}\varepsilon_{ilm} = -\left(\varepsilon_{ijk}\right)^2 = -1$，右端为 $0 - 1 = -1$；若 $\left\{j, k\right\} \neq \left\{l, m\right\}$，左右两端均为 $0$。所有情形完全吻合。
+\end{proof}
+
+作为指标记号威力的集中展示，我们直接给出定理~\ref{thm:va:second-order-id}~的简洁证明。
+
+\begin{proof}[定理~\ref{thm:va:second-order-id}~的证明]
+  由 $C^2$ 光滑性，混合偏导关于指标对称：$\partial_j\partial_k = \partial_k\partial_j$。因 $\varepsilon_{ijk}$ 关于 $\left(j, k\right)$ 反对称，对称张量与反对称张量缩并必为零，故
+  \[
+    \left[\nabla \times \left(\nabla f\right)\right]_i = \varepsilon_{ijk}\partial_j\partial_k f = 0, \qquad
+    \nabla \cdot \left(\nabla \times \mathbf{F}\right) = \varepsilon_{ijk}\partial_i\partial_j F_k = 0.
+  \]
+  式~\eqref{eq:va:div-grad}~为定义 $\partial_i\partial_i f = \Delta f$。对于二重旋度式~\eqref{eq:va:curl-curl}，先利用轮换性 $\varepsilon_{ijk} = \varepsilon_{kij}$ 并应用引理~\ref{lem:va:eps-delta}：
+  \begin{align*}
+    \left[\nabla \times \left(\nabla \times \mathbf{F}\right)\right]_i
+    &= \varepsilon_{ijk}\partial_j\left(\varepsilon_{klm}\partial_l F_m\right)
+     = \varepsilon_{kij}\varepsilon_{klm}\partial_j\partial_l F_m \\
+    &= \left(\delta_{il}\delta_{jm} - \delta_{im}\delta_{jl}\right)\partial_j\partial_l F_m
+     = \partial_j\partial_i F_j - \partial_j\partial_j F_i \\
+    &= \partial_i\left(\partial_j F_j\right) - \Delta F_i
+     = \left[\nabla\left(\nabla \cdot \mathbf{F}\right) - \Delta\mathbf{F}\right]_i.
+  \end{align*}
+  注意在最后一步再次用到了 $\partial_j\partial_i F_j = \partial_i\partial_j F_j$。
+\end{proof}
+
+类似地，利用引理~\ref{lem:va:eps-delta}~亦可瞬间验证命题~\ref{prop:va:first-order-id}~的全部一阶恒等式，例如叉积的散度式~\eqref{eq:va:div-cross}：
+\[
+  \partial_i\left(\varepsilon_{ijk} A_j B_k\right)
+  = \varepsilon_{ijk}\left(\partial_i A_j\right)B_k + \varepsilon_{ijk} A_j\left(\partial_i B_k\right)
+  = B_k\left(\varepsilon_{kij}\partial_i A_j\right) - A_j\left(\varepsilon_{jik}\partial_i B_k\right)
+  = \mathbf{B} \cdot \left(\nabla \times \mathbf{A}\right) - \mathbf{A} \cdot \left(\nabla \times \mathbf{B}\right).
+\]
+掌握指标记号后，处理连续介质力学、张量分析与规范场论中的高阶微积分将如履平地。

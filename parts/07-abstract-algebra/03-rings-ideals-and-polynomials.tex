@@ -1,0 +1,225 @@
+\chapter{环、理想、商环与多项式环}\label{ch:alg:rings}
+
+前两章所考察的群结构仅配备单一二元运算，而在整数算术、矩阵代数与多项式理论中，加法与乘法往往同时存在并由分配律紧密耦合。环论（Ring Theory）正是研究这种双运算结构的公理化理论~\cite{dummit-foote,artin-algebra}。本章建立环与整环的分类体系，引入理想与商环构造（其在环论中的地位与正规子群及商群在群论中的地位完全对应），并系统发展多项式环与不可约多项式理论，为下一章构造有限扩张域奠定基石。
+
+\section{环的定义与基本分类}\label{sec:alg:ring-basics}
+
+\subsection{环的公理与典型实例}
+
+\begin{definition}{环（Ring）}\label{def:alg:ring}
+  设 $R$ 为非空集合，配备加法 $+$ 与乘法 $\cdot$ 两种二元运算。若三元组 $\left(R, +, \cdot\right)$ 满足下列三条公理，则称其为一个环（Ring）：
+  \begin{enumerate}
+    \item $\left(R, +\right)$ 构成阿贝尔群（其加法单位元记作 $0$，元素 $a$ 的加法逆元记作 $-a$）；
+    \item 乘法满足封闭性与结合律，即对任意 $a, b, c \in R$，有 $\left(ab\right)c = a\left(bc\right)$；
+    \item 加法与乘法满足左分配律与右分配律：对任意 $a, b, c \in R$，有
+    \begin{equation}\label{eq:alg:distributive}
+      a\left(b + c\right) = ab + ac, \qquad \left(a + b\right)c = ac + bc.
+    \end{equation}
+  \end{enumerate}
+  若存在乘法单位元 $1 \in R$ 使对任意 $a \in R$ 均有 $1 \cdot a = a \cdot 1 = a$，则称 $R$ 为含幺环（Unital Ring）；本篇除特别说明外，默认所讨论的环均为含幺环。
+\end{definition}
+
+需要指出的是，一般环并不要求乘法满足交换律，也不要求非零元素具有乘法逆元。表~\ref{tab:alg:ring-examples}~列举了常见数学对象是否构成环的判定结果。其中整数环 $\ZZ$ 是最典型的例子：整数对加、减、乘法均封闭，但一般无法在整数范围内作除法。
+
+\begin{table}[H]
+  \centering
+  \caption{常见代数结构的环性判定}\label{tab:alg:ring-examples}
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{集合} & \textbf{加法} & \textbf{乘法} & \textbf{是否为环} \\
+    \midrule
+    $\NN$ & 普通加法 & 普通乘法 & 否（缺少加法逆元） \\
+    $\ZZ, \QQ, \RR, \CC$ & 普通加法 & 普通乘法 & 是（交换环） \\
+    $\ZZ_n$ & 模 $n$ 加法 & 模 $n$ 乘法 & 是（有限交换环） \\
+    $M_n\left(\RR\right)$（$n \geq 2$） & 矩阵加法 & 矩阵乘法 & 是（非交换环） \\
+    $\RR\left[x\right]$ & 多项式加法 & 多项式乘法 & 是（交换环） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{零因子、可逆元与整环}
+
+在环的公理之上逐步增强乘法性质，可分化出一系列核心环类，汇总于表~\ref{tab:alg:ring-taxonomy}。
+
+\begin{table}[H]
+  \centering
+  \caption{环论核心派生概念与分类}\label{tab:alg:ring-taxonomy}
+  \small
+  \begin{tabular}{llp{7.2cm}}
+    \toprule
+    \textbf{英文术语} & \textbf{中文名称} & \textbf{代数含义} \\
+    \midrule
+    Commutative Ring & 交换环 & 乘法满足交换律 $ab = ba$ 的环 \\
+    Unital Ring & 含幺环 & 具有乘法单位元 $1$ 的环 \\
+    Subring & 子环 & 环内对加法、乘法与乘法单位元封闭并成环的子集 \\
+    Unit & 可逆元 & 存在 $b \in R$ 使 $ab = ba = 1$ 的元素 $a$；全体构成乘法群 $R^\times$ \\
+    Zero Divisor & 零因子 & 非零元素 $a \neq 0$，存在非零 $b \neq 0$ 使 $ab = 0$ 或 $ba = 0$ \\
+    Integral Domain & 整环 & 满足 $1 \neq 0$ 且无非零零因子的含幺交换环 \\
+    Division Ring & 除环 & 满足 $1 \neq 0$ 且每个非零元素均可逆的含幺环（如四元数体） \\
+    Field & 域 & 乘法满足交换律的除环 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+与普通实数中“$ab = 0 \Rightarrow a = 0$ 或 $b = 0$”的直觉不同，一般环中可能出现非零零因子。例如在模 $6$ 剩余类环 $\ZZ_6$ 中，$2 \times 3 \equiv 0 \pmod{6}$ 且 $2 \neq 0, 3 \neq 0$，因此 $2, 3$ 均为零因子，故 $\ZZ_6$ 不是整环；由此也导致消去律失效（例如 $2 \times 1 \equiv 2 \times 4 \pmod{6}$ 却有 $1 \not\equiv 4 \pmod{6}$）。在整环中则相反：若 $ab = ac$ 且 $a \neq 0$，则 $a\left(b - c\right) = 0$，由无非零零因子立得 $b = c$，即整环满足乘法消去律。
+
+关于可逆元（单位），在整数环 $\ZZ$ 中仅有 $\ZZ^\times = \left\{1, -1\right\}$；而在剩余类环 $\ZZ_n$ 中，由定理~\ref{thm:alg:bezout}~知元素 $a$ 可逆当且仅当 $\gcd\left(a, n\right) = 1$。特别地，有限整环具有极强的刚性。
+
+\begin{proposition}{有限整环必为域}\label{prop:alg:finite-domain-field}
+  任何有限整环 $R$ 必然是域。
+\end{proposition}
+\begin{proof}
+  任取非零元素 $a \in R \setminus \left\{0\right\}$，考察左乘映射 $f_a \colon R \to R,\, f_a\left(x\right) \coloneqq ax$。若 $f_a\left(x\right) = f_a\left(y\right)$，则 $a\left(x - y\right) = 0$；因 $R$ 为整环且 $a \neq 0$，必有 $x = y$，故 $f_a$ 为单射。由于 $R$ 是有限集，从 $R$ 到自身的单射必为满射，因而存在 $b \in R$ 使 $f_a\left(b\right) = ab = 1$。结合交换律知 $a$ 具有乘法逆元，故 $R$ 是域。
+\end{proof}
+
+在更深入的交换代数中，整环按分解性质进一步细分出四层严格嵌套结构：
+\begin{equation}\label{eq:alg:domain-chain}
+  \text{域} \subsetneq \text{欧几里得整环（ED）} \subsetneq \text{主理想整环（PID）} \subsetneq \text{唯一分解整环（UFD）} \subsetneq \text{整环}.
+\end{equation}
+整数环 $\ZZ$ 与域上单变元多项式环 $F\left[x\right]$ 均属于欧几里得整环（允许带余除法），因而自动成为主理想整环与唯一分解整环；而且任意整环 $R$ 均可通过形式分数 $a / b$（$b \neq 0$）嵌入其分式域（Fraction Field）$\operatorname{Frac}\left(R\right)$，如同由 $\ZZ$ 构造有理数域 $\QQ$。
+
+\section{理想、环同态与商环}\label{sec:alg:ideals-quotients}
+
+\subsection{理想与主理想}
+
+正如构造商群需要正规子群，构造商环需要满足“乘法吸收性”的特殊子集——理想。
+
+\begin{definition}{理想与主理想}\label{def:alg:ideal}
+  设 $R$ 为环，$I \subseteq R$ 为非空子集。若 $I$ 满足：
+  \begin{enumerate}
+    \item 加法子群性：对任意 $a, b \in I$，有 $a - b \in I$；
+    \item 乘法吸收性：对任意 $r \in R$ 与 $a \in I$，有 $ra \in I$ 且 $ar \in I$（在交换环中只需验证 $ra \in I$），
+  \end{enumerate}
+  则称 $I$ 是 $R$ 的（双边）理想（Ideal），记作 $I \trianglelefteq R$。
+
+  在含幺交换环 $R$ 中，由单个元素 $a \in R$ 生成的理想称为主理想（Principal Ideal），记作
+  \begin{equation}\label{eq:alg:principal-ideal}
+    \left(a\right) \coloneqq \setof{ra}{r \in R}.
+  \end{equation}
+\end{definition}
+
+例如在整数环 $\ZZ$ 中，偶数集 $2\ZZ = \left(2\right)$ 是理想，因为两偶数之差仍为偶数，且任意整数乘以偶数仍为偶数；类似地，$\left(3\right) = 3\ZZ$、$\left(5\right) = 5\ZZ$ 均为主理想。在多项式环 $R\left[x\right]$ 中，由 $f\left(x\right)$ 生成的主理想为 $\left(f\left(x\right)\right) = \setof{g\left(x\right) f\left(x\right)}{g\left(x\right) \in R\left[x\right]}$。特别地，若 $F$ 为域，则 $F$ 仅有两个理想——零理想 $\left(0\right)$ 与整个域 $F$（因为任一非零理想含某 $a \neq 0$，吸收 $a^{-1}$ 即含 $1$，从而吸收整个域）。
+
+\subsection{环同态、商环与素理想、极大理想}
+
+两个含幺环 $R, S$ 之间的映射 $\varphi \colon R \to S$ 若对任意 $a, b \in R$ 满足 $\varphi\left(a + b\right) = \varphi\left(a\right) + \varphi\left(b\right)$、$\varphi\left(ab\right) = \varphi\left(a\right)\varphi\left(b\right)$ 且 $\varphi\left(1_R\right) = 1_S$，称为环同态（Ring Homomorphism）。易验证环同态的核 $\ker \varphi \coloneqq \setof{r \in R}{\varphi\left(r\right) = 0_S}$ 必为 $R$ 的双边理想。
+
+\begin{definition}{商环}\label{def:alg:quotient-ring}
+  设 $I \trianglelefteq R$ 为环 $R$ 的双边理想。令 $R / I \coloneqq \setof{a + I}{a \in R}$ 为加法陪集（同余类，常简记作 $\left[a\right]$）全体，定义加法与乘法为
+  \begin{equation}\label{eq:alg:quotient-ring-ops}
+    \left[a\right] + \left[b\right] \coloneqq \left[a + b\right], \qquad \left[a\right]\left[b\right] \coloneqq \left[ab\right].
+  \end{equation}
+  理想的乘法吸收性确保上述乘法良定义，从而 $\left(R / I, +, \cdot\right)$ 构成一个环，称为 $R$ 对理想 $I$ 的商环（Quotient Ring）。直观而言，商环通过等价关系 $a \equiv b \pmod{I} \iff a - b \in I$ 将相差理想中元素的两元素等同起来。
+\end{definition}
+
+与群论完全平行，任意环同态 $\varphi \colon R \to S$ 均满足环的第一同构定理：$R / \ker\varphi \cong \im\varphi$。以模 $5$ 映射 $\ZZ \to \ZZ_5$ 为例，其核为 $5\ZZ = \left(5\right)$，商环 $\ZZ / 5\ZZ$ 仅含五个同余类 $\left\{\left[0\right], \left[1\right], \left[2\right], \left[3\right], \left[4\right]\right\}$；因为 $5$ 是素数，该商环恰好同构于五元有限域 $\FF_5$。
+
+在含幺交换环 $R$ 中，商环 $R / I$ 的代数性质完全由理想 $I$ 的内部结构决定。表~\ref{tab:alg:ideal-types}~总结了五类常见理想，而定理~\ref{thm:alg:prime-maximal}~给出了素理想与极大理想的严格判别。
+
+\begin{table}[H]
+  \centering
+  \caption{含幺交换环中的重要理想类型}\label{tab:alg:ideal-types}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{英文术语} & \textbf{中文名称} & \textbf{核心特征与商环性质} \\
+    \midrule
+    Principal Ideal & 主理想 & 由单个元素生成，形如 $\left(a\right)$ \\
+    Prime Ideal & 素理想 & 真理想 $P \subsetneq R$，满足 $ab \in P \Rightarrow a \in P$ 或 $b \in P$（商环为整环） \\
+    Maximal Ideal & 极大理想 & 真理想 $M \subsetneq R$，不存在严格介于 $M$ 与 $R$ 之间的理想（商环为域） \\
+    Zero Ideal & 零理想 & 仅含零元的理想 $\left(0\right) = \left\{0\right\}$ \\
+    Unit Ideal & 单位理想 & 含乘法单位元 $1$ 的理想，等于整个环 $R$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{theorem}{素理想与极大理想的商环刻画}\label{thm:alg:prime-maximal}
+  设 $R$ 为含幺交换环，$I \subsetneq R$ 为真理想，则：
+  \begin{enumerate}
+    \item $R / I$ 是整环当且仅当 $I$ 是素理想；
+    \item $R / I$ 是域当且仅当 $I$ 是极大理想。
+  \end{enumerate}
+  特别地，每个极大理想必为素理想。
+\end{theorem}
+\begin{proof}
+  第一条直接由等价链得出：$R / I$ 无非零零因子 $\iff \left(\left[a\right]\left[b\right] = \left[0\right] \Rightarrow \left[a\right] = \left[0\right] \text{ 或 } \left[b\right] = \left[0\right]\right) \iff \left(ab \in I \Rightarrow a \in I \text{ 或 } b \in I\right)$，这正是素理想的定义。
+
+  对第二条，若 $R / I$ 是域且 $J$ 为满足 $I \subsetneq J \subseteq R$ 的理想，取 $a \in J \setminus I$，则 $\left[a\right] \neq \left[0\right]$ 在 $R / I$ 中可逆，存在 $b \in R$ 使 $ab - 1 \in I \subseteq J$，从而 $1 = ab - \left(ab - 1\right) \in J$，故 $J = R$，证得 $I$ 为极大理想。反之，若 $I$ 为极大理想，任取 $\left[a\right] \neq \left[0\right]$（即 $a \notin I$），考察理想 $J = I + Ra \supsetneq I$。由极大性必有 $J = R$，故存在 $u \in I, b \in R$ 使 $u + ba = 1$，于是 $\left[b\right]\left[a\right] = \left[1\right]$，即每个非零剩余类均可逆，从而 $R / I$ 是域。
+\end{proof}
+
+\section{多项式环与不可约多项式}\label{sec:alg:polynomials}
+
+\subsection{形式多项式环及其算术}
+
+\begin{definition}{多项式环}\label{def:alg:poly-ring}
+  设 $R$ 为含幺交换环。以 $R$ 中元素为系数、以形式不定元（Indeterminate）$x$ 构成的全部有限和
+  \begin{equation}\label{eq:alg:polynomial}
+    f\left(x\right) = a_0 + a_1 x + a_2 x^2 + \dots + a_n x^n, \qquad a_i \in R,\, n \in \NN
+  \end{equation}
+  按常规多项式加法与卷积乘法（$c_k = \sum_{i+j=k} a_i b_j$）构成一个含幺交换环，称为 $R$ 上的一元多项式环（Polynomial Ring），记作 $R\left[x\right]$。
+\end{definition}
+
+需要留意，在抽象代数中 $x$ 首先是形式符号而非等待代入数值的实变量；两个多项式相等当且仅当对应各次幂的系数完全相同。表~\ref{tab:alg:poly-terms}~汇总了多项式理论的常用术语。
+
+\begin{table}[H]
+  \centering
+  \caption{多项式环的核心术语}\label{tab:alg:poly-terms}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{英文术语} & \textbf{中文名称} & \textbf{含义} \\
+    \midrule
+    Coefficient & 系数 & 各项前的环元素 $a_i$ \\
+    Indeterminate & 不定元 & 形式符号 $x$ \\
+    Degree & 次数 & 非零系数的最高指数 $\deg f$（约定 $\deg 0 = -\infty$） \\
+    Leading Coefficient & 首项系数 & 最高次项 $x^{\deg f}$ 的系数 \\
+    Monic Polynomial & 首一多项式 & 首项系数等于 $1$ 的非零多项式 \\
+    Root & 根 & 满足求值 $f\left(\alpha\right) = 0$ 的元素 $\alpha$ \\
+    Reducible / Irreducible & 可约 / 不可约多项式 & 能否分解为两个非常数低次多项式之积 \\
+    Minimal Polynomial & 最小多项式 & 以给定代数元为根的最低次首一多项式 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{example}[有限域上的多项式运算]\label{exa:alg:f5-poly}
+  在 $\FF_5\left[x\right]$ 中取 $f\left(x\right) = 3x + 4$ 与 $g\left(x\right) = 2x + 3$。每个系数的运算均需模 $5$ 化简，于是
+  \begin{align*}
+    f\left(x\right) + g\left(x\right) &= 5x + 7 = 2, \\
+    f\left(x\right) g\left(x\right) &= 6x^2 + 17x + 12 = x^2 + 2x + 2.
+  \end{align*}
+\end{example}
+
+当系数环为域 $F$ 时，多项式环 $F\left[x\right]$ 具备与整数环 $\ZZ$ 高度相似的欧几里得算术结构：对任意 $f\left(x\right), g\left(x\right) \in F\left[x\right]$ 且 $g\left(x\right) \neq 0$，存在唯一的商多项式 $q\left(x\right)$ 与余式 $r\left(x\right)$ 使得
+\begin{equation}\label{eq:alg:poly-div}
+  f\left(x\right) = q\left(x\right) g\left(x\right) + r\left(x\right), \qquad \deg r < \deg g.
+\end{equation}
+由此可施行多项式欧几里得算法，求得唯一的（首一）最大公因式 $\gcd\left(f, g\right)$ 及满足多项式贝祖等式 $a\left(x\right) f\left(x\right) + b\left(x\right) g\left(x\right) = \gcd\left(f, g\right)$ 的多项式 $a\left(x\right), b\left(x\right) \in F\left[x\right]$。
+
+\subsection{不可约多项式与多项式商环}
+
+不可约多项式在 $F\left[x\right]$ 中扮演的角色恰好对应于素数在 $\ZZ$ 中的角色。设 $f\left(x\right) \in F\left[x\right]$ 为非常数多项式（$\deg f \geq 1$）：若不存在次数严格小于 $\deg f$ 的非常数多项式 $g\left(x\right), h\left(x\right) \in F\left[x\right]$ 使 $f\left(x\right) = g\left(x\right) h\left(x\right)$，则称 $f\left(x\right)$ 在域 $F$ 上不可约（Irreducible）；否则称其可约（Reducible）。
+
+多项式的不可约性严格依赖于系数域的选取。例如 $x^2 - 1 = \left(x - 1\right)\left(x + 1\right)$ 在任何域上皆可约；$x^2 + 1$ 在 $\RR\left[x\right]$ 中没有实根因而不可约，但在 $\CC\left[x\right]$ 中可分解为 $\left(x + \mathrm{i}\right)\left(x - \mathrm{i}\right)$，在 $\FF_5\left[x\right]$ 中亦可分解为 $\left(x - 2\right)\left(x + 2\right)$。一般地，对于二次或三次多项式，它在域 $F$ 上不可约当且仅当它在 $F$ 中无根（因为任意非平凡分解必含一次因子）；例如在 $\FF_2\left[x\right]$ 中，对 $f\left(x\right) = x^2 + x + 1$ 检验 $f\left(0\right) = 1$、$f\left(1\right) = 1$，立知 $f\left(x\right)$ 不可约。但对四次及以上多项式，无根并不保证不可约（如 $\left(x^2 + 1\right)^2$ 在 $\RR$ 上无根却可约）。
+
+利用主理想 $\left(f\left(x\right)\right)$ 构造多项式商环 $F\left[x\right] / \left(f\left(x\right)\right)$，是抽象代数中“人为施加代数约束以创造新数系”的核心机制。
+
+\begin{example}[由实多项式商环构造复数域]\label{exa:alg:construct-c}
+  取 $R = \RR\left[x\right]$ 与主理想 $I = \left(x^2 + 1\right)$，构造商环 $\RR\left[x\right] / \left(x^2 + 1\right)$。在商环中 $x^2 + 1 \equiv 0$，即 $\left[x\right]^2 = -1$。任一实多项式除以 $x^2 + 1$ 所得余式均形如 $a + bx$（$a, b \in \RR$）。令 $\mathrm{i} \coloneqq \left[x\right]$，则求值同态 $\psi \colon \RR\left[x\right] \to \CC,\, f\left(x\right) \mapsto f\left(\mathrm{i}\right)$ 为满射且 $\ker\psi = \left(x^2 + 1\right)$，由环的第一同构定理立即导出
+  \begin{equation}\label{eq:alg:r-mod-c}
+    \RR\left[x\right] / \left(x^2 + 1\right) \cong \CC.
+  \end{equation}
+\end{example}
+
+将上述机制推广至任意域，便得到下一章构造一切有限域与代数扩张域的基石定理。
+
+\begin{theorem}{不可约多项式与多项式商域定理}\label{thm:alg:irred-field}
+  设 $F$ 为域，$f\left(x\right) \in F\left[x\right]$ 为非常数多项式，则
+  \begin{keyeq}
+    \begin{equation}\label{eq:alg:irred-field}
+      F\left[x\right] / \left(f\left(x\right)\right) \text{ 是域} \iff f\left(x\right) \text{ 在 } F\left[x\right] \text{ 中不可约}.
+    \end{equation}
+  \end{keyeq}
+\end{theorem}
+\begin{proof}
+  若 $f\left(x\right)$ 可约，则存在非常数多项式 $g, h \in F\left[x\right]$ 满足 $f = gh$ 且 $\deg g, \deg h < \deg f$。由此 $\left[g\right] \neq 0$ 且 $\left[h\right] \neq 0$，但 $\left[g\right]\left[h\right] = \left[f\right] = 0$，故商环存在非零零因子，不可能是域。
+
+  反之，设 $f\left(x\right)$ 不可约。任取非零剩余类 $\left[g\right] \in F\left[x\right] / \left(f\right)$，即 $f \nmid g$。由于 $f$ 不可约，它与 $g$ 的首一最大公因式只能为 $\gcd\left(f, g\right) = 1$。由多项式贝祖等式，存在 $a\left(x\right), b\left(x\right) \in F\left[x\right]$ 使 $a\left(x\right) f\left(x\right) + b\left(x\right) g\left(x\right) = 1$。两端取模 $\left(f\right)$ 得 $\left[b\right]\left[g\right] = \left[1\right]$，说明每个非零剩余类皆有乘法逆元。又 $\deg f \geq 1$ 保证 $\left[1\right] \neq \left[0\right]$，故 $F\left[x\right] / \left(f\left(x\right)\right)$ 构成一个域。
+\end{proof}

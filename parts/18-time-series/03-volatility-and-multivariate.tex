@@ -1,0 +1,69 @@
+\chapter{条件异方差波动率模型与多元时间序列}\label{ch:ts:garch-var}
+
+金融资产收益率往往呈现出“条件均值接近白噪声、条件方差高度聚集且时变”的典型统计事实。与此同时，现实经济与金融系统由多条相互耦合的时间序列构成，需借助向量自回归与协整理论刻画跨变量冲击传导与长期均衡~\cite{hamilton-ts,brockwell-davis}。
+
+\section{波动率聚集与 ARCH / GARCH 模型族}\label{sec:ts:garch}
+
+设信息集 $\mathcal{F}_{t-1}$ 包含截至 $t - 1$ 时刻的全部历史信息，收益率分解为条件均值与条件异方差扰动：
+\[
+  r_t = \mu_t + \varepsilon_t, \qquad \varepsilon_t = \sigma_t z_t, \qquad z_t \iid \left(0, 1\right),
+\]
+其中 $\mu_t = \expect{r_t \mid \mathcal{F}_{t-1}}$，$\sigma_t^2 = \expect{\varepsilon_t^2 \mid \mathcal{F}_{t-1}}$，标准化创新 $z_t$ 常取标准正态或标准化 Student-$t$ 分布以捕捉厚尾特征。
+
+\begin{definition}{ARCH 与 GARCH 模型}\label{def:ts:garch}
+  Engle 提出的 $\mathrm{ARCH}\left(q\right)$ 模型将条件方差建模为过去冲击平方的线性组合：$\sigma_t^2 = \omega + \sum_{i = 1}^{q} \alpha_i \varepsilon_{t-i}^2$。Bollerslev 推广的 $\mathrm{GARCH}\left(p, q\right)$ 模型进一步引入历史条件方差自回归项：
+  \begin{equation}\label{eq:ts:garch}
+    \sigma_t^2 = \omega + \sum_{i = 1}^{q} \alpha_i \varepsilon_{t-i}^2 + \sum_{j = 1}^{p} \beta_j \sigma_{t-j}^2,
+  \end{equation}
+  其中 $\omega > 0$ 且 $\alpha_i, \beta_j \geq 0$ 保证条件方差恒正。
+\end{definition}
+
+实务中最核心的是 $\mathrm{GARCH}\left(1, 1\right)$ 模型 $\sigma_t^2 = \omega + \alpha \varepsilon_{t-1}^2 + \beta \sigma_{t-1}^2$。当持续性参数满足 $\alpha + \beta < 1$ 时过程存在有限无条件长期方差，且多步方差预测按几何速率向长期均值回归：
+\begin{equation}\label{eq:ts:garch-forecast}
+  \bar{\sigma}^2 = \frac{\omega}{1 - \alpha - \beta}, \qquad
+  \hat{\sigma}_{t+h \mid t}^2 = \bar{\sigma}^2 + \left(\alpha + \beta\right)^{h - 1}\left(\hat{\sigma}_{t+1 \mid t}^2 - \bar{\sigma}^2\right),
+\end{equation}
+波动冲击半衰期为 $h_{1/2} = \ln\left(0.5\right) / \ln\left(\alpha + \beta\right)$。
+
+由于股票等资产存在显著的杠杆效应（负向冲击比等幅正向冲击引发更大的后续波动），对称 $\mathrm{GARCH}$ 可拓展为两类经典非对称模型：
+\begin{enumerate}
+  \item 指数 GARCH（$\mathrm{EGARCH}\left(1, 1\right)$）：对对数方差建模，自动保证 $\sigma_t^2 > 0$ 而无需非负系数约束，
+  \[
+    \ln\sigma_t^2 = \omega + \beta \ln\sigma_{t-1}^2 + \alpha\left(\abs{z_{t-1}} - \expect{\abs{z_{t-1}}}\right) + \gamma z_{t-1},
+  \]
+  当 $\gamma < 0$ 时负冲击显著推高条件方差。
+  \item $\mathrm{GJR\text{-}GARCH}\left(1, 1\right)$：通过示性函数直接对负冲击平方附加权重 $\gamma > 0$：
+  \[
+    \sigma_t^2 = \omega + \alpha \varepsilon_{t-1}^2 + \gamma \ind{\left\{\varepsilon_{t-1} < 0\right\}} \varepsilon_{t-1}^2 + \beta \sigma_{t-1}^2.
+  \]
+\end{enumerate}
+其他常用扩展包括单位根边界的 IGARCH、长记忆 FIGARCH、方差进入均值方程的 GARCH-M、多元动态相关 DCC-GARCH、随机波动率模型（SV）以及基于高频数据的 HAR-RV。
+
+\section{向量自回归 VAR、脉冲响应与方差分解}\label{sec:ts:var}
+
+设 $\mathbf{X}_t = \left(X_{1,t}, \dots, X_{m,t}\right)^{\mathsf{T}} \in \RR^m$ 为 $m$ 维时间序列向量。$p$ 阶向量自回归模型 $\mathrm{VAR}\left(p\right)$ 写作
+\begin{equation}\label{eq:ts:var}
+  \mathbf{X}_t = \mathbf{c} + \sum_{i = 1}^{p} \mathbf{A}_i \mathbf{X}_{t-i} + \boldsymbol{\varepsilon}_t, \qquad \boldsymbol{\varepsilon}_t \sim \mathrm{WN}\left(\mathbf{0}, \boldsymbol{\Sigma}_\varepsilon\right),
+\end{equation}
+其中 $\mathbf{A}_i \in \RR^{m \times m}$ 为滞后系数矩阵。$\mathrm{VAR}\left(1\right)$ 稳定的充要条件是系数矩阵谱半径满足 $\rho\left(\mathbf{A}_1\right) < 1$；一般 $\mathrm{VAR}\left(p\right)$ 可写为 $mp$ 维伴随矩阵（Companion Matrix）形式 $\tilde{\mathbf{X}}_t = \tilde{\mathbf{c}} + \mathbf{F} \tilde{\mathbf{X}}_{t-1} + \tilde{\boldsymbol{\varepsilon}}_t$，稳定性等价于 $\rho\left(\mathbf{F}\right) < 1$（或等价地 $\det\bigl(\mathbf{I}_m - \sum_{i=1}^p \mathbf{A}_i z^i\bigr) = 0$ 的全部根在单位圆外）。进一步结合多元移动平均项即得 $\mathrm{VMA}\left(q\right)$ 与 $\mathrm{VARMA}\left(p, q\right)$。
+
+在稳定 $\mathrm{VAR}$ 中，将过程展开为无穷阶 $\mathrm{VMA}\left(\infty\right)$ 表示 $\mathbf{X}_t = \boldsymbol{\mu} + \sum_{h = 0}^{\infty} \boldsymbol{\Psi}_h \boldsymbol{\varepsilon}_{t-h}$（对 $\mathrm{VAR}\left(1\right)$ 即 $\boldsymbol{\Psi}_h = \mathbf{A}_1^h$），系数矩阵 $\boldsymbol{\Psi}_h$ 称为脉冲响应函数（IRF），刻画第 $j$ 个变量在 $t$ 时刻遭受单位冲击后 $h$ 期对第 $i$ 个变量的动态传导效应。当误差协方差 $\boldsymbol{\Sigma}_\varepsilon$ 非对角时，常对其作 Cholesky 分解 $\boldsymbol{\Sigma}_\varepsilon = \mathbf{P}\mathbf{P}^{\mathsf{T}}$ 以构造正交化结构冲击 $\mathbf{u}_t = \mathbf{P}^{-1}\boldsymbol{\varepsilon}_t$，进而通过预测误差方差分解（FEVD）量化各变量预测方差中来自不同结构冲击的贡献比例。
+
+\section{伪回归、协整、VECM 与 Granger 因果}\label{sec:ts:cointegration}
+
+若两条相互独立的随机游走 $X_t, Y_t \sim I\left(1\right)$ 直接作水平回归 $Y_t = \alpha + \beta X_t + e_t$，Granger--Newbold 指出最小二乘估计会系统性产生虚高的 $R^2$ 与发散的 $t$ 统计量，这一陷阱称为伪回归（Spurious Regression）。然而，若非平稳变量共享同一随机趋势，其线性组合却可能回归平稳。
+
+\begin{definition}{协整与向量误差修正模型（VECM）}\label{def:ts:coint-vecm}
+  设 $X_t, Y_t \sim I\left(1\right)$。若存在非零协整向量使得线性组合 $Z_t = Y_t - \beta X_t - c \sim I\left(0\right)$ 平稳，则称 $X_t$ 与 $Y_t$ 协整。在多元情形下，由 Granger 表示定理，协整 $\mathrm{VAR}\left(p\right)$ 等价于向量误差修正模型（VECM）：
+  \begin{equation}\label{eq:ts:vecm}
+    \Delta \mathbf{X}_t = \boldsymbol{\Pi} \mathbf{X}_{t-1} + \sum_{i = 1}^{p - 1} \boldsymbol{\Gamma}_i \Delta \mathbf{X}_{t-i} + \boldsymbol{\varepsilon}_t, \qquad \boldsymbol{\Pi} = \boldsymbol{\alpha}\boldsymbol{\beta}^{\mathsf{T}},
+  \end{equation}
+  其中 $\rank\left(\boldsymbol{\Pi}\right) = r \in \left\{1, \dots, m - 1\right\}$ 为独立协整关系个数，$\boldsymbol{\beta} \in \RR^{m \times r}$ 列向量构成长期均衡协整空间，$\boldsymbol{\alpha} \in \RR^{m \times r}$ 度量偏离长期均衡时的误差修正速度。
+\end{definition}
+
+双变量协整可通过 Engle--Granger 两步法检验（先 OLS 回归，再对残差 $\hat{u}_t$ 作采用专门临界值的单位根检验）；多变量协整秩 $r$ 则采用 Johansen 极大似然特征值检验，其迹统计量与最大特征值统计量分别为
+\[
+  \mathrm{Trace}\left(r\right) = -T \sum_{i = r + 1}^{m} \ln\left(1 - \hat{\lambda}_i\right), \qquad
+  \mathrm{MaxEigen}\left(r, r + 1\right) = -T \ln\left(1 - \hat{\lambda}_{r + 1}\right).
+\]
+在多变量预测关系识别方面，若在包含 $Y$ 自身滞后的自回归中加入 $X$ 的 $p$ 阶滞后项能显著降低残差平方和（对原假设 $H_0 \colon b_1 = \dots = b_p = 0$ 施以 $F$ 检验，$F = \frac{\left(\mathrm{RSS}_{\mathrm{R}} - \mathrm{RSS}_{\mathrm{U}}\right) / p}{\mathrm{RSS}_{\mathrm{U}} / \left(N - k_{\mathrm{U}}\right)}$），则称 $X$ 在格兰杰意义下因果作用于 $Y$（Granger Causality）。务必牢记，Granger 因果刻画的是给定信息集下的增量预测能力，不等同于物理或结构意义上的真实因果。

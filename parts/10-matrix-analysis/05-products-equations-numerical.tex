@@ -1,0 +1,203 @@
+\chapter{矩阵乘积、矩阵方程与数值线性代数}\label{ch:ma:products-equations-num}
+
+现代应用数学不仅处理单个线性变换，还经常面对耦合多维系统、线性与二次矩阵方程以及百万维稀疏线性系统。本章首先系统介绍 Hadamard 积、Kronecker 积、Khatri--Rao 积与列优先向量化，并将其应用于 Sylvester、Lyapunov 与代数 Riccati 矩阵方程；随后转入数值线性代数，剖析前向与后向误差分析、直接法选型、Krylov 子空间迭代法、预条件技术、特征值迭代算法以及病态逆问题的 Tikhonov 正则化~\cite{horn-johnson-matrix,golub-vanloan,trefethen-bau}。
+
+\section{矩阵乘积、向量化与矩阵方程}\label{sec:ma:products-equations}
+
+\subsection{Hadamard 积、Kronecker 积与矩阵向量化}
+
+除代表线性映射复合的普通矩阵乘法 $\mathbf{A}\mathbf{B}$ 外，矩阵分析广泛使用另外三种结构化乘积：逐元素相乘的 Hadamard 积 $\left(\mathbf{A} \circ \mathbf{B}\right)_{ij} \coloneqq a_{ij} b_{ij}$、按分块张量扩张的 Kronecker 积 $\mathbf{A} \otimes \mathbf{B}$，以及对具有相同列数的矩阵按对应列逐一作 Kronecker 积的 Khatri--Rao 积 $\mathbf{A} \odot \mathbf{B} \coloneqq \left[\mathbf{a}_1 \otimes \mathbf{b}_1, \dots, \mathbf{a}_k \otimes \mathbf{b}_k\right]$。
+
+对于 Hadamard 积，半正定性在逐元素乘法下奇迹般地保持封闭，这就是在核函数构造、协方差建模与相关矩阵分析中极为重要的 Schur 乘积定理。
+
+\begin{theorem}{Schur 乘积定理}\label{thm:ma:schur-prod}
+  若 $\mathbf{A}, \mathbf{B} \in \CC^{n \times n}$ 均为埃尔米特半正定矩阵（$\mathbf{A} \succeq \mathbf{0},\; \mathbf{B} \succeq \mathbf{0}$），则其 Hadamard 积亦半正定：
+  \begin{keyeq}
+    \begin{equation}\label{eq:ma:schur-prod}
+      \mathbf{A} \circ \mathbf{B} \succeq \mathbf{0}.
+    \end{equation}
+  \end{keyeq}
+  若进一步 $\mathbf{A} \succ \mathbf{0}$ 且 $\mathbf{B}$ 的所有对角元严格为正，则 $\mathbf{A} \circ \mathbf{B} \succ \mathbf{0}$。
+\end{theorem}
+\begin{proof}
+  由半正定矩阵的谱分解，可写出 $\mathbf{A} = \sum_{p=1}^{r} \mathbf{u}_p\mathbf{u}_p^{\mathrm{H}}$ 与 $\mathbf{B} = \sum_{q=1}^{s} \mathbf{v}_q\mathbf{v}_q^{\mathrm{H}}$。对任意向量 $\mathbf{x} \in \CC^n$，直接展开二次型得
+  \[
+    \mathbf{x}^{\mathrm{H}}\left(\mathbf{A} \circ \mathbf{B}\right)\mathbf{x}
+    = \sum_{p=1}^{r}\sum_{q=1}^{s} \sum_{i,j=1}^{n} \overline{x_i} \left(u_{pi}\overline{u_{pj}}\right)\left(v_{qi}\overline{v_{qj}}\right) x_j
+    = \sum_{p=1}^{r}\sum_{q=1}^{s} \abs{\sum_{i=1}^{n} \overline{x_i} u_{pi} v_{qi}}^2 \geq 0,
+  \]
+  故 $\mathbf{A} \circ \mathbf{B} \succeq \mathbf{0}$。另一种视角是注意到 $\mathbf{A} \circ \mathbf{B}$ 恰为半正定矩阵 $\mathbf{A} \otimes \mathbf{B}$ 的一个主子矩阵。
+\end{proof}
+
+对于 $\mathbf{A} \in \CC^{m \times n}$ 与 $\mathbf{B} \in \CC^{p \times q}$，Kronecker 积定义为 $mp \times nq$ 分块矩阵
+\[
+  \mathbf{A} \otimes \mathbf{B} \coloneqq \begin{bmatrix}
+    a_{11}\mathbf{B} & \cdots & a_{1n}\mathbf{B} \\
+    \vdots & \ddots & \vdots \\
+    a_{m1}\mathbf{B} & \cdots & a_{mn}\mathbf{B}
+  \end{bmatrix}.
+\]
+记列优先向量化算子 $\vecop\left(\mathbf{X}\right)$ 为将矩阵 $\mathbf{X}$ 的各列从左至右依次堆叠所得的长列向量。Kronecker 积、Kronecker 和与向量化满足如下核心代数恒等式~\cite{horn-johnson-matrix}。
+
+\begin{proposition}{Kronecker 积、Kronecker 和与向量化恒等式}\label{prop:ma:kronecker}
+  在各矩阵维数相容的前提下，成立：
+  \begin{enumerate}
+    \item 混合乘积律与共轭转置、求逆律：
+    \[
+      \left(\mathbf{A} \otimes \mathbf{B}\right)\left(\mathbf{C} \otimes \mathbf{D}\right) = \left(\mathbf{A}\mathbf{C}\right) \otimes \left(\mathbf{B}\mathbf{D}\right), \qquad
+      \left(\mathbf{A} \otimes \mathbf{B}\right)^{\mathrm{H}} = \mathbf{A}^{\mathrm{H}} \otimes \mathbf{B}^{\mathrm{H}}, \qquad
+      \left(\mathbf{A} \otimes \mathbf{B}\right)^{-1} = \mathbf{A}^{-1} \otimes \mathbf{B}^{-1}.
+    \]
+    \item 秩、行列式与谱：$\rank\left(\mathbf{A} \otimes \mathbf{B}\right) = \rank\left(\mathbf{A}\right)\rank\left(\mathbf{B}\right)$；若 $\mathbf{A} \in \CC^{n \times n}$、$\mathbf{B} \in \CC^{m \times m}$，则 $\det\left(\mathbf{A} \otimes \mathbf{B}\right) = \det\left(\mathbf{A}\right)^m \det\left(\mathbf{B}\right)^n$，且 $\mathbf{A} \otimes \mathbf{B}$ 的全部 $mn$ 个特征值为 $\lambda_i\left(\mathbf{A}\right)\lambda_j\left(\mathbf{B}\right)$（$1 \leq i \leq n,\; 1 \leq j \leq m$）。
+    \item 向量化基本恒等式：
+    \begin{keyeq}
+      \begin{equation}\label{eq:ma:vec-id}
+        \vecop\left(\mathbf{A}\mathbf{X}\mathbf{B}\right) = \left(\mathbf{B}^{\mathsf{T}} \otimes \mathbf{A}\right)\vecop\left(\mathbf{X}\right).
+      \end{equation}
+    \end{keyeq}
+    \item Kronecker 和：对 $n$ 阶方阵 $\mathbf{A}$ 与 $m$ 阶方阵 $\mathbf{B}$，定义 $\mathbf{A} \oplus \mathbf{B} \coloneqq \mathbf{A} \otimes \mathbf{I}_m + \mathbf{I}_n \otimes \mathbf{B}$。其全部特征值为 $\lambda_i\left(\mathbf{A}\right) + \lambda_j\left(\mathbf{B}\right)$，且矩阵指数满足可分离律 $\mathrm{e}^{\mathbf{A} \oplus \mathbf{B}} = \mathrm{e}^{\mathbf{A}} \otimes \mathrm{e}^{\mathbf{B}}$。
+  \end{enumerate}
+\end{proposition}
+\begin{proof}
+  混合乘积律直接由分块乘法验证，由此立得求逆律。对谱性质，对 $\mathbf{A}, \mathbf{B}$ 分别作 Schur 分解 $\mathbf{A} = \mathbf{U}\mathbf{T}_1\mathbf{U}^{\mathrm{H}}$ 与 $\mathbf{B} = \mathbf{V}\mathbf{T}_2\mathbf{V}^{\mathrm{H}}$，则 $\left(\mathbf{U} \otimes \mathbf{V}\right)^{\mathrm{H}}\left(\mathbf{A} \otimes \mathbf{B}\right)\left(\mathbf{U} \otimes \mathbf{V}\right) = \mathbf{T}_1 \otimes \mathbf{T}_2$ 仍为上三角矩阵，读出其对角元即得特征值与行列式公式。同理，因 $\mathbf{A} \otimes \mathbf{I}_m$ 与 $\mathbf{I}_n \otimes \mathbf{B}$ 彼此交换，故 $\mathrm{e}^{\mathbf{A} \oplus \mathbf{B}} = \mathrm{e}^{\mathbf{A} \otimes \mathbf{I}_m}\mathrm{e}^{\mathbf{I}_n \otimes \mathbf{B}} = \left(\mathrm{e}^{\mathbf{A}} \otimes \mathbf{I}_m\right)\left(\mathbf{I}_n \otimes \mathrm{e}^{\mathbf{B}}\right) = \mathrm{e}^{\mathbf{A}} \otimes \mathrm{e}^{\mathbf{B}}$。向量化恒等式~\eqref{eq:ma:vec-id}~只需对 $\mathbf{X}$ 按列分块验证即可。
+\end{proof}
+
+\subsection{Sylvester、Lyapunov、Riccati 方程与线性矩阵不等式}
+
+线性矩阵方程的标准形式是 Sylvester 方程：
+\begin{equation}\label{eq:ma:sylvester}
+  \mathbf{A}\mathbf{X} + \mathbf{X}\mathbf{B} = \mathbf{C},
+\end{equation}
+其中 $\mathbf{A} \in \CC^{m \times m}$、$\mathbf{B} \in \CC^{n \times n}$、$\mathbf{C} \in \CC^{m \times n}$ 已知，$\mathbf{X} \in \CC^{m \times n}$ 为未知矩阵。应用向量化恒等式~\eqref{eq:ma:vec-id}，式~\eqref{eq:ma:sylvester}~等价于 $mn$ 阶普通线性方程组
+\[
+  \left(\mathbf{I}_n \otimes \mathbf{A} + \mathbf{B}^{\mathsf{T}} \otimes \mathbf{I}_m\right)\vecop\left(\mathbf{X}\right) = \vecop\left(\mathbf{C}\right).
+\]
+系数矩阵恰为 Kronecker 和 $\mathbf{B}^{\mathsf{T}} \oplus \mathbf{A}$，其特征值为 $\lambda_i\left(\mathbf{A}\right) + \lambda_j\left(\mathbf{B}\right)$。由此立得著名的 Sylvester 唯一解判据：对任意右端矩阵 $\mathbf{C}$，方程~\eqref{eq:ma:sylvester}~存在唯一解，当且仅当 $\mathbf{A}$ 与 $-\mathbf{B}$ 没有公共特征值，即
+\begin{equation}\label{eq:ma:sylvester-cond}
+  \sigma\left(\mathbf{A}\right) \cap \sigma\left(-\mathbf{B}\right) = \varnothing \iff \forall\,i, j,\quad \lambda_i\left(\mathbf{A}\right) + \lambda_j\left(\mathbf{B}\right) \neq 0.
+\end{equation}
+在实际数值求解中，直接求解 $mn$ 阶向量化方程组需 $O\left(m^3 n^3\right)$ 代价；标准 Bartels--Stewart 算法改用 Schur 分解将 $\mathbf{A}, \mathbf{B}$ 化为上三角（或实 Schur）形式后逐列回代，复杂度骤降至 $O\left(m^3 + n^3\right)$~\cite{golub-vanloan}。
+
+在控制理论与动力系统稳定性分析中，最重要的特例是 Lyapunov 方程。若实方阵 $\mathbf{A}$ 的所有特征值实部均严格小于零，称 $\mathbf{A}$ 为 Hurwitz 稳定矩阵。
+
+\begin{theorem}{连续与离散时间 Lyapunov 稳定性定理}\label{thm:ma:lyapunov}
+  \begin{enumerate}
+    \item （连续时间）方阵 $\mathbf{A} \in \RR^{n \times n}$ 为 Hurwitz 稳定矩阵（即系统 $\dot{\mathbf{x}} = \mathbf{A}\mathbf{x}$ 渐近稳定），当且仅当对任意对称正定矩阵 $\mathbf{Q} \succ \mathbf{0}$，连续时间 Lyapunov 方程
+    \begin{keyeq}
+      \begin{equation}\label{eq:ma:lyap-cont}
+        \mathbf{A}^{\mathsf{T}}\mathbf{P} + \mathbf{P}\mathbf{A} = -\mathbf{Q}
+      \end{equation}
+    \end{keyeq}
+    存在唯一的对称正定解 $\mathbf{P} \succ \mathbf{0}$。此时该解具有显式积分表示 $\mathbf{P} = \int_{0}^{\infty} \mathrm{e}^{\mathbf{A}^{\mathsf{T}} t}\mathbf{Q}\mathrm{e}^{\mathbf{A}t}\dif t$。
+    \item （离散时间）方阵 $\mathbf{A} \in \RR^{n \times n}$ 满足 $\rho\left(\mathbf{A}\right) < 1$（即离散系统 $\mathbf{x}_{k+1} = \mathbf{A}\mathbf{x}_k$ 渐近稳定），当且仅当对任意 $\mathbf{Q} \succ \mathbf{0}$，离散时间 Lyapunov 方程（Stein 方程）
+    \begin{equation}\label{eq:ma:lyap-disc}
+      \mathbf{A}^{\mathsf{T}}\mathbf{P}\mathbf{A} - \mathbf{P} = -\mathbf{Q}
+    \end{equation}
+    存在唯一的对称正定解 $\mathbf{P} = \sum_{k=0}^{\infty}\left(\mathbf{A}^{\mathsf{T}}\right)^k \mathbf{Q}\mathbf{A}^k \succ \mathbf{0}$。
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  以连续时间情形为例。若 $\mathbf{A}$ 为 Hurwitz 矩阵，则对一切 $i, j$ 有 $\operatorname{Re}\left(\lambda_i + \lambda_j\right) < 0$，故解唯一且积分 $\mathbf{P} = \int_{0}^{\infty}\mathrm{e}^{\mathbf{A}^{\mathsf{T}} t}\mathbf{Q}\mathrm{e}^{\mathbf{A}t}\dif t$ 绝对收敛；显然 $\mathbf{P} = \mathbf{P}^{\mathsf{T}} \succ \mathbf{0}$，且直接求导积分得
+  \[
+    \mathbf{A}^{\mathsf{T}}\mathbf{P} + \mathbf{P}\mathbf{A}
+    = \int_{0}^{\infty} \dv{}{t}\left(\mathrm{e}^{\mathbf{A}^{\mathsf{T}} t}\mathbf{Q}\mathrm{e}^{\mathbf{A}t}\right)\dif t
+    = \left.\mathrm{e}^{\mathbf{A}^{\mathsf{T}} t}\mathbf{Q}\mathrm{e}^{\mathbf{A}t}\right\rvert_{0}^{\infty} = -\mathbf{Q}.
+  \]
+  反之，若存在 $\mathbf{P} \succ \mathbf{0}$ 满足式~\eqref{eq:ma:lyap-cont}，则对 $\mathbf{A}$ 的任一复特征对 $\mathbf{A}\mathbf{v} = \lambda\mathbf{v}$（$\mathbf{v} \neq \mathbf{0}$），计算 $\mathbf{v}^{\mathrm{H}}\left(\mathbf{A}^{\mathsf{T}}\mathbf{P} + \mathbf{P}\mathbf{A}\right)\mathbf{v} = 2\operatorname{Re}\left(\lambda\right)\mathbf{v}^{\mathrm{H}}\mathbf{P}\mathbf{v} = -\mathbf{v}^{\mathrm{H}}\mathbf{Q}\mathbf{v} < 0$，由 $\mathbf{v}^{\mathrm{H}}\mathbf{P}\mathbf{v} > 0$ 立得 $\operatorname{Re}\left(\lambda\right) < 0$。从能量视角看，二次型 Lyapunov 函数 $V\left(\mathbf{x}\right) = \mathbf{x}^{\mathsf{T}}\mathbf{P}\mathbf{x}$ 沿轨迹的导数 $\dot{V}\left(\mathbf{x}\right) = -\mathbf{x}^{\mathsf{T}}\mathbf{Q}\mathbf{x} < 0$ 严格递减，保证状态渐近趋于原点。
+\end{proof}
+
+对于受控线性系统 $\dot{\mathbf{x}} = \mathbf{A}\mathbf{x} + \mathbf{B}\mathbf{u}$，最小化无限时域二次代价泛函 $J = \int_{0}^{\infty}\left(\mathbf{x}^{\mathsf{T}}\mathbf{Q}\mathbf{x} + \mathbf{u}^{\mathsf{T}}\mathbf{R}\mathbf{u}\right)\dif t$（$\mathbf{Q} \succeq \mathbf{0},\; \mathbf{R} \succ \mathbf{0}$）的线性二次型调节器（LQR）问题，归结为非线性矩阵二次方程——连续时间代数 Riccati 方程（Algebraic Riccati Equation，ARE）：
+\begin{keyeq}
+  \begin{equation}\label{eq:ma:are}
+    \mathbf{A}^{\mathsf{T}}\mathbf{P} + \mathbf{P}\mathbf{A} - \mathbf{P}\mathbf{B}\mathbf{R}^{-1}\mathbf{B}^{\mathsf{T}}\mathbf{P} + \mathbf{Q} = \mathbf{0}.
+  \end{equation}
+\end{keyeq}
+在系统可稳定、可检测条件下，式~\eqref{eq:ma:are}~存在唯一的稳定化半正定解 $\mathbf{P}$，给出最优线性状态反馈律 $\mathbf{u}^* = -\mathbf{R}^{-1}\mathbf{B}^{\mathsf{T}}\mathbf{P}\mathbf{x}$。代数 Riccati 方程同时也是卡尔曼滤波稳态增益、HJB 方程与金融随机最优控制的核心方程。
+
+进一步将矩阵等式放松为 Loewner 偏序约束，便得到线性矩阵不等式（Linear Matrix Inequality，LMI）：
+\[
+  \mathbf{F}\left(\mathbf{x}\right) = \mathbf{F}_0 + \sum_{i=1}^{m} x_i \mathbf{F}_i \succeq \mathbf{0},
+\]
+其中 $\mathbf{F}_i$ 为给定埃尔米特矩阵。由于半正定锥是闭凸锥，LMI 可行集自动为凸集，使诸如鲁棒控制中的 Lyapunov 不等式 $\mathbf{A}^{\mathsf{T}}\mathbf{P} + \mathbf{P}\mathbf{A} \prec \mathbf{0},\; \mathbf{P} \succ \mathbf{0}$ 能通过半正定规划（SDP）内点法在多项式时间内高效求解。
+
+\section{数值线性代数、迭代求解与正则化}\label{sec:ma:numerical-la}
+
+\subsection{前向误差、后向误差与数值计算原则}
+
+在有限精度浮点算术下，记方程 $\mathbf{A}\mathbf{x} = \mathbf{b}$ 的精确解为 $\mathbf{x}$，计算解为 $\hat{\mathbf{x}}$。前向误差（Forward Error）$\norm{\hat{\mathbf{x}} - \mathbf{x}}$ 衡量输出与真解的距离；后向误差（Backward Error）则反过来询问：$\hat{\mathbf{x}}$ 是某受扰问题 $\left(\mathbf{A} + \Delta\mathbf{A}\right)\hat{\mathbf{x}} = \mathbf{b} + \Delta\mathbf{b}$ 的精确解时，所需最小相对扰动有多小？记残差为 $\mathbf{r} \coloneqq \mathbf{b} - \mathbf{A}\hat{\mathbf{x}}$，归一化残差指标
+\[
+  \eta \coloneqq \frac{\norm{\mathbf{r}}}{\norm{\mathbf{A}}\norm{\hat{\mathbf{x}}} + \norm{\mathbf{b}}}
+\]
+定量刻画了分量一致意义下的最小相对后向误差。数值线性代数最核心的一条经验定律可概括为：
+\[
+  \text{相对前向误差量级} \lesssim \kappa\left(\mathbf{A}\right) \times \text{相对后向误差量级}.
+\]
+由此可知，一个后向稳定算法（如部分选主元高斯消元或 Householder QR）可以确保残差与后向误差处于机器精度 $\varepsilon_{\mathrm{mach}}$ 量级，但若问题本身高度病态（如高阶 Hilbert 矩阵），解的前向误差仍可能非常大；残差极小绝不自动意味着解准确~\cite{trefethen-bau,golub-vanloan}。
+
+在科学计算实践中，有两条必须遵守的数值黄金准则：第一，避免显式计算逆矩阵，理论公式 $\mathbf{x} = \mathbf{A}^{-1}\mathbf{b}$ 在程序中应改写为直接求解 $\mathbf{A}\mathbf{x} = \mathbf{b}$（如 \texttt{np.linalg.solve(A, b)}），既省去额外运算量又显著降低舍入误差；第二，在最小二乘问题中尽量避免显式构造正规方程 $\mathbf{A}^{\mathsf{T}}\mathbf{A}\mathbf{x} = \mathbf{A}^{\mathsf{T}}\mathbf{b}$，因为对满列秩矩阵恒有
+\begin{equation}\label{eq:ma:cond-square}
+  \kappa_2\left(\mathbf{A}^{\mathsf{T}}\mathbf{A}\right) = \kappa_2\left(\mathbf{A}\right)^2,
+\end{equation}
+条件数平方会令原本仅轻度病态的问题在双精度浮点下彻底丧失有效数字，应优先改用 QR 分解或 SVD 求解。
+
+\subsection{定常迭代法、Krylov 子空间与预条件技术}
+
+对于大型稀疏线性系统 $\mathbf{A}\mathbf{x} = \mathbf{b}$，直接分解产生的非零元填充（Fill-in）会迅速耗尽内存，此时必须采用仅依赖矩阵–向量乘法 $\mathbf{v} \mapsto \mathbf{A}\mathbf{v}$ 的迭代法。将 $\mathbf{A} = \mathbf{D} + \mathbf{L} + \mathbf{U}$ 拆分为对角、严格下三角与严格上三角三部分，即可构造经典的定常迭代法：
+\[
+  \mathbf{x}_{k+1} = \mathbf{D}^{-1}\left(\mathbf{b} - \left(\mathbf{L} + \mathbf{U}\right)\mathbf{x}_k\right) \quad \text{（Jacobi 迭代）}, \qquad
+  \mathbf{x}_{k+1} = \left(\mathbf{D} + \mathbf{L}\right)^{-1}\left(\mathbf{b} - \mathbf{U}\mathbf{x}_k\right) \quad \text{（Gauss--Seidel 迭代）}.
+\]
+一般定常不动点迭代 $\mathbf{x}_{k+1} = \mathbf{T}\mathbf{x}_k + \mathbf{c}$ 的误差满足 $\mathbf{e}_{k+1} = \mathbf{T}\mathbf{e}_k = \mathbf{T}^{k+1}\mathbf{e}_0$。由定理~\ref{thm:ma:neumann-gelfand}，该迭代对任意初值 $\mathbf{x}_0$ 收敛于唯一精确解的充要条件为迭代矩阵谱半径严格小于 $1$：$\rho\left(\mathbf{T}\right) < 1$。
+
+现代大规模科学计算的主力是 Krylov 子空间方法。第 $k$ 阶 Krylov 子空间定义为
+\[
+  \mathcal{K}_k\left(\mathbf{A}, \mathbf{b}\right) \coloneqq \Span\left\{\mathbf{b}, \mathbf{A}\mathbf{b}, \mathbf{A}^2\mathbf{b}, \dots, \mathbf{A}^{k-1}\mathbf{b}\right\}.
+\]
+通过在低维子空间 $\mathcal{K}_k\left(\mathbf{A}, \mathbf{r}_0\right)$ 内按不同最优准则投影残差，衍生出一整套高效求解器：针对埃尔米特正定系统的共轭梯度法（CG）、针对埃尔米特不定系统的 MINRES、针对一般非对称系统的 GMRES 与 BiCGSTAB、针对大规模最小二乘的 LSQR，以及面向大型特征值提取的 Lanczos（埃尔米特）与 Arnoldi（一般非对称）算法。
+
+其中共轭梯度法（Conjugate Gradient，CG）将正定方程组 $\mathbf{A}\mathbf{x} = \mathbf{b}$（$\mathbf{A} \succ \mathbf{0}$）等价转化为无约束严格凸二次优化 $\min_{\mathbf{x}} \frac{1}{2}\mathbf{x}^{\mathsf{T}}\mathbf{A}\mathbf{x} - \mathbf{b}^{\mathsf{T}}\mathbf{x}$。算法构造一组两两 $\mathbf{A}$-共轭的搜索方向 $\mathbf{p}_i^{\mathsf{T}}\mathbf{A}\mathbf{p}_j = 0$（$i \neq j$）与两两正交的残差向量，在精确算术下至多 $n$ 步必得精确解，且第 $k$ 步在能量范数 $\norm{\mathbf{e}}_{\mathbf{A}} \coloneqq \sqrt{\mathbf{e}^{\mathsf{T}}\mathbf{A}\mathbf{e}}$ 下满足切比雪夫多项式最优收敛界~\cite{golub-vanloan,trefethen-bau}：
+\begin{keyeq}
+  \begin{equation}\label{eq:ma:cg-bound}
+    \norm{\mathbf{x}_k - \mathbf{x}^*}_{\mathbf{A}}
+    \leq 2\left(\frac{\sqrt{\kappa_2\left(\mathbf{A}\right)} - 1}{\sqrt{\kappa_2\left(\mathbf{A}\right)} + 1}\right)^k \norm{\mathbf{x}_0 - \mathbf{x}^*}_{\mathbf{A}}.
+  \end{equation}
+\end{keyeq}
+为加速病态稀疏系统的迭代收敛，常引入易求逆且近似 $\mathbf{A}$ 的预条件矩阵（Preconditioner）$\mathbf{M}$，将原方程转化为 $\mathbf{M}^{-1}\mathbf{A}\mathbf{x} = \mathbf{M}^{-1}\mathbf{b}$（对正定系统采用保对称变换 $\mathbf{M}^{-1/2}\mathbf{A}\mathbf{M}^{-1/2}$），旨在使特征值高度聚集并大幅压低条件数。常用预条件器包括 Jacobi 对角预条件、不完全 Cholesky（IC）、不完全 LU（ILU）、分块预条件与多重网格（Multigrid）方法。
+
+\subsection{特征值迭代算法、Tikhonov 正则化与算法选型}
+
+对于特征值计算，阿贝尔–鲁菲尼定理说明五阶及以上方阵不存在一般求根公式，因此数值特征值算法本质上必然是迭代的。最基础的幂迭代（Power Iteration）按 $\mathbf{x}_{k+1} = \mathbf{A}\mathbf{x}_k / \norm{\mathbf{A}\mathbf{x}_k}_2$ 迭代，并以瑞利商 $\lambda_k = \mathbf{x}_k^{\mathrm{H}}\mathbf{A}\mathbf{x}_k$ 估计特征值；若存在唯一严格占优特征值 $\abs{\lambda_1} > \abs{\lambda_2} \geq \dots \geq \abs{\lambda_n}$ 且初值含有 $\mathbf{v}_1$ 分量，误差以 $\abs{\lambda_2 / \lambda_1}^k$ 的几何速率收敛。对位移逆矩阵 $\left(\mathbf{A} - \mu\mathbf{I}\right)^{-1}$ 施用幂迭代即得反幂迭代（Inverse Iteration），每次只需解线性方程 $\left(\mathbf{A} - \mu\mathbf{I}\right)\mathbf{y}_{k+1} = \mathbf{x}_k$，即可极快锁定最接近给定目标值 $\mu$ 的特征对；若每步动态取 $\mu_k$ 为当前瑞利商，对对称矩阵可达局部三次收敛。
+
+求稠密矩阵全部特征值的标准引擎是 QR 特征值算法：从 $\mathbf{A}_0 = \mathbf{A}$ 出发，交替执行 QR 分解 $\mathbf{A}_k = \mathbf{Q}_k\mathbf{R}_k$ 与反序相乘 $\mathbf{A}_{k+1} = \mathbf{R}_k\mathbf{Q}_k$。注意到
+\[
+  \mathbf{A}_{k+1} = \mathbf{Q}_k^{\mathrm{H}}\mathbf{A}_k\mathbf{Q}_k,
+\]
+故每步均为保谱的酉相似变换。现代实用实现先用有限步 Householder 反射将矩阵约化为上 Hessenberg 形式（埃尔米特矩阵则化为实对称三对角形式），再结合 Wilkinson 位移与隐式双步位移策略（Francis QR 算法），使每步迭代仅需 $O\left(n^2\right)$（对称情形仅 $O\left(n\right)$）运算并实现二次或三次收敛至 Schur 标准形~\cite{golub-vanloan,trefethen-bau}。
+
+当面对病态线性逆问题 $\mathbf{A}\mathbf{x} \approx \mathbf{b}$ 且观测 $\mathbf{b}$ 含噪声时，直接求伪逆 $\mathbf{A}^+\mathbf{b} = \sum_{i} \sigma_i^{-1}\left(\mathbf{u}_i^{\mathsf{T}}\mathbf{b}\right)\mathbf{v}_i$ 会被极小奇异值 $\sigma_i \ll 1$ 剧烈放大噪声。Tikhonov 正则化（岭回归）通过加入 $\ell_2$ 惩罚项稳定求解：
+\begin{equation}\label{eq:ma:tikhonov}
+  \min_{\mathbf{x}} \norm{\mathbf{A}\mathbf{x} - \mathbf{b}}_2^2 + \alpha\norm{\mathbf{x}}_2^2
+  \implies \mathbf{x}_\alpha = \left(\mathbf{A}^{\mathsf{T}}\mathbf{A} + \alpha\mathbf{I}\right)^{-1}\mathbf{A}^{\mathsf{T}}\mathbf{b}
+  = \sum_{i=1}^{r} \frac{\sigma_i}{\sigma_i^2 + \alpha}\left(\mathbf{u}_i^{\mathsf{T}}\mathbf{b}\right)\mathbf{v}_i.
+\end{equation}
+正则化参数 $\alpha > 0$ 把滤波因子 $\sigma_i^{-1}$ 平滑修正为 $\frac{\sigma_i}{\sigma_i^2 + \alpha}$：对大奇异值（$\sigma_i^2 \gg \alpha$）几乎保持信号不失真，对小奇异值（$\sigma_i^2 \ll \alpha$）则将其压制至趋近于零，在偏差与方差之间取得精确权衡。\tabref{tab:ma:algo-guide}~总结了根据矩阵结构选择数值算法的核心指南。
+
+\begin{table}[H]
+  \centering
+  \caption{依据矩阵结构与问题类型的数值算法选型速查表}\label{tab:ma:algo-guide}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{矩阵问题与结构特征} & \textbf{优先选用的稳定算法或理论工具} \\
+    \midrule
+    一般稠密非奇异线性方程组 & 带部分主元的 LU 分解 \\
+    对称 / 埃尔米特正定线性系统 & 稠密用 Cholesky 分解；大型稀疏用预条件共轭梯度（PCG） \\
+    满列秩 / 秩亏最小二乘问题 & 满列秩用 Householder QR；秩亏或极端病态用 SVD \\
+    大型稀疏非对称线性系统 & 带预条件的 GMRES 或 BiCGSTAB \\
+    埃尔米特 / 一般矩阵全谱计算 & 三对角 QR 或分治法（\texttt{eigh}）；一般矩阵用 Hessenberg QR / Schur \\
+    低秩逆更新与分块矩阵求解 & Sherman--Morrison / Woodbury 恒等式；舒尔补消元 \\
+    矩阵指数与稀疏矩阵函数作用 & 稠密用缩放平方 Padé 逼近；稀疏 $\mathrm{e}^{\mathbf{A}}\mathbf{v}$ 用 Krylov 投影 \\
+    病态逆问题与高维协方差估计 & Tikhonov 正则化、截断 SVD、线性收缩与随机矩阵去噪 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

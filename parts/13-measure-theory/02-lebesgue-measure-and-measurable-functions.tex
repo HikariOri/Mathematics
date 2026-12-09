@@ -1,0 +1,258 @@
+\chapter{勒贝格测度、可测函数与收敛模式}\label{ch:mt:lebesgue-measurable}
+
+在上一章确立了抽象测度空间与 Carath\'eodory 扩张机制之后，本章转向实分析与概率论中最核心的具体测度——欧氏空间上的勒贝格测度，并围绕其上的可测函数与收敛理论展开系统研究~\cite{stein-shakarchi-real,folland-real}。我们将首先揭示勒贝格测度的几何不变性、零测集与康托尔集的微妙拓扑特性以及 Vitali 不可测集的存在性；随后建立可测函数的公理体系与简单函数逼近定理；最后全面梳理函数列的六种收敛模式，阐明叶戈罗夫定理、Riesz 子列定理及各类经典反例之间的内在逻辑。
+
+\section{勒贝格测度、零测集与不可测集}\label{sec:mt:lebesgue-measure}
+
+\subsection{欧氏空间上的勒贝格测度及其不变性}
+
+对式~\eqref{eq:mt:lebesgue-outer}~定义的勒贝格外测度 $\lambda^*$ 应用 Carath\'eodory 定理~\ref{thm:mt:caratheodory}，所得可测集族 $\mathcal{L}\left(\RR\right) \coloneqq \mathcal{M}\left(\lambda^*\right)$ 称为实数轴上的勒贝格可测集族，其上的限制 $\lambda \coloneqq \lambda^*\big|_{\mathcal{L}\left(\RR\right)}$ 称为一维勒贝格测度（Lebesgue Measure）。类似地，在 $n$ 维欧氏空间 $\RR^n$ 中用可数个开长方体 $\prod_{i=1}^{n} \left(a_i, b_i\right)$ 覆盖子集并对其体积之和取下确界，即可构造 $n$ 维勒贝格外测度与 $n$ 维勒贝格测度 $\lambda^n$（此处上标 $n$ 表示空间维数而非测度值的幂次）。
+
+对任意闭长方体，勒贝格测度精确还原初等几何中的长度、面积与体积：
+\begin{equation}\label{eq:mt:lebesgue-box}
+  \lambda\left(\left[a, b\right]\right) = b - a, \qquad
+  \lambda^n\left(\prod_{i=1}^{n} \left[a_i, b_i\right]\right) = \prod_{i=1}^{n} \left(b_i - a_i\right).
+\end{equation}
+不仅如此，勒贝格测度具有良好的欧氏几何对称性。
+
+\begin{proposition}{勒贝格测度的平移不变性与线性变换缩放律}\label{prop:mt:lebesgue-invariance}
+  设 $A \in \mathcal{L}\left(\RR^n\right)$，$x_0 \in \RR^n$，且 $\mathbf{T} \colon \RR^n \to \RR^n$ 为可逆线性变换（对应非奇异矩阵 $\mathbf{T}$）。则平移集 $A + x_0$ 与线性像集 $\mathbf{T}A$ 均属于 $\mathcal{L}\left(\RR^n\right)$，且满足
+  \begin{equation}\label{eq:mt:lebesgue-scaling}
+    \lambda^n\left(A + x_0\right) = \lambda^n\left(A\right), \qquad
+    \lambda^n\left(\mathbf{T}A\right) = \abs{\det \mathbf{T}} \lambda^n\left(A\right).
+  \end{equation}
+  特别地，一维空间中对任意 $c \neq 0$ 与 $b \in \RR$ 有 $\lambda\left(cA + b\right) = \abs{c}\lambda\left(A\right)$；在 $\RR^n$ 中任何正交变换（旋转或反射，满足 $\abs{\det \mathbf{T}} = 1$）均保持勒贝格测度不变。
+\end{proposition}
+
+\subsection{零测集、康托尔集与几乎处处}
+
+\begin{definition}{零测集与几乎处处}\label{def:mt:null-ae}
+  设 $\left(X, \mathcal{F}, \mu\right)$ 为测度空间。
+  \begin{enumerate}
+    \item 若可测集 $N \in \mathcal{F}$ 满足 $\mu\left(N\right) = 0$，则称 $N$ 为 $\mu$-零测集（Null Set）。
+    \item 若某性质 $P\left(x\right)$ 在某个零测集 $N$ 之外对一切 $x \in X \setminus N$ 均成立（即存在 $N \in \mathcal{F}$ 使 $\mu\left(N\right) = 0$ 且 $\setof{x \in X}{P\left(x\right)\text{ 不成立}} \subseteq N$），则称性质 $P$ 几乎处处（Almost Everywhere，简记 $\mu$-a.e. 或 a.e.）成立。在概率空间上，相应术语称为几乎必然（Almost Surely，简记 a.s.）。
+  \end{enumerate}
+\end{definition}
+
+在实数轴上，任意单点集 $\left\{x\right\}$ 的勒贝格测度为零；由可数可加性，任意可数集（特别是全体有理数集 $\QQ$）均满足 $\lambda\left(\QQ\right) = 0$。尽管 $\QQ$ 在 $\RR$ 中稠密，其在测度意义下却微不足道，这揭示了拓扑意义下的“大小”与测度意义下的“大小”存在本质差异。更为深刻的是，零测集甚至不必是可数的。
+
+\begin{example}[标准康托尔集与胖康托尔集]\label{exa:mt:cantor-set}
+  从单位闭区间 $C_0 = \left[0, 1\right]$ 出发，每一步从当前剩余的每个闭区间中央删去开三分之一区间：第一步得 $C_1 = \left[0, 1/3\right] \cup \left[2/3, 1\right]$，第 $n$ 步剩余 $2^n$ 个互不相交、长度均为 $3^{-n}$ 的闭区间，其总长度为 $\lambda\left(C_n\right) = \left(2 / 3\right)^n$。标准康托尔集（Cantor Set）定义为嵌套闭集之交
+  \begin{equation}\label{eq:mt:cantor}
+    C \coloneqq \bigcap_{n=0}^{\infty} C_n.
+  \end{equation}
+  因 $\lambda\left(C_0\right) = 1 < \infty$，由测度的从上连续性得 $\lambda\left(C\right) = \lim_{n \to \infty} \left(2 / 3\right)^n = 0$。另一方面，$C$ 恰好由 $\left[0, 1\right]$ 中允许仅使用数字 $0$ 与 $2$ 作三进制展开的全部实数构成，与无限二进制序列空间 $\left\{0, 1\right\}^{\NN^+}$ 一一对应，故 $\card{C} = \card{\RR}$ 为不可数集。
+
+  若改在第 $n$ 步从剩余的 $2^{n-1}$ 个闭区间中各删去长度为 $4^{-n}$ 的中央开区间，则全部被删开区间的总长度为 $\sum_{n=1}^{\infty} 2^{n-1} 4^{-n} = 1 / 2$，所得极限集 $S$（胖康托尔集，Fat Cantor Set）仍是闭集且无处稠密（不含任何非退化区间），但其勒贝格测度却为 $\lambda\left(S\right) = 1 / 2 > 0$。
+\end{example}
+
+\subsection{完备测度、包含层级与 Vitali 不可测集}
+
+\begin{definition}{完备测度空间}\label{def:mt:complete-measure}
+  若测度空间 $\left(X, \mathcal{F}, \mu\right)$ 中任意零测集的一切子集仍属于 $\mathcal{F}$（从而测度必为零），即 $N \in \mathcal{F}$、$\mu\left(N\right) = 0$ 且 $A \subseteq N \implies A \in \mathcal{F}$，则称 $\left(X, \mathcal{F}, \mu\right)$ 为完备测度空间（Complete Measure Space）。
+\end{definition}
+
+对任意非完备测度空间 $\left(X, \mathcal{F}, \mu\right)$，可构造其完备化（Completion）$\left(X, \overline{\mathcal{F}}, \overline{\mu}\right)$：令 $\overline{\mathcal{F}}$ 由一切形如 $A \cup Z$ 的集合构成，其中 $A \in \mathcal{F}$ 且 $Z$ 为某个 $\mu$-零测集 $N$ 的子集，并定义 $\overline{\mu}\left(A \cup Z\right) \coloneqq \mu\left(A\right)$。由 Carath\'eodory 定理知 $\left(\RR, \mathcal{L}\left(\RR\right), \lambda\right)$ 天然完备，且恰好是 Borel 长度测度空间 $\left(\RR, \mathcal{B}\left(\RR\right), \lambda\big|_{\mathcal{B}\left(\RR\right)}\right)$ 的完备化。
+
+在实数轴上，Borel 集族、勒贝格可测集族与幂集之间构成严格的真包含链：
+\begin{equation}\label{eq:mt:sigma-chain}
+  \mathcal{B}\left(\RR\right) \subsetneq \mathcal{L}\left(\RR\right) \subsetneq \powerset{\RR}.
+\end{equation}
+第一个真包含可由基数比较直接见证：标准康托尔集 $C$ 具有连续统基数 $\mathfrak{c}$，故其子集总数为 $2^{\mathfrak{c}}$，且由 $\lambda\left(C\right) = 0$ 与完备性知 $C$ 的一切子集皆属于 $\mathcal{L}\left(\RR\right)$；然而可证明 $\card{\mathcal{B}\left(\RR\right)} = \mathfrak{c} < 2^{\mathfrak{c}}$，因此必存在属于 $\mathcal{L}\left(\RR\right) \setminus \mathcal{B}\left(\RR\right)$ 的集合，这也同时证明了 Borel 长度测度并不完备。第二个真包含则由著名的 Vitali 不可测集确立。
+
+\begin{theorem}{Vitali 不可测集的存在性}\label{thm:mt:vitali}
+  在承认选择公理（Axiom of Choice）的前提下，存在子集 $V \subseteq \left[0, 1\right]$ 不属于 $\mathcal{L}\left(\RR\right)$。因而不存在定义在 $\powerset{\RR}$ 上、同时满足可数可加性、平移不变性与 $\mu\left(\left[0, 1\right]\right) = 1$ 的测度。
+\end{theorem}
+
+\begin{proof}
+  在 $\left[0, 1\right]$ 上定义等价关系：$x \sim y \iff x - y \in \QQ$。依据选择公理，从每个等价类中恰好选取一个代表元，组成 Vitali 集 $V \subseteq \left[0, 1\right]$。考察可数有理平移族 $\setof{V + q}{q \in \QQ \cap \left[-1, 1\right]}$：
+  \begin{enumerate}
+    \item 两两不交：若 $z \in \left(V + q_1\right) \cap \left(V + q_2\right)$，则存在 $v_1, v_2 \in V$ 使 $v_1 + q_1 = v_2 + q_2$，于是 $v_1 - v_2 = q_2 - q_1 \in \QQ$，即 $v_1 \sim v_2$；由代表元唯一性得 $v_1 = v_2$，从而 $q_1 = q_2$。
+    \item 夹逼包含：对任意 $x \in \left[0, 1\right]$，设其所在等价类在 $V$ 中的代表元为 $v \in \left[0, 1\right]$，则 $q \coloneqq x - v \in \QQ \cap \left[-1, 1\right]$ 且 $x \in V + q$；另一方面 $V \subseteq \left[0, 1\right]$ 与 $q \in \left[-1, 1\right]$ 蕴含 $V + q \subseteq \left[-1, 2\right]$。故有
+    \[
+      \left[0, 1\right] \subseteq \bigsqcup_{q \in \QQ \cap \left[-1, 1\right]} \left(V + q\right) \subseteq \left[-1, 2\right].
+    \]
+  \end{enumerate}
+  反设 $V \in \mathcal{L}\left(\RR\right)$。由平移不变性、可数可加性与单调性得
+  \[
+    1 \leq \sum_{q \in \QQ \cap \left[-1, 1\right]} \lambda\left(V + q\right) = \sum_{q \in \QQ \cap \left[-1, 1\right]} \lambda\left(V\right) \leq 3.
+  \]
+  然而可数无穷个相同非负数之和只能为 $0$（当 $\lambda\left(V\right) = 0$ 时）或 $+\infty$（当 $\lambda\left(V\right) > 0$ 时），绝不可能落入区间 $\left[1, 3\right]$，矛盾。故 $V \notin \mathcal{L}\left(\RR\right)$。
+\end{proof}
+
+\section{可测函数与简单函数逼近}\label{sec:mt:measurable-functions}
+
+\subsection{可测函数的定义与等价刻画}
+
+正如拓扑学研究保持开集原像的连续映射，测度论研究保持可测集原像的可测映射。
+
+\begin{definition}{可测函数}\label{def:mt:measurable-fn}
+  设 $\left(X, \mathcal{F}\right)$ 与 $\left(Y, \mathcal{G}\right)$ 为两个可测空间。映射 $f \colon X \to Y$ 称为 $\mathcal{F} / \mathcal{G}$-可测函数（Measurable Function），如果对任意 $B \in \mathcal{G}$，其原像均属于 $\mathcal{F}$：
+  \begin{equation}\label{eq:mt:measurable-fn}
+    f^{-1}\left(B\right) \coloneqq \setof{x \in X}{f\left(x\right) \in B} \in \mathcal{F}, \qquad \forall B \in \mathcal{G}.
+  \end{equation}
+  当 $Y = \RR$ 且 $\mathcal{G} = \mathcal{B}\left(\RR\right)$ 时，简称 $f$ 为实值可测函数；当 $Y = \overline{\RR} \coloneqq \left[-\infty, +\infty\right]$ 时，配备由 $\mathcal{B}\left(\RR\right)$ 及单点 $\left\{+\infty\right\}, \left\{-\infty\right\}$ 生成的 Borel $\sigma$-代数 $\mathcal{B}\left(\overline{\RR}\right)$。特别地，从 $\left(\RR, \mathcal{B}\left(\RR\right)\right)$ 到 $\left(\RR, \mathcal{B}\left(\RR\right)\right)$ 的可测函数称为 Borel 可测函数，从 $\left(\RR, \mathcal{L}\left(\RR\right)\right)$ 到 $\left(\RR, \mathcal{B}\left(\RR\right)\right)$ 的可测函数称为 Lebesgue 可测函数。
+\end{definition}
+
+由于原像运算 $f^{-1}$ 保持任意并、交与补集，因此集合族 $\setof{B \subseteq Y}{f^{-1}\left(B\right) \in \mathcal{F}}$ 天然构成 $Y$ 上的 $\sigma$-代数。由此立即得出实用判据：若 $\mathcal{G} = \sigma\left(\mathcal{C}\right)$，则 $f$ 是 $\mathcal{F} / \mathcal{G}$-可测的当且仅当对一切 $C \in \mathcal{C}$ 有 $f^{-1}\left(C\right) \in \mathcal{F}$。结合式~\eqref{eq:mt:borel-generators}~，广义实值函数 $f \colon X \to \overline{\RR}$ 可测当且仅当以下四个条件之一对一切 $a \in \RR$ 成立：
+\begin{equation}\label{eq:mt:measurable-equiv}
+  \left\{f > a\right\} \in \mathcal{F}, \quad
+  \left\{f \geq a\right\} \in \mathcal{F}, \quad
+  \left\{f < a\right\} \in \mathcal{F}, \quad
+  \left\{f \leq a\right\} \in \mathcal{F}.
+\end{equation}
+特别地，所有实值连续函数以及单调函数均为 Borel 可测函数（从而也是 Lebesgue 可测函数）；反之，可测函数不必连续，例如有理数指示函数 $\ind{\QQ}$ 处处不连续却为 Borel 可测函数。
+
+\subsection{指示函数、简单函数与逼近定理}
+
+对任意子集 $A \subseteq X$，其指示函数（Indicator Function）定义为
+\begin{equation}\label{eq:mt:indicator}
+  \ind{A}\left(x\right) \coloneqq \begin{cases} 1, & x \in A, \\ 0, & x \notin A. \end{cases}
+\end{equation}
+显然 $\ind{A}$ 可测当且仅当 $A \in \mathcal{F}$。仅取有限个互异实数值的可测函数称为简单函数（Simple Function），它可以写成规范表示
+\begin{equation}\label{eq:mt:simple-fn}
+  \phi\left(x\right) = \sum_{i=1}^{n} a_i \ind{A_i}\left(x\right),
+\end{equation}
+其中 $a_1, \dots, a_n \in \RR$，$A_1, \dots, A_n \in \mathcal{F}$ 两两互不相交且 $\bigsqcup_{i=1}^{n} A_i = X$。简单函数是连接集合测度与一般函数积分的桥梁，其核心价值由下述逼近定理奠定~\cite{folland-real,stein-shakarchi-real}。
+
+\begin{theorem}{简单函数逼近定理}\label{thm:mt:simple-approx}
+  设 $f \colon X \to \left[0, +\infty\right]$ 是非负可测函数，则存在一列非负简单函数 $\left\{\phi_n\right\}_{n=1}^{\infty}$ 满足
+  \begin{equation}\label{eq:mt:simple-approx}
+    0 \leq \phi_1 \leq \phi_2 \leq \dots \leq f, \qquad \lim_{n \to \infty} \phi_n\left(x\right) = f\left(x\right)\quad \forall x \in X.
+  \end{equation}
+  此外，若 $f$ 在 $X$ 上有界，则 $\phi_n$ 一致收敛于 $f$。
+\end{theorem}
+
+\begin{proof}
+  对每个正整数 $n \geq 1$，将值域 $\left[0, n\right)$ 按步长 $2^{-n}$ 均匀剖分为 $n 2^n$ 个二进半开区间，令
+  \[
+    \phi_n\left(x\right) \coloneqq \sum_{k=0}^{n 2^n - 1} \frac{k}{2^n} \ind{\left\{k 2^{-n} \leq f < \left(k + 1\right) 2^{-n}\right\}}\left(x\right) + n \ind{\left\{f \geq n\right\}}\left(x\right).
+  \]
+  每个系数对应的集合均属于 $\mathcal{F}$ 且两两不交，故 $\phi_n$ 为非负简单函数，且明显满足 $0 \leq \phi_n \leq f$。因第 $n + 1$ 步的二进网格是第 $n$ 步的精细二分且截断阈值从 $n$ 提升至 $n + 1$，直接逐区间检验可得 $\phi_n\left(x\right) \leq \phi_{n+1}\left(x\right)$。当 $f\left(x\right) < \infty$ 时，一旦 $n > f\left(x\right)$ 便有 $0 \leq f\left(x\right) - \phi_n\left(x\right) < 2^{-n} \to 0$；当 $f\left(x\right) = +\infty$ 时，$\phi_n\left(x\right) = n \to +\infty$。若 $0 \leq f\left(x\right) \leq M < \infty$，则对一切 $n > M$ 有 $\sup_{x \in X} \abs{f\left(x\right) - \phi_n\left(x\right)} \leq 2^{-n} \to 0$，即一致收敛。
+\end{proof}
+
+\subsection{可测函数的运算与极限封闭性}
+
+可测函数类对常见代数运算与可数极限运算均保持封闭，这正是勒贝格理论远胜于连续函数与黎曼可积函数之处。
+
+\begin{proposition}{可测函数的代数与极限封闭性}\label{prop:mt:measurable-closure}
+  设 $f, g$ 为 $\left(X, \mathcal{F}\right)$ 上的有限实值可测函数，$\left\{f_n\right\}_{n=1}^{\infty}$ 为广义实值可测函数列。则：
+  \begin{enumerate}
+    \item $f + g$、$f - g$、$fg$、$\abs{f}$、$\max\left(f, g\right)$、$\min\left(f, g\right)$ 及正负部 $f^+ \coloneqq \max\left(f, 0\right)$、$f^- \coloneqq \max\left(-f, 0\right)$ 均是可测函数；在 $\left\{g \neq 0\right\}$ 上，$f / g$ 亦为可测函数；
+    \item 若 $h \colon \RR \to \RR$ 为 Borel 可测函数（特别地，连续函数），则复合函数 $h \circ f$ 可测；
+    \item $\sup_n f_n$、$\inf_n f_n$、$\limsup_{n \to \infty} f_n$ 与 $\liminf_{n \to \infty} f_n$ 均为广义实值可测函数；特别地，若 $f_n \to f$ 逐点成立，则极限函数 $f$ 可测，且收敛域 $\setof{x \in X}{\lim_{n \to \infty} f_n\left(x\right)\text{ 存在且有限}} \in \mathcal{F}$。
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  对 (1)，利用有理数稠密性有 $\left\{f + g > a\right\} = \bigcup_{q \in \QQ} \left(\left\{f > q\right\} \cap \left\{g > a - q\right\}\right) \in \mathcal{F}$，故 $f + g$ 可测；因 $f^2$ 可测，由极化恒等式 $fg = \left(\left(f + g\right)^2 - \left(f - g\right)^2\right) / 4$ 知 $fg$ 可测。(2) 直接源于 $\left(h \circ f\right)^{-1}\left(B\right) = f^{-1}\left(h^{-1}\left(B\right)\right) \in \mathcal{F}$。(3) 由 $\left\{\sup_n f_n > a\right\} = \bigcup_{n=1}^{\infty} \left\{f_n > a\right\} \in \mathcal{F}$ 与 $\left\{\inf_n f_n < a\right\} = \bigcup_{n=1}^{\infty} \left\{f_n < a\right\} \in \mathcal{F}$ 推得上下确界可测，再依据 $\limsup_n f_n = \inf_{m \geq 1} \sup_{n \geq m} f_n$ 与 $\liminf_n f_n = \sup_{m \geq 1} \inf_{n \geq m} f_n$ 即得上下极限可测。
+\end{proof}
+
+此外，若 $f \colon X \to \RR$ 为任意函数，由 $f$ 生成的 $\sigma$-代数定义为 $\sigma\left(f\right) \coloneqq \setof{f^{-1}\left(B\right)}{B \in \mathcal{B}\left(\RR\right)}$。著名的 Doob--Dynkin 引理指出：实值函数 $g \colon X \to \RR$ 关于 $\sigma\left(f\right)$ 可测当且仅当存在 Borel 可测函数 $h \colon \RR \to \RR$ 使得 $g = h \circ f$（证明可先对简单函数成立，再借定理~\ref{thm:mt:simple-approx}~推广）。该引理在概率论中确保条件期望 $\EE\left[Y \mid \sigma\left(X\right)\right]$ 必可表示为随机变量 $X$ 的某个 Borel 函数 $h\left(X\right)$。
+
+\section{函数列的收敛模式及其蕴含关系}\label{sec:mt:convergence-modes}
+
+\subsection{六种基本收敛模式}
+
+在测度空间 $\left(X, \mathcal{F}, \mu\right)$ 上，实值可测函数列 $\left\{f_n\right\}_{n=1}^{\infty}$ 逼近可测函数 $f$ 的方式远不止微积分中的逐点收敛与一致收敛。依据考察误差的角度不同，形成六种基本收敛模式：
+\begin{enumerate}
+  \item 逐点收敛（Pointwise Convergence）：对一切 $x \in X$，均有 $\lim_{n \to \infty} f_n\left(x\right) = f\left(x\right)$；
+  \item 一致收敛（Uniform Convergence）：$\lim_{n \to \infty} \sup_{x \in X} \abs{f_n\left(x\right) - f\left(x\right)} = 0$；
+  \item 几乎处处收敛（Almost Everywhere Convergence，记为 $f_n \xrightarrow{\text{a.e.}} f$）：存在零测集 $N \in \mathcal{F}$ 使得对一切 $x \in X \setminus N$ 有 $f_n\left(x\right) \to f\left(x\right)$；
+  \item 几乎一致收敛（Almost Uniform Convergence，记为 $f_n \xrightarrow{\text{a.u.}} f$）：对任意 $\varepsilon > 0$，存在可测集 $E \in \mathcal{F}$ 满足 $\mu\left(E\right) < \varepsilon$，且 $f_n$ 在 $X \setminus E$ 上一致收敛于 $f$；
+  \item 依测度收敛（Convergence in Measure，记为 $f_n \xrightarrow{\mu} f$）：对任意 $\varepsilon > 0$，
+  \begin{equation}\label{eq:mt:conv-measure}
+    \lim_{n \to \infty} \mu\bigl(\setof{x \in X}{\abs{f_n\left(x\right) - f\left(x\right)} > \varepsilon}\bigr) = 0;
+  \end{equation}
+  在概率空间上即依概率收敛（Convergence in Probability，记为 $X_n \xrightarrow{\PP} X$）；
+  \item $L^p$ 收敛（$1 \leq p < \infty$，记为 $f_n \xrightarrow{L^p} f$）：
+  \begin{equation}\label{eq:mt:conv-lp}
+    \lim_{n \to \infty} \int_X \abs{f_n - f}^p \dif\mu = 0,
+  \end{equation}
+  其中 $p = 1$ 称 $L^1$ 收敛，$p = 2$ 称 $L^2$ 收敛或均方收敛（Mean Square Convergence）。
+\end{enumerate}
+
+\subsection{叶戈罗夫定理与 Riesz 子列定理}
+
+有限测度空间将几乎处处收敛与几乎一致收敛紧密相连，而依测度收敛虽弱于几乎处处收敛，却总能提取出几乎处处收敛的子列~\cite{folland-real,billingsley-pm}。
+
+\begin{theorem}{叶戈罗夫定理（Egorov's Theorem）}\label{thm:mt:egorov}
+  设 $\left(X, \mathcal{F}, \mu\right)$ 为有限测度空间（$\mu\left(X\right) < \infty$），$\left\{f_n\right\}$ 与 $f$ 均为有限实值可测函数。若 $f_n \xrightarrow{\text{a.e.}} f$，则 $f_n$ 几乎一致收敛于 $f$。
+\end{theorem}
+
+\begin{proof}
+  不失一般性，可先在零测例外集上修改函数使 $f_n \to f$ 处处成立。对任意正整数 $k, m \geq 1$，定义递增误差尾集
+  \[
+    E_{m, k} \coloneqq \bigcup_{n=m}^{\infty} \setof{x \in X}{\abs{f_n\left(x\right) - f\left(x\right)} \geq \frac{1}{k}}.
+  \]
+  固定 $k$，当 $m$ 增大时 $E_{m, k}$ 单调递减，且由逐点收敛知 $\bigcap_{m=1}^{\infty} E_{m, k} = \varnothing$。因 $\mu\left(X\right) < \infty$，由测度的从上连续性（定理~\ref{thm:mt:measure-continuity}）得 $\lim_{m \to \infty} \mu\left(E_{m, k}\right) = 0$。故对给定 $\varepsilon > 0$，对每个 $k \geq 1$ 可选出 $m_k$ 使得 $\mu\left(E_{m_k, k}\right) < \varepsilon 2^{-k}$。令 $E \coloneqq \bigcup_{k=1}^{\infty} E_{m_k, k}$，则由可数次可加性有 $\mu\left(E\right) \leq \sum_{k=1}^{\infty} \varepsilon 2^{-k} = \varepsilon$。而对任意 $k$ 与一切 $x \in X \setminus E \subseteq X \setminus E_{m_k, k}$，只要 $n \geq m_k$ 便有 $\abs{f_n\left(x\right) - f\left(x\right)} < 1 / k$，证得 $f_n$ 在 $X \setminus E$ 上一致收敛于 $f$。
+\end{proof}
+
+\begin{theorem}{Riesz 子列定理与 Markov 蕴含}\label{thm:mt:riesz-subseq}
+  设 $\left\{f_n\right\}$ 与 $f$ 为测度空间 $\left(X, \mathcal{F}, \mu\right)$ 上的实值可测函数。
+  \begin{enumerate}
+    \item （Markov 蕴含）对任意 $1 \leq p < \infty$ 与 $\varepsilon > 0$，有广义 Markov 不等式
+    \begin{equation}\label{eq:mt:markov-lp}
+      \mu\bigl(\left\{\abs{f_n - f} > \varepsilon\right\}\bigr) \leq \frac{1}{\varepsilon^p} \int_X \abs{f_n - f}^p \dif\mu,
+    \end{equation}
+    因而 $f_n \xrightarrow{L^p} f$ 必然蕴含 $f_n \xrightarrow{\mu} f$。
+    \item （Riesz 定理）若 $f_n \xrightarrow{\mu} f$，则存在子列 $\left\{f_{n_k}\right\}_{k=1}^{\infty}$ 使得 $f_{n_k} \xrightarrow{\text{a.e.}} f$（且几乎一致收敛于 $f$）。
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (1) 在集合 $A_\varepsilon = \left\{\abs{f_n - f} > \varepsilon\right\}$ 上有 $\varepsilon^p \ind{A_\varepsilon} \leq \abs{f_n - f}^p$，两边积分即得~\eqref{eq:mt:markov-lp}~(具体积分性质见第~\ref{ch:mt:integration}~章)。(2) 依测度收敛保证了可严格递增选取指标 $n_k$ 使得 $E_k \coloneqq \left\{\abs{f_{n_k} - f} > 2^{-k}\right\}$ 满足 $\mu\left(E_k\right) < 2^{-k}$。记 $N \coloneqq \limsup_{k \to \infty} E_k = \bigcap_{m=1}^{\infty} \bigcup_{k=m}^{\infty} E_k$，对任意 $m$ 有 $\mu\left(N\right) \leq \sum_{k=m}^{\infty} \mu\left(E_k\right) < 2^{1-m} \to 0$，故 $\mu\left(N\right) = 0$。对任意 $x \notin N$，存在 $m$ 使一切 $k \geq m$ 满足 $\abs{f_{n_k}\left(x\right) - f\left(x\right)} \leq 2^{-k} \to 0$，即 $f_{n_k} \xrightarrow{\text{a.e.}} f$；且去掉测度任意小的尾并 $\bigcup_{k=m}^{\infty} E_k$ 后一致收敛，故亦几乎一致收敛。
+\end{proof}
+
+\subsection{蕴含关系网络与经典反例剖析}
+
+图~\ref{fig:mt:conv-graph}~直观展示了六种收敛模式之间的蕴含关系，其中实线箭头表示在任意测度空间上无条件成立的蕴含，虚线箭头表示需要附加额外条件（如有限测度空间、提取子列或一致可积控制）才能成立的蕴含。
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[>=stealth,
+    nodebox/.style={draw=black!75, rounded corners=3pt, fill=blue!6, minimum width=2.5cm, minimum height=0.85cm, align=center, font=\small}]
+    \node[nodebox] (unif) at (0, 3.2) {一致收敛};
+    \node[nodebox] (pw) at (-4.2, 1.8) {逐点收敛};
+    \node[nodebox] (au) at (0, 1.4) {几乎一致收敛};
+    \node[nodebox] (lp) at (4.6, 1.4) {$L^p$ 收敛\\($1 \leq p < \infty$)};
+    \node[nodebox] (ae) at (-4.2, -0.4) {几乎处处收敛\\(a.e.)};
+    \node[nodebox] (meas) at (1.2, -0.4) {依测度收敛\\($\mu$)};
+
+    \draw[->, thick] (unif) -- (pw);
+    \draw[->, thick] (unif) -- (au);
+    \draw[->, thick] (pw) -- (ae);
+    \draw[->, thick] (au) -- (ae);
+    \draw[->, thick] (au) -- (meas);
+    \draw[->, thick] (lp) -- node[right, font=\footnotesize, pos=0.45] {Markov} (meas);
+    \draw[->, thick, dashed, bend left=22] (ae) to node[above left, font=\footnotesize] {$\mu\left(X\right) < \infty$（Egorov）} (au);
+    \draw[->, thick, dashed, bend left=16] (ae) to node[above, font=\footnotesize] {$\mu\left(X\right) < \infty$} (meas);
+    \draw[->, thick, dashed, bend left=16] (meas) to node[below, font=\footnotesize] {存在子列（Riesz）} (ae);
+    \draw[->, thick, dashed, bend right=18] (meas) to node[below right, font=\footnotesize] {控制/一致可积} (lp);
+  \end{tikzpicture}
+  \caption{函数列收敛模式之间的蕴含关系（实线表示一般成立，虚线表示需附加条件）}\label{fig:mt:conv-graph}
+\end{figure}
+
+理解图~\ref{fig:mt:conv-graph}~中缺失的反向箭头，最有效的方法是掌握测度论中的四组核心反例（表~\ref{tab:mt:conv-counterexamples}）：
+\begin{enumerate}
+  \item 幂函数列 $f_n\left(x\right) = x^n$（$x \in \left[0, 1\right]$）：逐点收敛于 $\ind{\left\{1\right\}}$，且 a.e.、依测度与 $L^p$（$1 \leq p < \infty$）收敛，但由于在 $x = 1$ 附近存在持续峰值，故既不一致收敛也不在 $L^\infty$ 中收敛；
+  \item 尖峰函数列 $f_n\left(x\right) = n \ind{\left(0, 1 / n\right)}\left(x\right)$（$x \in \left[0, 1\right]$）：处处收敛于 $0$，从而 a.e.、几乎一致且依测度收敛于 $0$，但 $\int_0^1 f_n \dif\lambda = 1 \not\to 0$，故不在 $L^1$（或任何 $L^p$）中收敛；
+  \item 平移逃逸函数列 $f_n\left(x\right) = \ind{\left[n, n + 1\right)}\left(x\right)$（$x \in \RR$）：处处收敛于 $0$，但在无限测度空间 $\RR$ 上 $\lambda\left(\left\{\abs{f_n} > 1 / 2\right\}\right) = 1 \not\to 0$，故既不依测度收敛也不几乎一致收敛，说明 Egorov 定理的有限测度条件不可或缺；
+  \item 打字机序列（Typewriter Sequence）：在 $\left[0, 1\right)$ 上依次枚举长度为 $2^{-k}$ 的全部二进子区间 $\bigl[(j - 1) 2^{-k}, j 2^{-k}\bigr)$（$1 \leq j \leq 2^k$，$k = 0, 1, 2, \dots$）的指示函数 $f_n$。由于第 $k$ 轮中每个函数的支撑测度为 $2^{-k} \to 0$，故 $f_n$ 同时依测度且对一切 $1 \leq p < \infty$ 在 $L^p$ 中收敛于 $0$；但对 $\left[0, 1\right)$ 中每一点 $x$，每轮扫描都恰好有一次覆盖 $x$ 且其余时刻为 $0$，故 $\limsup_n f_n\left(x\right) = 1$ 而 $\liminf_n f_n\left(x\right) = 0$，该函数列在任何一点皆不逐点收敛。
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \caption{四大经典反例函数列的收敛行为对比（极限函数均为 $0$ 或 $\ind{\left\{1\right\}}$）}\label{tab:mt:conv-counterexamples}
+  \small
+  \begin{tabular}{llccccc}
+    \toprule
+    \textbf{函数列（定义域）} & \textbf{逐点} & \textbf{一致} & \textbf{几乎处处} & \textbf{几乎一致} & \textbf{依测度} & \textbf{$L^1$ 收敛} \\
+    \midrule
+    $x^n$（$\left[0, 1\right]$） & 是 & 否 & 是 & 是 & 是 & 是 \\
+    $n \ind{\left(0, 1 / n\right)}$（$\left[0, 1\right]$） & 是 & 否 & 是 & 是 & 是 & 否 \\
+    $\ind{\left[n, n + 1\right)}$（$\RR$） & 是 & 否 & 是 & 否 & 否 & 否 \\
+    打字机序列（$\left[0, 1\right)$） & 否 & 否 & 否 & 否 & 是 & 是 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

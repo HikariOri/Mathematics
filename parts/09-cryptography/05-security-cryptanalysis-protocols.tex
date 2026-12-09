@@ -1,0 +1,240 @@
+\chapter{可证明安全、密码分析与现代协议}\label{ch:crypto:security-protocols}
+
+现代密码学与古典密码学最本质的分水岭在于方法论的根本转变：现代密码学不再依赖经验性地堆砌看似复杂的代换步骤，而是首先以数学游戏精确定义安全模型与敌手能力，再通过严谨的安全归约证明攻破体制等价于攻破底层的核心困难问题（系统理论参见~\cite{katz-lindell,boneh-shoup}）。与此同时，密码分析从数学结构与物理实现两个维度持续检验系统的实际边界，而密码协议则将各类密码原语有机组装为面向真实网络环境的端到端安全体系。
+
+\section{可证明安全模型与归约方法}\label{sec:crypto:provable}
+
+\subsection{安全模型要素与经典攻击模型}
+
+一个完整的密码安全模型必须明确界定五个核心要素：敌手可以观察到哪些公开信息与密文；敌手可以访问哪些预言机（Oracle）接口；敌手拥有的计算资源上界（通常限定为 PPT）；敌手获胜的具体数学目标；以及衡量敌手成功的概率优势度量。依据敌手可交互获取的信息强度，经典攻击模型由弱至强排列于~\tabref{tab:crypto:attack-models}。
+
+\begin{table}[H]
+  \centering
+  \caption{密码学中常见攻击模型及其敌手能力层级}\label{tab:crypto:attack-models}
+  \small
+  \begin{tabular}{p{1.8cm}p{4.6cm}p{7.6cm}}
+    \toprule
+    \textbf{模型简称} & \textbf{英文全称} & \textbf{敌手所具备的查询与观察能力} \\
+    \midrule
+    COA & Ciphertext-Only Attack & 仅能截获并观察密文 \\
+    KPA & Known-Plaintext Attack & 掌握若干已知的明文–密文对 \\
+    CPA & Chosen-Plaintext Attack & 可自由选择明文并查询加密预言机获取密文 \\
+    CCA1 & Non-adaptive Chosen-Ciphertext Attack & 在接收挑战密文之前允许查询解密预言机 \\
+    CCA2 & Adaptive Chosen-Ciphertext Attack & 挑战前后均可自适应查询解密预言机（不得查挑战密文本身） \\
+    CMA & Chosen-Message Attack & 可自适应选择消息并获取合法签名或认证标签 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{不可区分性与不可伪造性安全定义}
+
+\begin{definition}{IND-CPA 与 IND-CCA 安全性}\label{def:crypto:ind-cpa-cca}
+  考虑挑战者与 PPT 敌手 $\mathcal{A}$ 之间的选择明文不可区分性（IND-CPA）实验：挑战者运行 $\operatorname{KeyGen}\left(1^\lambda\right)$ 并独立均匀抽取挑战比特 $b \leftarrow \left\{0, 1\right\}$；敌手 $\mathcal{A}$ 在获得公钥（对对称密码则获得加密预言机访问权）后提交两条等长明文 $m_0, m_1$；挑战者返回挑战密文 $c^* \leftarrow \operatorname{Enc}\left(m_b\right)$；最终 $\mathcal{A}$ 输出猜测比特 $b' \in \left\{0, 1\right\}$。定义敌手优势为
+  \begin{equation}\label{eq:crypto:ind-cpa-adv}
+    \operatorname{Adv}_{\mathcal{A}}^{\mathrm{IND\text{-}CPA}}\left(\lambda\right) \coloneqq \abs{\prob{b' = b} - \frac{1}{2}}.
+  \end{equation}
+  若对任意 PPT 敌手 $\mathcal{A}$，上式均为可忽略函数 $\operatorname{negl}\left(\lambda\right)$，则称加密方案满足 IND-CPA 安全性。若在上述实验中进一步赋予敌手在挑战前（或挑战前后）查询解密预言机（禁止直接查询 $c^*$ 本身）的能力且优势仍可忽略，则分别称为 IND-CCA1 与 IND-CCA2 安全性。
+\end{definition}
+
+由于更强模型下的敌手可模拟较弱模型下的任意攻击策略，三类机密性定义严格满足蕴含层级：
+\begin{equation}\label{eq:crypto:ind-hierarchy}
+  \mathrm{IND\text{-}CCA2} \implies \mathrm{IND\text{-}CCA1} \implies \mathrm{IND\text{-}CPA}.
+\end{equation}
+现代文献中所称的 IND-CCA 安全通常默认指最强的 IND-CCA2 安全。值得注意的是，任何确定性公钥加密体制均无法满足 IND-CPA 安全：敌手只需利用公开的公钥自行计算 $c_0 = \operatorname{Enc}\left(pk, m_0\right)$ 并与 $c^*$ 比对，即可取得成功概率 $1$（优势 $1/2$）。
+
+对于数字签名与消息认证码，核心安全目标并非隐藏消息，而是防止伪造，其黄金标准为选择消息攻击下的存在性不可伪造性（EUF-CMA）。
+
+\begin{definition}{EUF-CMA 与 SUF-CMA 安全性}\label{def:crypto:euf-cma}
+  设敌手 $\mathcal{A}$ 在获知公钥 $pk$ 后可自适应向签名预言机查询消息集合 $Q = \left\{m_1, \dots, m_q\right\}$ 并获得对应合法签名 $\sigma_1, \dots, \sigma_q$。若对任意 PPT 敌手 $\mathcal{A}$，其输出一对 $\left(m^*, \sigma^*\right)$ 满足
+  \begin{equation}\label{eq:crypto:euf-cma}
+    \prob{\operatorname{Verify}\left(pk, m^*, \sigma^*\right) = 1 \land m^* \notin Q} = \operatorname{negl}\left(\lambda\right),
+  \end{equation}
+  则称该签名方案满足 EUF-CMA 安全性。若进一步要求敌手连为已查询消息 $m_i \in Q$ 构造不同于原签名 $\sigma_i$ 的新合法签名（即 $\left(m^*, \sigma^*\right) \notin \left\{\left(m_i, \sigma_i\right)\right\}$）的概率亦可忽略，则称其满足强不可伪造性（SUF-CMA）。
+\end{definition}
+
+\subsection{伪随机原语、安全归约与证明模型}
+
+支撑对称与混合构造安全证明的三大理论基石是伪随机生成器（PRG：$G \colon \left\{0, 1\right\}^n \to \left\{0, 1\right\}^{n + \ell}$）、伪随机函数族（PRF：$F_K \colon \mathcal{X} \to \mathcal{Y}$）以及伪随机置换族（PRP：$P_K \colon \mathcal{X} \to \mathcal{X}$）。其中 PRF 在未知随机密钥 $K$ 时与真随机函数计算不可区分（HMAC 在适当假设下可建模为 PRF），PRP 则与真随机置换计算不可区分（AES 通常建模为安全 PRP）。
+
+安全归约（Security Reduction）采用反证法逻辑：假设存在高效 PPT 敌手 $\mathcal{A}$ 以不可忽略的优势攻破某密码方案，则以 $\mathcal{A}$ 为黑盒包装构造出新的 PPT 算法 $\mathcal{B}$，以不可忽略的概率求解被公认困难的底层数学问题（如 DDH、LWE 或 RSA），从而导出矛盾。现代可证明安全中常用的证明技法与理想化证明模型分别总结于~\tabref{tab:crypto:proof-techniques}~和~\tabref{tab:crypto:proof-models}。其中随机预言机模型（Random Oracle Model, ROM）将真实哈希函数理想化为对每个新输入返回独立均匀随机值、对重复输入保持一致的理想函数 $H \colon \left\{0, 1\right\}^* \to \left\{0, 1\right\}^n$，在 RSA-OAEP、Fiat-Shamir 变换及众多高效签名方案分析中发挥了不可替代的作用。
+
+\begin{table}[H]
+  \centering
+  \caption{可证明安全中的核心证明方法与技术}\label{tab:crypto:proof-techniques}
+  \small
+  \begin{tabular}{p{3.6cm}p{10.4cm}}
+    \toprule
+    \textbf{证明技巧} & \textbf{核心思想与作用} \\
+    \midrule
+    Game-based Proof & 将复杂攻击交互形式化为精确的概率安全游戏 \\
+    Game Hopping（游戏跳跃） & 构造一系列相邻不可区分的中间游戏，由三角不等式累加优势上界 \\
+    Hybrid Argument（混合论证） & 逐步逐项替换多实例分布，将多挑战安全归约至单挑战困难性 \\
+    Simulation（模拟法） & 构造不含秘密见证的模拟器生成与真实视图不可区分的交互记录 \\
+    Rewinding（回退技术） & 在证明中将敌手状态回退至挑战前重放不同随机挑战以提取秘密 \\
+    Forking Lemma（分叉引理） & 配合回退在随机预言机模型中证明 Schnorr 等数字签名的不可伪造性 \\
+    Random Oracle Programming & 在归约模拟时按需设定随机预言机输出以嵌入困难问题实例 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{现代密码学中的主要形式化证明模型}\label{tab:crypto:proof-models}
+  \small
+  \begin{tabular}{p{3.6cm}p{10.4cm}}
+    \toprule
+    \textbf{证明模型} & \textbf{模型假设与适用范围} \\
+    \midrule
+    标准模型（Standard Model） & 不引入随机预言机等理想化组件，仅依赖显式数学困难假设 \\
+    随机预言机模型（ROM） & 将密码学哈希函数抽象为可编程的理想随机预言机 \\
+    理想密码模型（ICM） & 将分组密码视作每个密钥对应独立均匀随机置换的理想预言机族 \\
+    通用群模型（GGM） & 假定敌手仅能通过黑盒群运算接口操作群元素，忽略具体编码细节 \\
+    量子随机预言机模型（QROM） & 允许量子敌手对哈希预言机发起量子叠加态查询的后量子分析模型 \\
+    通用可组合框架（UC） & 在任意并发网络环境与协议组合下刻画密码协议的强安全等价性 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{密码分析方法与侧信道防护}\label{sec:crypto:cryptanalysis}
+
+密码分析（Cryptanalysis）从进攻者视角审视密码算法与工程实现的真实边界。必须牢记：可证明安全仅在指定数学假设与抽象模型下成立，并不能保证具体算法无数学弱点或实际代码无物理泄露。
+
+\subsection{经典与现代数学密码分析}
+
+对于具有均匀随机 $n$ 位密钥的系统，密钥空间规模为 $\card{\mathcal{K}} = 2^n$。在无更优结构性攻击且能判定正确密钥的前提下，穷举搜索（Brute-Force Attack）平均需尝试 $\left(2^n + 1\right)/2 \approx 2^{n-1}$ 次。针对对称分组密码，两类最具里程碑意义的统计分析方法是差分分析与线性分析：
+\begin{enumerate}
+  \item 差分密码分析（Differential Cryptanalysis）：追踪特定输入差分 $\Delta X = X \oplus X'$ 经由密码轮函数传播后形成输出差分 $\Delta Y = F\left(X\right) \oplus F\left(X'\right)$ 的条件概率
+  \begin{equation}\label{eq:crypto:diff-prob}
+    \prob{\Delta Y = \beta \mid \Delta X = \alpha}.
+  \end{equation}
+  若存在高概率的多轮差分特征显著偏离随机置换的均匀值 $2^{-n}$，敌手便可借此筛选并恢复末轮子密钥。S-box 的差分均匀度（差分分布表 DDT 中的最大非平凡项）直接决定了其抗差分分析能力。
+  \item 线性密码分析（Linear Cryptanalysis）：在明文 $P$、密文 $C$ 与密钥 $K$ 之间寻找高偏差的二进制线性近似关系
+  \begin{equation}\label{eq:crypto:linear-approx}
+    \alpha \cdot P \oplus \beta \cdot C = \gamma \cdot K,
+  \end{equation}
+  其中点积为按位与后的模 $2$ 和。若该线性关系成立的概率为 $1/2 + \varepsilon$，且绝对偏差 $\abs{\varepsilon}$ 足够大，则收集约 $O\left(\varepsilon^{-2}\right)$ 对已知明密文即可统计恢复密钥比特。
+\end{enumerate}
+
+除差分与线性分析外，密码学界针对不同代数结构发展出多种强大的数学分析工具，系统归纳于~\tabref{tab:crypto:cryptanalysis-methods}。例如，中间相遇攻击（Meet-in-the-Middle）利用双重加密 $C = E_{K_2}\left(E_{K_1}\left(M\right)\right)$ 满足中间等式 $E_{K_1}\left(M\right) = D_{K_2}\left(C\right)$ 的特性，通过预存一侧状态将搜索时间由 $O\left(2^{2n}\right)$ 剧降至 $O\left(2^n\right)$（空间复杂度亦为 $O\left(2^n\right)$），这正是双重加密无法使安全强度翻倍的根本原因。
+
+\begin{table}[H]
+  \centering
+  \caption{现代数学密码分析的主要技术谱系}\label{tab:crypto:cryptanalysis-methods}
+  \small
+  \begin{tabular}{p{3.8cm}p{10.2cm}}
+    \toprule
+    \textbf{分析方法} & \textbf{核心数学思想与主要分析对象} \\
+    \midrule
+    代数分析（Algebraic） & 将密码变换刻画为有限域上的多元多项式方程组并尝试求解 \\
+    积分分析（Integral） & 考察特定结构明文集合经多轮传播后密文和（如异或和）的零和性质 \\
+    中间相遇（Meet-in-the-Middle） & 在复合加密的中间层双向夹逼匹配，以空间换取指数级时间缩减 \\
+    时间–内存权衡（TMTO） & 借助彩虹表等预计算链结构在在线搜索时间与离线存储间折中 \\
+    Pollard's Rho 算法 & 基于随机游走与生日碰撞思想，在 $O\left(\sqrt{q}\right)$ 时间内求解通用群离散对数 \\
+    指标微积分（Index Calculus） & 利用光滑数分解与稀疏线性代数，以亚指数复杂度攻破有限域 DLP \\
+    格基约化（LLL / BKZ） & 寻找短近正交基，用于评估格密码强度及攻破偏置随机数 ECDSA、小指数 RSA \\
+    Gr\"{o}bner 基与 SAT/SMT & 借助符号代数消元或布尔可满足性求解器自动化分析轻量级密码结构 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{侧信道攻击与实现安全防护}
+
+即使一个密码算法在数学上无懈可击，其在真实微处理器与物理电路上执行时所伴随的运行时间、功耗波动、电磁辐射、缓存命中模式或受控故障输出，仍可能构成致命的侧信道（Side-Channel）信息泄露。~\tabref{tab:crypto:side-channels}~概括了主要侧信道类别与物理来源。
+
+\begin{table}[H]
+  \centering
+  \caption{常见物理与微架构侧信道攻击分类}\label{tab:crypto:side-channels}
+  \small
+  \begin{tabular}{p{3.8cm}p{10.2cm}}
+    \toprule
+    \textbf{侧信道类型} & \textbf{泄露信息来源与典型成因} \\
+    \midrule
+    时序攻击（Timing Attack） & 依赖秘密数据的条件分支（如逐字节提前返回比较）或变长指令周期 \\
+    功耗分析（Power Analysis） & 芯片执行不同数据与指令时瞬时电流与动态功耗的细微差异（SPA / DPA） \\
+    电磁分析（EM Analysis） & 集成电路开关活动产生的近场电磁辐射信号 \\
+    缓存攻击（Cache Attack） & 秘密索引查表（如查表式 AES S-box）引起的 CPU 缓存行命中/缺失时延差异 \\
+    故障攻击（Fault Attack） & 注入电压毛刺、时钟偏移或激光诱发计算异常（如 Bellcore 攻击破坏 RSA-CRT） \\
+    声学侧信道（Acoustic） & 处理器电容与供电元件在特定密码运算负载下发出的高频声波 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+工程防护手段涵盖常数时间实现（Constant-Time Implementation，消除一切秘密相关的控制流分支与内存访存地址索引，例如验证 MAC 时必须使用常数时间比对而非普通字符串相等判断）、布尔与算术掩码（Masking，将中间状态随机拆分以阻断功耗相关性）、运算盲化（Blinding，如对 RSA 底数与指数注入随机盲化因子）、故障冗余校验、硬件安全模块隔离以及敏感内存的及时清零。这些事实共同确立了现代密码工程的一条铁律：
+\begin{keyeq}
+  \[
+    \text{数学安全} \neq \text{实现安全}.
+  \]
+\end{keyeq}
+
+\section{现代密码协议与区块链密码学}\label{sec:crypto:protocols}
+
+\subsection{认证、防重放、PKI 与 TLS 1.3}
+
+单个密码原语好比基础算术运算，而密码协议将多种原语按严格的状态机逻辑组合，以在敌对网络上实现端到端安全通信。
+
+在挑战–响应认证（Challenge-Response Authentication）中，验证者生成新鲜随机挑战 $r \leftarrow \left\{0, 1\right\}^{128}$，证明者以共享密钥计算响应 $t = \operatorname{HMAC}_K\left(r\right)$（实际协议应将协议名称、通信双方身份、角色及会话标识一并无歧义编码纳入认证输入，以防反射或身份混淆攻击）。由于即便拥有合法签名的旧报文也可能被敌手截获后原样重发，协议必须引入重放保护（Replay Protection）：将时间戳（Timestamp）、一次性 Nonce、序列号（Sequence Number）、单调计数器或会话 ID 与业务消息一并认证，如
+\[
+  \sigma = \operatorname{Sign}\left(sk, m \parallel \mathrm{nonce} \parallel \mathrm{timestamp}\right),
+\]
+并由接收方严格校验时间窗、Nonce 去重缓存与会话状态。
+
+在开放互联网中，公钥基础设施（Public Key Infrastructure, PKI）解决的核心问题是公钥与实体身份的可信绑定，其关键组件归纳于~\tabref{tab:crypto:pki}。当客户端连接 HTTPS 服务器时，除验证各级 CA 的数字签名链外，还必须严格校验证书有效期、吊销状态、密钥用途扩展及服务器域名匹配，任何一项缺失都将导致整个信任链形同虚设。
+
+\begin{table}[H]
+  \centering
+  \caption{公钥基础设施（PKI）的核心组件与职责}\label{tab:crypto:pki}
+  \small
+  \begin{tabular}{p{2.6cm}p{4.6cm}p{6.8cm}}
+    \toprule
+    \textbf{组件简称} & \textbf{英文全称} & \textbf{核心职责} \\
+    \midrule
+    CA & Certificate Authority & 负责审核实体身份并签发数字证书的可信权威机构 \\
+    RA & Registration Authority & 协助 CA 执行申请者身份核验与注册管理 \\
+    X.509 & X.509 Standard & 规定公钥证书数据结构与扩展字段的国际标准格式 \\
+    CSR & Certificate Signing Request & 实体向 CA 提交的包含公钥与主体信息的签名申请 \\
+    CRL & Certificate Revocation List & CA 定期发布的已吊销失效证书序列号清单 \\
+    OCSP & Online Certificate Status Protocol & 支持实时在线查询单张证书有效状态的轻量协议 \\
+    Trust Store & Trusted Root Store & 操作系统或浏览器预置的可信根 CA 证书锚点集合 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+传输层安全协议 TLS 1.3（RFC 8446）堪称现代密码原语协同工程的典范：一次标准的 TLS 1.3 握手同时整合了临时椭圆曲线密钥交换 ECDHE（协商独立于长期私钥的临时共享秘密）、X.509 证书链（绑定服务器身份与长期公钥）、CertificateVerify 数字签名（对完整握手上下文签名以防中间人攻击）、HKDF（分阶段提取并分离握手密钥与应用流量密钥）、Finished 消息认证码（确认握手记录完整一致）以及 AES-GCM 或 ChaCha20-Poly1305 AEAD（高效保护后续双向应用数据）。
+
+\subsection{前向保密、双棘轮、PAKE 与一次性口令}
+
+基于临时密钥交换的 TLS 1.3 具备前向保密性（Forward Secrecy）：即便服务器长期签名私钥在未来遭到窃取，由于历史会话密钥由已销毁的临时 ECDHE 秘密独立派生，敌手依然无法解密此前截获的密文记录。更进一步，端到端即时通信协议（如 Signal 协议）在追求前向保密性的同时，还要求具备入侵后安全性（Post-Compromise Security, PCS），即即便某一时刻会话状态泄露，双方继续交互后系统仍能自动“自愈”恢复机密性。
+
+实现这一目标的核心机制是双棘轮算法（Double Ratchet Algorithm），它将两种密钥演进有机嵌套：
+\begin{enumerate}
+  \item 对称密钥棘轮（Symmetric-Key Ratchet）：每发送或接收一条消息即通过单向 KDF 推进链密钥 $CK_i$ 并派生一次性消息密钥 $MK_i$：
+  \begin{equation}\label{eq:crypto:ratchet}
+    \left(CK_{i+1}, MK_i\right) = \operatorname{KDF}\left(CK_i\right),
+  \end{equation}
+  随后立即销毁旧链密钥，从而提供细粒度单消息级前向保密性。
+  \item DH 棘轮（Diffie-Hellman Ratchet）：每当通信方向交替时，双方在消息头中携带新的临时 DH 公钥，将新协商出的 DH 共享秘密注入根密钥 KDF 以重置链密钥，使曾经掌握旧状态的敌手被彻底甩离后续会话，从而实现入侵后安全。
+\end{enumerate}
+
+针对用户仅凭低熵口令进行远程认证的场景，口令认证密钥交换协议（PAKE，代表协议包括 SPAKE2、OPAQUE 与 SRP）允许双方基于低熵共享口令协商高强度会话密钥，同时彻底阻断敌手获取转录记录后实施离线字典猜测的可能。在多因素认证领域，基于哈希的一次性口令（HOTP）与基于时间的一次性口令（TOTP，注意区别于一次一密 OTP）利用共享密钥 $K$ 与递增计数器 $C$ 生成动态短验证码：
+\begin{equation}\label{eq:crypto:hotp-totp}
+  \operatorname{HOTP}\left(K, C\right) = \operatorname{Truncate}\bigl(\operatorname{HMAC\text{-}SHA1}\left(K, C\right)\bigr) \bmod 10^d, \qquad
+  C = \left\lfloor \frac{t - T_0}{X} \right\rfloor,
+\end{equation}
+其中 TOTP 通常取步长 $X = 30$ 秒。需注意，TOTP 虽能抵御静态口令泄露，但本身并不绑定站点域名，故无法天然抵御实时中继钓鱼攻击（现代抗钓鱼认证多转向基于公钥挑战的 WebAuthn / FIDO2）。
+
+\subsection{区块链中的核心密码学原语}
+
+区块链系统融合了密码学原语、分布式共识与博弈激励机制，其底层数据结构与账户授权完全建立在前述密码工具之上：
+\begin{enumerate}
+  \item 哈希链（Hash Chain）：第 $i$ 个区块的标识摘要将前一区块哈希 $h_{i-1}$ 与本区块体 $B_i$（通常包含交易默克尔树根）串联绑定：
+  \begin{equation}\label{eq:crypto:hash-chain}
+    h_i = H\left(h_{i-1} \parallel B_i\right).
+  \end{equation}
+  修改任一历史区块均会引发后续所有区块哈希的级联雪崩变动；然而哈希链仅提供篡改可检测性，真正的全网历史不可逆性必须结合工作量证明或权益证明等分布式共识规则。
+  \item 区块链钱包与非对称授权：钱包本质上并非在本地存放“数字资产”，而是安全保管用于签发交易授权的私钥 $d$。遵循“私钥 $\to$ 公钥 $Q = dG$ $\to$ 哈希与校验编码地址”的单向派生链，用户仅向网络暴露地址或公钥，借助 ECDSA 或 Schnorr / EdDSA 签名证明资产控制权。
+  \item 工作量证明（Proof of Work, PoW）：出块节点需不断尝试随机数 $\mathrm{nonce}$ 与区块头信息，使双哈希或单哈希输出解释为无符号整数后严格小于网络动态调整的目标阈值 $T$：
+  \begin{equation}\label{eq:crypto:pow}
+    H\left(\mathrm{header} \parallel \mathrm{nonce}\right) < T.
+  \end{equation}
+  在理想 $256$ 位均匀哈希模型下，单次尝试成功的概率为 $p = T / 2^{256}$，成功前所需的哈希尝试次数服从期望为 $1 / p = 2^{256} / T$ 的几何分布，而在恒定全网算力下出块间隔近似服从指数分布（出块计数近似服从泊松过程）。通过按实际平均出块时间与目标间隔之比周期性调节 $T$，系统得以在开放无许可网络中维持稳定的出块速率。
+\end{enumerate}

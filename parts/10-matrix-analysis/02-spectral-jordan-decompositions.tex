@@ -1,0 +1,373 @@
+\chapter{谱理论、若尔当标准形与核心矩阵分解}\label{ch:ma:spectral-decomp}
+
+谱理论揭示矩阵作为线性算子的内在不变方向与伸缩模式，而矩阵分解则将复杂矩阵拆解为三角、正交、对角或低秩因子的乘积。本章从特征值重数与若尔当标准形出发，经盖尔圆定位与变分原理，系统建立从理论标准形到数值稳定分解（LU、QR、Cholesky、Schur、SVD 与极分解）的完整框架~\cite{horn-johnson-matrix,golub-vanloan,trefethen-bau}。
+
+\section{特征谱、重数理论与若尔当标准形}\label{sec:ma:spectral-jordan}
+
+\subsection{特征值、重数与对角化}
+
+设方阵 $\mathbf{A} \in \CC^{n \times n}$。若存在标量 $\lambda \in \CC$ 与非零向量 $\mathbf{v} \in \CC^n$ 使得 $\mathbf{A}\mathbf{v} = \lambda\mathbf{v}$，则称 $\lambda$ 为 $\mathbf{A}$ 的特征值，$\mathbf{v}$ 为对应的特征向量。特征值恰好是特征多项式（Characteristic Polynomial）$p_{\mathbf{A}}\left(t\right) \coloneqq \det\left(t\mathbf{I} - \mathbf{A}\right)$ 的全部复根，其全体构成的集合称为矩阵的谱（Spectrum）：
+\[
+  \Spec\left(\mathbf{A}\right) = \sigma\left(\mathbf{A}\right) \coloneqq \setof{\lambda \in \CC}{\det\left(\lambda\mathbf{I} - \mathbf{A}\right) = 0}.
+\]
+谱半径定义为 $\rho\left(\mathbf{A}\right) \coloneqq \max_{\lambda \in \sigma\left(\mathbf{A}\right)} \abs{\lambda}$。由定理~\ref{thm:ma:neumann-gelfand}，对离散时间线性系统 $\mathbf{x}_{k+1} = \mathbf{A}\mathbf{x}_k$，当且仅当 $\rho\left(\mathbf{A}\right) < 1$ 时，对任意初始状态 $\mathbf{x}_0$ 均有 $\mathbf{x}_k = \mathbf{A}^k\mathbf{x}_0 \to \mathbf{0}$。
+
+对每个特征值 $\lambda \in \sigma\left(\mathbf{A}\right)$，其在 $p_{\mathbf{A}}\left(t\right)$ 中作为根的重数称为代数重数（Algebraic Multiplicity），记作 $m_a\left(\lambda\right)$；其对应特征空间的维数称为几何重数（Geometric Multiplicity），记作 $m_g\left(\lambda\right) \coloneqq \dim\ker\left(\mathbf{A} - \lambda\mathbf{I}\right)$。恒有基本不等式
+\[
+  1 \leq m_g\left(\lambda\right) \leq m_a\left(\lambda\right).
+\]
+当且仅当每个特征值都满足 $m_g\left(\lambda\right) = m_a\left(\lambda\right)$（特别地，当 $\mathbf{A}$ 拥有 $n$ 个互异特征值时），$\mathbf{A}$ 存在 $n$ 个线性无关的特征向量 $\mathbf{v}_1, \dots, \mathbf{v}_n$，令 $\mathbf{P} = \left[\mathbf{v}_1, \dots, \mathbf{v}_n\right]$ 与 $\boldsymbol{\Lambda} = \diag\left(\lambda_1, \dots, \lambda_n\right)$，即可对角化为 $\mathbf{A} = \mathbf{P}\boldsymbol{\Lambda}\mathbf{P}^{-1}$。对角化把矩阵高次幂、求逆与矩阵指数化归为标量运算：
+\[
+  \mathbf{A}^k = \mathbf{P}\boldsymbol{\Lambda}^k\mathbf{P}^{-1}, \qquad
+  \mathbf{A}^{-1} = \mathbf{P}\boldsymbol{\Lambda}^{-1}\mathbf{P}^{-1}, \qquad
+  \mathrm{e}^{\mathbf{A}} = \mathbf{P}\mathrm{e}^{\boldsymbol{\Lambda}}\mathbf{P}^{-1}.
+\]
+
+\begin{example}[利用特征分解求高次矩阵幂]\label{exa:ma:diag-power}
+  考虑对称矩阵 $\mathbf{A} = \left[\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right]$。其特征方程为 $\left(\lambda - 2\right)^2 - 1 = 0$，得特征值 $\lambda_1 = 3$、$\lambda_2 = 1$，对应的单位正交特征向量为 $\mathbf{v}_1 = \frac{1}{\sqrt{2}}\left(1, 1\right)^{\mathsf{T}}$ 与 $\mathbf{v}_2 = \frac{1}{\sqrt{2}}\left(1, -1\right)^{\mathsf{T}}$。由正交对角化 $\mathbf{A} = \mathbf{Q}\diag\left(3, 1\right)\mathbf{Q}^{\mathsf{T}}$，对任意正整数 $k$ 立得封闭表达式：
+  \[
+    \mathbf{A}^k = \mathbf{Q}\diag\left(3^k, 1\right)\mathbf{Q}^{\mathsf{T}}
+    = \frac{1}{2}\begin{bmatrix} 3^k + 1 & 3^k - 1 \\ 3^k - 1 & 3^k + 1 \end{bmatrix}.
+  \]
+\end{example}
+
+\subsection{若尔当标准形、最小多项式与 Cayley--Hamilton 定理}
+
+并非所有矩阵都可对角化，例如 $\left[\begin{smallmatrix} 2 & 1 \\ 0 & 2 \end{smallmatrix}\right]$ 的特征值 $2$ 具有 $m_a\left(2\right) = 2$ 但 $m_g\left(2\right) = 1$，称为亏损矩阵（Defective Matrix）。在复数域上，最接近对角矩阵的相似标准形便是若尔当标准形~\cite{horn-johnson-matrix,axler-ladw}。
+
+\begin{theorem}{若尔当标准形定理（Jordan Canonical Form）}\label{thm:ma:jordan}
+  对任意复方阵 $\mathbf{A} \in \CC^{n \times n}$，存在可逆矩阵 $\mathbf{P} \in \CC^{n \times n}$ 使得
+  \begin{equation}\label{eq:ma:jordan}
+    \mathbf{A} = \mathbf{P}\mathbf{J}\mathbf{P}^{-1}, \qquad
+    \mathbf{J} = \diag\left(\mathbf{J}_{m_1}\left(\lambda_1\right), \mathbf{J}_{m_2}\left(\lambda_2\right), \dots, \mathbf{J}_{m_s}\left(\lambda_s\right)\right),
+  \end{equation}
+  其中每个 $m$ 阶若尔当块（Jordan Block）形如
+  \[
+    \mathbf{J}_m\left(\lambda\right) = \begin{bmatrix}
+      \lambda & 1 & 0 & \cdots & 0 \\
+      0 & \lambda & 1 & \cdots & 0 \\
+      \vdots & \vdots & \ddots & \ddots & \vdots \\
+      0 & 0 & \cdots & \lambda & 1 \\
+      0 & 0 & \cdots & 0 & \lambda
+    \end{bmatrix}
+    = \lambda\mathbf{I}_m + \mathbf{N}_m,
+  \]
+  $\mathbf{N}_m$ 为次对角线全为 $1$ 的幂零移位矩阵（$\mathbf{N}_m^m = \mathbf{0}$）。在不计若尔当块排列顺序的意义下，标准形 $\mathbf{J}$ 由 $\mathbf{A}$ 唯一确定。
+\end{theorem}
+
+对每个特征值 $\lambda$，对应若尔当块的总个数等于几何重数 $m_g\left(\lambda\right)$，所有对应若尔当块阶数之和等于代数重数 $m_a\left(\lambda\right)$；更精细地，记 $d_j \coloneqq \dim\ker\left(\mathbf{A} - \lambda\mathbf{I}\right)^j$（约定 $d_0 = 0$），则阶数不小于 $j$ 的若尔当块个数为 $d_j - d_{j-1}$，而阶数恰好为 $j$ 的若尔当块个数为 $2 d_j - d_{j-1} - d_{j+1}$。
+
+利用分解 $\mathbf{J}_m\left(\lambda\right) = \lambda\mathbf{I}_m + \mathbf{N}_m$ 及二项式定理（注意 $\lambda\mathbf{I}_m$ 与 $\mathbf{N}_m$ 交换），可写出任意若尔当块的 $k$ 次幂封闭公式：
+\begin{equation}\label{eq:ma:jordan-power}
+  \mathbf{J}_m\left(\lambda\right)^k = \sum_{j=0}^{\min\left(k, m-1\right)} \binom{k}{j} \lambda^{k-j} \mathbf{N}_m^j.
+\end{equation}
+特别地，对二阶若尔当块与 $k \geq 1$，有 $\left[\begin{smallmatrix} \lambda & 1 \\ 0 & \lambda \end{smallmatrix}\right]^k = \left[\begin{smallmatrix} \lambda^k & k\lambda^{k-1} \\ 0 & \lambda^k \end{smallmatrix}\right]$。需要强调的是，若尔当标准形是极强的理论分析工具，但对矩阵元素的微小扰动极度不连续（例如把 $0$ 扰动为 $\varepsilon$ 就可能使若尔当块瞬间分裂为互异特征值），因此浮点计算中几乎从不显式求若尔当标准形，而代之以数值稳定的 Schur 分解。
+
+使 $m_{\mathbf{A}}\left(\mathbf{A}\right) = \mathbf{0}$ 成立的次数最低的首一非零多项式称为 $\mathbf{A}$ 的最小多项式（Minimal Polynomial）$m_{\mathbf{A}}\left(t\right)$。对每个特征值 $\lambda$，其在 $m_{\mathbf{A}}\left(t\right)$ 中的重数恰好等于对应若尔当块的最大阶数；因此必有 $m_{\mathbf{A}}\left(t\right) \mid p_{\mathbf{A}}\left(t\right)$，且复方阵 $\mathbf{A}$ 可对角化当且仅当 $m_{\mathbf{A}}\left(t\right)$ 没有重根。当基域 $\FF$ 不是代数闭域（如 $\QQ$ 或 $\RR$）时，特征多项式未必完全分裂，此时可借助不变因子与伴随矩阵（Companion Matrix）构造有理标准形（Rational Canonical Form），在任意域上完整刻画矩阵的相似等价类~\cite{horn-johnson-matrix}。
+
+\begin{theorem}{Cayley--Hamilton 定理}\label{thm:ma:cayley-hamilton}
+  任意方阵 $\mathbf{A} \in \CC^{n \times n}$ 均满足自身的特征方程，即
+  \begin{keyeq}
+    \begin{equation}\label{eq:ma:cayley-hamilton}
+      p_{\mathbf{A}}\left(\mathbf{A}\right) = \mathbf{0}.
+    \end{equation}
+  \end{keyeq}
+\end{theorem}
+\begin{proof}
+  由定理~\ref{thm:ma:schur}，存在酉矩阵 $\mathbf{U}$ 与上三角矩阵 $\mathbf{T}$ 使 $\mathbf{A} = \mathbf{U}\mathbf{T}\mathbf{U}^{\mathrm{H}}$，且 $p_{\mathbf{A}}\left(t\right) = \prod_{i=1}^{n}\left(t - t_{ii}\right)$。对任意 $k = 1, \dots, n$，记 $V_k = \Span\left\{\mathbf{e}_1, \dots, \mathbf{e}_k\right\}$，则矩阵 $\mathbf{T} - t_{kk}\mathbf{I}$ 将 $V_k$ 映入 $V_{k-1}$（约定 $V_0 = \left\{\mathbf{0}\right\}$）。逐次作用可知 $\prod_{i=1}^{n}\left(\mathbf{T} - t_{ii}\mathbf{I}\right)$ 将整个 $\CC^n = V_n$ 映入 $V_0 = \left\{\mathbf{0}\right\}$，故 $p_{\mathbf{A}}\left(\mathbf{T}\right) = \mathbf{0}$，从而 $p_{\mathbf{A}}\left(\mathbf{A}\right) = \mathbf{U} p_{\mathbf{A}}\left(\mathbf{T}\right)\mathbf{U}^{\mathrm{H}} = \mathbf{0}$。
+\end{proof}
+
+对二阶矩阵 $\mathbf{A}$，Cayley--Hamilton 定理给出 $\mathbf{A}^2 - \tr\left(\mathbf{A}\right)\mathbf{A} + \det\left(\mathbf{A}\right)\mathbf{I} = \mathbf{0}$；若 $\mathbf{A}$ 可逆，立得解析求逆公式 $\mathbf{A}^{-1} = \left(\tr\left(\mathbf{A}\right)\mathbf{I} - \mathbf{A}\right) / \det\left(\mathbf{A}\right)$。一般地，任意高次幂 $\mathbf{A}^k$（$k \geq n$）均可化简为 $\mathbf{I}, \mathbf{A}, \dots, \mathbf{A}^{n-1}$ 的线性组合。
+
+\subsection{广义特征值问题}
+
+许多物理与工程问题导出广义特征值问题（Generalized Eigenvalue Problem）
+\begin{equation}\label{eq:ma:gevp}
+  \mathbf{A}\mathbf{x} = \lambda\mathbf{B}\mathbf{x}, \qquad \mathbf{x} \neq \mathbf{0}.
+\end{equation}
+理论上当 $\mathbf{B}$ 可逆时它等价于 $\mathbf{B}^{-1}\mathbf{A}\mathbf{x} = \lambda\mathbf{x}$，但数值计算通常避免显式求 $\mathbf{B}^{-1}$ 以防破坏对称性或放大误差。当 $\mathbf{A}$ 为埃尔米特矩阵且 $\mathbf{B} \succ \mathbf{0}$ 时，取 Cholesky 分解 $\mathbf{B} = \mathbf{L}\mathbf{L}^{\mathrm{H}}$ 并令 $\mathbf{y} = \mathbf{L}^{\mathrm{H}}\mathbf{x}$，即可保对称地转化为标准埃尔米特特征值问题 $\left(\mathbf{L}^{-1}\mathbf{A}\mathbf{L}^{-\mathrm{H}}\right)\mathbf{y} = \lambda\mathbf{y}$，由此知全部广义特征值为实数，且广义特征向量满足 $\mathbf{B}$-正交关系 $\mathbf{x}_i^{\mathrm{H}}\mathbf{B}\mathbf{x}_j = \delta_{ij}$。在多自由度机械振动系统 $\mathbf{M}\ddot{\mathbf{x}} + \mathbf{K}\mathbf{x} = \mathbf{0}$（$\mathbf{M}, \mathbf{K} \succ \mathbf{0}$ 分别为质量与刚度矩阵）中，代入简谐模态 $\mathbf{x}\left(t\right) = \mathbf{v}\mathrm{e}^{\mathrm{i}\omega t}$ 即得 $\mathbf{K}\mathbf{v} = \omega^2 \mathbf{M}\mathbf{v}$，广义特征值恰为系统固有频率的平方。对于一般矩阵对 $\left(\mathbf{A}, \mathbf{B}\right)$，数值求解通常采用 QZ 分解~\cite{golub-vanloan}。
+
+\section{盖尔圆定位、变分原理与谱刻画}\label{sec:ma:gershgorin-variational}
+
+\subsection{Gershgorin 盖尔圆定理}
+
+无需实际求解高次特征方程，即可直接从矩阵元素给出特征值在复平面上的紧致定位区域，这正是 Gershgorin 盖尔圆定理的威力~\cite{horn-johnson-matrix}。
+
+\begin{theorem}{Gershgorin 盖尔圆定理}\label{thm:ma:gershgorin}
+  设 $\mathbf{A} = \left(a_{ij}\right) \in \CC^{n \times n}$，记第 $i$ 行非对角元模长之和为 $R_i \coloneqq \sum_{j \neq i} \abs{a_{ij}}$，构造闭圆盘 $D_i \coloneqq \setof{z \in \CC}{\abs{z - a_{ii}} \leq R_i}$。则 $\mathbf{A}$ 的全部特征值均位于这 $n$ 个盖尔圆盘的并集中：
+  \begin{keyeq}
+    \begin{equation}\label{eq:ma:gershgorin}
+      \sigma\left(\mathbf{A}\right) \subseteq \bigcup_{i=1}^{n} D_i.
+    \end{equation}
+  \end{keyeq}
+  此外，若其中 $k$ 个圆盘的并集与其余 $n - k$ 个圆盘不相交，则该连通区域内按代数重数计恰好包含 $k$ 个特征值。对 $\mathbf{A}^{\mathsf{T}}$ 应用同一结论可知，所有特征值亦同时落于列盖尔圆盘的并集中。
+\end{theorem}
+\begin{proof}
+  设 $\mathbf{A}\mathbf{x} = \lambda\mathbf{x}$（$\mathbf{x} \neq \mathbf{0}$），选取模长最大的分量下标 $p$，使 $\abs{x_p} = \max_{1 \leq j \leq n}\abs{x_j} > 0$。考察 $\mathbf{A}\mathbf{x} = \lambda\mathbf{x}$ 的第 $p$ 行分量方程 $\left(\lambda - a_{pp}\right)x_p = \sum_{j \neq p} a_{pj} x_j$，两端取模并应用三角不等式得
+  \[
+    \abs{\lambda - a_{pp}}\abs{x_p}
+    \leq \sum_{j \neq p} \abs{a_{pj}}\abs{x_j}
+    \leq \abs{x_p}\sum_{j \neq p} \abs{a_{pj}} = R_p \abs{x_p}.
+  \]
+  约去 $\abs{x_p} > 0$ 即得 $\lambda \in D_p$。至于孤立连通分支中的特征值计数，令 $\mathbf{A}\left(t\right) = \diag\left(\mathbf{A}\right) + t\left(\mathbf{A} - \diag\left(\mathbf{A}\right)\right)$（$t \in \left[0, 1\right]$），随 $t$ 从 $0$ 连续增至 $1$，特征值作为多项式根连续移动且始终处于半径收缩为 $t R_i$ 的盖尔圆盘内，故无法跨越不交区域的间隙，从而各连通分支内特征值总数保持与 $t = 0$ 时的对角元个数相同。
+\end{proof}
+
+由定理~\ref{thm:ma:gershgorin}~立得严格对角占优矩阵（即对每个 $i$ 有 $\abs{a_{ii}} > R_i$）必定非奇异，因为原点 $0$ 位于全部盖尔圆盘之外。图~\ref{fig:ma:gershgorin}~展示了矩阵
+\[
+  \mathbf{A} = \begin{bmatrix} 1 & 0.5 & 0 \\ 0.4 & 3 & 0.4 \\ 0 & 0.5 & 5 \end{bmatrix}
+\]
+的三个行盖尔圆盘：圆心分别为 $1, 3, 5$，半径分别为 $0.5, 0.8, 0.5$，彼此严格分离，因而每个圆盘内必恰含一个实特征值（实际数值为 $0.9024, 3, 5.0976$）。
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[scale=1.15, >=stealth]
+    % Axes
+    \draw[->] (-0.3, 0) -- (6.3, 0) node[right] {$\operatorname{Re}\left(z\right)$};
+    \draw[->] (0, -1.4) -- (0, 1.4) node[above] {$\operatorname{Im}\left(z\right)$};
+    % Ticks
+    \foreach \x in {1, 2, 3, 4, 5} {
+      \draw (\x, 0.06) -- (\x, -0.06) node[below, yshift=-2pt] {\small $\x$};
+    }
+    % Gershgorin disks
+    \filldraw[fill=blue!12, draw=blue!70!black, thick] (1, 0) circle (0.5);
+    \filldraw[fill=green!14, draw=green!55!black, thick] (3, 0) circle (0.8);
+    \filldraw[fill=orange!15, draw=orange!75!black, thick] (5, 0) circle (0.5);
+    % Disk labels
+    \node[blue!70!black, above] at (1, 0.55) {\small $D_1\left(1,\; 0.5\right)$};
+    \node[green!50!black, above] at (3, 0.85) {\small $D_2\left(3,\; 0.8\right)$};
+    \node[orange!75!black, above] at (5, 0.55) {\small $D_3\left(5,\; 0.5\right)$};
+    % Actual eigenvalues
+    \fill[red!80!black] (0.9024, 0) circle (2.2pt);
+    \fill[red!80!black] (3.0000, 0) circle (2.2pt);
+    \fill[red!80!black] (5.0976, 0) circle (2.2pt);
+    % Legend annotation
+    \node[red!80!black, below] at (0.9024, -0.58) {\scriptsize $\lambda_1 \approx 0.902$};
+    \node[red!80!black, below] at (3.0, -0.88) {\scriptsize $\lambda_2 = 3.000$};
+    \node[red!80!black, below] at (5.0976, -0.58) {\scriptsize $\lambda_3 \approx 5.098$};
+  \end{tikzpicture}
+  \caption{三阶矩阵的盖尔圆盘分布与实际特征值定位（红点为精确特征值）}\label{fig:ma:gershgorin}
+\end{figure}
+
+\subsection{瑞利商、Courant--Fischer 极小极大定理与非正规瞬态增长}
+
+对于埃尔米特矩阵，特征值问题等价于单位球面上的二次型变分优化，这为证明特征值不等式与构造谱扰动界提供了最强大的分析工具。
+
+\begin{definition}{瑞利商（Rayleigh Quotient）}\label{def:ma:rayleigh}
+  设 $\mathbf{A} \in \CC^{n \times n}$ 为埃尔米特矩阵，对任意非零向量 $\mathbf{x} \in \CC^n$，定义瑞利商为
+  \begin{equation}\label{eq:ma:rayleigh}
+    R_{\mathbf{A}}\left(\mathbf{x}\right) \coloneqq \frac{\mathbf{x}^{\mathrm{H}}\mathbf{A}\mathbf{x}}{\mathbf{x}^{\mathrm{H}}\mathbf{x}}.
+  \end{equation}
+\end{definition}
+
+令 $\mathbf{A} = \mathbf{U}\boldsymbol{\Lambda}\mathbf{U}^{\mathrm{H}}$，设特征值按降序排列为 $\lambda_1 \geq \lambda_2 \geq \dots \geq \lambda_n$，作正交坐标变换 $\mathbf{y} = \mathbf{U}^{\mathrm{H}}\mathbf{x}$，则 $R_{\mathbf{A}}\left(\mathbf{x}\right) = \sum_{i=1}^{n} \lambda_i \abs{y_i}^2 / \sum_{i=1}^{n}\abs{y_i}^2$ 是特征值的凸组合，立得
+\[
+  \lambda_{\min}\left(\mathbf{A}\right) \leq R_{\mathbf{A}}\left(\mathbf{x}\right) \leq \lambda_{\max}\left(\mathbf{A}\right),
+\]
+并且极端特征值具有变分刻画：
+\begin{keyeq}
+  \begin{equation}\label{eq:ma:rayleigh-extrema}
+    \lambda_{\max}\left(\mathbf{A}\right) = \max_{\norm{\mathbf{x}}_2 = 1} \mathbf{x}^{\mathrm{H}}\mathbf{A}\mathbf{x}, \qquad
+    \lambda_{\min}\left(\mathbf{A}\right) = \min_{\norm{\mathbf{x}}_2 = 1} \mathbf{x}^{\mathrm{H}}\mathbf{A}\mathbf{x}.
+  \end{equation}
+\end{keyeq}
+若构造拉格朗日函数 $L\left(\mathbf{x}, \lambda\right) = \mathbf{x}^{\mathrm{H}}\mathbf{A}\mathbf{x} - \lambda\left(\mathbf{x}^{\mathrm{H}}\mathbf{x} - 1\right)$，其驻点条件恰好还原特征方程 $\mathbf{A}\mathbf{x} = \lambda\mathbf{x}$。例如对 $\mathbf{A} = \diag\left(3, 1\right)$ 与单位向量 $\mathbf{x} = \left(\cos\theta, \sin\theta\right)^{\mathsf{T}}$，瑞利商 $R_{\mathbf{A}}\left(\theta\right) = 3\cos^2\theta + \sin^2\theta = 2 + \cos 2\theta$ 在 $\left[1, 3\right]$ 之间平滑变化，沿第一坐标轴达极大值 $3$，沿第二坐标轴达极小值 $1$。进一步地，全部中间特征值均可由子空间上的极小极大值精确刻画~\cite{horn-johnson-matrix}。
+
+\begin{theorem}{Courant--Fischer 极小极大定理}\label{thm:ma:courant-fischer}
+  设 $\mathbf{A} \in \CC^{n \times n}$ 为埃尔米特矩阵，其特征值按降序排列为 $\lambda_1 \geq \lambda_2 \geq \dots \geq \lambda_n$。则对每个 $k \in \left\{1, 2, \dots, n\right\}$，均有
+  \begin{keyeq}
+    \begin{equation}\label{eq:ma:courant-fischer}
+      \lambda_k\left(\mathbf{A}\right)
+      = \max_{\dim S = k} \min_{\substack{\mathbf{x} \in S \\ \norm{\mathbf{x}}_2 = 1}} \mathbf{x}^{\mathrm{H}}\mathbf{A}\mathbf{x}
+      = \min_{\dim T = n - k + 1} \max_{\substack{\mathbf{x} \in T \\ \norm{\mathbf{x}}_2 = 1}} \mathbf{x}^{\mathrm{H}}\mathbf{A}\mathbf{x}.
+    \end{equation}
+  \end{keyeq}
+\end{theorem}
+\begin{proof}
+  取 $\mathbf{A}$ 的标准正交特征基 $\mathbf{u}_1, \dots, \mathbf{u}_n$，对应 $\lambda_1 \geq \dots \geq \lambda_n$。一方面，选定 $k$ 维子空间 $S_0 \coloneqq \Span\left\{\mathbf{u}_1, \dots, \mathbf{u}_k\right\}$，对任意单位向量 $\mathbf{x} = \sum_{i=1}^{k} c_i \mathbf{u}_i \in S_0$ 有 $\mathbf{x}^{\mathrm{H}}\mathbf{A}\mathbf{x} = \sum_{i=1}^{k} \lambda_i \abs{c_i}^2 \geq \lambda_k$，故极大极小值至少为 $\lambda_k$。
+
+  另一方面，任取 $k$ 维子空间 $S \subseteq \CC^n$，考察 $\left(n - k + 1\right)$ 维子空间 $T_0 \coloneqq \Span\left\{\mathbf{u}_k, \dots, \mathbf{u}_n\right\}$。由维数公式
+  \[
+    \dim\left(S \cap T_0\right) = \dim\left(S\right) + \dim\left(T_0\right) - \dim\left(S + T_0\right) \geq k + \left(n - k + 1\right) - n = 1,
+  \]
+  存在单位向量 $\mathbf{x}_0 \in S \cap T_0$。因 $\mathbf{x}_0 \in T_0$，必有 $\mathbf{x}_0^{\mathrm{H}}\mathbf{A}\mathbf{x}_0 \leq \lambda_k$，故 $\min_{\mathbf{x} \in S, \norm{\mathbf{x}}_2 = 1} \mathbf{x}^{\mathrm{H}}\mathbf{A}\mathbf{x} \leq \lambda_k$。对所有 $k$ 维子空间 $S$ 取极大即证第一等式。对 $-\mathbf{A}$ 应用第一等式即可得到第二等式。
+\end{proof}
+
+对于一般非正规矩阵，仅观察特征值可能产生严重误导。一方面，特征值虽落于矩阵数值域（Numerical Range）$W\left(\mathbf{A}\right) \coloneqq \setof{\mathbf{x}^{\mathrm{H}}\mathbf{A}\mathbf{x}}{\norm{\mathbf{x}}_2 = 1}$ 之内，但非正规矩阵的数值域可能远大于特征值的凸包；另一方面，即便连续系统的全部特征值实部均为负，解范数仍可能在衰减之前发生剧烈的瞬态增长（Transient Growth）。
+
+\begin{example}[非正规稳定系统的显著瞬态增长]\label{exa:ma:nonnormal-transient}
+  考虑二维线性系统 $\dot{\mathbf{x}} = \mathbf{A}\mathbf{x}$，其中 $\mathbf{A} = \left[\begin{smallmatrix} -1 & 100 \\ 0 & -2 \end{smallmatrix}\right]$，初始状态 $\mathbf{x}_0 = \left(0, 1\right)^{\mathsf{T}}$。虽然特征值 $\lambda_1 = -1$、$\lambda_2 = -2$ 均严格为负且系统渐近稳定，但直接求解矩阵指数可得
+  \[
+    \mathrm{e}^{\mathbf{A}t} = \begin{bmatrix} \mathrm{e}^{-t} & 100\left(\mathrm{e}^{-t} - \mathrm{e}^{-2t}\right) \\ 0 & \mathrm{e}^{-2t} \end{bmatrix}, \qquad
+    \mathbf{x}\left(t\right) = \begin{bmatrix} 100\left(\mathrm{e}^{-t} - \mathrm{e}^{-2t}\right) \\ \mathrm{e}^{-2t} \end{bmatrix}.
+  \]
+  第一分量在 $t = \ln 2$ 时达到峰值 $25$，远高于初始范数 $1$。究其原因，非正规矩阵的特征向量 $\left(1, 0\right)^{\mathsf{T}}$ 与 $\left(100, -1\right)^{\mathsf{T}}$ 近乎平行，其极大非对角耦合项引发了短期能量放大。
+\end{example}
+
+\figref{fig:ma:gershgorin-disks}通过具体复矩阵示例直观展示了行盖尔圆盘对全部特征值的复平面包络定位效果。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{ma_gershgorin_disks.pdf}
+  \caption{复平面上的盖尔圆盘定位区域与矩阵真实特征值分布}\label{fig:ma:gershgorin-disks}
+\end{figure}
+
+\section{核心矩阵分解与摩尔–彭罗斯广义逆}\label{sec:ma:decompositions}
+
+矩阵分解是将复杂线性算子表示为若干结构简单因子的乘积，是理论分析与数值线性代数的共同核心。\tabref{tab:ma:decompositions}~汇总了全部分反复使用的主要矩阵分解。
+
+\begin{table}[H]
+  \centering
+  \caption{矩阵分析中的核心矩阵分解及其适用条件与主要用途}\label{tab:ma:decompositions}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{分解名称} & \textbf{数学形式} & \textbf{适用条件与核心用途} \\
+    \midrule
+    LU 分解 & $\mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}$ & 一般方阵线性方程组求解 \\
+    QR 分解 & $\mathbf{A} = \mathbf{Q}\mathbf{R}$ & 最小二乘、正交化与特征值算法 \\
+    Cholesky 分解 & $\mathbf{A} = \mathbf{L}\mathbf{L}^{\mathrm{H}}$ & 埃尔米特正定矩阵求解与采样 \\
+    $\mathbf{L}\mathbf{D}\mathbf{L}^{\mathrm{H}}$ 分解 & $\mathbf{A} = \mathbf{L}\mathbf{D}\mathbf{L}^{\mathrm{H}}$ & 对称或埃尔米特不定矩阵（必要时选主元） \\
+    特征值分解（EVD） & $\mathbf{A} = \mathbf{P}\boldsymbol{\Lambda}\mathbf{P}^{-1}$ & 可对角化方阵的幂次与函数演算 \\
+    Schur 分解 & $\mathbf{A} = \mathbf{U}\mathbf{T}\mathbf{U}^{\mathrm{H}}$ & 任意复方阵的数值稳定三角化与矩阵方程 \\
+    Jordan 分解 & $\mathbf{A} = \mathbf{P}\mathbf{J}\mathbf{P}^{-1}$ & 任意复方阵的纯理论结构分析 \\
+    奇异值分解（SVD） & $\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^{\mathrm{H}}$ & 任意矩形矩阵的秩、范数、伪逆与低秩近似 \\
+    极分解（Polar） & $\mathbf{A} = \mathbf{U}\mathbf{H}$ & 将方阵拆分为酉旋转与半正定伸缩 \\
+    QZ 分解 & $\mathbf{Q}^{\mathrm{H}}\mathbf{A}\mathbf{Z} = \mathbf{S},\; \mathbf{Q}^{\mathrm{H}}\mathbf{B}\mathbf{Z} = \mathbf{T}$ & 一般广义特征值问题 \\
+    非负矩阵分解（NMF） & $\mathbf{A} \approx \mathbf{W}\mathbf{H}$ & 非负数据矩阵的可解释低秩近似 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{三角分解、正交分解与 Schur 分解}
+
+对一般非奇异方阵，高斯消元等价于带行置换主元的 LU 分解 $\mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}$，其中 $\mathbf{P}$ 为置换矩阵，$\mathbf{L}$ 为单位下三角矩阵，$\mathbf{U}$ 为上三角矩阵。分解完成后，求解 $\mathbf{A}\mathbf{x} = \mathbf{b}$ 化归为前代 $\mathbf{L}\mathbf{y} = \mathbf{P}\mathbf{b}$ 与回代 $\mathbf{U}\mathbf{x} = \mathbf{y}$。稠密 $n$ 阶矩阵的 LU 分解复杂度约为 $\frac{2}{3}n^3$ 次浮点运算，而每次对新右端项 $\mathbf{b}$ 的三角求解仅需 $O\left(n^2\right)$。若 $\mathbf{A}$ 进一步为埃尔米特正定矩阵，则存在唯一的对角元为正实数的下三角矩阵 $\mathbf{L}$ 满足 Cholesky 分解 $\mathbf{A} = \mathbf{L}\mathbf{L}^{\mathrm{H}}$，计算量与存储量仅为一般 LU 分解的一半，且无需选主元即天然数值稳定，广泛用于协方差分解、高斯过程、卡尔曼滤波与有限元正定系统~\cite{golub-vanloan}。
+
+对任意矩阵 $\mathbf{A} \in \CC^{m \times n}$（$m \geq n$），QR 分解写作 $\mathbf{A} = \mathbf{Q}\mathbf{R}$，其中 $\mathbf{Q}$ 具有标准正交列向量（$\mathbf{Q}^{\mathrm{H}}\mathbf{Q} = \mathbf{I}$），$\mathbf{R}$ 为上三角矩阵。常见算法包括经典 Gram--Schmidt（CGS）、改进 Gram--Schmidt（MGS）、Givens 旋转以及数值稳定性最佳的 Householder 反射。给定非零向量 $\mathbf{v}$，Householder 反射矩阵定义为
+\[
+  \mathbf{H} = \mathbf{I} - 2\frac{\mathbf{v}\mathbf{v}^{\mathrm{H}}}{\mathbf{v}^{\mathrm{H}}\mathbf{v}},
+\]
+它同时满足埃尔米特性 $\mathbf{H}^{\mathrm{H}} = \mathbf{H}$ 与酉性 $\mathbf{H}^{\mathrm{H}}\mathbf{H} = \mathbf{I}$。利用 QR 分解求解满列秩最小二乘问题 $\min_{\mathbf{x}}\norm{\mathbf{A}\mathbf{x} - \mathbf{b}}_2^2$ 时，只需求解上三角方程组
+\[
+  \mathbf{R}\mathbf{x} = \mathbf{Q}^{\mathrm{H}}\mathbf{b},
+\]
+从而完全避免了显式构造正规方程矩阵 $\mathbf{A}^{\mathrm{H}}\mathbf{A}$ 导致的条件数平方恶化。
+
+在谱理论与矩阵方程计算中，兼具普适性与数值稳定性的核心工具是 Schur 酉三角化分解。
+
+\begin{theorem}{Schur 酉三角化定理}\label{thm:ma:schur}
+  对任意复方阵 $\mathbf{A} \in \CC^{n \times n}$，存在酉矩阵 $\mathbf{U} \in \CC^{n \times n}$ 与上三角矩阵 $\mathbf{T} \in \CC^{n \times n}$，使得
+  \begin{keyeq}
+    \begin{equation}\label{eq:ma:schur}
+      \mathbf{A} = \mathbf{U}\mathbf{T}\mathbf{U}^{\mathrm{H}},
+    \end{equation}
+  \end{keyeq}
+  其中 $\mathbf{T}$ 的主对角元素恰为 $\mathbf{A}$ 的全部特征值（可按任意给定顺序排列）。对实方阵 $\mathbf{A} \in \RR^{n \times n}$，存在实正交矩阵 $\mathbf{Q}$ 使 $\mathbf{Q}^{\mathsf{T}}\mathbf{A}\mathbf{Q}$ 为拟上三角的实 Schur 形式，其对角块为 $1 \times 1$ 实块（实特征值）或 $2 \times 2$ 实块（共轭复特征值对）。
+\end{theorem}
+\begin{proof}
+  对矩阵阶数 $n$ 施数学归纳法。$n = 1$ 时结论平凡。假设对 $n - 1$ 阶复方阵成立。对 $n$ 阶矩阵 $\mathbf{A}$，由代数基本定理存在特征值 $\lambda_1$ 与单位特征向量 $\mathbf{u}_1$。将 $\mathbf{u}_1$ 扩充为 $\CC^n$ 的一组标准正交基，记为酉矩阵 $\mathbf{U}_1 = \left[\mathbf{u}_1, \mathbf{V}_1\right]$，则
+  \[
+    \mathbf{U}_1^{\mathrm{H}}\mathbf{A}\mathbf{U}_1 = \begin{bmatrix} \lambda_1 & \mathbf{w}^{\mathrm{H}} \\ \mathbf{0} & \mathbf{A}_1 \end{bmatrix},
+  \]
+  其中 $\mathbf{A}_1 \in \CC^{\left(n-1\right) \times \left(n-1\right)}$。由归纳假设，存在 $\left(n - 1\right)$ 阶酉矩阵 $\widetilde{\mathbf{U}}$ 使 $\widetilde{\mathbf{U}}^{\mathrm{H}}\mathbf{A}_1\widetilde{\mathbf{U}} = \mathbf{T}_1$ 为上三角矩阵。令 $\mathbf{U} = \mathbf{U}_1 \diag\left(1, \widetilde{\mathbf{U}}\right)$，则 $\mathbf{U}$ 为酉矩阵且 $\mathbf{U}^{\mathrm{H}}\mathbf{A}\mathbf{U}$ 为上三角矩阵。
+\end{proof}
+
+\subsection{奇异值分解、最佳低秩近似与广义逆}
+
+奇异值分解（Singular Value Decomposition，SVD）适用于任意形状的实矩阵或复矩阵，一次性揭示矩阵的秩、四大基本子空间的标准正交基、各种酉不变范数、条件数、伪逆与最佳低秩近似~\cite{horn-johnson-matrix,trefethen-bau}。
+
+\begin{theorem}{奇异值分解定理（SVD）}\label{thm:ma:svd}
+  对任意复矩阵 $\mathbf{A} \in \CC^{m \times n}$，存在酉矩阵 $\mathbf{U} \in \CC^{m \times m}$、$\mathbf{V} \in \CC^{n \times n}$ 以及非负矩形对角矩阵 $\boldsymbol{\Sigma} \in \RR^{m \times n}$，使得
+  \begin{keyeq}
+    \begin{equation}\label{eq:ma:svd}
+      \mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^{\mathrm{H}},
+    \end{equation}
+  \end{keyeq}
+  其中主对角元 $\sigma_1 \geq \sigma_2 \geq \dots \geq \sigma_r > 0 = \sigma_{r+1} = \dots = \sigma_{\min\left(m,n\right)}$ 为唯一确定的奇异值，$r = \rank\left(\mathbf{A}\right)$，且 $\sigma_i = \sqrt{\lambda_i\left(\mathbf{A}^{\mathrm{H}}\mathbf{A}\right)}$。记 $\mathbf{U} = \left[\mathbf{u}_1, \dots, \mathbf{u}_m\right]$、$\mathbf{V} = \left[\mathbf{v}_1, \dots, \mathbf{v}_n\right]$，则满足 $\mathbf{A}\mathbf{v}_i = \sigma_i\mathbf{u}_i$、$\mathbf{A}^{\mathrm{H}}\mathbf{u}_i = \sigma_i\mathbf{v}_i$ 以及秩一展开式
+  \[
+    \mathbf{A} = \sum_{i=1}^{r} \sigma_i \mathbf{u}_i \mathbf{v}_i^{\mathrm{H}}.
+  \]
+\end{theorem}
+\begin{proof}
+  因 $\mathbf{A}^{\mathrm{H}}\mathbf{A} \in \CC^{n \times n}$ 为埃尔米特半正定矩阵，存在标准正交特征基 $\mathbf{v}_1, \dots, \mathbf{v}_n$ 对应降序特征值 $\sigma_1^2 \geq \dots \geq \sigma_r^2 > 0 = \sigma_{r+1}^2 = \dots = \sigma_n^2$。对 $1 \leq i \leq r$ 定义 $\mathbf{u}_i \coloneqq \sigma_i^{-1}\mathbf{A}\mathbf{v}_i$，则
+  \[
+    \mathbf{u}_i^{\mathrm{H}}\mathbf{u}_j = \frac{1}{\sigma_i\sigma_j}\mathbf{v}_i^{\mathrm{H}}\mathbf{A}^{\mathrm{H}}\mathbf{A}\mathbf{v}_j = \frac{\sigma_j^2}{\sigma_i\sigma_j}\delta_{ij} = \delta_{ij}.
+  \]
+  将 $\left\{\mathbf{u}_1, \dots, \mathbf{u}_r\right\}$ 扩充为 $\CC^m$ 的标准正交基，排成酉矩阵 $\mathbf{U}$，并将 $\mathbf{v}_1, \dots, \mathbf{v}_n$ 排成酉矩阵 $\mathbf{V}$。对 $j > r$，由 $\norm{\mathbf{A}\mathbf{v}_j}_2^2 = \mathbf{v}_j^{\mathrm{H}}\mathbf{A}^{\mathrm{H}}\mathbf{A}\mathbf{v}_j = 0$ 知 $\mathbf{A}\mathbf{v}_j = \mathbf{0}$。由此 $\mathbf{U}^{\mathrm{H}}\mathbf{A}\mathbf{V} = \boldsymbol{\Sigma}$，即证 $\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^{\mathrm{H}}$。
+\end{proof}
+
+几何上，SVD 将任意线性变换拆解为输入空间中的正交旋转（$\mathbf{V}^{\mathrm{H}}$）、沿坐标轴的非负伸缩（$\boldsymbol{\Sigma}$）以及输出空间中的正交旋转（$\mathbf{U}$）。若只保留前 $k$ 个最大奇异值构成截断 SVD（Truncated SVD）$\mathbf{A}_k \coloneqq \sum_{i=1}^{k} \sigma_i\mathbf{u}_i\mathbf{v}_i^{\mathrm{H}}$（$1 \leq k < r$），它便给出谱范数与 Frobenius 范数意义下的最佳秩-$k$ 近似~\cite{golub-vanloan}。
+
+\begin{theorem}{Eckart--Young--Mirsky 最佳低秩近似定理}\label{thm:ma:eckart-young}
+  设 $\mathbf{A} \in \CC^{m \times n}$ 的秩为 $r$，奇异值为 $\sigma_1 \geq \dots \geq \sigma_r > 0$。对任意 $1 \leq k < r$，截断奇异值分解 $\mathbf{A}_k = \sum_{i=1}^{k}\sigma_i\mathbf{u}_i\mathbf{v}_i^{\mathrm{H}}$ 同时达到如下两个极小值：
+  \begin{keyeq}
+    \begin{align}
+      \min_{\rank\left(\mathbf{B}\right) \leq k} \norm{\mathbf{A} - \mathbf{B}}_2 &= \norm{\mathbf{A} - \mathbf{A}_k}_2 = \sigma_{k+1}, \label{eq:ma:eym-2} \\
+      \min_{\rank\left(\mathbf{B}\right) \leq k} \norm{\mathbf{A} - \mathbf{B}}_{\mathrm{F}} &= \norm{\mathbf{A} - \mathbf{A}_k}_{\mathrm{F}} = \sqrt{\sum_{i=k+1}^{r} \sigma_i^2}. \label{eq:ma:eym-frob}
+    \end{align}
+  \end{keyeq}
+  当且仅当 $\sigma_k > \sigma_{k+1}$ 时，Frobenius 范数意义下的最佳秩-$k$ 近似唯一。
+\end{theorem}
+\begin{proof}
+  首先直接计算知 $\mathbf{A} - \mathbf{A}_k = \sum_{i=k+1}^{r}\sigma_i\mathbf{u}_i\mathbf{v}_i^{\mathrm{H}}$，故 $\norm{\mathbf{A} - \mathbf{A}_k}_2 = \sigma_{k+1}$ 且 $\norm{\mathbf{A} - \mathbf{A}_k}_{\mathrm{F}}^2 = \sum_{i=k+1}^{r}\sigma_i^2$。
+
+  对任意满足 $\rank\left(\mathbf{B}\right) \leq k$ 的矩阵 $\mathbf{B}$，由秩–零度定理知 $\dim\ker\left(\mathbf{B}\right) \geq n - k$。考察 $\left(k + 1\right)$ 维子空间 $W \coloneqq \Span\left\{\mathbf{v}_1, \dots, \mathbf{v}_{k+1}\right\}$，由维数公式 $\dim\left(\ker\left(\mathbf{B}\right) \cap W\right) \geq 1$，故存在单位向量 $\mathbf{x} = \sum_{i=1}^{k+1} c_i\mathbf{v}_i \in \ker\left(\mathbf{B}\right) \cap W$。于是
+  \[
+    \norm{\mathbf{A} - \mathbf{B}}_2^2
+    \geq \norm{\left(\mathbf{A} - \mathbf{B}\right)\mathbf{x}}_2^2
+    = \norm{\mathbf{A}\mathbf{x}}_2^2
+    = \sum_{i=1}^{k+1} \sigma_i^2 \abs{c_i}^2
+    \geq \sigma_{k+1}^2 \sum_{i=1}^{k+1}\abs{c_i}^2 = \sigma_{k+1}^2,
+  \]
+  从而证得谱范数版本~\eqref{eq:ma:eym-2}。对于 Frobenius 范数版本~\eqref{eq:ma:eym-frob}，结合奇异值 Weyl 扰动不等式（命题~\ref{prop:ma:sv-pert}）可得对任意 $1 \leq j \leq r - k$ 均有 $\sigma_j\left(\mathbf{A} - \mathbf{B}\right) \geq \sigma_{j+k}\left(\mathbf{A}\right) - \sigma_{k+1}\left(\mathbf{B}\right) = \sigma_{j+k}\left(\mathbf{A}\right)$（因 $\rank\left(\mathbf{B}\right) \leq k$ 故 $\sigma_{k+1}\left(\mathbf{B}\right) = 0$），平方求和立得 $\norm{\mathbf{A} - \mathbf{B}}_{\mathrm{F}}^2 \geq \sum_{i=k+1}^{r} \sigma_i^2$。
+\end{proof}
+
+奇异值衰减越快，矩阵越易以极低秩紧凑表示，Frobenius 能量保留率 $\sum_{i=1}^{k}\sigma_i^2 / \sum_{i=1}^{r}\sigma_i^2$ 便越高；这一性质是图像压缩、去噪、推荐系统、隐语义分析与低秩矩阵补全的理论基石。
+
+借助 SVD 还可对任意矩阵（含矩形与秩亏矩阵）定义唯一的 Moore--Penrose 伪逆，并将复数极坐标分解 $z = r\mathrm{e}^{\mathrm{i}\theta}$ 推广为矩阵的极分解。
+
+\begin{definition}{Moore--Penrose 伪逆}\label{def:ma:pinv}
+  设 $\mathbf{A} \in \CC^{m \times n}$ 的奇异值分解为 $\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^{\mathrm{H}}$，定义其 Moore--Penrose 伪逆为
+  \begin{keyeq}
+    \begin{equation}\label{eq:ma:pinv}
+      \mathbf{A}^+ \coloneqq \mathbf{V}\boldsymbol{\Sigma}^+\mathbf{U}^{\mathrm{H}},
+    \end{equation}
+  \end{keyeq}
+  其中 $\boldsymbol{\Sigma}^+ \in \RR^{n \times m}$ 由将 $\boldsymbol{\Sigma}$ 的非零奇异值取倒数并转置得到，零奇异值保持为零。
+\end{definition}
+
+矩阵 $\mathbf{A}^+$ 是唯一同时满足四条 Penrose 条件的矩阵：
+\[
+  \mathbf{A}\mathbf{A}^+\mathbf{A} = \mathbf{A}, \qquad
+  \mathbf{A}^+\mathbf{A}\mathbf{A}^+ = \mathbf{A}^+, \qquad
+  \left(\mathbf{A}\mathbf{A}^+\right)^{\mathrm{H}} = \mathbf{A}\mathbf{A}^+, \qquad
+  \left(\mathbf{A}^+\mathbf{A}\right)^{\mathrm{H}} = \mathbf{A}^+\mathbf{A}.
+\]
+在不同秩条件下，伪逆的显式形式如~\tabref{tab:ma:pinv}~所示。几何上，$\mathbf{A}\mathbf{A}^+$ 是向 $\im\left(\mathbf{A}\right)$ 的正交投影，$\mathbf{A}^+\mathbf{A}$ 是向 $\im\left(\mathbf{A}^{\mathrm{H}}\right)$ 的正交投影；对于一般最小二乘问题 $\min_{\mathbf{x}}\norm{\mathbf{A}\mathbf{x} - \mathbf{b}}_2$，$\mathbf{x}^+ = \mathbf{A}^+\mathbf{b}$ 唯一给出所有最小二乘解中欧氏范数最小的解。
+
+\begin{table}[H]
+  \centering
+  \caption{不同秩条件下 Moore--Penrose 伪逆的显式形式}\label{tab:ma:pinv}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{矩阵条件} & \textbf{伪逆表达式} \\
+    \midrule
+    非奇异方阵 & $\mathbf{A}^+ = \mathbf{A}^{-1}$ \\
+    满列秩 & $\mathbf{A}^+ = \left(\mathbf{A}^{\mathrm{H}}\mathbf{A}\right)^{-1}\mathbf{A}^{\mathrm{H}}$ \\
+    满行秩 & $\mathbf{A}^+ = \mathbf{A}^{\mathrm{H}}\left(\mathbf{A}\mathbf{A}^{\mathrm{H}}\right)^{-1}$ \\
+    一般秩亏矩阵 & $\mathbf{A}^+ = \mathbf{V}\boldsymbol{\Sigma}^+\mathbf{U}^{\mathrm{H}}$（由 SVD 计算） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{theorem}{极分解定理（Polar Decomposition）}\label{thm:ma:polar}
+  任意复方阵 $\mathbf{A} \in \CC^{n \times n}$ 均可分解为
+  \begin{equation}\label{eq:ma:polar}
+    \mathbf{A} = \mathbf{U}\mathbf{H},
+  \end{equation}
+  其中 $\mathbf{U} \in \CC^{n \times n}$ 为酉矩阵，$\mathbf{H} = \left(\mathbf{A}^{\mathrm{H}}\mathbf{A}\right)^{1/2} \succeq \mathbf{0}$ 为唯一确定的埃尔米特半正定矩阵。当 $\mathbf{A}$ 非奇异时，酉因子 $\mathbf{U} = \mathbf{A}\mathbf{H}^{-1}$ 亦唯一。
+\end{theorem}
+\begin{proof}
+  由 SVD 定理写出 $\mathbf{A} = \mathbf{W}\boldsymbol{\Sigma}\mathbf{V}^{\mathrm{H}}$，令 $\mathbf{U} \coloneqq \mathbf{W}\mathbf{V}^{\mathrm{H}}$ 与 $\mathbf{H} \coloneqq \mathbf{V}\boldsymbol{\Sigma}\mathbf{V}^{\mathrm{H}}$。显然 $\mathbf{U}$ 为酉矩阵，$\mathbf{H}$ 为埃尔米特半正定矩阵，且 $\mathbf{U}\mathbf{H} = \mathbf{W}\mathbf{V}^{\mathrm{H}}\mathbf{V}\boldsymbol{\Sigma}\mathbf{V}^{\mathrm{H}} = \mathbf{A}$、$\mathbf{H}^2 = \mathbf{A}^{\mathrm{H}}\mathbf{A}$。因半正定矩阵的半正定平方根唯一（命题~\ref{prop:ma:sqrt}），故 $\mathbf{H}$ 唯一；当 $\mathbf{A}$ 非奇异时 $\mathbf{H} \succ \mathbf{0}$ 可逆，从而 $\mathbf{U} = \mathbf{A}\mathbf{H}^{-1}$ 亦唯一。
+\end{proof}
+
+极分解把一般线性变形干净地拆分为纯伸缩 $\mathbf{H}$ 与刚性旋转（酉变换）$\mathbf{U}$，在连续介质力学、机器人姿态估计与三维点云配准（正交 Procrustes 问题）中发挥着基础性作用。

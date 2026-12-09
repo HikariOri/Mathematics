@@ -1,0 +1,197 @@
+\chapter{非线性动力系统、相平面、稳定性、分岔与混沌}\label{ch:de:dynamical-systems}
+
+求出微分方程的显式解析公式并非研究动态规律的唯一目标。绝大多数具有实际意义的非线性微分方程无法用初等函数积分，而科学和工程上往往更关心系统的长期定性行为：系统最终会趋向某个静止状态、进入周期性自激振荡，还是在参数越过临界阈值时发生结构突变，甚至展现对初始条件极端敏感的确定性混沌？以 Henri Poincaré 与 Aleksandr Lyapunov 开创的定性理论为基础，现代动力系统理论~\cite{strogatz-nonlinear} 为不求闭式解而洞察系统全局演化提供了强有力的几何与分析武器。
+
+\section{相空间、平面线性相图与局部线性化}\label{sec:de:phase-plane}
+
+\subsection{相空间、方向场与二维线性相图}
+
+考虑 $n$ 维自治常微分方程组
+\begin{equation}\label{eq:de:autonomous-sys}
+  \dot{\mathbf{x}} = \mathbf{f}\left(\mathbf{x}\right), \qquad \mathbf{x} \in \RR^n.
+\end{equation}
+状态向量 $\mathbf{x}$ 所处的空间 $\RR^n$（或光滑流形）称为相空间（Phase Space），相空间中的每一点唯一表征系统的瞬时完整状态——例如一维保守振子的相空间坐标为位移与动量 $\left(q, p\right)$。随着时间 $t$ 演化，方程的解在相空间中绘出的有向曲线称为相轨迹（Phase Trajectory），而将大量典型相轨迹绘于同一坐标平面得到的几何图像称为相图（Phase Portrait）。对于一阶标量方程 $y' = f\left(t, y\right)$，在 $\left(t, y\right)$ 平面各点绘制斜率为 $f\left(t, y\right)$ 的短切线段构成方向场（Direction Field），无需解析积分即可直观追踪解曲线的走向与渐近趋势。由自治系统的唯一性可知，不同相轨迹在相空间中绝不相交，仅可能在平衡点处汇合或分离。
+
+对于二维实常系数线性系统 $\dot{\mathbf{x}} = \mathbf{A}\mathbf{x}$（$\mathbf{A} \in \RR^{2 \times 2}$），原点的相图拓扑类型完全由矩阵 $\mathbf{A}$ 的迹 $\tau \coloneqq \tr\mathbf{A}$ 与行列式 $\Delta \coloneqq \det\mathbf{A}$ 决定。特征多项式写作
+\[
+  \lambda^2 - \tau\lambda + \Delta = 0, \qquad \lambda_{1, 2} = \frac{\tau \pm \sqrt{\tau^2 - 4\Delta}}{2}.
+\]
+由此可在迹--行列式平面（图~\ref{fig:de:trace-det}）上完整划分全部平面线性动力学类型：
+\begin{itemize}
+  \item 当 $\Delta < 0$ 时，两特征值为异号实数，原点为鞍点（Saddle），总不稳定；
+  \item 当 $\Delta > 0$ 且 $\tau^2 - 4\Delta > 0$ 时，两特征值为同号相异实数，$\tau < 0$ 为稳定节点（Stable Node），$\tau > 0$ 为不稳定节点（Unstable Node）；
+  \item 当 $\Delta > 0$ 且 $\tau^2 - 4\Delta < 0$ 时，特征值为共轭复数，$\tau < 0$ 为稳定焦点（Stable Spiral），$\tau > 0$ 为不稳定焦点（Unstable Spiral），$\tau = 0$ 为纯虚特征值对应的中心（Center，李雅普诺夫稳定但非渐近稳定）；
+  \item 当 $\Delta > 0$ 且 $\tau^2 = 4\Delta$ 时，为重实根对应的星形节点（可对角化）或退化节点（含二阶 Jordan 块）；当 $\Delta = 0$ 时存在零特征值，平衡点构成一整条直线。
+\end{itemize}
+特别地，二维实线性系统的原点渐近稳定当且仅当同时满足 $\tau < 0$ 与 $\Delta > 0$（即位于迹--行列式平面的严格第二象限）。
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[scale=1.05, >=stealth]
+    % 坐标轴
+    \draw[->, thick] (-4.2, 0) -- (4.2, 0) node[right] {$\tau = \tr\mathbf{A}$};
+    \draw[->, thick] (0, -2.0) -- (0, 3.6) node[above] {$\Delta = \det\mathbf{A}$};
+    % 渐近稳定区域（第二象限浅色填充）
+    \fill[structurecolor!8] (-4.0, 0) rectangle (0, 3.3);
+    % 判别式抛物线 Delta = tau^2 / 4
+    \draw[thick, second, domain=-3.6:3.6, samples=80] plot (\x, {0.25*\x*\x});
+    \node[second, above right] at (2.8, 2.3) {$\tau^2 - 4\Delta = 0$};
+    % 区域标注
+    \node[align=center, font=\small] at (0, -1.1) {鞍点（不稳定）\\ $\Delta < 0$};
+    \node[align=center, font=\small, structurecolor] at (-1.35, 2.55) {稳定焦点\\（渐近稳定）};
+    \node[align=center, font=\small, structurecolor] at (-2.95, 0.72) {稳定节点\\（渐近稳定）};
+    \node[align=center, font=\small] at (1.35, 2.55) {不稳定焦点};
+    \node[align=center, font=\small] at (2.95, 0.72) {不稳定节点};
+    % 中心与临界线标注
+    \draw[very thick, main] (0, 0) -- (0, 3.3);
+    \node[main, fill=white, inner sep=1.5pt, font=\footnotesize] at (0, 1.45) {中心（$\tau = 0, \Delta > 0$）};
+    \node[below left, font=\footnotesize] at (0, 0) {$O$};
+    \node[above, font=\footnotesize, second] at (-2.4, 1.55) {退化/星形节点};
+  \end{tikzpicture}
+  \caption{二维实线性系统 $\dot{\mathbf{x}} = \mathbf{A}\mathbf{x}$ 在迹--行列式（$\tau$--$\Delta$）平面上的平衡点分类}\label{fig:de:trace-det}
+\end{figure}
+
+\subsection{平衡点与雅可比矩阵局部线性化}
+
+满足 $\mathbf{f}\left(\mathbf{x}^*\right) = \mathbf{0}$ 的点 $\mathbf{x}^* \in \RR^n$ 称为自治系统~\eqref{eq:de:autonomous-sys}~的平衡点（或不动点），对应常值轨线 $\mathbf{x}\left(t\right) \equiv \mathbf{x}^*$。为考察平衡点附近的局部行为，引入微小扰动 $\delta\mathbf{x} \coloneqq \mathbf{x} - \mathbf{x}^*$，将光滑向量场 $\mathbf{f}$ 在 $\mathbf{x}^*$ 处作一阶泰勒展开：
+\[
+  \mathbf{f}\left(\mathbf{x}\right) = \mathbf{f}\left(\mathbf{x}^*\right) + \mathbf{J}\left(\mathbf{x}^*\right)\left(\mathbf{x} - \mathbf{x}^*\right) + o\bigl(\norm{\mathbf{x} - \mathbf{x}^*}\bigr),
+\]
+其中 $\mathbf{J}\left(\mathbf{x}^*\right) = \left.\pdv{\mathbf{f}}{\mathbf{x}}\right\rvert_{\mathbf{x} = \mathbf{x}^*} = \left[\pdv{f_i}{x_j}\left(\mathbf{x}^*\right)\right]_{n \times n}$ 为雅可比矩阵（Jacobian Matrix）。忽略高阶小项即得局部线性化系统：
+\begin{keyeq}
+  \begin{equation}\label{eq:de:linearization}
+    \delta\dot{\mathbf{x}} = \mathbf{J}\left(\mathbf{x}^*\right)\delta\mathbf{x}.
+  \end{equation}
+\end{keyeq}
+
+若 $\mathbf{J}\left(\mathbf{x}^*\right)$ 的所有特征值均具有非零实部，则称 $\mathbf{x}^*$ 为双曲平衡点（Hyperbolic Equilibrium）。Hartman--Grobman 定理保证，在双曲平衡点的足够小邻域内，原非线性系统的相图与线性化系统~\eqref{eq:de:linearization}~拓扑共轭~\cite{strogatz-nonlinear}。由此得到间接稳定性判据（李雅普诺夫第一方法）：
+\begin{enumerate}
+  \item 若 $\mathbf{J}\left(\mathbf{x}^*\right)$ 的所有特征值均满足 $\operatorname{Re}\left(\lambda_i\right) < 0$，则 $\mathbf{x}^*$ 局部指数渐近稳定；
+  \item 若至少存在一个特征值满足 $\operatorname{Re}\left(\lambda_i\right) > 0$，则 $\mathbf{x}^*$ 不稳定；
+  \item 若无正实部特征值但存在零实部特征值（非双曲平衡点，如中心或零特征值），则线性化无法直接判定非线性系统的稳定性，高阶非线性项将起决定性作用。
+\end{enumerate}
+
+\section{李雅普诺夫稳定性理论与分岔分析}\label{sec:de:lyapunov-bifurcation}
+
+\subsection{李雅普诺夫稳定性的严格定义与直接法}
+
+为了严格区分不同强度的稳定行为并分析非双曲平衡点及全局吸引域，李雅普诺夫建立了基于广义能量的稳定性理论。
+
+\begin{definition}{李雅普诺夫稳定性、渐近稳定性与指数稳定性}\label{def:de:lyapunov-stab}
+  设 $\mathbf{x}^*$ 为自治系统 $\dot{\mathbf{x}} = \mathbf{f}\left(\mathbf{x}\right)$ 的平衡点。
+  \begin{enumerate}
+    \item 李雅普诺夫稳定（Lyapunov Stable）：对任意 $\varepsilon > 0$，存在 $\delta > 0$，使得只要 $\norm{\mathbf{x}\left(0\right) - \mathbf{x}^*} < \delta$，就有对一切 $t \geq 0$ 成立 $\norm{\mathbf{x}\left(t\right) - \mathbf{x}^*} < \varepsilon$；否则称不稳定。
+    \item 渐近稳定（Asymptotically Stable）：既李雅普诺夫稳定，又存在 $\delta_0 > 0$ 使得只要 $\norm{\mathbf{x}\left(0\right) - \mathbf{x}^*} < \delta_0$，即有 $\lim_{t \to +\infty}\mathbf{x}\left(t\right) = \mathbf{x}^*$。
+    \item 指数稳定（Exponentially Stable）：存在常数 $\delta_0, C, \alpha > 0$，使得只要 $\norm{\mathbf{x}\left(0\right) - \mathbf{x}^*} < \delta_0$，即对一切 $t \geq 0$ 成立 $\norm{\mathbf{x}\left(t\right) - \mathbf{x}^*} \leq C\mathrm{e}^{-\alpha t}\norm{\mathbf{x}\left(0\right) - \mathbf{x}^*}$。
+  \end{enumerate}
+\end{definition}
+
+三者的逻辑蕴含链为“指数稳定 $\Longrightarrow$ 渐近稳定 $\Longrightarrow$ 李雅普诺夫稳定”，逆命题一般不成立（例如无阻尼简谐振子的原点稳定但不渐近稳定；$\dot{x} = -x^3$ 的原点按幂律 $t^{-1/2}$ 渐近稳定，但非指数稳定）。
+
+李雅普诺夫第二方法（直接法）的精髓在于将物理中的能量耗散思想抽象化：不求解微分方程本身，而是在平衡点 $\mathbf{x}^*$ 的邻域 $U$ 上构造光滑标量函数 $V \colon U \to \RR$，称其沿系统轨线的轨道导数为
+\begin{keyeq}
+  \begin{equation}\label{eq:de:lyapunov-dot}
+    \dot{V}\left(\mathbf{x}\right) \coloneqq \left.\dv{}{t}V\bigl(\mathbf{x}\left(t\right)\bigr)\right\rvert_{\text{沿轨线}} = \nabla V\left(\mathbf{x}\right)^{\mathsf{T}} \mathbf{f}\left(\mathbf{x}\right).
+  \end{equation}
+\end{keyeq}
+
+\begin{theorem}{李雅普诺夫稳定性定理与拉萨尔不变性原理}\label{thm:de:lyapunov-lasalle}
+  设 $\mathbf{x}^*$ 为 $\dot{\mathbf{x}} = \mathbf{f}\left(\mathbf{x}\right)$ 的平衡点，$V \in C^1\left(U\right)$ 在其邻域 $U$ 内满足正定性条件 $V\left(\mathbf{x}^*\right) = 0$ 且对一切 $\mathbf{x} \in U \setminus \left\{\mathbf{x}^*\right\}$ 有 $V\left(\mathbf{x}\right) > 0$。
+  \begin{enumerate}
+    \item 若在 $U$ 上处处有 $\dot{V}\left(\mathbf{x}\right) \leq 0$，则 $\mathbf{x}^*$ 李雅普诺夫稳定（称 $V$ 为李雅普诺夫函数）。
+    \item 若对一切 $\mathbf{x} \in U \setminus \left\{\mathbf{x}^*\right\}$ 严格有 $\dot{V}\left(\mathbf{x}\right) < 0$，则 $\mathbf{x}^*$ 局部渐近稳定；若进一步在全空间 $\RR^n$ 上成立且 $V$ 径向无界（$\norm{\mathbf{x}} \to \infty \Rightarrow V\left(\mathbf{x}\right) \to +\infty$），则 $\mathbf{x}^*$ 全局渐近稳定。
+    \item 拉萨尔不变性原理（LaSalle's Invariance Principle）：若 $\Omega \subset U$ 为紧的正向不变集且其上 $\dot{V} \leq 0$，记集合 $E \coloneqq \setof{\mathbf{x} \in \Omega}{\dot{V}\left(\mathbf{x}\right) = 0}$，而 $M \subseteq E$ 为 $E$ 中包含的最大不变集，则从 $\Omega$ 出发的任意轨线当 $t \to +\infty$ 时必趋近于 $M$。特别地，若 $M = \left\{\mathbf{x}^*\right\}$，则即使 $\dot{V}$ 仅半负定，仍可推出 $\mathbf{x}^*$ 渐近稳定。
+  \end{enumerate}
+\end{theorem}
+
+\begin{example}[非双曲平衡点与阻尼单摆的稳定性证明]\label{exa:de:lyapunov}
+  对一维非双曲系统 $\dot{x} = -x^3$，线性化导数 $f'\left(0\right) = 0$ 失效；取李雅普诺夫函数 $V\left(x\right) = \frac{1}{2} x^2$，则 $\dot{V}\left(x\right) = -x^4 < 0$（$x \neq 0$）且 $V$ 径向无界，由定理~\ref{thm:de:lyapunov-lasalle}~立知原点全局渐近稳定。再考察阻尼单摆 $\ddot{\theta} + c\dot{\theta} + \sin\theta = 0$（$c > 0$），取机械能 $V\left(\theta, \dot{\theta}\right) = \frac{1}{2}\dot{\theta}^2 + \left(1 - \cos\theta\right)$，在 $\left(-\pi, \pi\right) \times \RR$ 上正定且 $\dot{V} = -c\dot{\theta}^2 \leq 0$。集合 $E = \setof{\left(\theta, \dot{\theta}\right)}{\dot{\theta} = 0}$ 中，若轨线恒留于 $E$，则 $\ddot{\theta} \equiv 0$，代入方程得 $\sin\theta \equiv 0$，故在 $\abs{\theta} < \pi$ 内唯一不变集为 $\left(0, 0\right)$；由拉萨尔不变性原理，下垂平衡点 $\left(0, 0\right)$ 局部渐近稳定。
+\end{example}
+
+\subsection{分岔理论基础}
+
+当系统依赖实控制参数 $\mu$（即 $\dot{\mathbf{x}} = \mathbf{f}\left(\mathbf{x}; \mu\right)$）时，随着 $\mu$ 连续变化，平衡点的数目、存在性、稳定性或周期轨线的拓扑结构可能在特定临界值 $\mu = \mu_c$ 处发生突变，这一现象称为分岔（Bifurcation）~\cite{strogatz-nonlinear}。分岔发生的必要条件是平衡点在 $\mu = \mu_c$ 处失去双曲性（至少一个特征值实部穿越零）。表~\ref{tab:de:bifurcations}~归纳了四类最经典的局部分岔标准型（Normal Forms）。
+
+\begin{table}[H]
+  \centering
+  \caption{动力系统中四类经典局部分岔的标准型与定性特征}\label{tab:de:bifurcations}
+  \small
+  \begin{tabular}{p{0.23\linewidth}p{0.25\linewidth}p{0.44\linewidth}}
+    \toprule
+    \textbf{分岔类型} & \textbf{典型标准型} & \textbf{参数穿越 $\mu = 0$ 时的拓扑变化} \\
+    \midrule
+    鞍结分岔（Saddle--Node） & $\dot{x} = \mu - x^2$ & $\mu < 0$ 无平衡点；$\mu = 0$ 出现半稳定平衡点；$\mu > 0$ 分裂为一稳定、一不稳定平衡点 \\
+    跨临界分岔（Transcritical） & $\dot{x} = \mu x - x^2$ & 两平衡点 $0$ 与 $\mu$ 始终存在，穿越 $\mu = 0$ 时二者碰撞并交换稳定性 \\
+    超临界叉形分岔（Pitchfork） & $\dot{x} = \mu x - x^3$ & 具对称性 $x \mapsto -x$；$\mu \leq 0$ 原点唯一且稳定；$\mu > 0$ 原点失稳并生出两对称稳定分支 $\pm\sqrt{\mu}$ \\
+    霍普夫分岔（Hopf） & $\dot{r} = \mu r - r^3,\; \dot{\theta} = \omega$（二维极坐标） & 一对共轭复特征值以非零速率横穿虚轴，平衡点失稳同时涌现（或湮灭）半径为 $\sqrt{\mu}$ 的极限环 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+以超临界叉形分岔 $\dot{x} = \mu x - x^3$ 为例，平衡点满足 $x\left(\mu - x^2\right) = 0$，即 $x^* = 0$ 与（当 $\mu \geq 0$ 时的）$x^* = \pm\sqrt{\mu}$。当 $\mu < 0$ 时原点指数稳定；临界点 $\mu = 0$ 时方程退化为 $\dot{x} = -x^3$，原点仍渐近稳定；当 $\mu > 0$ 时原点变为不稳定，而新生成的两支对称平衡点 $x^* = \pm\sqrt{\mu}$ 满足 $f'\left(\pm\sqrt{\mu}\right) = -2\mu < 0$ 而稳定，展现了对称性自发破缺的数学机制。而亚临界叉形分岔 $\dot{x} = \mu x + x^3$ 在 $\mu < 0$ 时存在两支不稳定平衡点，往往伴随跳跃突变的灾变与滞回现象。
+
+\section{极限环、混沌系统与动力系统进阶概念}\label{sec:de:chaos}
+
+\subsection{极限环与 Van der Pol 自激振子}
+
+二维及以上非线性系统除了趋向平衡点，还能趋向孤立的闭合周期轨道，称为极限环（Limit Cycle）。与线性中心的连续一族闭合轨道不同，极限环是孤立的：其邻域内不存在其他周期轨线，相邻轨线或向其螺旋逼近（稳定极限环），或从其螺旋远离（不稳定极限环）。在二维平面上，Poincaré--Bendixson 定理刻画了极限环的存在性：任何停留在不包含平衡点的有界闭区域内的轨线，其 $\omega$-极限集必为一条周期轨道；这也隐含着二维自治连续动力系统中不可能出现混沌。
+
+自激振荡的经典范例是范德波尔振子（Van der Pol Oscillator）：
+\begin{equation}\label{eq:de:vanderpol}
+  \ddot{x} - \mu\left(1 - x^2\right)\dot{x} + x = 0 \qquad \left(\mu > 0\right).
+\end{equation}
+其物理机制极为清晰：当振幅较小（$\abs{x} < 1$）时非线性阻尼系数 $-\mu\left(1 - x^2\right) < 0$，系统从外部能源汲取能量使振幅增大；当振幅较大（$\abs{x} > 1$）时阻尼系数为正，系统耗散能量使振幅回落。两种机制在能量收支平衡处锁定为一条唯一且全局吸引（除原点外）的稳定极限环。当 $\mu \ll 1$ 时极限环近似半径为 $2$ 的圆；当 $\mu \gg 1$ 时系统展现快慢双时间尺度交替的弛豫振荡（Relaxation Oscillation），广泛应用于电子振荡电路与心脏起搏节律建模。
+
+\subsection{确定性混沌、Lorenz 系统与李雅普诺夫指数}
+
+进入三维及以上连续自治相空间后，轨线可以在有界区域内无限折叠与拉伸而不自交，由此产生确定性混沌（Deterministic Chaos）：系统演化法则完全确定、不含任何随机噪声，却在长期呈现非周期的有界遍历行为，并对初始条件呈现指数级敏感依赖。气象学家 Edward Lorenz 在简化大气热对流模型时发现了著名的洛伦兹系统（Lorenz System）：
+\begin{keyeq}
+  \begin{equation}\label{eq:de:lorenz}
+    \begin{cases}
+      \dot{x} = \sigma\left(y - x\right), \\
+      \dot{y} = x\left(\rho - z\right) - y, \\
+      \dot{z} = x y - \beta z.
+    \end{cases}
+  \end{equation}
+\end{keyeq}
+其中 $\sigma, \rho, \beta > 0$ 为无量纲参数，散度 $\nabla\cdot\mathbf{f} = -\left(\sigma + 1 + \beta\right) < 0$ 表明相空间体积以恒定指数速率 $\mathrm{e}^{-\left(\sigma + 1 + \beta\right)t}$ 收缩，因此吸引子必为零体积集。在经典参数 $\sigma = 10,\; \rho = 28,\; \beta = 8 / 3$ 下，系统的三个平衡点（原点与 $\bigl(\pm\sqrt{\beta\left(\rho - 1\right)}, \pm\sqrt{\beta\left(\rho - 1\right)}, \rho - 1\bigr)$）均不稳定，几乎所有轨线被吸引至一个具有分数维结构的奇异吸引子（Strange Attractor）上并作非周期蝴蝶形游走。
+
+定量刻画相近轨线分离速率的核心指标是李雅普诺夫指数（Lyapunov Exponent）：若初值相差微小向量 $\delta\mathbf{x}\left(0\right)$ 的两条轨线在切空间演化满足 $\norm{\delta\mathbf{x}\left(t\right)} \approx \norm{\delta\mathbf{x}\left(0\right)}\mathrm{e}^{\lambda t}$，则极限
+\[
+  \lambda_{\max} = \lim_{t \to +\infty}\lim_{\norm{\delta\mathbf{x}\left(0\right)} \to 0}\frac{1}{t}\ln\frac{\norm{\delta\mathbf{x}\left(t\right)}}{\norm{\delta\mathbf{x}\left(0\right)}}
+\]
+称为最大李雅普诺夫指数。对有界不变集上不趋于平衡点的轨线，严格为正的最大李雅普诺夫指数 $\lambda_{\max} > 0$ 意味着初始观测误差在有限预测时界内被指数放大，构成混沌敏感依赖性的核心标志（但严格混沌定义还需结合有界性与拓扑传递性等条件）。
+
+\subsection{动力系统进阶概念与跨学科典范}
+
+非线性动力系统在生态、流行病学与连续优化中衍生出诸多核心模型与理论工具。例如，描述捕食者与猎物相互制约的 Lotka--Volterra 方程 $\dot{x} = \alpha x - \beta x y,\; \dot{y} = -\gamma y + \delta x y$ 存在守恒第一积分 $H\left(x, y\right) = \delta x - \gamma\ln x + \beta y - \alpha\ln y$，其正平衡点周围由闭合周期轨线族填满；传染病动力学中的 SIR 模型（$S' = -\beta S I / N,\; I' = \beta S I / N - \gamma I,\; R' = \gamma I$）保持总人口 $S + I + R \equiv N$ 守恒，并由基本再生数 $R_0 = \beta / \gamma$ 刻画疫情爆发阈值与群体免疫临界易感比例 $S = N / R_0$。在现代优化理论中，无约束梯度下降迭代 $\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\nabla f\left(\mathbf{x}_k\right)$ 在步长 $\eta \to 0$ 时的连续时间极限即为梯度流（Gradient Flow）自治系统 $\dot{\mathbf{x}} = -\nabla f\left(\mathbf{x}\right)$，沿该流有 $\dv{f}{t} = -\norm{\nabla f\left(\mathbf{x}\right)}^2 \leq 0$，目标函数本身恰好扮演了李雅普诺夫函数的角色。表~\ref{tab:de:dyn-concepts}~系统整理了动力系统高阶理论中的关键概念。
+
+\begin{table}[H]
+  \centering
+  \caption{现代动力系统理论核心概念概览}\label{tab:de:dyn-concepts}
+  \small
+  \begin{tabular}{p{0.26\linewidth}p{0.66\linewidth}}
+    \toprule
+    \textbf{概念名称} & \textbf{数学内涵与核心作用} \\
+    \midrule
+    吸引子（Attractor） & 具有正测度吸引域的闭不变集，刻画系统长期演化的终极归宿（点、环、环面或奇异吸引子） \\
+    吸引域（Basin of Attraction） & 所有在 $t \to +\infty$ 时趋向同一吸引子的初始状态构成的相空间子集 \\
+    分界线（Separatrix） & 分隔不同定性演化区域或不同吸引域的特殊相轨迹（常为鞍点的稳定/不稳定流形） \\
+    零斜线（Nullcline） & 相空间中令某一状态分量导数为零的曲线或超曲面，用于快速定性勾画向量场方向 \\
+    庞加莱映射（Poincaré Map） & 选取与轨线横截的截面，将连续时间流转化为截面上的低维离散映射以研究周期轨道与混沌 \\
+    弗洛凯理论（Floquet Theory） & 研究周期系数线性系统 $\dot{\mathbf{x}} = \mathbf{A}\left(t\right)\mathbf{x}$ 与周期轨道稳定性的工具，核心指标为弗洛凯乘子 \\
+    中心流形（Center Manifold） & 在非双曲平衡点附近将高维系统约化到与零实部特征空间相切的低维不变流形上进行分岔分析 \\
+    哈密顿系统（Hamiltonian System） & 由 $\dot{\mathbf{q}} = \nabla_{\mathbf{p}} H,\; \dot{\mathbf{p}} = -\nabla_{\mathbf{q}} H$ 定义的保守系统，满足能量守恒与相空间辛结构/体积守恒 \\
+    遍历理论（Ergodic Theory） & 借助不变测度研究动力系统长期时间平均与空间统计平均等价性的理论框架 \\
+    结构稳定性（Structural Stability） & 刻画向量场在 $C^1$ 小扰动下相图拓扑结构是否保持拓扑共轭不变的性质 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\figref{fig:de:vdp-limit-cycle}展示了范德波尔（Van der Pol）非线性振子在不同阻尼参数下从内外初值共同收敛至唯一孤立稳定极限环的相平面演化。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{de_vdp_limit_cycle.pdf}
+  \caption{范德波尔振子的相空间向量场与孤立稳定极限环演化}\label{fig:de:vdp-limit-cycle}
+\end{figure}

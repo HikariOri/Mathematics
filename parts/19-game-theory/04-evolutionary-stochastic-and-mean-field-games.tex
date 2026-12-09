@@ -1,0 +1,122 @@
+\chapter{演化博弈、随机博弈、微分博弈与平均场博弈}\label{ch:gt-evolutionary-stochastic-mfg}
+
+当战略互动从离散有限回合迈向群体演化、随机状态转移、连续时间控制与大规模群体极限时，博弈论与常微分方程、偏微分方程、马尔可夫过程及随机控制深度交汇~\cite{fudenberg-tirole}。本章依次探讨演化博弈与复制动态、马尔可夫随机博弈、连续时间微分博弈，以及处理海量参与者的平均场博弈理论。
+
+\section{演化博弈、复制动态与演化稳定策略}\label{sec:gt-evolutionary}
+
+演化博弈论（Evolutionary Game Theory）放弃了高度理性假设，转而研究策略在大群体中如何通过自然选择、模仿与适应度竞争动态演化。设群体共有 $m$ 种纯策略，群体状态 $\mathbf{x} = (x_1, \dots, x_m)^{\mathsf{T}}$ 位于概率单纯形 $\Delta^{m-1} \coloneqq \setof{\mathbf{x} \in \mathbb{R}_{\geq 0}^m}{\sum_{i=1}^{m} x_i = 1}$。若对称双人阶段博弈的收益矩阵为 $\mathbf{A} \in \mathbb{R}^{m\times m}$，则策略 $i$ 的适应度（Fitness）与群体平均适应度分别为
+\begin{equation}\label{eq:gt-fitness}
+  f_i(\mathbf{x}) = (\mathbf{A}\mathbf{x})_i, \qquad
+  \bar{f}(\mathbf{x}) = \sum_{i=1}^{m} x_i f_i(\mathbf{x}) = \mathbf{x}^{\mathsf{T}} \mathbf{A} \mathbf{x}.
+\end{equation}
+
+\begin{definition}{复制动态（Replicator Dynamics）}\label{def:gt-replicator}
+策略占比随时间按适应度超额比例增长的常微分方程系统称为复制动态：
+\begin{equation}\label{eq:gt-replicator}
+  \frac{\dif x_i}{\dif t} = x_i \left[f_i(\mathbf{x}) - \bar{f}(\mathbf{x})\right]
+  = x_i \left[(\mathbf{A}\mathbf{x})_i - \mathbf{x}^{\mathsf{T}}\mathbf{A}\mathbf{x}\right], \qquad i = 1, \dots, m.
+\end{equation}
+\end{definition}
+
+由于 $\sum_{i=1}^{m} \dot{x}_i = \sum_i x_i f_i - (\sum_i x_i)\bar{f} = 0$ 且边界面 $x_i = 0$ 不变，单纯形 $\Delta^{m-1}$ 在复制动态流下是正不变集。高于群体平均适应度的策略占比扩张，低于平均者萎缩。
+
+\begin{definition}{演化稳定策略（ESS）}\label{def:gt-ess}
+群体状态（混合策略）$\mathbf{x}^* \in \Delta^{m-1}$ 称为演化稳定策略（Evolutionarily Stable Strategy，ESS），若对任意变异策略 $\mathbf{y} \in \Delta^{m-1} \setminus \{\mathbf{x}^*\}$，均存在入侵阈值 $\bar{\varepsilon}(\mathbf{y}) > 0$，使得对一切 $\varepsilon \in (0, \bar{\varepsilon}(\mathbf{y}))$ 与混合群体 $\mathbf{z} \coloneqq (1 - \varepsilon)\mathbf{x}^* + \varepsilon\mathbf{y}$，均有
+\begin{equation}\label{eq:gt-ess-def}
+  u\left(\mathbf{x}^*, \mathbf{z}\right) > u\left(\mathbf{y}, \mathbf{z}\right).
+\end{equation}
+\end{definition}
+
+\begin{proposition}{ESS 的双线性等价判据与稳定性}\label{prop:gt-ess-equiv}
+在双线性收益 $u(\mathbf{x}, \mathbf{y}) = \mathbf{x}^{\mathsf{T}}\mathbf{A}\mathbf{y}$ 下，$\mathbf{x}^*$ 是 ESS 当且仅当对任意 $\mathbf{y} \neq \mathbf{x}^*$ 满足以下两条之一：
+\begin{enumerate}
+  \item 严格纳什条件：$u(\mathbf{x}^*, \mathbf{x}^*) > u(\mathbf{y}, \mathbf{x}^*)$；
+  \item 稳定性条件：$u(\mathbf{x}^*, \mathbf{x}^*) = u(\mathbf{y}, \mathbf{x}^*)$ 且 $u(\mathbf{x}^*, \mathbf{y}) > u(\mathbf{y}, \mathbf{y})$。
+\end{enumerate}
+因此每个 ESS 必对应一个对称纳什均衡，且必为复制动态~\eqref{eq:gt-replicator}的渐近稳定平衡点（反之未必成立）。
+\end{proposition}
+
+\begin{example}[鹰鸽博弈与三策略单纯形演化]\label{exa:gt-hawk-dove}
+在鹰鸽博弈（Hawk--Dove Game）中，争夺价值 $V > 0$ 的资源，双方均选鹰（$H$）时承受冲突成本 $C > 0$，收益矩阵为 $\mathbf{A} = \begin{bmatrix} (V-C)/2 & V \\ 0 & V/2 \end{bmatrix}$。设鹰派占比为 $x \in [0, 1]$，则 $f_H(x) - f_D(x) = (V - Cx)/2$，复制动态化简为
+\begin{equation*}
+  \dot{x} = x(1 - x) \frac{V - Cx}{2}.
+\end{equation*}
+当 $C > V > 0$ 时，存在唯一的内部 ESS 与全局渐近稳定平衡点 $x^* = V/C$（例如 $V = 2, C = 4$ 时 $x^* = 1/2$）。对于三策略系统（如带阻尼或标准石头剪刀布），单纯形 $\Delta^2$ 内的复制动态轨线既可能形成封闭周期轨道，也可能螺旋收敛至内部混合均衡，如\figref{fig:gt-replicator-simplex}所示。
+\end{example}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{gt_replicator_simplex.pdf}
+  \caption{鹰鸽博弈复制动态演化与石头剪刀布单纯形相图}\label{fig:gt-replicator-simplex}
+\end{figure}
+
+除复制动态外，演化博弈还包括最优反应动态、复制--变异动态（Replicator-Mutator）、Logit 动态、模仿动态、有限群体随机演化的莫兰过程（Moran Process）以及图结构上的空间演化博弈。
+
+\section{随机博弈与马尔可夫博弈}\label{sec:gt-stochastic}
+
+夏普利（Shapley, 1953）将马尔可夫决策过程（MDP）推广至多决策者情形，奠定了随机博弈（Stochastic Game，又称马尔可夫博弈）的数学框架。一个无限期折现随机博弈记为六元组
+\begin{equation}\label{eq:gt-stochastic-game}
+  G = \left(N, \mathcal{S}, \left(A_i\right)_{i\in N}, P, \left(r_i\right)_{i\in N}, \gamma\right),
+\end{equation}
+其中 $\mathcal{S}$ 为状态空间，$A_i$ 为行动空间，$P(s' \mid s, a)$ 为给定当前状态 $s$ 与联合行动 $a = (a_1, \dots, a_n)$ 下的状态转移概率，$r_i(s, a)$ 为即时收益，$\gamma \in (0, 1)$ 为折现因子。
+
+给定平稳马尔可夫策略组合 $\pi = (\pi_1, \dots, \pi_n)$（其中 $\pi_i(\cdot \mid s) \in \Delta(A_i)$），参与者 $i$ 的价值函数定义为
+\begin{equation}\label{eq:gt-value-func}
+  V_i^\pi(s) \coloneqq \mathbb{E}_\pi \left[ \sum_{t=0}^{\infty} \gamma^t r_i(s_t, a_t) \,\middle|\, s_0 = s \right],
+\end{equation}
+它满足多智能体贝尔曼方程：
+\begin{equation}\label{eq:gt-bellman}
+  V_i^\pi(s) = \mathbb{E}_{a \sim \pi(\cdot \mid s)} \left[ r_i(s, a) + \gamma \sum_{s' \in \mathcal{S}} P(s' \mid s, a) V_i^\pi(s') \right].
+\end{equation}
+
+\begin{theorem}{夏普利随机博弈定理（Shapley, 1953）}\label{thm:gt-shapley-stochastic}
+对于有限状态、有限行动的折现双人零和随机博弈（$r_1 = -r_2 = r$），定义夏普利算子 $\mathcal{T}$ 为
+\begin{equation}\label{eq:gt-shapley-eq}
+  (\mathcal{T}V)(s) \coloneqq \max_{\pi_1 \in \Delta(A_1)} \min_{\pi_2 \in \Delta(A_2)}
+  \mathbb{E}_{a \sim (\pi_1, \pi_2)} \left[ r(s, a) + \gamma \sum_{s' \in \mathcal{S}} P(s' \mid s, a) V(s') \right].
+\end{equation}
+则 $\mathcal{T}$ 在 $\left(\mathbb{R}^{\card{\mathcal{S}}}, \|\cdot\|_\infty\right)$ 上是压缩率为 $\gamma$ 的压缩映射，故存在唯一不动点（最优博弈价值函数）$V^* = \mathcal{T}V^*$，且双方均存在达到 $V^*$ 的平稳最优策略。
+\end{theorem}
+
+当参与者无法直接观测完整状态 $s_t$、只能接收含噪观测 $o_{i,t} \sim O_i(\cdot \mid s_t, a_{t-1})$ 时，模型推广为部分可观察随机博弈（POSG），策略需依赖个人观测行动历史 $h_{i,t}$。此外，随机博弈还涵盖长期平均收益博弈、吸收博弈、丁金最优停止博弈（Dynkin Game）、半马尔可夫博弈与风险敏感随机博弈。
+
+\section{连续时间微分博弈}\label{sec:gt-differential}
+
+微分博弈（Differential Game）是连续时间最优控制的多决策者推广。设状态 $x_t \in \mathbb{R}^d$ 满足常微分方程（或带布朗运动 $W_t$ 的随机微分方程）
+\begin{equation}\label{eq:gt-diff-sde}
+  \dif X_t = b\left(t, X_t, a_{1,t}, \dots, a_{n,t}\right) \dif t + \sigma\left(t, X_t, a_t\right) \dif W_t,
+\end{equation}
+参与者 $i$ 的有限时域目标函数为
+\begin{equation}\label{eq:gt-diff-obj}
+  J_i = \mathbb{E} \left[ \int_0^T L_i(t, X_t, a_t) \dif t + \Phi_i(X_T) \right].
+\end{equation}
+按信息结构区分：开环策略（Open-loop）预先固定时间函数 $a_{i,t} = \alpha_i(t)$，而闭环马尔可夫反馈策略（Closed-loop Feedback）允许实时依据当前状态决策 $a_{i,t} = \alpha_i(t, X_t)$，前者对应纳什均衡而后者对应时间一致的子博弈精炼均衡。
+
+在确定性双人零和微分博弈 $\dot{x} = f(t, x, a, b)$ 中（最大化方控制 $a$，最小化方控制 $b$），光滑价值函数 $V(t, x)$ 满足哈密顿--雅可比--伊萨克斯方程（Hamilton--Jacobi--Isaacs，HJI）：
+\begin{equation}\label{eq:gt-hji}
+  \frac{\partial V}{\partial t} + \max_{a} \min_{b} \left[ L(t, x, a, b) + \nabla V^{\mathsf{T}} f(t, x, a, b) \right] = 0, \qquad V(T, x) = \Phi(x).
+\end{equation}
+若哈密顿量 $H(t, x, p, a, b) \coloneqq L + p^{\mathsf{T}} f$ 满足伊萨克斯条件（Isaacs Condition）$\max_a \min_b H = \min_b \max_a H$，则上下博弈价值重合；当价值函数非光滑时，需借助克朗德尔--利翁斯的黏性解（Viscosity Solution）理论刻画唯一解。
+
+特别地，在线性二次微分博弈（LQ Game）中，动力学为线性系统 $\dot{\mathbf{x}} = \mathbf{A}\mathbf{x} + \sum_{i=1}^{n} \mathbf{B}_i \mathbf{a}_i$，成本为二次型 $J_i = \int_0^T (\mathbf{x}^{\mathsf{T}}\mathbf{Q}_i\mathbf{x} + \mathbf{a}_i^{\mathsf{T}}\mathbf{R}_i\mathbf{a}_i)\dif t + \mathbf{x}_T^{\mathsf{T}}\mathbf{Q}_{i,T}\mathbf{x}_T$，反馈均衡策略呈线性形式 $\mathbf{a}_i^*(t) = -\mathbf{K}_i(t)\mathbf{x}_t$，其中增益矩阵由一组耦合的矩阵黎卡提微分方程（Coupled Riccati Equations）确定。
+
+\section{平均场博弈与 HJB--Fokker--Planck 系统}\label{sec:gt-mfg}
+
+当战略参与者数量 $N \to \infty$ 且个体两两影响微弱（对称匿名）时，拉斯拉--利翁斯与黄--马尔哈梅--凯恩斯分别独立建立了平均场博弈（Mean Field Game，MFG）理论：单个代表性参与者无需追踪所有他人的状态，只需响应群体状态概率分布流 $m_t(\cdot)$。
+
+设代表性个体状态满足麦克凯恩--弗拉索夫（McKean--Vlasov）型动力学
+\begin{equation}\label{eq:gt-mfg-sde}
+  \dif X_t = b\left(X_t, a_t, m_t\right) \dif t + \sigma \dif W_t,
+\end{equation}
+并求解个体成本最小化问题 $\min_a \mathbb{E}\left[\int_0^T L(X_t, a_t, m_t)\dif t + g(X_T, m_T)\right]$。平均场均衡（Mean Field Equilibrium）由一对不动点条件刻画：
+\begin{enumerate}
+  \item 个体最优性：给定分布流 $(m_t)_{t\in[0,T]}$，最优控制 $a_t^*$ 求解单智能体随机控制问题；
+  \item 一致性条件：在最优控制驱动下，个体状态律恰好复现所假设的分布流，即 $m_t = \mathcal{L}(X_t^*)$。
+\end{enumerate}
+
+在常数各向同性扩散 $\nu \coloneqq \sigma^2/2 > 0$ 的经典情形下，平均场均衡等价于一组前后向耦合偏微分方程——HJB--Fokker--Planck 方程组：
+\begin{align}
+  -\partial_t V &= \inf_{a} \left[ L(x, a, m) + b(x, a, m)\cdot \nabla V \right] + \nu \Delta V, & V(T, x) &= g(x, m_T), \label{eq:gt-mfg-hjb} \\
+  \partial_t m  &= -\nabla \cdot \left(b^* m\right) + \nu \Delta m, & m(0, x) &= m_0(x), \label{eq:gt-mfg-fp}
+\end{align}
+其中向后演化的 HJB 方程~\eqref{eq:gt-mfg-hjb}决定最优反馈漂移 $b^*(t, x) = b(x, a^*(t,x), m_t)$，向前演化的 Fokker--Planck 方程~\eqref{eq:gt-mfg-fp}描述群体密度演化。需严格区分平均场博弈（MFG，各原子个体独立优化，追求非合作均衡）与平均场控制（MFC，中央规划者统一控制分布流以优化全局社会成本）。高阶理论进一步发展出瓦瑟斯坦空间上的测度导数、共同噪声（Common Noise）与无穷维主方程（Master Equation）。

@@ -1,0 +1,299 @@
+\chapter{一阶与高阶常微分方程解析求解}\label{ch:de:ode-analytic}
+
+微分方程（Differential Equation）是现代数学、物理学、工程控制、金融数学与科学计算的核心语言。微积分侧重于由已知函数出发刻画其局部变化率，而微分方程则逆向而行：它从自然规律或系统机制所给出的导数关系出发，反演未知函数本身及其全局演化行为~\cite{coddington-levinson}。无论是牛顿力学中的质点轨道、种群动力学中的增长饱和、热传导与电磁波的时空传播，还是衍生品定价与神经微分方程，其底层数学骨架均可归结为常微分方程（ODE）或偏微分方程（PDE）。本章系统建立微分方程的基本概念与分类框架，并深入剖析一阶与高阶常微分方程的经典解析求解方法及其物理建模意义。
+
+\section{微分方程基本概念与结构分类}\label{sec:de:basics}
+
+\subsection{常微分方程与偏微分方程的界定}
+
+与代数方程求解未知数不同，微分方程的未知对象是函数。一般地，包含自变量、未知函数及其若干阶导数之间恒等关系的方程称为微分方程。按未知函数所依赖的自变量个数，微分方程首先分为两大分支：若未知函数仅依赖单一自变量（例如时间 $t$ 或一维空间坐标 $x$），方程中只出现普通导数，则称为常微分方程（Ordinary Differential Equation, ODE），如衰减方程 $\dv{y}{t} = -k y$；若未知函数依赖两个或两个以上的独立自变量，方程中出现偏导数，则称为偏微分方程（Partial Differential Equation, PDE），如一维热传导方程 $\pdv{u}{t} = \alpha \pdv[2]{u}{x}$。
+
+需要辨析的是，常微分方程允许同时包含多个耦合的未知函数，只要它们共同依赖同一个自变量，该系统仍属于常微分方程组而非偏微分方程。例如，耦合系统 $x'\left(t\right) = x\left(t\right) + y\left(t\right)$ 与 $y'\left(t\right) = 2x\left(t\right) - y\left(t\right)$ 具有两个未知函数，但自变量仅有时间 $t$，因此是一阶常微分方程组。表~\ref{tab:de:overview}~概括了常微分方程与偏微分方程的核心差异以及由其衍生出的现代微分方程知识图谱。
+
+\begin{table}[H]
+  \centering
+  \caption{常微分方程与偏微分方程的结构对比及知识体系概览}\label{tab:de:overview}
+  \small
+  \begin{tabular}{p{0.18\linewidth}p{0.35\linewidth}p{0.39\linewidth}}
+    \toprule
+    \textbf{对比维度} & \textbf{常微分方程（ODE）} & \textbf{偏微分方程（PDE）} \\
+    \midrule
+    自变量数量 & 单个自变量（如 $t$ 或 $x$） & 多个自变量（如 $\left(x, y, z, t\right)$） \\
+    未知对象与导数 & 单变量函数 $y\left(t\right)$ 或向量函数 $\mathbf{x}\left(t\right)$；普通导数 & 多元场函数 $u\left(x, y, z, t\right)$；偏导数与微分算子 \\
+    典型物理图景 & 质点轨迹、电路响应、种群演化、多变量耦合动力学 & 温度场扩散、波动传播、电磁场、流体速度场 \\
+    附加定解条件 & 初始条件或两点边值条件 & 初始条件与空间边界条件（Dirichlet、Neumann 等） \\
+    主要数学工具 & 微积分、线性代数、矩阵指数、动力系统定性理论 & 多元微积分、Fourier 分析、Sobolev 空间与泛函分析 \\
+    现代拓展分支 & 稳定性、分岔与混沌、时滞方程（DDE）、微分代数方程（DAE）、随机微分方程（SDE） & 数学物理方程、弱解与变分法、有限元/有限体积/谱方法、随机偏微分方程（SPDE）、分数阶方程（FDE） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{阶数、次数、线性性与齐次性}
+
+为对微分方程进行精确分类并匹配解析或数值算法，引入以下基本结构概念。
+
+\begin{definition}{微分方程的阶数、次数、线性与齐次性}\label{def:de:classification}
+  \begin{enumerate}
+    \item 阶数（Order）：方程中出现的未知函数最高阶导数的阶数称为微分方程的阶。例如 $y''' + y'' + y' = x$ 为三阶常微分方程；热方程 $u_t = \alpha u_{xx}$ 关于时间虽是一阶，但最高空间导数为二阶，故整体为二阶偏微分方程。
+    \item 次数（Degree）：当微分方程可表示为关于未知函数各阶导数的多项式时，最高阶导数的最高幂次称为该方程的次数。例如 $\left(y''\right)^3 + y' + y = 0$ 为二阶三次方程；而 $\sin\left(y''\right) + y = 0$ 非导数多项式，通常不定义次数。
+    \item 线性与非线性（Linear vs.\ Nonlinear）：若 $n$ 阶常微分方程可写为
+    \begin{equation}\label{eq:de:linear-ode-general}
+      a_n\left(x\right) y^{\left(n\right)} + a_{n-1}\left(x\right) y^{\left(n-1\right)} + \cdots + a_1\left(x\right) y' + a_0\left(x\right) y = f\left(x\right),
+    \end{equation}
+    即未知函数及其各阶导数仅以一次线性形式出现、彼此间无乘积，且系数 $a_k\left(x\right)$ 仅依赖自变量而不依赖未知函数，则称为线性微分方程；否则称为非线性微分方程。线性偏微分方程的定义与之完全平行，如 $u_t - \alpha u_{xx} = f\left(x, t\right)$ 是线性的，而 Burgers 方程 $u_t + u u_x = \nu u_{xx}$ 因含乘积项 $u u_x$ 而为非线性方程。
+    \item 齐次与非齐次（Homogeneous vs.\ Nonhomogeneous）：记式~\eqref{eq:de:linear-ode-general}~左端的线性微分算子为 $L$。当自由项 $f\left(x\right) \equiv 0$ 时，$L\left[y\right] = 0$ 称为齐次线性微分方程；当 $f\left(x\right)$ 不恒为零时，$L\left[y\right] = f\left(x\right)$ 称为非齐次线性微分方程。
+  \end{enumerate}
+\end{definition}
+
+需特别警惕两类常见概念混淆：其一，系数是否为常数并不决定方程的线性性，例如 $y'' + x^2 y' + \sin\left(x\right) y = \mathrm{e}^x$ 虽含有关于 $x$ 的非线性系数，但关于未知函数 $y, y', y''$ 严格线性，故仍属线性方程；其二，一阶常微分方程中形如 $y' = F\left(y / x\right)$ 的所谓“齐次型方程”源于右端关于 $\left(x, y\right)$ 的零次齐次函数性质，与线性算子意义下的齐次性概念不同，不可混为一谈。
+
+线性算子的可加性与齐次性赋予线性方程极其优美的解结构：若 $y_h$ 为对应齐次方程 $L\left[y\right] = 0$ 的通解，$y_p$ 为非齐次方程 $L\left[y\right] = f$ 的任一特解，则非齐次方程的通解具有分解结构
+\begin{keyeq}
+  \begin{equation}\label{eq:de:general-structure}
+    y = y_h + y_p.
+  \end{equation}
+\end{keyeq}
+非线性方程一般不满足线性叠加原理，因而能够涌现有限时间爆破、孤立极限环、多稳态分岔与确定性混沌等远比线性系统丰富的动力学现象。
+
+\subsection{通解、特解、奇解与定解问题}
+
+满足微分方程且含有独立任意常数的函数族称为通解（General Solution），例如 $y' = 2x$ 的通解为 $y = x^2 + C$。通过附加条件确定任意常数后得到的具体解称为特解（Particular Solution），如附加 $y\left(0\right) = 3$ 得特解 $y = x^2 + 3$。对于某些非线性方程，还存在无法通过对通解中的常数赋特定值（含极限值）而获得的解，称为奇解（Singular Solution）。例如 Clairaut 方程 $y = x y' + \left(y'\right)^2$ 具有单参数直线解族 $y = C x + C^2$，而该直线族的几何包络线 $y = -x^2 / 4$ 处处满足原方程且与每条直线相切，却不属于上述直线族，因而构成该方程的奇解。
+
+在实际问题中，必须为微分方程附加定解条件以挑选唯一物理轨迹。若所有附加条件均给定在自变量的同一初始点 $x_0$（如给出 $y\left(x_0\right), y'\left(x_0\right), \dots, y^{\left(n-1\right)}\left(x_0\right)$），则称为初值问题（Initial Value Problem, IVP）；若附加条件分布在区间的不同端点或区域边界上，则称为边值问题（Boundary Value Problem, BVP）。对于正则的 $n$ 阶常微分方程，给定 $n$ 个初始条件通常唯一确定局部解（详见第~\ref{ch:de:systems-existence}~章）；但边值问题即便条件个数与阶数相符，仍可能出现唯一解、无穷多解或无解三种截然不同的局面。例如二阶方程 $y'' + y = 0$ 在 $y\left(0\right) = 0, y\left(\pi / 2\right) = 1$ 下有唯一解 $y = \sin x$；在 $y\left(0\right) = 0, y\left(\pi\right) = 0$ 下有无穷多解 $y = C\sin x$；而在 $y\left(0\right) = 0, y\left(\pi\right) = 1$ 下无解。
+
+\section{一阶常微分方程的求解方法与自治模型}\label{sec:de:first-order}
+
+一阶常微分方程的一般显式形式写作
+\begin{equation}\label{eq:de:first-order-general}
+  \dv{y}{x} = f\left(x, y\right),
+\end{equation}
+有时亦写作对称微分形式 $M\left(x, y\right)\dif x + N\left(x, y\right)\dif y = 0$。尽管并非所有一阶方程都存在初等积分表示，但若干基本可积类型构成了常微分方程解析理论的基石。
+
+\subsection{可分离变量、一阶线性与齐次型方程}
+
+若方程右端可分解为单变量函数之积 $\dv{y}{x} = g\left(x\right) h\left(y\right)$，则称其为可分离变量方程（Separable Equation）。在 $h\left(y\right) \neq 0$ 的区域内分离变量并两端积分，即得隐式通解
+\[
+  \int \frac{\mathrm{d}y}{h\left(y\right)} = \int g\left(x\right)\dif x + C.
+\]
+分离变量过程中因除以 $h\left(y\right)$，必须单独检验代数方程 $h\left(y^*\right) = 0$ 所对应的常数解 $y \equiv y^*$，以免遗漏奇解或平衡解。最典型的特例是指数增长与衰减模型 $\dv{y}{t} = k y$（$y\left(0\right) = y_0$），分离变量积分得 $\ln\abs{y} = k t + C$，结合常数零解统一写作 $y\left(t\right) = y_0 \mathrm{e}^{k t}$。当 $k > 0$ 时呈指数增长，$k = 0$ 时恒定，$k < 0$ 时指数衰减，广泛刻画放射性衰变、连续复利、理想种群繁殖与电容放电过程。
+
+标准一阶线性微分方程（First-order Linear ODE）形如
+\begin{equation}\label{eq:de:first-order-linear}
+  y' + P\left(x\right) y = Q\left(x\right),
+\end{equation}
+其中 $P, Q$ 在所考虑区间上连续。求解此类方程的通法是积分因子法（Integrating Factor Method）。定义积分因子
+\[
+  \mu\left(x\right) \coloneqq \exp\!\left(\int P\left(x\right)\dif x\right),
+\]
+其满足 $\mu'\left(x\right) = \mu\left(x\right) P\left(x\right)$ 且处处严格为正。将式~\eqref{eq:de:first-order-linear}~两端同乘 $\mu\left(x\right)$，左端恰好凑成乘积导数 $\bigl(\mu\left(x\right) y\bigr)' = \mu\left(x\right) Q\left(x\right)$。两端积分即得通解公式：
+\begin{keyeq}
+  \begin{equation}\label{eq:de:integrating-factor-sol}
+    y\left(x\right) = \frac{1}{\mu\left(x\right)} \left(\int \mu\left(x\right) Q\left(x\right)\dif x + C\right).
+  \end{equation}
+\end{keyeq}
+
+\begin{example}[一阶线性方程的稳态趋近]\label{exa:de:first-linear}
+  求解 $y' + 2y = 6$。此处 $P\left(x\right) = 2$，取积分因子 $\mu\left(x\right) = \mathrm{e}^{2x}$，方程化为 $\left(\mathrm{e}^{2x} y\right)' = 6\mathrm{e}^{2x}$。积分得 $\mathrm{e}^{2x} y = 3\mathrm{e}^{2x} + C$，故通解为 $y\left(x\right) = 3 + C\mathrm{e}^{-2x}$。无论初值如何，当 $x \to +\infty$ 时指数暂态项 $C\mathrm{e}^{-2x}$ 衰减至零，解趋于稳态平衡值 $y = 3$。
+\end{example}
+
+对于齐次型一阶微分方程 $y' = F\left(y / x\right)$，引入比值代换 $v = y / x$（即 $y = x v$），由乘积求导得 $y' = v + x v'$，代入原方程即转化为可分离变量方程 $x v' = F\left(v\right) - v$。在 $F\left(v\right) \neq v$ 时积分 $\int \frac{\mathrm{d}v}{F\left(v\right) - v} = \int \frac{\mathrm{d}x}{x} + C$ 即可求得隐式解，同时需补充检验满足 $F\left(v_0\right) = v_0$ 的射线解 $y = v_0 x$。
+
+\subsection{恰当微分方程与非线性代换类型}
+
+考虑对称微分形式 $M\left(x, y\right)\dif x + N\left(x, y\right)\dif y = 0$。若在单连通开区域 $D \subseteq \RR^2$ 内 $M, N \in C^1\left(D\right)$，则存在势函数 $F \in C^2\left(D\right)$ 使得全微分 $\mathrm{d}F = M\dif x + N\dif y$ 的充要条件是混合偏导相等：
+\begin{equation}\label{eq:de:exact-cond}
+  \pdv{M}{y} = \pdv{N}{x}.
+\end{equation}
+满足式~\eqref{eq:de:exact-cond}~的方程称为恰当微分方程（Exact Differential Equation），其通解直接由等势线族 $F\left(x, y\right) = C$ 给出。具体求势函数时，可先对 $M$ 关于 $x$ 积分得 $F\left(x, y\right) = \int M\left(x, y\right)\dif x + g\left(y\right)$，再由 $F_y = N$ 确定未知函数 $g\left(y\right)$。例如方程 $\left(2x y + 1\right)\dif x + x^2\dif y = 0$ 满足 $M_y = 2x = N_x$，由 $F_x = 2x y + 1$ 积分得 $F\left(x, y\right) = x^2 y + x + g\left(y\right)$，结合 $F_y = x^2 + g'\left(y\right) = x^2$ 知 $g'\left(y\right) = 0$，通解为 $x^2 y + x = C$。若原方程非恰当，有时可寻找非零积分因子 $\mu\left(x, y\right)$ 使 $\mu M\dif x + \mu N\dif y = 0$ 恰当：特别地，当 $\frac{M_y - N_x}{N} = \varphi\left(x\right)$ 仅依赖 $x$ 时，存在单变量积分因子 $\mu\left(x\right) = \exp\!\left(\int \varphi\left(x\right)\dif x\right)$；当 $\frac{N_x - M_y}{M} = \psi\left(y\right)$ 仅依赖 $y$ 时，则有 $\mu\left(y\right) = \exp\!\left(\int \psi\left(y\right)\dif y\right)$。
+
+某些重要非线性一阶方程可通过代数代换化归为线性方程。伯努利方程（Bernoulli Equation）形如
+\[
+  y' + P\left(x\right) y = Q\left(x\right) y^n \qquad \left(n \neq 0, 1\right).
+\]
+在 $y \neq 0$ 处两边同除以 $y^n$ 并令 $z = y^{1-n}$，因 $z' = \left(1 - n\right) y^{-n} y'$，原方程严格线性化为
+\[
+  z' + \left(1 - n\right) P\left(x\right) z = \left(1 - n\right) Q\left(x\right).
+\]
+当 $n > 0$ 时还需保留平凡解 $y \equiv 0$。更一般的黎卡提方程（Riccati Equation）写作
+\[
+  y' = a\left(x\right) y^2 + b\left(x\right) y + c\left(x\right),
+\]
+其一般情形无法用初等积分求通解；然而一旦已知一个特解 $y_p\left(x\right)$，作分式线性代换 $y = y_p + 1 / v$ 即可将其降为关于 $v$ 的一阶线性方程
+\[
+  v' + \left(2a\left(x\right) y_p + b\left(x\right)\right) v = -a\left(x\right).
+\]
+此外，在 $a\left(x\right) \neq 0$ 的区域内令 $y = -u' / \left(a u\right)$ 可将 Riccati 方程等价转化为二阶线性方程 $a u'' - \left(a' + a b\right) u' + a^2 c u = 0$。Riccati 方程及其矩阵推广在最优线性二次控制（LQR）、卡尔曼滤波（Kalman Filter）与连续时间动态规划中占据核心地位。表~\ref{tab:de:special-first-order}~汇总了其他若干典型一阶及特殊隐式常微分方程。
+
+\begin{table}[H]
+  \centering
+  \caption{其他特殊一阶与隐式常微分方程及求解思路}\label{tab:de:special-first-order}
+  \small
+  \begin{tabular}{p{0.22\linewidth}p{0.31\linewidth}p{0.39\linewidth}}
+    \toprule
+    \textbf{方程名称} & \textbf{一般形式} & \textbf{主要求解方法} \\
+    \midrule
+    Clairaut 方程 & $y = x y' + f\left(y'\right)$ & 两端求导得 $y''\bigl(x + f'\left(y'\right)\bigr) = 0$，导出直线通解族 $y = C x + f\left(C\right)$ 与包络奇解 \\
+    Lagrange 方程 & $y = x f\left(y'\right) + g\left(y'\right)$ & 令 $p = y'$ 并关于 $x$ 求导，转化为以 $p$ 为自变量的一阶线性方程 \\
+    Abel 方程 & $y' = a_3 y^3 + a_2 y^2 + a_1 y + a_0$ & 仅特殊系数下可积，一般依赖定性分析或数值积分 \\
+    Emden--Fowler 方程 & $y'' = a\left(x\right) y^n$（二阶非线性） & 标度对称降阶、幂级数展开或数值求解，源于天体物理多方球模型 \\
+    一般隐式方程 & $F\left(x, y, y'\right) = 0$ & 借助隐函数定理局部显化，或引入斜率参数 $p = y'$ 参数化求解 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{一维自治方程与 Logistic 增长模型}
+
+若一阶微分方程右端不显含时间 $t$，即具有形式 $\dv{y}{t} = f\left(y\right)$，则称其为自治常微分方程（Autonomous ODE）。满足 $f\left(y^*\right) = 0$ 的点 $y^*$ 称为平衡点（Equilibrium Point），对应常数解 $y\left(t\right) \equiv y^*$。对于光滑自治系统，在平衡点 $y^*$ 附近作线性近似 $f\left(y\right) \approx f'\left(y^*\right)\left(y - y^*\right)$ 立即揭示局部稳定性：若 $f'\left(y^*\right) < 0$，则 $y^*$ 局部渐近稳定；若 $f'\left(y^*\right) > 0$，则 $y^*$ 不稳定；若 $f'\left(y^*\right) = 0$，一次项退化，必须考察高阶非线性项的符号。
+
+资源受限条件下的种群演化由经典的逻辑斯蒂方程（Logistic Equation）描述：
+\begin{keyeq}
+  \begin{equation}\label{eq:de:logistic}
+    \dv{P}{t} = r P\left(1 - \frac{P}{K}\right),
+  \end{equation}
+\end{keyeq}
+其中 $r > 0$ 为内在增长率，$K > 0$ 为环境承载能力（Carrying Capacity）。对 $P\left(0\right) = P_0 > 0$，分离变量并采用部分分式分解 $\frac{1}{P\left(1 - P / K\right)} = \frac{1}{P} + \frac{1}{K - P}$，积分整理得解析解
+\[
+  P\left(t\right) = \frac{K}{1 + \left(\frac{K - P_0}{P_0}\right)\mathrm{e}^{-r t}}.
+\]
+记 $f\left(P\right) = r P\left(1 - P / K\right)$，其两个平衡点为 $P^* = 0$ 与 $P^* = K$。因 $f'\left(0\right) = r > 0$ 且 $f'\left(K\right) = -r < 0$，故零种群平衡点不稳定，而承载力平衡点 $P^* = K$ 局部渐近稳定；当 $0 < P_0 < K$ 时，种群轨迹呈 S 形曲线，在拐点 $P = K / 2$ 处达到最大瞬时增长速率 $r K / 4$，随后渐近饱和于 $K$。
+
+\section{高阶线性方程、经典振动模型与电路类比}\label{sec:de:higher-order}
+
+\subsection{高阶线性解空间、Wronskian 与常系数齐次方程}
+
+考察首一正则 $n$ 阶线性微分方程
+\begin{equation}\label{eq:de:nth-linear}
+  L\left[y\right] \coloneqq y^{\left(n\right)} + a_{n-1}\left(x\right) y^{\left(n-1\right)} + \cdots + a_1\left(x\right) y' + a_0\left(x\right) y = f\left(x\right),
+\end{equation}
+其中系数 $a_0, \dots, a_{n-1}$ 与自由项 $f$ 在开区间 $I$ 上连续。由初值解的存在唯一性（第~\ref{sec:de:existence}~节），映射 $y \mapsto \bigl[y(x_0),\, y'(x_0),\, \dots,\, y^{(n-1)}(x_0)\bigr]^{\mathsf{T}}$ 给出了齐次方程 $L\left[y\right] = 0$ 的解空间 $\ker L$ 到 $\RR^n$（或 $\CC^n$）的线性同构。因此，齐次解空间是 $n$ 维向量空间；若 $y_1, \dots, y_n$ 是一组线性无关的齐次解（称基本解组），则齐次通解由线性叠加原理给出：
+\[
+  y_h\left(x\right) = C_1 y_1\left(x\right) + C_2 y_2\left(x\right) + \cdots + C_n y_n\left(x\right).
+\]
+
+检验解组线性无关性的核心工具是朗斯基行列式（Wronskian）：
+\begin{equation}\label{eq:de:wronskian}
+  W\left(y_1, \dots, y_n\right)\left(x\right) \coloneqq
+  \begin{vmatrix}
+    y_1 & y_2 & \cdots & y_n \\
+    y_1' & y_2' & \cdots & y_n' \\
+    \vdots & \vdots & \ddots & \vdots \\
+    y_1^{\left(n-1\right)} & y_2^{\left(n-1\right)} & \cdots & y_n^{\left(n-1\right)}
+  \end{vmatrix}.
+\end{equation}
+
+\begin{theorem}{阿贝尔恒等式（Abel's Identity）与线性无关判据}\label{thm:de:abel}
+  设 $y_1, \dots, y_n$ 是区间 $I$ 上正则齐次线性方程 $y^{\left(n\right)} + a_{n-1}\left(x\right) y^{\left(n-1\right)} + \cdots + a_0\left(x\right) y = 0$ 的解，则其朗斯基行列式满足一阶方程 $W'\left(x\right) = -a_{n-1}\left(x\right) W\left(x\right)$，从而对任意 $x_0, x \in I$ 成立
+  \begin{equation}\label{eq:de:abel}
+    W\left(x\right) = W\left(x_0\right) \exp\!\left(-\int_{x_0}^x a_{n-1}\left(s\right)\dif s\right).
+  \end{equation}
+  由此，在区间 $I$ 上 $W\left(x\right)$ 要么处处为零（对应解组线性相关），要么处处非零（对应解组线性无关）。
+\end{theorem}
+\begin{proof}
+  按行列式逐行求导法则，$\dv{W}{x}$ 等于将 $W$ 的第 $k$ 行求导所得 $n$ 个行列式之和（$k = 1, \dots, n$）。对 $k = 1, \dots, n - 1$，第 $k$ 行求导后与原第 $k + 1$ 行完全相同，故对应行列式均为零；仅剩第 $n$ 行求导项，其第 $n$ 行为 $\bigl(y_1^{\left(n\right)}, \dots, y_n^{\left(n\right)}\bigr)$。将微分方程 $y_j^{\left(n\right)} = -\sum_{m=0}^{n-1} a_m y_j^{\left(m\right)}$ 代入第 $n$ 行，利用行列式的多重线性性及两行成比例行列式为零的性质，前 $n - 1$ 项均消去，仅余 $-a_{n-1}\left(x\right) W\left(x\right)$。解此一阶线性方程即得式~\eqref{eq:de:abel}。因指数因子恒正，$W\left(x\right)$ 在一点非零当且仅当处处非零；而 $W\left(x_0\right) \neq 0$ 等价于解组在 $x_0$ 处的初值向量组线性无关，再由初值唯一性等价于函数组在 $I$ 上线性无关。
+\end{proof}
+
+\begin{remark}
+  对于任意可微函数（不限定为同一正则线性微分方程的解），$W\left(x\right) \equiv 0$ 并不能推出线性相关（经典反例为 $f_1\left(x\right) = x^2$ 与 $f_2\left(x\right) = x\abs{x}$ 在 $\RR$ 上满足 $W \equiv 0$ 却线性无关）。定理~\ref{thm:de:abel}~的等价性严格依赖于解空间结构与初值唯一性。
+\end{remark}
+
+对于常系数齐次线性方程 $a y'' + b y' + c y = 0$（$a \neq 0$），设指数试探解 $y = \mathrm{e}^{r x}$，代入消去非零因子 $\mathrm{e}^{r x}$ 即得代数特征方程（Characteristic Equation）
+\begin{equation}\label{eq:de:char-eq}
+  a r^2 + b r + c = 0.
+\end{equation}
+依据判别式 $\Delta = b^2 - 4a c$ 的符号，二阶常系数齐次方程的全部实值通解归纳为三种情形：
+\begin{enumerate}
+  \item 相异实根 $r_1 \neq r_2$（$\Delta > 0$）：通解为 $y = C_1 \mathrm{e}^{r_1 x} + C_2 \mathrm{e}^{r_2 x}$；例如 $y'' - 3y' + 2y = 0$ 特征根为 $1, 2$，通解 $y = C_1 \mathrm{e}^x + C_2 \mathrm{e}^{2x}$。
+  \item 二重实根 $r_1 = r_2 = r$（$\Delta = 0$）：通解为 $y = \left(C_1 + C_2 x\right)\mathrm{e}^{r x}$；例如 $y'' - 2y' + y = 0$ 特征根 $r = 1$（二重），通解 $y = \left(C_1 + C_2 x\right)\mathrm{e}^x$。
+  \item 共轭复根 $r = \alpha \pm \mathrm{i}\beta$（$\Delta < 0, \beta > 0$）：由欧拉公式 $\mathrm{e}^{\mathrm{i}\theta} = \cos\theta + \mathrm{i}\sin\theta$ 取实虚部得实通解 $y = \mathrm{e}^{\alpha x}\left(C_1 \cos\beta x + C_2 \sin\beta x\right)$；例如 $y'' + 4y = 0$ 特征根为 $\pm 2\mathrm{i}$，通解 $y = C_1 \cos 2x + C_2 \sin 2x$。
+\end{enumerate}
+推广至一般 $n$ 阶常系数齐次方程，若实特征根 $r$ 的代数重数为 $m$，则贡献 $m$ 个线性无关基本解 $\mathrm{e}^{r x}, x\mathrm{e}^{r x}, \dots, x^{m-1}\mathrm{e}^{r x}$；若共轭复根 $\alpha \pm \mathrm{i}\beta$ 各为 $m$ 重根，则贡献 $2m$ 个实基本解 $x^k \mathrm{e}^{\alpha x}\cos\beta x$ 与 $x^k \mathrm{e}^{\alpha x}\sin\beta x$（$k = 0, 1, \dots, m - 1$）。
+
+\subsection{非齐次特解、降阶法与 Cauchy--Euler 方程}
+
+求解非齐次线性方程 $L\left[y\right] = f\left(x\right)$ 的关键在于构造特解 $y_p$，常用方法有二。
+
+其一是待定系数法（Method of Undetermined Coefficients），适用于常系数方程且自由项 $f\left(x\right)$ 为多项式、指数函数、正余弦函数及其有限乘积与和的情形（即属于有限维微分不变子空间）。若自由项形如 $P_m\left(x\right)\mathrm{e}^{\alpha x}\cos\beta x$ 或 $P_m\left(x\right)\mathrm{e}^{\alpha x}\sin\beta x$（其中 $P_m$ 为 $m$ 次多项式），则设试探特解
+\[
+  y_p\left(x\right) = x^s \mathrm{e}^{\alpha x}\Bigl(Q_m\left(x\right)\cos\beta x + R_m\left(x\right)\sin\beta x\Bigr),
+\]
+其中 $Q_m, R_m$ 为待定 $m$ 次多项式，非负整数 $s$ 取 $\alpha + \mathrm{i}\beta$ 作为特征方程根的重数（非特征根时 $s = 0$）。例如方程 $y'' - 3y' + 2y = \mathrm{e}^x$ 中 $\alpha = 1$ 为单特征根（$s = 1$），故设 $y_p = A x \mathrm{e}^x$，代入得 $A = -1$，通解为 $y = C_1 \mathrm{e}^x + C_2 \mathrm{e}^{2x} - x\mathrm{e}^x$。在物理上，$s \geq 1$ 正对应外力频率与系统固有模态重合的共振（Resonance）机制。
+
+其二是常数变易法（Variation of Parameters），适用于任意变系数线性方程 $y'' + P\left(x\right) y' + Q\left(x\right) y = R\left(x\right)$，只要已知对应齐次方程的基本解组 $y_1, y_2$。将通解中的常数替换为未知函数，设 $y_p = u_1\left(x\right) y_1\left(x\right) + u_2\left(x\right) y_2\left(x\right)$，并施加辅助约束 $u_1' y_1 + u_2' y_2 = 0$ 以消除二阶导数。代入原方程得线性方程组
+\[
+  \begin{bmatrix}
+    y_1 & y_2 \\
+    y_1' & y_2'
+  \end{bmatrix}
+  \begin{bmatrix}
+    u_1' \\
+    u_2'
+  \end{bmatrix}
+  =
+  \begin{bmatrix}
+    0 \\
+    R\left(x\right)
+  \end{bmatrix}.
+\]
+由克拉默法则解出 $u_1' = -y_2 R / W$、$u_2' = y_1 R / W$（$W = y_1 y_2' - y_1' y_2 \neq 0$），积分即得通用特解公式：
+\begin{keyeq}
+  \begin{equation}\label{eq:de:variation-of-parameters}
+    y_p\left(x\right) = -y_1\left(x\right)\int \frac{y_2\left(x\right) R\left(x\right)}{W\left(x\right)}\dif x + y_2\left(x\right)\int \frac{y_1\left(x\right) R\left(x\right)}{W\left(x\right)}\dif x.
+  \end{equation}
+\end{keyeq}
+
+除线性通法外，降阶法（Reduction of Order）常用于将高阶方程化为低阶方程，涵盖三种常见情形：（1）方程不显含 $y$，即 $y'' = f\left(x, y'\right)$，令 $p = y'$ 即化为一阶方程 $p' = f\left(x, p\right)$；（2）方程不显含 $x$，即 $y'' = f\left(y, y'\right)$，局部令 $p\left(y\right) = y'$ 并用链式法则写作 $y'' = p\dv{p}{y}$ 即可降阶；（3）已知二阶齐次线性方程 $y'' + P\left(x\right) y' + Q\left(x\right) y = 0$ 的一个非零解 $y_1$，设 $y_2 = v\left(x\right) y_1\left(x\right)$ 代入化简，结合阿贝尔恒等式直接给出第二个线性无关解的刘维尔公式：
+\begin{equation}\label{eq:de:liouville-reduction}
+  y_2\left(x\right) = y_1\left(x\right)\int \frac{\exp\!\left(-\int P\left(x\right)\dif x\right)}{y_1\left(x\right)^2}\dif x.
+\end{equation}
+
+作为变系数线性方程中最具代表性的可解类型，欧拉--柯西方程（Cauchy--Euler Equation）写作
+\[
+  a x^2 y'' + b x y' + c y = 0 \qquad \left(x > 0\right).
+\]
+在 $x > 0$ 上令幂函数试探解 $y = x^r$（或等价地作对数自变量代换 $t = \ln x$，由 $x y' = \dv{y}{t}$ 与 $x^2 y'' = \dv[2]{y}{t} - \dv{y}{t}$ 将其彻底化为常系数方程），导出指标特征方程 $a r\left(r - 1\right) + b r + c = 0$。若两根相异为 $r_1, r_2$，通解为 $C_1 x^{r_1} + C_2 x^{r_2}$；若重根 $r_1 = r_2 = r$，通解为 $x^r\left(C_1 + C_2\ln x\right)$；若共轭复根 $\alpha \pm \mathrm{i}\beta$，通解为 $x^\alpha\bigl(C_1\cos\left(\beta\ln x\right) + C_2\sin\left(\beta\ln x\right)\bigr)$。例如 $x^2 y'' - 3x y' + 4y = 0$ 的特征方程为 $\left(r - 2\right)^2 = 0$，通解为 $y = x^2\left(C_1 + C_2\ln x\right)$。
+
+\subsection{振动模型、受迫共振与 RLC 电路类比}
+
+二阶常系数线性微分方程在物理学与工程领域的核心原型是受迫阻尼弹簧振子系统。设质量为 $m > 0$ 的质点受胡克恢复力 $F_s = -k x$（$k > 0$）、黏性阻尼力 $F_d = -c\dot{x}$（$c \geq 0$）以及周期性外激励 $F_0\cos\left(\omega t\right)$ 作用，由牛顿第二定律建立运动方程
+\begin{keyeq}
+  \begin{equation}\label{eq:de:forced-oscillator}
+    m\ddot{x} + c\dot{x} + k x = F_0\cos\left(\omega t\right).
+  \end{equation}
+\end{keyeq}
+
+当 $c = 0$ 且 $F_0 = 0$ 时，系统退化为简谐振子（Simple Harmonic Oscillator）$\ddot{x} + \omega_0^2 x = 0$，其中固有角频率 $\omega_0 \coloneqq \sqrt{k / m}$，通解为 $x\left(t\right) = A\cos\left(\omega_0 t\right) + B\sin\left(\omega_0 t\right) = C\cos\left(\omega_0 t + \phi\right)$，周期 $T = 2\pi / \omega_0$。系统机械能 $E = \frac{1}{2} m\dot{x}^2 + \frac{1}{2} k x^2$ 沿轨迹满足 $\dv{E}{t} = \dot{x}\left(m\ddot{x} + k x\right) = 0$，严格守恒。
+
+当引入正阻尼 $c > 0$ 且 $F_0 = 0$ 时，定义无量纲阻尼比 $\zeta \coloneqq \frac{c}{2\sqrt{m k}}$ 与无量纲时间 $\tau \coloneqq \omega_0 t$、无量纲位移 $X \coloneqq x / L$，可将三参数方程无量纲化为单参数标准形式
+\[
+  X'' + 2\zeta X' + X = 0.
+\]
+此时机械能随时间单调耗散：$\dv{E}{t} = -c\dot{x}^2 \leq 0$。特征方程 $r^2 + 2\zeta\omega_0 r + \omega_0^2 = 0$ 的根 $r = \omega_0\bigl(-\zeta \pm \sqrt{\zeta^2 - 1}\bigr)$ 将自由阻尼响应划分为四种典型状态：$\zeta = 0$ 为无阻尼持续振荡；$0 < \zeta < 1$ 为欠阻尼（Underdamped），呈包络指数衰减的伪周期振荡；$\zeta = 1$ 为临界阻尼（Critical Damping），无过冲且以最快速率单调回稳；$\zeta > 1$ 为过阻尼（Overdamped），按两个不同负指数速率缓慢非振荡衰减。
+
+在正阻尼周期受迫情形（$c > 0, F_0 > 0$）下，齐次通解随时间指数衰减构成暂态响应 $x_{\mathrm{tr}}\left(t\right)$，系统长期渐近趋于与外力同频的稳态响应 $x_{\mathrm{st}}\left(t\right) = A\left(\omega\right)\cos\left(\omega t - \phi\right)$。利用复指数试探解求得稳态振幅与相位滞后为
+\begin{equation}\label{eq:de:resonance-amp}
+  A\left(\omega\right) = \frac{F_0}{\sqrt{\left(k - m\omega^2\right)^2 + c^2 \omega^2}}, \qquad \phi = \operatorname{atan2}\!\left(c\omega, k - m\omega^2\right).
+\end{equation}
+对 $A\left(\omega\right)$ 关于 $\omega$ 求极值可见，仅当阻尼足够小（$0 < \zeta < 1 / \sqrt{2}$）时，稳态位移振幅在正频率 $\omega_r = \omega_0\sqrt{1 - 2\zeta^2}$ 处出现严格峰值，称为振幅共振频率；当 $\zeta \to 0^+$ 时 $\omega_r \to \omega_0$ 且峰值趋于无穷，若 $\zeta = 0$ 且 $\omega = \omega_0$ 则特解含增长因子 $t\sin\left(\omega_0 t\right)$，呈现无界线性共振。
+
+值得注意的是，串联 RLC 电路中电容器电荷 $q\left(t\right)$ 在外加电压 $V\left(t\right)$ 下满足基尔霍夫电压定律
+\[
+  L\dv[2]{q}{t} + R\dv{q}{t} + \frac{q}{C} = V\left(t\right),
+\]
+其数学形式与机械受迫阻尼振子式~\eqref{eq:de:forced-oscillator}~完全同构。表~\ref{tab:de:mech-elec-analogy}~列出了两个物理领域之间精确的一一对应关系，展现了微分方程作为跨学科统一抽象语言的深刻威力。
+
+\begin{table}[H]
+  \centering
+  \caption{机械阻尼振子与串联 RLC 电路的数学同构对照}\label{tab:de:mech-elec-analogy}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{数学角色} & \textbf{机械振动系统} & \textbf{串联 RLC 电路系统} \\
+    \midrule
+    状态变量 & 位移 $x\left(t\right)$ & 电荷量 $q\left(t\right)$ \\
+    一阶变化率 & 速度 $\dot{x}\left(t\right)$ & 电流 $i\left(t\right) = \dot{q}\left(t\right)$ \\
+    惯性系数（二阶项） & 质量 $m$ & 电感 $L$ \\
+    耗散系数（一阶项） & 阻尼系数 $c$ & 电阻 $R$ \\
+    恢复系数（零阶项） & 弹簧刚度 $k$ & 电容倒数 $1 / C$ \\
+    外部激励（自由项） & 外力 $F\left(t\right)$ & 电源电压 $V\left(t\right)$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}

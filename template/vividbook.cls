@@ -1332,7 +1332,7 @@ texcsstyle=*\color{winered},
 	\noindent\colorbox{ocre!40}{\strut\parbox[c][.7cm]{\linewidth}{\Large\sffamily\centering#1}}}%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \RequirePackage{titletoc}
-\contentsmargin{2.4em}
+\contentsmargin{2.8em}
 \titlecontents{part}
 [0pt] % Left indentation
 {\addvspace{10pt}\rightskip=0pt\bfseries} % Spacing and font options for parts
@@ -1341,39 +1341,39 @@ texcsstyle=*\color{winered},
 {}
 [\addvspace{2pt}]
 \titlecontents{chapter}
-[14mm] % Left indentation
+[18mm] % Left indentation
 {\addvspace{4pt}\bfseries\hspace{-1pt}} %
-{\contentslabel[\heiti \thecontentslabel]{14mm}}
-{\hspace*{-14mm}\heiti}
+{\contentslabel[\heiti \thecontentslabel]{18mm}}
+{\hspace*{-18mm}\heiti}
 {\bfseries\ttfamily\titlerule*[0.5pc]{~}\contentspage}
 %%%%%%%%PART,chpter目录样式部分定制结束%%%%%%%%%%%%%%%
 
 \titlecontents{section}
-[14mm] % Left indentation
+[18mm] % Left indentation
 {\hspace{-2pt}} %
-{\contentslabel[\heiti \thecontentslabel]{7mm}}
-{\hspace*{-7mm}}
+{\contentslabel[\heiti \thecontentslabel]{11mm}}
+{\hspace*{-11mm}}
 {\bfseries\ttfamily\titlerule*[0.5pc]{$.$}\hspace{0.25em}\contentspage}
 
 \titlecontents{subsection}
-[25mm] % Left indentation
+[30mm] % Left indentation
 {\hspace{-2pt}} %
-{\contentslabel[\heiti \thecontentslabel]{10.5mm}}
-{\hspace*{-10.5mm}}
+{\contentslabel[\heiti \thecontentslabel]{13mm}}
+{\hspace*{-13mm}}
 {\bfseries\ttfamily\titlerule*[0.5pc]{$.$}\hspace{0.25em}\contentspage}
 
 \titlecontents{lchapter}
-[14mm]
+[18mm]
 {\addvspace{2pt}\bfseries\hspace{-1pt}}
-{\contentslabel[\heiti \thecontentslabel]{14mm}}
-{\hspace*{-14mm}\heiti}
+{\contentslabel[\heiti \thecontentslabel]{18mm}}
+{\hspace*{-18mm}\heiti}
 {\bfseries\ttfamily\titlerule*[0.5pc]{~}\contentspage}
 
 \titlecontents{lsection}
-[14mm]
+[18mm]
 {\hspace{-2pt}}
-{\contentslabel[\heiti \thecontentslabel]{7mm}}
-{\hspace*{-7mm}}
+{\contentslabel[\heiti \thecontentslabel]{11mm}}
+{\hspace*{-11mm}}
 {\bfseries\ttfamily\titlerule*[0.5pc]{$.$}\hspace{0.25em}\contentspage}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 

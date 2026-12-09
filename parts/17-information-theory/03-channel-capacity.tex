@@ -1,0 +1,209 @@
+\chapter{离散信道容量与信道编码定理}\label{ch:it:channel-capacity}
+
+在现实通信系统中，物理信道不可避免地引入热噪声、干扰与丢包，使得接收端观测到的输出符号与发送端输入符号存在随机偏差。信息论最震撼人心的发现在于：噪声的存在并不必然导致通信可靠性随距离或速率增加而崩溃；只要信息传输速率严格低于信道固有的数学极限——信道容量，就必然存在适当的编码方案使传输错误概率任意趋近于零~\cite{cover-thomas,mackay-info}。本章严格定义离散无记忆信道与信道容量，分析 BSC、BEC 与 Z-信道等经典模型，证明香农第二定理的逆定理并阐释其可达性与信源--信道分离定理，最后导出求解一般离散信道容量的 Blahut--Arimoto 数值迭代算法。
+
+\section{离散无记忆信道与信道容量}\label{sec:it:dmc-capacity}
+
+\subsection{信道模型与信息信道容量}
+
+在数学抽象下，通信信道完全由输入字母表 $\mathcal{X}$、输出字母表 $\mathcal{Y}$ 以及条件转移概率分布 $W\left(y \mid x\right) = p\left(y \mid x\right)$ 所刻画。
+
+\begin{definition}{离散无记忆信道（DMC）与信息信道容量}\label{def:it:dmc-capacity}
+  若信道在连续 $n$ 次使用中的条件分布满足无记忆分解
+  \begin{equation}\label{eq:it:dmc}
+    p\left(y^n \mid x^n\right) = \prod_{i=1}^n W\left(y_i \mid x_i\right), \qquad \forall x^n \in \mathcal{X}^n,\; y^n \in \mathcal{Y}^n,
+  \end{equation}
+  即当前时刻输出仅依赖于当前时刻输入而与历史输入输出条件独立，则称该信道为离散无记忆信道（Discrete Memoryless Channel, DMC）。该信道的信息信道容量（Information Channel Capacity）定义为对所有合法输入分布 $p\left(x\right)$ 取极大值的互信息：
+  \begin{keyeq}
+    \begin{equation}\label{eq:it:capacity}
+      C \coloneqq \max_{p\left(x\right)} I\left(X; Y\right) = \max_{p\left(x\right)} \bigl(H\left(Y\right) - H\left(Y \mid X\right)\bigr).
+    \end{equation}
+  \end{keyeq}
+\end{definition}
+
+由于当信道转移概率 $W\left(y \mid x\right)$ 固定时，$I\left(X; Y\right)$ 是输入分布 $p\left(x\right)$ 的凹函数（因为 $H\left(Y \mid X\right) = \sum_x p\left(x\right) H\left(Y \mid X = x\right)$ 关于 $p\left(x\right)$ 线性，而输出分布 $p\left(y\right) = \sum_x p\left(x\right) W\left(y \mid x\right)$ 的熵 $H\left(Y\right)$ 关于 $p\left(y\right)$ 凹），因此在概率单纯形上的极大化问题~\eqref{eq:it:capacity}~是一个凹规划问题，任何局部极大点都是全局极大点，且信道容量满足 $0 \leq C \leq \min\left\{\log_2\card{\mathcal{X}}, \log_2\card{\mathcal{Y}}\right\}$。常见通信信道模型的分类特征汇总于~\tabref{tab:it:channel-types}。
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{常见通信信道模型及其核心特征}\label{tab:it:channel-types}
+  \begin{tabular}{llp{5.5cm}}
+    \toprule
+    \textbf{信道名称} & \textbf{简称} & \textbf{核心概率特征} \\
+    \midrule
+    二元对称信道 & BSC & 输入输出均为 $\left\{0, 1\right\}$，每比特独立以概率 $p$ 翻转 \\
+    二元擦除信道 & BEC & 输入为 $\left\{0, 1\right\}$，每比特以概率 $\varepsilon$ 擦除为未知符 $\mathrm{e}$ \\
+    Z-信道 & Z-Channel & 非对称二元信道，仅单方向发生符号翻转错误 \\
+    加性高斯白噪声信道 & AWGN & 连续输出 $Y = X + N$，加性独立高斯噪声与功率受限 \\
+    衰落信道 & Fading & 信道乘法增益随机时变，广泛用于无线移动通信 \\
+    多输入多输出信道 & MIMO & 多天线矩阵传输 $\mathbf{Y} = \mathbf{H}\mathbf{X} + \mathbf{N}$，利用空间自由度 \\
+    有记忆信道 & Memory & 噪声或状态存在跨时刻依赖（如码间串扰、马尔可夫噪声） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{典型离散信道容量分析}
+
+下面通过对称性与凸优化求导，精确推导三种最具代表性的离散无记忆信道容量（图~\ref{fig:it:bsc-bec}~展示了 BSC 与 BEC 的转移结构）。
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[scale=0.95, >=stealth, every node/.style={font=\small}]
+    % BSC
+    \node[font=\small] at (1.5, 2.55) {二元对称信道（BSC）};
+    \node[circle, draw=main!80!black, fill=main!10, minimum size=22pt] (bx0) at (0, 1.6) {$0$};
+    \node[circle, draw=main!80!black, fill=main!10, minimum size=22pt] (bx1) at (0, 0) {$1$};
+    \node[circle, draw=third!80!black, fill=third!10, minimum size=22pt] (by0) at (3.0, 1.6) {$0$};
+    \node[circle, draw=third!80!black, fill=third!10, minimum size=22pt] (by1) at (3.0, 0) {$1$};
+    \node[left=4pt of bx0] {$X$};
+    \node[right=4pt of by0] {$Y$};
+    \draw[->, thick] (bx0) -- node[above] {$1 - p$} (by0);
+    \draw[->, thick] (bx1) -- node[below] {$1 - p$} (by1);
+    \draw[->, thick, second] (bx0) -- node[pos=0.25, above right=-2pt] {$p$} (by1);
+    \draw[->, thick, second] (bx1) -- node[pos=0.25, below right=-2pt] {$p$} (by0);
+
+    % BEC
+    \begin{scope}[xshift=6.8cm]
+      \node[font=\small] at (1.6, 2.55) {二元擦除信道（BEC）};
+      \node[circle, draw=main!80!black, fill=main!10, minimum size=22pt] (ex0) at (0, 1.6) {$0$};
+      \node[circle, draw=main!80!black, fill=main!10, minimum size=22pt] (ex1) at (0, 0) {$1$};
+      \node[circle, draw=third!80!black, fill=third!10, minimum size=22pt] (ey0) at (3.2, 1.8) {$0$};
+      \node[circle, draw=second!80!black, fill=second!10, minimum size=22pt] (eye) at (3.2, 0.8) {$?$};
+      \node[circle, draw=third!80!black, fill=third!10, minimum size=22pt] (ey1) at (3.2, -0.2) {$1$};
+      \node[left=4pt of ex0] {$X$};
+      \node[right=4pt of ey0] {$Y$};
+      \draw[->, thick] (ex0) -- node[above] {$1 - \varepsilon$} (ey0);
+      \draw[->, thick] (ex1) -- node[below] {$1 - \varepsilon$} (ey1);
+      \draw[->, thick, second] (ex0) -- node[pos=0.45, above] {$\varepsilon$} (eye);
+      \draw[->, thick, second] (ex1) -- node[pos=0.45, below] {$\varepsilon$} (eye);
+    \end{scope}
+  \end{tikzpicture}
+  \caption{二元对称信道（BSC）与二元擦除信道（BEC）的状态转移图}\label{fig:it:bsc-bec}
+\end{figure}
+
+\begin{proposition}{BSC 与 BEC 的信道容量}\label{prop:it:bsc-bec}
+  \begin{enumerate}
+    \item 设二元对称信道（BSC）的翻转概率为 $p \in \left[0, 1\right]$，转移矩阵为
+    \[
+      \mathbf{P}_{Y \mid X} = \begin{bmatrix} 1 - p & p \\ p & 1 - p \end{bmatrix},
+    \]
+    则其信道容量在均匀输入 $p\left(0\right) = p\left(1\right) = 1/2$ 处达到，为
+    \begin{keyeq}
+      \begin{equation}\label{eq:it:bsc-cap}
+        C_{\mathrm{BSC}} = 1 - h_2\left(p\right)\quad\text{（bit/次信道使用）}.
+      \end{equation}
+    \end{keyeq}
+    \item 设二元擦除信道（BEC）的输入为 $\mathcal{X} = \left\{0, 1\right\}$、输出为 $\mathcal{Y} = \left\{0, 1, ?\right\}$，擦除概率为 $\varepsilon \in \left[0, 1\right]$，则对任意输入分布有 $I\left(X; Y\right) = \left(1 - \varepsilon\right) H\left(X\right)$，其信道容量在均匀输入处达到，为
+    \begin{keyeq}
+      \begin{equation}\label{eq:it:bec-cap}
+        C_{\mathrm{BEC}} = 1 - \varepsilon\quad\text{（bit/次信道使用）}.
+      \end{equation}
+    \end{keyeq}
+  \end{enumerate}
+\end{proposition}
+\begin{proof}
+  对 BSC，无论输入 $x$ 取 $0$ 还是 $1$，条件分布 $p\left(y \mid x\right)$ 都是 $\left(1 - p, p\right)$ 的排列，故 $H\left(Y \mid X = x\right) = h_2\left(p\right)$ 与 $x$ 无关，从而 $H\left(Y \mid X\right) = h_2\left(p\right)$。因此
+  \[
+    I\left(X; Y\right) = H\left(Y\right) - H\left(Y \mid X\right) = H\left(Y\right) - h_2\left(p\right) \leq 1 - h_2\left(p\right),
+  \]
+  当输入均匀时输出亦为均匀分布（$H\left(Y\right) = 1$），等号成立。注意当 $p = 0.5$ 时输出与输入完全独立，$C_{\mathrm{BSC}} = 0$；而当 $p = 1$ 时信道确定性翻转，接收端只需取反即可无误恢复，$C_{\mathrm{BSC}} = 1$ bit。
+
+  对 BEC，引入擦除指示事件 $E = \ind{\left\{Y = ?\right\}}$，直接计算条件熵 $H\left(X \mid Y\right)$：当 $Y = 0$ 或 $Y = 1$ 时输入被唯一确定，条件熵为 $0$；当 $Y = ?$（概率为 $\varepsilon$）时擦除事件与输入 $X$ 独立，故 $H\left(X \mid Y = ?\right) = H\left(X\right)$。于是 $H\left(X \mid Y\right) = \varepsilon H\left(X\right)$，从而
+  \[
+    I\left(X; Y\right) = H\left(X\right) - H\left(X \mid Y\right) = \left(1 - \varepsilon\right) H\left(X\right) \leq 1 - \varepsilon,
+  \]
+  当 $H\left(X\right) = 1$（均匀输入）时取得等号。直观上，接收端能明确识别哪些比特丢失，未被擦除的 $1 - \varepsilon$ 比例比特均无错到达，因此 BEC 容量严格高于同错误率 $p = \varepsilon$ 的 BSC 容量 $1 - h_2\left(\varepsilon\right)$。
+\end{proof}
+
+更一般地，如果信道转移矩阵 $\mathbf{W}$ 的所有行互为彼此的排列且所有列也互为彼此的排列（对称信道），则上述“$H\left(Y \mid X\right)$ 为常数、均匀输入使 $H\left(Y\right)$ 最大”的论证同样成立，容量为 $C = \log_2\card{\mathcal{Y}} - H\left(\text{任一行}\right)$。反之，对于非对称信道，最优输入分布通常不再均匀。例如对于转移矩阵为
+\[
+  \mathbf{W}_Z = \begin{bmatrix} 1 & 0 \\ p & 1 - p \end{bmatrix}
+\]
+的 Z-信道，设 $\prob{X = 1} = a$，则 $\prob{Y = 1} = \left(1 - p\right) a$，且 $H\left(Y \mid X\right) = a h_2\left(p\right)$，故互信息为 $I\left(X; Y\right) = h_2\bigl(\left(1 - p\right) a\bigr) - a h_2\left(p\right)$。令其关于 $a$ 的导数为零得最优输入概率偏低于 $1/2$，直观上这是因为输入 $0$ 可无误传输而输入 $1$ 可能出错，故应当更频繁地使用更可靠的符号 $0$。
+
+\begin{example}[联合分布与对称信道的贯通计算]\label{exa:it:joint-to-bsc}
+  设二元随机变量对 $\left(X, Y\right)$ 的联合分布为 $p\left(0, 0\right) = p\left(1, 1\right) = 0.4$、$p\left(0, 1\right) = p\left(1, 0\right) = 0.1$。边缘分布满足 $p_X = p_Y = \left(0.5, 0.5\right)$，故 $H\left(X\right) = H\left(Y\right) = 1$ bit。联合熵为
+  \[
+    H\left(X, Y\right) = -2\left(0.4\log_2 0.4\right) - 2\left(0.1\log_2 0.1\right) \approx 1.7219\text{ bit},
+  \]
+  由此立得条件熵 $H\left(X \mid Y\right) = H\left(X, Y\right) - H\left(Y\right) \approx 0.7219$ bit，互信息 $I\left(X; Y\right) = H\left(X\right) - H\left(X \mid Y\right) \approx 0.2781$ bit。从信道视角审视，条件概率矩阵恰为翻转概率 $p = 0.2$ 的 BSC，其容量 $C = 1 - h_2\left(0.2\right) \approx 0.2781$ bit；因边缘输入 $X$ 恰好均匀，该联合分布所实现的互信息恰好触及信道容量。
+\end{example}
+
+\figref{fig:it:entropy-bsc-bec}直观展示了二元熵函数 $H_2(p)$ 的严格凹性，以及二元对称信道（BSC）与二元删除信道（BEC）容量随差错/删除概率演化的曲线对比。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{it_entropy_bsc_bec.pdf}
+  \caption{二元熵函数 $H_2(p)$ 与 BSC、BEC 信道容量随信道参数的变化曲线}\label{fig:it:entropy-bsc-bec}
+\end{figure}
+
+\section{香农第二定理与数值容量算法}\label{sec:it:channel-theorem}
+
+\subsection{香农信道编码定理与逆定理证明}
+
+信息信道容量 $C = \max_{p\left(x\right)} I\left(X; Y\right)$ 的真正深刻之处在于：它不仅仅是一个纯概率极值，而是精确刻画了操作意义下可靠通信速率的相变阈值。
+
+给定离散无记忆信道 $W\left(y \mid x\right)$，一个 $\left(M, n\right)$ 信道码由消息集 $\mathcal{M} = \left\{1, 2, \dots, M\right\}$、编码映射 $f \colon \mathcal{M} \to \mathcal{X}^n$（生成码本 $\left\{x^n\left(1\right), \dots, x^n\left(M\right)\right\}$）与译码映射 $g \colon \mathcal{Y}^n \to \mathcal{M}$ 组成。其编码速率为 $R \coloneqq \frac{\log_2 M}{n}$（单位为 bit/次信道使用），平均错误概率为 $P_e^{\left(n\right)} \coloneqq \frac{1}{M}\sum_{m=1}^M \prob{g\left(Y^n\right) \neq m \mid X^n = x^n\left(m\right)}$。若存在码长趋于无穷的一列 $\bigl(\lceil 2^{n R} \rceil, n\bigr)$ 码使得 $P_e^{\left(n\right)} \to 0$，则称速率 $R$ 可达。
+
+\begin{theorem}{香农信道编码定理（Shannon's Second Theorem）}\label{thm:it:channel-coding}
+  对于离散无记忆信道 $W\left(y \mid x\right)$，记 $C = \max_{p\left(x\right)} I\left(X; Y\right)$：
+  \begin{enumerate}
+    \item 可达性（正向定理）：对任意严格小于容量的速率 $R < C$，存在一列 $\bigl(\lceil 2^{n R} \rceil, n\bigr)$ 码使得当 $n \to \infty$ 时最大（及平均）错误概率 $P_e^{\left(n\right)} \to 0$；
+    \item 逆定理（Converse）：反之，对任意码列，若 $P_e^{\left(n\right)} \to 0$，则必有 $R \leq C$；换言之，若 $R > C$，则无论采用何种编码与译码方案，错误概率都不可能趋于零。
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  我们先严格证明逆定理（结合法诺不等式与数据处理不等式），再阐明可达性的随机编码与联合典型译码证明思路。
+
+  设消息 $W$ 在 $\mathcal{M} = \left\{1, \dots, 2^{n R}\right\}$ 上均匀分布，经编码器得 $X^n = f\left(W\right)$，通过无记忆信道得 $Y^n$，再经译码器得 $\hat{W} = g\left(Y^n\right)$，构成马尔可夫链 $W \to X^n \to Y^n \to \hat{W}$。因 $H\left(W\right) = n R$，有
+  \[
+    n R = H\left(W\right) = I\left(W; Y^n\right) + H\left(W \mid Y^n\right).
+  \]
+  一方面，由法诺不等式（定理~\ref{thm:it:fano}）得 $H\left(W \mid Y^n\right) \leq 1 + P_e^{\left(n\right)} n R$。另一方面，由数据处理不等式（定理~\ref{thm:it:dpi}）、链式法则、条件化减熵与无记忆信道条件 $p\left(y_i \mid x^n, y^{i - 1}\right) = W\left(y_i \mid x_i\right)$，可得
+  \begin{align*}
+    I\left(W; Y^n\right) &\leq I\left(X^n; Y^n\right) = H\left(Y^n\right) - H\left(Y^n \mid X^n\right) \\
+    &= \sum_{i=1}^n H\left(Y_i \mid Y^{i - 1}\right) - \sum_{i=1}^n H\left(Y_i \mid X_i\right) \\
+    &\leq \sum_{i=1}^n \bigl(H\left(Y_i\right) - H\left(Y_i \mid X_i\right)\bigr) = \sum_{i=1}^n I\left(X_i; Y_i\right) \leq n C.
+  \end{align*}
+  将两式合并即得 $n R \leq n C + 1 + P_e^{\left(n\right)} n R$，整理为
+  \[
+    R\bigl(1 - P_e^{\left(n\right)}\bigr) \leq C + \frac{1}{n}.
+  \]
+  令 $n \to \infty$，若 $P_e^{\left(n\right)} \to 0$，则必有 $R \leq C$，逆定理证毕。
+
+  可达性的核心是香农的随机编码（Random Coding）与联合典型译码思想：取实现容量的输入分布 $p^*\left(x\right)$，按独立同分布随机生成 $M = 2^{n R}$ 个长为 $n$ 的码字构成随机码本。发送码字 $X^n\left(w\right)$ 后，由联合 AEP，真实输入输出对 $\left(X^n\left(w\right), Y^n\right)$ 落入联合典型集 $A_\varepsilon^{\left(n\right)}\left(X, Y\right)$ 的概率趋于 $1$；而任一错误码字 $X^n\left(w'\right)$（$w' \neq w$）与 $Y^n$ 相互独立，它们偶然同时落入联合典型集的概率约为
+  \[
+    \frac{\card{A_\varepsilon^{\left(n\right)}\left(X, Y\right)}}{\card{A_\varepsilon^{\left(n\right)}\left(X\right)}\card{A_\varepsilon^{\left(n\right)}\left(Y\right)}} \approx \frac{2^{n H\left(X, Y\right)}}{2^{n H\left(X\right)} 2^{n H\left(Y\right)}} = 2^{-n I\left(X; Y\right)} = 2^{-n C}.
+  \]
+  对全部 $M - 1 < 2^{n R}$ 个错误码字应用并集界，平均译码错误概率受控于 $\varepsilon + 2^{n\left(R - C + 3\varepsilon\right)}$。只要 $R < C - 3\varepsilon$，该平均错误概率随 $n \to \infty$ 指数衰减至零；由此必存在至少一个确定性码本满足相同界，再剔除错误概率较高的那一半码字即可将平均错误概率转化为最大错误概率趋于零~\cite{cover-thomas}。
+\end{proof}
+
+联合香农第一定理（信源压缩极限 $H\left(X\right)$）与第二定理（信道传输极限 $C$），即得现代数字通信模块化分层设计的理论基石——信源--信道分离定理（Source--Channel Separation Theorem）：对于满足 AEP 的平稳遍历信源（熵率为 $H$ 比特/信源符号）与离散无记忆信道（容量为 $C$ 比特/信道使用），若每个信源符号平均允许使用 $\rho$ 次信道，则渐近可靠无损传输可实现的充要条件是 $H < \rho C$（逆定理 $H \leq \rho C$）。并且最优渐近性能完全可以通过两步独立完成：先对信源做无损压缩，再对压缩后的比特流做信道纠错编码，而无需针对特定信源分布联合设计物理层调制与纠错码。
+
+\subsection{Blahut--Arimoto 数值容量算法}
+
+除了 BSC、BEC 等高度对称信道外，一般离散无记忆信道的容量 $C = \max_{p\left(x\right)} I\left(X; Y\right)$ 通常没有显式解析解。Blahut（1972）与 Arimoto（1972）将信道容量转化为双变量交替最大化问题，给出了单调收敛且实现极为简洁的迭代算法。
+
+\begin{proposition}{Blahut--Arimoto 信道容量迭代算法}\label{prop:it:ba-channel}
+  设离散无记忆信道的转移矩阵为 $W\left(y \mid x\right)$（以自然对数计算，最终结果除以 $\ln 2$ 即得比特单位）。引入辅助反向条件分布 $r\left(x \mid y\right)$，则信道容量可等价写为双变量极大化问题：
+  \begin{equation}\label{eq:it:ba-variational}
+    C = \max_{p\left(x\right)} \max_{r\left(x \mid y\right)} \sum_{x, y} p\left(x\right) W\left(y \mid x\right) \ln\frac{r\left(x \mid y\right)}{p\left(x\right)}.
+  \end{equation}
+  从任意严格正初始输入分布 $p_0\left(x\right) > 0$ 出发，交替执行以下更新：
+  \begin{align}
+    q_t\left(y\right) &= \sum_{x \in \mathcal{X}} p_t\left(x\right) W\left(y \mid x\right), \label{eq:it:ba-q} \\
+    d_t\left(x\right) &= D_{\mathrm{KL}}\bigl(W\left(\cdot \mid x\right) \,\|\, q_t\bigr) = \sum_{y \in \mathcal{Y}} W\left(y \mid x\right)\ln\frac{W\left(y \mid x\right)}{q_t\left(y\right)}, \label{eq:it:ba-d} \\
+    p_{t + 1}\left(x\right) &= \frac{p_t\left(x\right)\,\mathrm{e}^{d_t\left(x\right)}}{\sum_{x' \in \mathcal{X}} p_t\left(x'\right)\,\mathrm{e}^{d_t\left(x'\right)}}. \label{eq:it:ba-p}
+  \end{align}
+  则每步迭代的互信息 $I\left(p_t; W\right)$ 单调非减并收敛至全局信道容量 $C$，且每步同时给出容量上下界：
+  \[
+    \sum_x p_t\left(x\right) d_t\left(x\right) \leq C \leq \max_{x \in \mathcal{X}} d_t\left(x\right).
+  \]
+\end{proposition}
+\begin{proof}
+  固定输入分布 $p\left(x\right)$，记目标泛函为 $J\left(p, r\right) = \sum_{x, y} p\left(x\right) W\left(y \mid x\right) \ln\frac{r\left(x \mid y\right)}{p\left(x\right)}$。由于对任意反向条件分布 $r\left(x \mid y\right)$ 有
+  \[
+    I\left(p; W\right) - J\left(p, r\right) = \sum_y q\left(y\right) D_{\mathrm{KL}}\bigl(p\left(\cdot \mid y\right) \,\|\, r\left(\cdot \mid y\right)\bigr) \geq 0,
+  \]
+  故固定 $p$ 时唯一最优的 $r$ 恰好为贝叶斯后验 $r^*\left(x \mid y\right) = \frac{p\left(x\right) W\left(y \mid x\right)}{q\left(y\right)}$。反之，固定 $r\left(x \mid y\right)$ 关于概率单纯形上的 $p\left(x\right)$ 构造拉格朗日函数并求偏导令零，立得最优输入分布正比于 $\exp\bigl(\sum_y W\left(y \mid x\right)\ln r\left(x \mid y\right)\bigr)$。将上一步求得的 $r_t\left(x \mid y\right) = p_t\left(x\right) W\left(y \mid x\right) / q_t\left(y\right)$ 代入即得到乘法指数更新式~\eqref{eq:it:ba-p}。由于 $J\left(p, r\right)$ 关于 $\left(p, r\right)$ 联合凹，交替坐标上升保证目标单调递增至全局极大值 $C$；而右端上界 $\max_x d_t\left(x\right)$ 直接源于对任意输入 $p$ 与固定输出 $q_t$ 的恒等式 $I\left(p; W\right) = \sum_x p\left(x\right) D_{\mathrm{KL}}\bigl(W\left(\cdot \mid x\right) \,\|\, q_t\bigr) - D_{\mathrm{KL}}\left(q \,\|\, q_t\right) \leq \max_x d_t\left(x\right)$。
+\end{proof}

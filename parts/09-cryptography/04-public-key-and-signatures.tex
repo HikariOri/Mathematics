@@ -1,0 +1,235 @@
+\chapter{公钥密码体制、椭圆曲线与数字签名}\label{ch:crypto:pkc}
+
+对称密码要求通信双方预先共享秘密密钥，在开放互联网络中面临难以逾越的密钥分发瓶颈。二十世纪七十年代 Diffie-Hellman 密钥交换与 RSA 体制的诞生开启了非对称密码学（公钥密码学）的新纪元：通过引入基于数论与代数几何难题的陷门机制，允许任何一方仅凭公开参数建立共享秘密、加密通信并公开验证数字签名（经典教材参见~\cite{katz-lindell,boneh-shoup}）。本章系统探讨 RSA、Diffie-Hellman、ElGamal 与密钥封装机制（KEM），深入椭圆曲线的代数群结构与 ECDH，并全面梳理现代数字签名体系与双线性配对构造。
+
+\section{RSA、Diffie-Hellman、ElGamal 与密钥封装}\label{sec:crypto:rsa-dh}
+
+\subsection{公钥加密模型与 RSA 体制}
+
+\begin{definition}{公钥加密体制（Public-Key Encryption, PKE）}\label{def:crypto:pke}
+  一个公钥加密体制由三个概率多项式时间算法 $\left(\operatorname{KeyGen}, \operatorname{Enc}, \operatorname{Dec}\right)$ 构成：
+  \begin{equation}\label{eq:crypto:pke}
+    \left(pk, sk\right) \leftarrow \operatorname{KeyGen}\left(1^\lambda\right), \qquad
+    c \leftarrow \operatorname{Enc}\left(pk, m\right), \qquad
+    m \leftarrow \operatorname{Dec}\left(sk, c\right),
+  \end{equation}
+  其中公钥 $pk$ 向所有人公开，私钥 $sk$ 由解密者严格保密，且对一切合法密钥对与明文满足正确解密条件 $\operatorname{Dec}\left(sk, \operatorname{Enc}\left(pk, m\right)\right) = m$（或以压倒性概率成立）。
+\end{definition}
+
+RSA 体制是初等数论在公钥密码学中最具代表性的构造。其密钥生成过程依次为：选取两个互异大素数 $p, q$，计算模数 $n = pq$ 与欧拉函数 $\varphi\left(n\right) = \left(p - 1\right)\left(q - 1\right)$（工程标准亦常采用卡迈克尔函数 $\lambda\left(n\right) = \lcm\left(p - 1, q - 1\right)$）；选取公钥指数 $e$ 使 $\gcd\left(e, \varphi\left(n\right)\right) = 1$；利用扩展欧几里得算法求私钥指数
+\begin{equation}\label{eq:crypto:rsa-key}
+  d \equiv e^{-1} \pmod{\varphi\left(n\right)}, \qquad \text{即 } ed \equiv 1 \pmod{\varphi\left(n\right)}.
+\end{equation}
+由此公布公钥 $pk = \left(n, e\right)$ 并保密私钥 $sk = \left(n, d\right)$（实际常保存 $p, q, d_p, d_q, q^{-1} \bmod p$ 以借助中国剩余定理加速私钥运算）。教科书形式的加解密映射为
+\begin{equation}\label{eq:crypto:rsa-enc-dec}
+  c = m^e \bmod n, \qquad m = c^d \bmod n \qquad \left(m \in \ZZ_n\right).
+\end{equation}
+
+\begin{theorem}{RSA 解密的全域正确性}\label{thm:crypto:rsa-correctness}
+  设 $n = pq$ 为两不同素数之积，且正整数 $e, d$ 满足 $ed \equiv 1 \pmod{\varphi\left(n\right)}$。则对任意整数 $m$（无论是否与 $n$ 互素），均有
+  \begin{equation}\label{eq:crypto:rsa-correctness}
+    m^{ed} \equiv m \pmod{n}.
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  由 $ed \equiv 1 \pmod{\varphi\left(n\right)}$ 可设 $ed = 1 + k\left(p - 1\right)\left(q - 1\right)$（$k \in \NN$）。先考察模 $p$ 的同余关系：若 $p \nmid m$，由费马小定理（定理~\ref{thm:crypto:euler-fermat}）得 $m^{p-1} \equiv 1 \pmod{p}$，故
+  \[
+    m^{ed} = m \cdot \bigl(m^{p-1}\bigr)^{k\left(q-1\right)} \equiv m \cdot 1^{k\left(q-1\right)} = m \pmod{p};
+  \]
+  若 $p \mid m$，则 $m^{ed} \equiv 0 \equiv m \pmod{p}$ 显然成立。同理，无论 $q$ 是否整除 $m$ 恒有 $m^{ed} \equiv m \pmod{q}$。因 $p, q$ 互素，由中国剩余定理（定理~\ref{thm:crypto:crt}）即得 $m^{ed} \equiv m \pmod{pq}$。
+\end{proof}
+
+\begin{remark}
+  教科书 RSA~\eqref{eq:crypto:rsa-enc-dec}~绝不能直接用于生产系统。其一，它是完全确定性的，敌手只需使用公钥对候选明文自行加密并与挑战密文比对即可轻松攻破，因而不满足 IND-CPA 安全性；其二，它具有代数可塑性（Malleability）与乘法同态性：$E\left(m_1\right) E\left(m_2\right) \equiv \left(m_1 m_2\right)^e = E\left(m_1 m_2\right) \pmod{n}$，敌手可不经解密即构造出关联明文的合法密文。在工程实践中，公钥加密必须采用带随机化编码的 RSA-OAEP，数字签名必须采用 RSA-PSS，且 RSA 仅用于封装短对称密钥或签名摘要，而不用于直接加密大数据块。
+\end{remark}
+
+\subsection{Diffie-Hellman 密钥交换与 ElGamal 加密}
+
+Diffie-Hellman（DH）协议首次实现了在完全公开的信道上协商共享秘密。选定公开大素数 $p$ 与 $\ZZ_p^*$ 的大素数阶子群生成元 $g$。通信双方各自生成独立秘密指数 $a, b$，计算并公开交换
+\[
+  A = g^a \bmod p, \qquad B = g^b \bmod p.
+\]
+随后双方分别计算共享秘密 $K_A = B^a \bmod p$ 与 $K_B = A^b \bmod p$，显然满足
+\begin{equation}\label{eq:crypto:dh}
+  K_A = K_B = g^{ab} \bmod p.
+\end{equation}
+被动窃听者仅见 $\left(p, g, A, B\right)$，恢复 $K$ 等价于求解 CDH 问题。然而原始 DH 协议不包含身份认证，面对可拦截并篡改通信的主动中间人攻击（MITM）毫无防御能力；因此现实协议必须结合数字签名与 PKI 证书认证握手参数，并对共享秘密 $K$ 施加 HKDF 派生实际会话密钥。
+
+ElGamal 加密体制可视作 Diffie-Hellman 思想的公钥加密化。在 $q$ 阶循环群 $G = \langle g \rangle$ 中，接收者选取私钥 $x \in \ZZ_q$ 并公布公钥 $h = g^x$。发送者加密消息 $m \in G$ 时，每次独立均匀选取临时随机数 $r \in \ZZ_q$，输出二元组密文
+\begin{equation}\label{eq:crypto:elgamal}
+  c = \left(c_1, c_2\right) = \left(g^r, m h^r\right), \qquad m = c_2 \cdot \left(c_1^x\right)^{-1}.
+\end{equation}
+正确性源于 $c_1^x = g^{rx} = h^r$。与教科书 RSA 不同，ElGamal 因引入新鲜随机数 $r$ 而是概率加密体制；在 DDH 假设下，标准 ElGamal 严格满足 IND-CPA 安全性（将在习题~\ref{ex:crypto:71}~中通过安全归约证明）。同时，由于两个密文按分量相乘得 $\left(g^{r_1 + r_2}, m_1 m_2 h^{r_1 + r_2}\right)$，ElGamal 具有乘法同态性，但也正因这种密文可塑性，原生 ElGamal 不满足 IND-CCA 安全性。
+
+\subsection{密钥封装机制（KEM）与混合加密}
+
+现代公钥协议（尤其是后量子密码标准）不再以加密任意用户明文为首要接口，而是普遍采用更为简洁且易于组合的密钥封装机制（Key Encapsulation Mechanism, KEM）。
+
+\begin{definition}{密钥封装机制（KEM）}\label{def:crypto:kem}
+  一个密钥封装机制由三个算法 $\left(\operatorname{KeyGen}, \operatorname{Encaps}, \operatorname{Decaps}\right)$ 构成：
+  \begin{equation}\label{eq:crypto:kem}
+    \left(pk, sk\right) \leftarrow \operatorname{KeyGen}\left(1^\lambda\right), \qquad
+    \left(c, K\right) \leftarrow \operatorname{Encaps}\left(pk\right), \qquad
+    K' \leftarrow \operatorname{Decaps}\left(sk, c\right),
+  \end{equation}
+  其中封装算法 $\operatorname{Encaps}$ 仅以公钥为输入，同步输出随机共享对称密钥 $K$ 与对应的封装密文 $c$；解封装算法 $\operatorname{Decaps}$ 凭借私钥恢复 $K'$，正确性要求 $K = K'$（部分格密码 KEM 允许可忽略的解封装失败概率）。
+\end{definition}
+
+将 KEM 与对称数据封装机制（DEM，现代通常取 KDF 与 AEAD 的组合）衔接，即可构建高效且可证明安全的混合加密框架（$\mathrm{Hybrid\ Encryption} = \mathrm{KEM} + \mathrm{DEM}$）。国际标准 HPKE（Hybrid Public Key Encryption, RFC 9180）即以模块化方式统一封装了 KEM、HKDF 与 AEAD。
+
+\section{椭圆曲线密码学与 ECDH}\label{sec:crypto:ecc}
+
+椭圆曲线密码学（Elliptic Curve Cryptography, ECC）将有限循环群的构造从整数模乘法群迁移至有限域上的代数曲线点群，凭借显著更高的单位比特安全强度成为当代公钥密码与区块链基础设施的核心支柱。
+
+\subsection{短 Weierstrass 方程与点群运算}
+
+\begin{definition}{有限域上的椭圆曲线与非奇异条件}\label{def:crypto:ecc}
+  设素数 $p > 3$，系数 $a, b \in \FF_p$。满足非奇异（无尖点、无自交点）判别式条件
+  \begin{equation}\label{eq:crypto:ecc-nonsingular}
+    4a^3 + 27b^2 \not\equiv 0 \pmod{p}
+  \end{equation}
+  的短 Weierstrass 方程 $y^2 = x^3 + ax + b$ 在 $\FF_p$ 上的解集，连同形式引入的无穷远点 $\mathcal{O}$，构成椭圆曲线点集：
+  \begin{equation}\label{eq:crypto:ecc-set}
+    E\left(\FF_p\right) \coloneqq \setof{\left(x, y\right) \in \FF_p \times \FF_p}{y^2 \equiv x^3 + ax + b \pmod{p}} \cup \left\{\mathcal{O}\right\}.
+  \end{equation}
+\end{definition}
+
+在实数域几何直观上，过曲线上两点 $P, Q$ 作直线（若 $P = Q$ 则作切线）交曲线于第三点，将该交点关于 $x$ 轴作反射即得群和 $R = P + Q$。在有限域 $\FF_p$ 上，点加法完全由等价的代数公式定义，以 $\mathcal{O}$ 为加法单位元（满足 $P + \mathcal{O} = P$），点 $P = \left(x_1, y_1\right)$ 的加法逆元为 $-P = \left(x_1, -y_1 \bmod p\right)$（故 $P + \left(-P\right) = \mathcal{O}$）。设 $P = \left(x_1, y_1\right)$ 与 $Q = \left(x_2, y_2\right)$ 满足 $P \neq -Q$，令斜率 $s \in \FF_p$ 为
+\begin{equation}\label{eq:crypto:ecc-slope}
+  s \equiv
+  \begin{cases}
+    \left(y_2 - y_1\right)\left(x_2 - x_1\right)^{-1} \pmod{p}, & P \neq Q \text{ 且 } x_1 \neq x_2, \\[4pt]
+    \left(3x_1^2 + a\right)\left(2y_1\right)^{-1} \pmod{p}, & P = Q \text{ 且 } y_1 \neq 0,
+  \end{cases}
+\end{equation}
+则和点 $R = P + Q = \left(x_3, y_3\right)$ 的坐标由下式给出：
+\begin{equation}\label{eq:crypto:ecc-add}
+  x_3 \equiv s^2 - x_1 - x_2 \pmod{p}, \qquad y_3 \equiv s\left(x_1 - x_3\right) - y_1 \pmod{p}.
+\end{equation}
+由此，$\left(E\left(\FF_p\right), +\right)$ 构成有限阿贝尔群。对正整数 $k$ 与曲线基点 $G$，重复执行 $k$ 次点加定义为标量乘法（Scalar Multiplication）$Q = kG$，可借助倍点–点加（Double-and-Add）在 $O\left(\log k\right)$ 次群运算内高效完成；而已知 $G, Q$ 反求 $k$ 即椭圆曲线离散对数问题（ECDLP）。
+
+\begin{example}[有限域椭圆曲线点加与倍点计算]\label{exa:crypto:ecc-add}
+  考虑曲线 $E \colon y^2 \equiv x^3 + 2x + 2 \pmod{17}$，其判别式 $4 \cdot 2^3 + 27 \cdot 2^2 = 140 \equiv 4 \not\equiv 0 \pmod{17}$，故曲线非奇异。取曲线上的点 $P = \left(5, 1\right)$，计算倍点 $2P$ 时有
+  \[
+    s \equiv \left(3 \cdot 5^2 + 2\right)\left(2 \cdot 1\right)^{-1} \equiv 77 \cdot 9 \equiv 9 \cdot 9 = 81 \equiv 13 \pmod{17},
+  \]
+  从而 $x_3 \equiv 13^2 - 10 = 159 \equiv 6 \pmod{17}$，$y_3 \equiv 13\left(5 - 6\right) - 1 = -14 \equiv 3 \pmod{17}$，即 $2P = \left(6, 3\right)$。
+\end{example}
+
+\subsection{主流标准曲线与 ECDH 密钥交换}
+
+在椭圆曲线上直接类比 Diffie-Hellman 协议即得椭圆曲线 Diffie-Hellman（ECDH）：选定公开大素数阶基点 $G$，Alice 与 Bob 分别随机生成私钥标量 $a, b$ 并交换公钥点 $A = aG$ 与 $B = bG$，随后各自计算
+\begin{equation}\label{eq:crypto:ecdh}
+  S_A = aB = abG = baG = bA = S_B,
+\end{equation}
+再将共享点的规范编码送入 HKDF 派生对称密钥。若双方每次会话均新鲜生成临时标量 $a, b$ 并在会话结束后安全销毁，即构成实现前向保密性的临时 ECDH（ECDHE）。当代主流标准椭圆曲线及其典型用途归纳于~\tabref{tab:crypto:curves}。
+
+\begin{table}[H]
+  \centering
+  \caption{现代密码工程中的主流标准椭圆曲线}\label{tab:crypto:curves}
+  \small
+  \begin{tabular}{p{3.6cm}p{10.4cm}}
+    \toprule
+    \textbf{曲线或机制名称} & \textbf{数学特征与典型应用场景} \\
+    \midrule
+    NIST P-256 / P-384 & 短 Weierstrass 素域曲线，广泛用于 TLS、PKI 证书中的 ECDSA 与 ECDH \\
+    secp256k1 & Koblitz 素域曲线 $y^2 = x^3 + 7$，广泛用于 Bitcoin、Ethereum 签名 \\
+    Curve25519 / X25519 & Montgomery 曲线，专为高效、抗侧信道的 ECDH 密钥交换设计 \\
+    Edwards25519 / Ed25519 & 扭曲爱德华兹曲线，提供完备无例外加法公式，用于 EdDSA 数字签名 \\
+    Curve448 / X448 & 更高安全强度的 Montgomery 曲线密钥交换标准 \\
+    BLS12-381 & 配对友好曲线，广泛用于双线性配对、BLS 聚合签名与 zk-SNARK \\
+    SM2 推荐曲线 & 中国商用密码标准椭圆曲线，用于 SM2 签名、加密与密钥交换 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{数字签名体系与双线性配对}\label{sec:crypto:signatures}
+
+\subsection{数字签名的形式化定义与主流算法}
+
+\begin{definition}{数字签名方案（Digital Signature Scheme）}\label{def:crypto:signature}
+  数字签名方案由三元组算法 $\left(\operatorname{KeyGen}, \operatorname{Sign}, \operatorname{Verify}\right)$ 构成：
+  \begin{equation}\label{eq:crypto:signature}
+    \left(pk, sk\right) \leftarrow \operatorname{KeyGen}\left(1^\lambda\right), \qquad
+    \sigma \leftarrow \operatorname{Sign}\left(sk, m\right), \qquad
+    \operatorname{Verify}\left(pk, m, \sigma\right) \in \left\{0, 1\right\},
+  \end{equation}
+  满足正确性 $\operatorname{Verify}\left(pk, m, \operatorname{Sign}\left(sk, m\right)\right) = 1$。数字签名并非“用私钥加密消息”的简单反转，而是面向不可伪造性（EUF-CMA）独立设计的密码原语，广泛应用于软件发行包校验、X.509 证书、电子合同与区块链交易授权。
+\end{definition}
+
+现代密码工程中最核心的四类数字签名体制各有其鲜明的代数特征：
+\begin{enumerate}
+  \item RSA 签名与 RSA-PSS：教科书形式计算 $\sigma = H\left(m\right)^d \bmod n$ 并检验 $\sigma^e \bmod n \stackrel{?}{=} H\left(m\right)$；因教科书形式缺乏严谨的随机化结构，实际部署一律采用带概率盐值掩码的 RSA-PSS 标准。
+  \item ECDSA（椭圆曲线数字签名算法）：设基点 $G$ 的素数阶为 $n$，私钥为 $d \in \left\{1, \dots, n - 1\right\}$，公钥为 $Q = dG$。对消息摘要整数 $z$（由 $H\left(m\right)$ 按标准截断转换得到），选取新鲜秘密临时标量 $k \in \left\{1, \dots, n - 1\right\}$，计算 $R = kG$、$r = x_R \bmod n$ 及
+  \begin{equation}\label{eq:crypto:ecdsa-sign}
+    s = k^{-1}\left(z + rd\right) \bmod n \qquad \left(\text{若 } r = 0 \text{ 或 } s = 0 \text{ 则重选 } k\right),
+  \end{equation}
+  输出签名 $\sigma = \left(r, s\right)$。验证时先检查 $r, s \in \left\{1, \dots, n - 1\right\}$，再计算 $w = s^{-1} \bmod n$、$u_1 = zw \bmod n$、$u_2 = rw \bmod n$ 与点
+  \begin{equation}\label{eq:crypto:ecdsa-verify}
+    X = u_1 G + u_2 Q = \left(z + rd\right) s^{-1} G = kG = R,
+  \end{equation}
+  检验 $X \neq \mathcal{O}$ 且 $x_X \bmod n \stackrel{?}{=} r$。ECDSA 对临时标量 $k$ 极为敏感：一旦同一私钥对两条不同消息 $z_1, z_2$ 复用相同的 $k$（产生相同的 $r$），立即导出线性方程 $k\left(s_1 - s_2\right) \equiv z_1 - z_2 \pmod{n}$，直接泄露 $k$ 并进而彻底暴露私钥 $d$；即使 $k$ 仅存在数比特的统计偏差，也可能在多次签名后被格基约化攻破。因此现代标准推荐采用确定性 ECDSA（RFC 6979）。
+  \item Schnorr 签名：在阶为 $q$ 的群中，私钥为 $x$，公钥为 $Y = xG$。选取临时秘密 $r \in \ZZ_q$，计算承诺 $R = rG$、哈希挑战 $e = H\left(R \parallel Y \parallel m\right) \bmod q$ 与响应 $s = r + ex \bmod q$，输出签名 $\left(R, s\right)$。验证只需检验线性关系
+  \begin{equation}\label{eq:crypto:schnorr-verify}
+    sG \stackrel{?}{=} R + eY.
+  \end{equation}
+  Schnorr 签名不含模逆运算，其简洁的线性结构使其天然支持多重签名（MuSig）、门限签名（FROST）及零知识证明构造，且可在随机预言机模型下通过分叉引理（Forking Lemma）严格归约至离散对数困难性。
+  \item EdDSA（爱德华兹曲线数字签名算法）：基于 Schnorr 思想建立在扭曲爱德华兹曲线之上（代表标准为 Ed25519 与 Ed448），直接由私钥种子与消息通过哈希确定性派生临时标量，彻底消除了签名时高质量随机源故障的隐患，并具备高速、常数时间实现的天然优势。
+\end{enumerate}
+
+除常规单方签名外，面向匿名认证、分布式授权与共识抽签等高级需求，密码学还发展出丰富的扩展签名与认证机制，汇总于~\tabref{tab:crypto:adv-sigs}。其中可验证随机函数（VRF）形式化为 $\left(y, \pi\right) = \operatorname{Evaluate}\left(sk, x\right)$，可同时输出确定性伪随机值 $y$ 与供任意第三方验证其由 $sk$ 正确生成的证明 $\pi$，已成为权益证明区块链随机领导者选举的关键原语。
+
+\begin{table}[H]
+  \centering
+  \caption{扩展数字签名与可验证随机原语概览}\label{tab:crypto:adv-sigs}
+  \small
+  \begin{tabular}{p{2.4cm}p{3.8cm}p{7.8cm}}
+    \toprule
+    \textbf{机制名称} & \textbf{英文名称} & \textbf{核心密码学功能} \\
+    \midrule
+    盲签名 & Blind Signature & 签名者在不知完整明文内容的情况下为消息签章 \\
+    环签名 & Ring Signature & 证明签名出自某公钥集合中的一员，但隐藏具体身份 \\
+    群签名 & Group Signature & 群成员匿名签名，同时支持指定管理员在必要时追踪身份 \\
+    多重签名 & Multisignature & 多个独立参与者就同一消息协同生成联合授权 \\
+    聚合签名 & Aggregate Signature & 将多个（可针对不同消息的）签名压缩为单一紧凑签名 \\
+    门限签名 & Threshold Signature & 无需恢复完整私钥，满 $t$ 名参与者即可协作产出标准签名 \\
+    可验证随机函数 & VRF & 基于私钥生成可公开验证正确性的确定性伪随机输出 \\
+    一次性签名 & One-Time Signature & 仅允许对有限条消息签名，是哈希签名的基础模块 \\
+    哈希签名 & Hash-based Signature & 安全性完全归约至哈希函数抗性，具备天然后量子抗性 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{双线性配对与 BLS 聚合签名}
+
+双线性配对（Bilinear Pairing）是连接椭圆曲线群与有限域乘法群的精妙代数桥梁，为短签名、聚合签名、基于身份的加密（IBE）、基于属性的加密（ABE）及 KZG 多项式承诺、Groth16 等零知识证明系统提供了统一的数学工具。
+
+\begin{definition}{双线性配对（Bilinear Pairing）}\label{def:crypto:pairing}
+  设 $G_1, G_2$ 为阶为大素数 $q$ 的加法循环群（生成元分别为 $P_1, P_2$），$G_T$ 为同阶乘法循环群。若映射 $e \colon G_1 \times G_2 \to G_T$ 满足以下三条性质，则称 $e$ 为双线性配对：
+  \begin{enumerate}
+    \item 双线性性（Bilinearity）：对任意 $P \in G_1$、$Q \in G_2$ 及 $a, b \in \ZZ_q$，有
+    \begin{equation}\label{eq:crypto:bilinearity}
+      e\left(aP, bQ\right) = e\left(P, Q\right)^{ab};
+    \end{equation}
+    \item 非退化性（Non-degeneracy）：$e\left(P_1, P_2\right) \neq 1_{G_T}$（即生成 $G_T$）；
+    \item 可有效计算性：存在高效多项式时间算法计算任意元素对的配对值 $e\left(P, Q\right)$。
+  \end{enumerate}
+\end{definition}
+
+基于非对称双线性配对 $e \colon G_1 \times G_2 \to G_T$，Boneh-Lynn-Shacham（BLS）签名呈现出极为紧凑优美的形式。设签名者私钥为 $x \in \ZZ_q$，公钥为 $PK = x P_2 \in G_2$，并利用安全的曲线哈希映射（Hash-to-Curve）将消息映至 $H\left(m\right) \in G_1$。签名仅为 $G_1$ 中的单个群元素：
+\begin{equation}\label{eq:crypto:bls}
+  \sigma = x H\left(m\right) \in G_1, \qquad
+  \text{验证方程：} e\left(\sigma, P_2\right) \stackrel{?}{=} e\left(H\left(m\right), PK\right).
+\end{equation}
+正确性直接由双线性性保证：$e\left(x H\left(m\right), P_2\right) = e\left(H\left(m\right), P_2\right)^x = e\left(H\left(m\right), x P_2\right) = e\left(H\left(m\right), PK\right)$。
+
+更引人注目的是 BLS 签名的非交互式聚合能力：给定 $n$ 个参与者针对各自消息 $m_i$（对应公钥 $PK_i$）生成的签名 $\sigma_i = x_i H\left(m_i\right)$，任何人只需在 $G_1$ 中作简单群加法即可将其压缩为一个固定大小的聚合签名
+\begin{equation}\label{eq:crypto:bls-agg}
+  \sigma_{\mathrm{agg}} = \sum_{i=1}^n \sigma_i, \qquad
+  \text{聚合验证：} e\left(\sigma_{\mathrm{agg}}, P_2\right) \stackrel{?}{=} \prod_{i=1}^n e\left(H\left(m_i\right), PK_i\right).
+\end{equation}
+当全体参与者签署同一消息 $m$ 时，右端进一步合并为单次配对 $e\left(H\left(m\right), \sum_{i=1}^n PK_i\right)$，使验证开销缩减为常数次配对。
+
+\begin{remark}
+  部署 BLS 聚合签名时必须防范流氓公钥攻击（Rogue-Key Attack）：若恶意参与者允许在观察诚实方公钥 $PK_1$ 后任意注册虚假公钥 $PK_2 = x_2 P_2 - PK_1$，便可独自伪造针对两者的聚合签名。标准缓解措施包括强制公钥持有证明（Proof of Possession, PoP）、强制消息彼此互异，或将签名者公钥纳入哈希输入（消息增强策略）。
+\end{remark}

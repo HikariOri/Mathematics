@@ -1,0 +1,191 @@
+\chapter{线性常微分方程组、矩阵指数与存在唯一性理论}\label{ch:de:systems-existence}
+
+将单个高阶常微分方程改写为一阶向量微分方程组，不仅能够把线性代数中的特征值、Jordan 标准形与矩阵指数完整引入微分方程的求解，还为建立适用于一般非线性系统的严格存在唯一性理论和现代数值求解框架提供了统一的数学接口~\cite{coddington-levinson}。本章首先系统阐述常系数与时变线性常微分方程组的矩阵解析理论与状态空间模型，随后建立初值问题的皮亚诺存在性、皮卡--林德勒夫存在唯一性、格朗沃尔不等式与阿达马适定性理论。
+
+\section{一阶常微分方程组、矩阵指数与状态空间模型}\label{sec:de:linear-systems}
+
+\subsection{向量表示与高阶方程的降阶转化}
+
+包含 $n$ 个未知函数 $x_1\left(t\right), \dots, x_n\left(t\right)$ 的一阶常微分方程组可紧凑地写成向量形式
+\begin{equation}\label{eq:de:ode-system}
+  \dot{\mathbf{x}} = \mathbf{f}\left(t, \mathbf{x}\right), \qquad \mathbf{x}\left(t\right) = \begin{bmatrix} x_1\left(t\right) & \cdots & x_n\left(t\right) \end{bmatrix}^{\mathsf{T}} \in \RR^n.
+\end{equation}
+任意显式 $n$ 阶标量常微分方程 $y^{\left(n\right)} = g\bigl(t, y, y', \dots, y^{\left(n-1\right)}\bigr)$ 均可通过引入状态变量 $x_1 = y, x_2 = y', \dots, x_n = y^{\left(n-1\right)}$ 等价转化为 $n$ 维一阶系统。特别地，对常系数二阶方程 $y'' + a y' + b y = 0$，令 $x_1 = y, x_2 = y'$ 即得伴随矩阵（Companion Matrix）形式的线性系统：
+\[
+  \dv{}{t}\begin{bmatrix} x_1 \\ x_2 \end{bmatrix}
+  = \begin{bmatrix} 0 & 1 \\ -b & -a \end{bmatrix}
+  \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}.
+\]
+这一等价转化使几乎所有通用 ODE 理论定理与科学计算库（如 \texttt{solve\_ivp}）均只需针对标准一阶向量系统~\eqref{eq:de:ode-system}~进行设计与分析。
+
+\subsection{矩阵指数、对角化与 Jordan 标准形求解}
+
+对于常系数齐次线性方程组初值问题
+\begin{equation}\label{eq:de:const-linear-sys}
+  \dot{\mathbf{x}} = \mathbf{A}\mathbf{x}, \qquad \mathbf{x}\left(0\right) = \mathbf{x}_0,
+\end{equation}
+其中 $\mathbf{A} \in \CC^{n \times n}$ 为常矩阵，其解析解由标量指数函数的矩阵推广——矩阵指数（Matrix Exponential）精确给出。
+
+\begin{definition}{矩阵指数（Matrix Exponential）}\label{def:de:matrix-exp}
+  对任意方阵 $\mathbf{A} \in \CC^{n \times n}$ 与 $t \in \RR$（或 $\CC$），定义矩阵指数为绝对收敛的矩阵幂级数：
+  \begin{keyeq}
+    \begin{equation}\label{eq:de:matrix-exp}
+      \mathrm{e}^{\mathbf{A}t} \coloneqq \sum_{k=0}^{\infty} \frac{\left(\mathbf{A}t\right)^k}{k!} = \mathbf{I} + \mathbf{A}t + \frac{\mathbf{A}^2 t^2}{2!} + \frac{\mathbf{A}^3 t^3}{3!} + \cdots.
+    \end{equation}
+  \end{keyeq}
+\end{definition}
+
+由于在任意算子范数下 $\sum_{k=0}^{\infty} \frac{\norm{\mathbf{A}}^k \abs{t}^k}{k!} = \mathrm{e}^{\norm{\mathbf{A}}\abs{t}} < \infty$，级数~\eqref{eq:de:matrix-exp}~在任意有界区间上一致收敛，允许逐项求导，从而立即可得基本性质：
+\begin{enumerate}
+  \item $\left.\mathrm{e}^{\mathbf{A}t}\right\rvert_{t=0} = \mathbf{I}$，且 $\dv{}{t}\mathrm{e}^{\mathbf{A}t} = \mathbf{A}\mathrm{e}^{\mathbf{A}t} = \mathrm{e}^{\mathbf{A}t}\mathbf{A}$；因此初值问题~\eqref{eq:de:const-linear-sys}~的唯一解为 $\mathbf{x}\left(t\right) = \mathrm{e}^{\mathbf{A}t}\mathbf{x}_0$。
+  \item 半群性质与可逆性：对任意 $s, t \in \RR$ 有 $\mathrm{e}^{\mathbf{A}\left(t + s\right)} = \mathrm{e}^{\mathbf{A}t}\mathrm{e}^{\mathbf{A}s}$，故 $\mathrm{e}^{\mathbf{A}t}$ 恒可逆且 $\left(\mathrm{e}^{\mathbf{A}t}\right)^{-1} = \mathrm{e}^{-\mathbf{A}t}$。若 $\mathbf{A}\mathbf{B} = \mathbf{B}\mathbf{A}$，则 $\mathrm{e}^{\left(\mathbf{A} + \mathbf{B}\right)t} = \mathrm{e}^{\mathbf{A}t}\mathrm{e}^{\mathbf{B}t}$；但当 $\mathbf{A}$ 与 $\mathbf{B}$ 不可交换时，该乘法公式一般不成立。
+  \item 相似不变性：若 $\mathbf{A} = \mathbf{P}\mathbf{B}\mathbf{P}^{-1}$，则 $\mathrm{e}^{\mathbf{A}t} = \mathbf{P}\mathrm{e}^{\mathbf{B}t}\mathbf{P}^{-1}$。
+\end{enumerate}
+
+利用相似不变性可高效计算矩阵指数。当 $\mathbf{A}$ 可对角化，即 $\mathbf{A} = \mathbf{P}\boldsymbol{\Lambda}\mathbf{P}^{-1}$ 且 $\boldsymbol{\Lambda} = \diag\left(\lambda_1, \dots, \lambda_n\right)$ 时，直接有
+\[
+  \mathrm{e}^{\mathbf{A}t} = \mathbf{P}\diag\!\left(\mathrm{e}^{\lambda_1 t}, \dots, \mathrm{e}^{\lambda_n t}\right)\mathbf{P}^{-1}.
+\]
+当 $\mathbf{A}$ 不可对角化时，将其化为 Jordan 标准形 $\mathbf{A} = \mathbf{P}\mathbf{J}\mathbf{P}^{-1}$。对于任一 $m \times m$ 的 Jordan 块 $\mathbf{J}_m\left(\lambda\right) = \lambda\mathbf{I}_m + \mathbf{N}$，其中幂零矩阵 $\mathbf{N}$ 满足 $\mathbf{N}^m = \mathbf{0}$ 且与 $\lambda\mathbf{I}_m$ 可交换，因此幂级数自然截断为有限和：
+\begin{equation}\label{eq:de:jordan-exp}
+  \mathrm{e}^{\mathbf{J}_m\left(\lambda\right) t} = \mathrm{e}^{\lambda t}\sum_{k=0}^{m-1} \frac{t^k}{k!}\mathbf{N}^k = \mathrm{e}^{\lambda t}
+  \begin{bmatrix}
+    1 & t & \frac{t^2}{2!} & \cdots & \frac{t^{m-1}}{\left(m-1\right)!} \\
+    0 & 1 & t & \cdots & \frac{t^{m-2}}{\left(m-2\right)!} \\
+    \vdots & \vdots & \ddots & \ddots & \vdots \\
+    0 & 0 & 0 & \cdots & 1
+  \end{bmatrix}.
+\end{equation}
+由此可见，特征值的实部决定指数增长或衰减速率，虚部决定振荡频率，而大于 $1$ 阶的 Jordan 块则引入多项式增长因子 $t^k \mathrm{e}^{\lambda t}$。这也解释了一个重要警示：即使所有特征值满足 $\operatorname{Re}\left(\lambda\right) \leq 0$，若虚轴上存在非半单特征值（即 Jordan 块阶数 $m \geq 2$），解仍会按多项式速率发散而不稳定。
+
+\subsection{时变线性系统、基本解矩阵与非齐次常数变易}
+
+对于系数矩阵连续依赖时间的时变齐次线性系统 $\dot{\mathbf{x}} = \mathbf{A}\left(t\right)\mathbf{x}$，若矩阵函数 $\boldsymbol{\Phi}\left(t\right) \in \RR^{n \times n}$ 的各列构成一组线性无关的解（即 $\det\boldsymbol{\Phi}\left(t\right) \neq 0$ 且 $\boldsymbol{\Phi}'\left(t\right) = \mathbf{A}\left(t\right)\boldsymbol{\Phi}\left(t\right)$），则称 $\boldsymbol{\Phi}\left(t\right)$ 为基本解矩阵（Fundamental Matrix）。相应地，定义状态转移矩阵（State Transition Matrix）为
+\[
+  \boldsymbol{\Phi}\left(t, t_0\right) \coloneqq \boldsymbol{\Phi}\left(t\right)\boldsymbol{\Phi}\left(t_0\right)^{-1},
+\]
+其满足 $\partial_t \boldsymbol{\Phi}\left(t, t_0\right) = \mathbf{A}\left(t\right)\boldsymbol{\Phi}\left(t, t_0\right)$、$\boldsymbol{\Phi}\left(t_0, t_0\right) = \mathbf{I}$ 以及传播子恒等式 $\boldsymbol{\Phi}\left(t, s\right)\boldsymbol{\Phi}\left(s, r\right) = \boldsymbol{\Phi}\left(t, r\right)$，从而齐次初值解可统一写为 $\mathbf{x}\left(t\right) = \boldsymbol{\Phi}\left(t, t_0\right)\mathbf{x}\left(t_0\right)$。
+
+需要特别注意，对于一般时变矩阵 $\mathbf{A}\left(t\right)$，通常有
+\[
+  \boldsymbol{\Phi}\left(t, t_0\right) \neq \exp\!\left(\int_{t_0}^t \mathbf{A}\left(s\right)\dif s\right),
+\]
+仅当 $\mathbf{A}\left(t\right)$ 与其积分 $\int_{t_0}^t \mathbf{A}\left(s\right)\dif s$ 处处可交换（例如所有时刻 $\mathbf{A}\left(t_1\right)\mathbf{A}\left(t_2\right) = \mathbf{A}\left(t_2\right)\mathbf{A}\left(t_1\right)$）时等式才成立；否则必须采用戴森级数（Peano--Baker 级数）或马格努斯展开。此外，基本解矩阵的行列式满足刘维尔公式（Liouville's Formula）：
+\begin{equation}\label{eq:de:liouville-formula}
+  \det\boldsymbol{\Phi}\left(t\right) = \det\boldsymbol{\Phi}\left(t_0\right) \exp\!\left(\int_{t_0}^t \tr\mathbf{A}\left(s\right)\dif s\right),
+\end{equation}
+它正是阿贝尔恒等式~\eqref{eq:de:abel}~在高维线性系统中的推广。
+
+进一步考虑非齐次线性系统 $\dot{\mathbf{x}} = \mathbf{A}\left(t\right)\mathbf{x} + \mathbf{b}\left(t\right)$，初值 $\mathbf{x}\left(t_0\right) = \mathbf{x}_0$。令 $\mathbf{x}\left(t\right) = \boldsymbol{\Phi}\left(t, t_0\right)\mathbf{c}\left(t\right)$，代入系统得 $\boldsymbol{\Phi}\left(t, t_0\right)\mathbf{c}'\left(t\right) = \mathbf{b}\left(t\right)$，即 $\mathbf{c}'\left(t\right) = \boldsymbol{\Phi}\left(t_0, t\right)\mathbf{b}\left(t\right)$。两端积分并回代即得矩阵常数变易公式（在常系数情形 $\boldsymbol{\Phi}\left(t, s\right) = \mathrm{e}^{\mathbf{A}\left(t - s\right)}$ 下亦是杜哈梅尔原理的有限维原型）：
+\begin{keyeq}
+  \begin{equation}\label{eq:de:duhamel-ode}
+    \mathbf{x}\left(t\right) = \boldsymbol{\Phi}\left(t, t_0\right)\mathbf{x}_0 + \int_{t_0}^t \boldsymbol{\Phi}\left(t, s\right)\mathbf{b}\left(s\right)\dif s
+    \;\xrightarrow{\text{常系数}}\;
+    \mathrm{e}^{\mathbf{A}\left(t - t_0\right)}\mathbf{x}_0 + \int_{t_0}^t \mathrm{e}^{\mathbf{A}\left(t - s\right)}\mathbf{b}\left(s\right)\dif s.
+  \end{equation}
+\end{keyeq}
+
+\subsection{现代控制论中的状态空间模型}
+
+在机器人、自动驾驶、航空航天与工业过程控制中，线性定常受控系统普遍采用状态空间模型（State Space Model）刻画：
+\begin{equation}\label{eq:de:state-space}
+  \begin{cases}
+    \dot{\mathbf{x}}\left(t\right) = \mathbf{A}\mathbf{x}\left(t\right) + \mathbf{B}\mathbf{u}\left(t\right), \\
+    \mathbf{y}\left(t\right) = \mathbf{C}\mathbf{x}\left(t\right) + \mathbf{D}\mathbf{u}\left(t\right),
+  \end{cases}
+\end{equation}
+其中 $\mathbf{x} \in \RR^n$ 为内部状态向量，$\mathbf{u} \in \RR^m$ 为外部控制输入，$\mathbf{y} \in \RR^p$ 为观测输出，$\mathbf{A}, \mathbf{B}, \mathbf{C}, \mathbf{D}$ 依次称为状态动态矩阵、输入矩阵、观测矩阵与直接传递矩阵。借助式~\eqref{eq:de:duhamel-ode}~可直接写出输出响应，并进而通过可控性矩阵 $\mathcal{C} = \begin{bmatrix} \mathbf{B} & \mathbf{A}\mathbf{B} & \cdots & \mathbf{A}^{n-1}\mathbf{B} \end{bmatrix}$ 与可观测性矩阵 $\mathcal{O} = \begin{bmatrix} \mathbf{C}^{\mathsf{T}} & \left(\mathbf{C}\mathbf{A}\right)^{\mathsf{T}} & \cdots & \left(\mathbf{C}\mathbf{A}^{n-1}\right)^{\mathsf{T}} \end{bmatrix}^{\mathsf{T}}$ 的秩判别系统是否完全可控与完全可观测。
+
+\section{初值问题的存在唯一性与适定性理论}\label{sec:de:existence}
+
+绝大多数非线性常微分方程没有闭式解析解，因此在开展定性分析或数值模拟之前，必须从数学上严格回答四个基础问题：初值问题是否存在解？解是否唯一？解能否延拓到所有时间？初始条件的微小扰动是否只引起解的微小变化？
+
+\subsection{皮亚诺存在性、Lipschitz 条件与皮卡--林德勒夫定理}
+
+考虑一般一阶向量初值问题
+\begin{equation}\label{eq:de:ivp-general}
+  \dot{\mathbf{x}} = \mathbf{f}\left(t, \mathbf{x}\right), \qquad \mathbf{x}\left(t_0\right) = \mathbf{x}_0.
+\end{equation}
+若仅假设右端函数 $\mathbf{f}$ 在 $\left(t_0, \mathbf{x}_0\right)$ 的某个闭邻域上连续，皮亚诺存在性定理（Peano Existence Theorem）利用 Arzelà--Ascoli 紧性定理保证初值问题~\eqref{eq:de:ivp-general}~至少存在一个局部 $C^1$ 解~\cite{coddington-levinson}。然而，仅有连续性并不足以保证解的唯一性。经典反例是标量初值问题 $y' = \sqrt{\abs{y}},\; y\left(0\right) = 0$：右端在全平面连续，但对任意 $a \geq 0$，分段函数
+\[
+  y_a\left(t\right) =
+  \begin{cases}
+    0, & 0 \leq t \leq a, \\
+    \frac{\left(t - a\right)^2}{4}, & t > a
+  \end{cases}
+\]
+与零解 $y \equiv 0$ 都是 $t \geq 0$ 上的光滑解，从而存在无穷多个解。究其原因，$\sqrt{\abs{y}}$ 在 $y = 0$ 处斜率无穷大，未能控制状态扰动的增长速率。为此必须引入利普希茨连续性条件。
+
+\begin{definition}{利普希茨连续性（Lipschitz Continuity）}\label{def:de:lipschitz}
+  设 $\mathbf{f} \colon D \subseteq \RR \times \RR^n \to \RR^n$。若存在常数 $L \geq 0$，使得对任意 $\left(t, \mathbf{x}_1\right), \left(t, \mathbf{x}_2\right) \in D$ 均有
+  \begin{equation}\label{eq:de:lipschitz}
+    \norm{\mathbf{f}\left(t, \mathbf{x}_1\right) - \mathbf{f}\left(t, \mathbf{x}_2\right)} \leq L\norm{\mathbf{x}_1 - \mathbf{x}_2},
+  \end{equation}
+  则称 $\mathbf{f}$ 在 $D$ 上关于 $\mathbf{x}$ 一致满足（全局）Lipschitz 条件，$L$ 称为 Lipschitz 常数。若每一点的某个邻域内均满足上述不等式（常数 $L$ 可依赖邻域），则称 $\mathbf{f}$ 关于 $\mathbf{x}$ 局部 Lipschitz 连续。
+\end{definition}
+
+由中值定理，若 $\mathbf{f}$ 关于 $\mathbf{x}$ 的雅可比矩阵 $\partial_{\mathbf{x}}\mathbf{f}$ 连续，则 $\mathbf{f}$ 必然关于 $\mathbf{x}$ 局部 Lipschitz 连续（在紧凸子域上可取 $L = \sup \norm{\partial_{\mathbf{x}}\mathbf{f}}$）。
+
+\begin{theorem}{皮卡--林德勒夫存在唯一性定理（Picard--Lindelöf Theorem）}\label{thm:de:picard}
+  设 $\mathbf{f}\left(t, \mathbf{x}\right)$ 在柱域 $R = \left[t_0 - a, t_0 + a\right] \times \overline{B}\left(\mathbf{x}_0, b\right)$ 上连续，记 $M \coloneqq \sup_{\left(t, \mathbf{x}\right) \in R} \norm{\mathbf{f}\left(t, \mathbf{x}\right)}$，且 $\mathbf{f}$ 在 $R$ 上关于 $\mathbf{x}$ 满足一致 Lipschitz 条件~\eqref{eq:de:lipschitz}。取 $h \coloneqq \min\left(a, b / M\right)$（若 $M = 0$ 则取 $h = a$）。则初值问题~\eqref{eq:de:ivp-general}~在区间 $I = \left[t_0 - h, t_0 + h\right]$ 上存在唯一 $C^1$ 解 $\mathbf{x}\left(t\right)$，且可通过皮卡迭代（Picard Iteration）
+  \begin{equation}\label{eq:de:picard-iter}
+    \mathbf{x}^{\left(0\right)}\left(t\right) \equiv \mathbf{x}_0, \qquad \mathbf{x}^{\left(k+1\right)}\left(t\right) = \mathbf{x}_0 + \int_{t_0}^t \mathbf{f}\bigl(s, \mathbf{x}^{\left(k\right)}\left(s\right)\bigr)\dif s
+  \end{equation}
+  在 $I$ 上一致收敛得到。
+\end{theorem}
+\begin{proof}
+  初值问题~\eqref{eq:de:ivp-general}~在 $I$ 上等价于连续函数空间中的 Volterra 积分方程 $\mathbf{x}\left(t\right) = \left(\mathcal{T}\mathbf{x}\right)\left(t\right) \coloneqq \mathbf{x}_0 + \int_{t_0}^t \mathbf{f}\left(s, \mathbf{x}\left(s\right)\right)\dif s$。定义闭子集 $X \coloneqq \setof{\mathbf{x} \in C\left(I; \RR^n\right)}{\sup_{t \in I}\norm{\mathbf{x}\left(t\right) - \mathbf{x}_0} \leq b}$，并赋予加权 Bielecki 范数
+  \[
+    \norm{\mathbf{u}}_\lambda \coloneqq \sup_{t \in I} \mathrm{e}^{-\lambda\abs{t - t_0}} \norm{\mathbf{u}\left(t\right)}, \qquad \lambda > L.
+  \]
+  因 $\mathrm{e}^{-\lambda h}\norm{\mathbf{u}}_\infty \leq \norm{\mathbf{u}}_\lambda \leq \norm{\mathbf{u}}_\infty$，该范数与一致范数等价，故 $\left(X, \norm{\cdot}_\lambda\right)$ 为完备度量空间。对任意 $\mathbf{x} \in X$ 与 $t \in I$，有 $\norm{\left(\mathcal{T}\mathbf{x}\right)\left(t\right) - \mathbf{x}_0} \leq M\abs{t - t_0} \leq M h \leq b$，故 $\mathcal{T}\left(X\right) \subseteq X$。进一步对任意 $\mathbf{x}, \mathbf{y} \in X$ 与 $t \in I$（不妨设 $t \geq t_0$），利用 Lipschitz 条件得
+  \begin{align*}
+    \norm{\left(\mathcal{T}\mathbf{x}\right)\left(t\right) - \left(\mathcal{T}\mathbf{y}\right)\left(t\right)}
+    &\leq L\int_{t_0}^t \norm{\mathbf{x}\left(s\right) - \mathbf{y}\left(s\right)}\dif s \\
+    &\leq L\norm{\mathbf{x} - \mathbf{y}}_\lambda \int_{t_0}^t \mathrm{e}^{\lambda\left(s - t_0\right)}\dif s
+    = \frac{L}{\lambda}\left(\mathrm{e}^{\lambda\left(t - t_0\right)} - 1\right)\norm{\mathbf{x} - \mathbf{y}}_\lambda.
+  \end{align*}
+  两端同乘 $\mathrm{e}^{-\lambda\left(t - t_0\right)}$ 并取上确界，得 $\norm{\mathcal{T}\mathbf{x} - \mathcal{T}\mathbf{y}}_\lambda \leq \frac{L}{\lambda}\norm{\mathbf{x} - \mathbf{y}}_\lambda$。因 $L / \lambda < 1$，$\mathcal{T}$ 在整个区间 $I$ 上是严格压缩映射。由 Banach 不动点定理，$\mathcal{T}$ 在 $X$ 中存在唯一不动点 $\mathbf{x}^*$，且从任意初值出发的皮卡迭代~\eqref{eq:de:picard-iter}~在 $\norm{\cdot}_\lambda$（从而一致范数）下收敛于 $\mathbf{x}^*$。
+\end{proof}
+
+\begin{example}[皮卡迭代逼近指数函数]\label{exa:de:picard-exp}
+  考虑 $y' = y,\; y\left(0\right) = 1$。取初始猜测 $y^{\left(0\right)}\left(t\right) \equiv 1$，依次按式~\eqref{eq:de:picard-iter}~迭代得
+  \[
+    y^{\left(1\right)}\left(t\right) = 1 + t, \qquad y^{\left(2\right)}\left(t\right) = 1 + t + \frac{t^2}{2!}, \qquad y^{\left(k\right)}\left(t\right) = \sum_{m=0}^k \frac{t^m}{m!},
+  \]
+  迭代序列恰好给出 $\mathrm{e}^t$ 的麦克劳林部分和，并在任意紧区间上一致收敛至精确解 $y\left(t\right) = \mathrm{e}^t$。
+\end{example}
+
+\subsection{格朗沃尔不等式、有限时间爆破与适定性}
+
+定量分析解的唯一性、对初值的连续依赖性以及数值误差传播的利器是格朗沃尔不等式（Grönwall's Inequality）。
+
+\begin{lemma}{格朗沃尔不等式（Grönwall's Inequality）}\label{lem:de:gronwall}
+  设 $u \colon \left[t_0, T\right] \to \left[0, +\infty\right)$ 连续，常数 $a \geq 0, L \geq 0$。若对一切 $t \in \left[t_0, T\right]$ 满足积分不等式
+  \[
+    u\left(t\right) \leq a + L\int_{t_0}^t u\left(s\right)\dif s,
+  \]
+  则对一切 $t \in \left[t_0, T\right]$ 成立显式指数上界：
+  \begin{keyeq}
+    \begin{equation}\label{eq:de:gronwall}
+      u\left(t\right) \leq a\,\mathrm{e}^{L\left(t - t_0\right)}.
+    \end{equation}
+  \end{keyeq}
+\end{lemma}
+\begin{proof}
+  令辅助函数 $v\left(t\right) \coloneqq a + L\int_{t_0}^t u\left(s\right)\dif s$，则 $v \in C^1\left[t_0, T\right]$，$v\left(t_0\right) = a$，且 $u\left(t\right) \leq v\left(t\right)$ 给出微分不等式 $v'\left(t\right) = L u\left(t\right) \leq L v\left(t\right)$。两端同乘积分因子 $\mathrm{e}^{-L\left(t - t_0\right)}$ 得 $\dv{}{t}\bigl(\mathrm{e}^{-L\left(t - t_0\right)} v\left(t\right)\bigr) \leq 0$，从 $t_0$ 积分至 $t$ 即得 $v\left(t\right) \leq a\mathrm{e}^{L\left(t - t_0\right)}$，进而 $u\left(t\right) \leq v\left(t\right) \leq a\mathrm{e}^{L\left(t - t_0\right)}$。
+\end{proof}
+
+若 $\mathbf{x}\left(t\right)$ 与 $\mathbf{y}\left(t\right)$ 是同一 Lipschitz 方程 $\dot{\mathbf{x}} = \mathbf{f}\left(t, \mathbf{x}\right)$ 分别对应初值 $\mathbf{x}_0$ 与 $\mathbf{y}_0$ 的解，将两者写成积分方程并相减取范数，有
+\[
+  \norm{\mathbf{x}\left(t\right) - \mathbf{y}\left(t\right)} \leq \norm{\mathbf{x}_0 - \mathbf{y}_0} + L\int_{t_0}^t \norm{\mathbf{x}\left(s\right) - \mathbf{y}\left(s\right)}\dif s.
+\]
+立即应用引理~\ref{lem:de:gronwall}~即得初值连续依赖性估计：
+\begin{equation}\label{eq:de:cont-dep}
+  \norm{\mathbf{x}\left(t\right) - \mathbf{y}\left(t\right)} \leq \mathrm{e}^{L\abs{t - t_0}} \norm{\mathbf{x}_0 - \mathbf{y}_0}.
+\end{equation}
+取 $\mathbf{x}_0 = \mathbf{y}_0$ 亦直接重证了初值解的唯一性。
+
+必须强调，定理~\ref{thm:de:picard}~仅保证局部解的存在性，即便右端函数无限次光滑，解也未必能延拓到全部时间轴，而可能在有限时间内逃逸至无穷，即发生有限时间爆破（Finite-time Blow-up）。典型例子为初值问题 $y' = y^2,\; y\left(0\right) = 1$，其精确解为 $y\left(t\right) = \frac{1}{1 - t}$：当 $t \to 1^-$ 时 $y\left(t\right) \to +\infty$，最大存在区间仅为 $\left(-\infty, 1\right)$。一般地，解的延拓定理指出，最大存在区间 $\left(T_-, T_+\right)$ 若有有限右端点 $T_+ < +\infty$，则解轨迹必在 $t \to T_+^-$ 时离开任意紧集。因此，若 $\mathbf{f}$ 满足线性增长条件 $\norm{\mathbf{f}\left(t, \mathbf{x}\right)} \leq a + b\norm{\mathbf{x}}$（特别是任意连续系数的线性系统），利用格朗沃尔不等式可先验界定 $\norm{\mathbf{x}\left(t\right)}$ 在任意有限时间内保持有界，从而保证全局解的存在。
+
+综合存在性、唯一性与连续依赖性，法国数学家 Hadamard 提出了数学物理与微分方程领域的核心准则——适定性（Well-posedness）：一个微分方程定解问题称为 Hadamard 适定的，当且仅当同时满足（1）解存在（Existence）、（2）解唯一（Uniqueness）与（3）解连续依赖于初始或边界数据（Continuous Dependence）。违背其中任一条则称为不适定问题（Ill-posed Problem），例如第~\ref{ch:de:pde-basics}~章将要讨论的反向热传导问题与诸多参数反演问题，在数值求解时往往需要引入正则化技术以恢复稳定性。

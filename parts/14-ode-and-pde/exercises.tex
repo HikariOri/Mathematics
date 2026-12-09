@@ -1,0 +1,1163 @@
+\chapter{常微分方程与偏微分方程综合习题与参考答案}\label{ch:de:exercises}
+
+\section{综合习题}\label{sec:de:exercises}
+
+本章收录 180 道常微分方程与偏微分方程综合习题，按专题由浅入深编排，完整覆盖微分方程基本概念、一阶与高阶常微分方程、级数解法与积分变换、线性方程组与矩阵方法、存在唯一性与适定性、非线性动力系统与混沌、物理与生态建模、偏微分方程分类、一阶方程与特征线法、拉普拉斯与泊松方程、热传导方程、波动方程与数学物理模型、弱解与 Sobolev 空间及变分法、ODE 与 PDE 数值计算、随机微分方程与金融控制，以及高级微分方程、反问题与科学机器学习。全部 180 道习题的参考答案与解题要点集中附于第~\ref{sec:de:solutions}~节。
+
+\subsection{微分方程基础概念}
+
+\begin{mathexercise}[微分方程分类]\label{ex:de:1}
+  判断下列方程属于 ODE 还是 PDE，并指出其阶数、次数（若有定义）及线性或非线性性质：
+  (1) $y' + 3y = x$；
+  (2) $y'' + x y' + y^2 = 0$；
+  (3) $\left(y'''\right)^2 + y' = 0$；
+  (4) $u_t = 3 u_{xx}$；
+  (5) $u_{tt} - c^2 u_{xx} = 0$；
+  (6) $u_t + u u_x = 0$；
+  (7) $y^{\left(4\right)} + \left(\sin x\right) y'' = \mathrm{e}^x$；
+  (8) $\sin\left(y''\right) + y = 0$。
+\end{mathexercise}
+
+\begin{mathexercise}[线性与非线性判别]\label{ex:de:2}
+  判断下列 ODE 是否为线性微分方程，并解释原因：
+  (1) $y' + x^2 y = \sin x$；
+  (2) $y' + x y^2 = 0$；
+  (3) $y'' + y y' = 1$；
+  (4) $y'' + \mathrm{e}^x y = \ln x$；
+  (5) $y'' + \cos y = 0$；
+  (6) $x y'' + y' = x^3$。
+\end{mathexercise}
+
+\begin{mathexercise}[验证微分方程的解]\label{ex:de:3}
+  验证下列函数是否满足相应微分方程：
+  (1) $y = \mathrm{e}^{-2x}$，方程 $y' + 2y = 0$；
+  (2) $y = x^2 + 1$，方程 $x y' = 2y - 2$；
+  (3) $y = \sin 3x$，方程 $y'' + 9y = 0$；
+  (4) $y = x\mathrm{e}^x$，方程 $y'' - 2y' + y = 0$；
+  (5) $u = \mathrm{e}^{-4t}\sin 2x$，方程 $u_t = u_{xx}$。
+\end{mathexercise}
+
+\begin{mathexercise}[通解与特解]\label{ex:de:4}
+  已知 $y' = 6x^2 - 4x + 1$，求其通解，并分别确定满足初值条件 $y\left(0\right) = 2$、$y\left(1\right) = 0$ 与 $y\left(-1\right) = 3$ 的特解。
+\end{mathexercise}
+
+\begin{mathexercise}[从函数族构造微分方程]\label{ex:de:5}
+  消去任意常数，构造以下函数族所满足的微分方程：
+  (1) $y = C_1 \mathrm{e}^{2x}$；
+  (2) $y = C_1 x + C_2$；
+  (3) $y = C_1\cos x + C_2\sin x$；
+  (4) $y = C_1 \mathrm{e}^x + C_2 \mathrm{e}^{-x}$；
+  (5) $y = C_1 + C_2 x + C_3 x^2$。
+\end{mathexercise}
+
+\begin{mathexercise}[线性叠加原理]\label{ex:de:6}
+  设 $y_1, y_2$ 均为齐次线性方程 $y'' + p\left(x\right) y' + q\left(x\right) y = 0$ 的解。证明对任意常数 $C_1, C_2$，$y = C_1 y_1 + C_2 y_2$ 也是该方程的解；并进一步讨论这一结论为何通常不适用于非线性微分方程。
+\end{mathexercise}
+
+\begin{mathexercise}[初值问题]\label{ex:de:7}
+  求解初值问题 $y'' = -9y$，满足 $y\left(0\right) = 2,\; y'\left(0\right) = 3$。
+\end{mathexercise}
+
+\begin{mathexercise}[边值问题解的存在性与唯一性]\label{ex:de:8}
+  针对方程 $y'' + y = 0$，分别求解满足下列边值条件的问题，并判断每个问题属于唯一解、无穷多解还是无解：
+  (1) $y\left(0\right) = 0,\; y\left(\pi / 2\right) = 1$；
+  (2) $y\left(0\right) = 0,\; y\left(\pi\right) = 0$；
+  (3) $y\left(0\right) = 0,\; y\left(\pi\right) = 1$。
+\end{mathexercise}
+
+\begin{mathexercise}[隐式解与显化区间]\label{ex:de:9}
+  已知隐式关系 $x^2 + y^2 = C$（$C > 0$），通过隐函数求导构造其满足的一阶 ODE，并讨论解能够表示为光滑显函数 $y\left(x\right)$ 的区间。
+\end{mathexercise}
+
+\begin{mathexercise}[阻尼振子的无量纲化]\label{ex:de:10}
+  考虑阻尼振子 $m\ddot{x} + c\dot{x} + k x = 0$。定义 $x = L X,\; t = T\tau$，选择合适的时间尺度 $T$ 将原方程化为 $X'' + 2\zeta X' + X = 0$（导数关于 $\tau$），推导 $T$ 与阻尼比 $\zeta$ 的表达式，并解释无量纲化的作用。
+\end{mathexercise}
+
+\subsection{一阶常微分方程}
+
+\begin{mathexercise}[分离变量法]\label{ex:de:11}
+  求解下列方程的通解，并注意检查常数解与定义域：
+  (1) $y' = x y$；
+  (2) $y' = x\left(1 + y^2\right)$；
+  (3) $y' = y\left(1 - y\right)$；
+  (4) $y' = x^2 / y^2$（$y \neq 0$）；
+  (5) $y' = \mathrm{e}^{x - y}$。
+\end{mathexercise}
+
+\begin{mathexercise}[一阶线性微分方程]\label{ex:de:12}
+  使用积分因子法求解下列方程：
+  (1) $y' + 2y = 4$；
+  (2) $y' - 3y = \mathrm{e}^x$；
+  (3) $y' + \frac{1}{x} y = x^2$（$x > 0$）；
+  (4) $y' + 2x y = 2x$；
+  (5) $y' + y = \sin x$。
+\end{mathexercise}
+
+\begin{mathexercise}[一阶线性初值问题]\label{ex:de:13}
+  在 $x > 0$ 上求解初值问题 $y' + \frac{2}{x} y = x^3,\; y\left(1\right) = 2$。
+\end{mathexercise}
+
+\begin{mathexercise}[齐次型一阶微分方程]\label{ex:de:14}
+  利用变量代换 $v = y / x$ 求解下列方程，并检查代换与分离变量过程中可能遗漏的解：
+  (1) $y' = \frac{x + y}{x}$；
+  (2) $y' = \frac{x^2 + y^2}{x y}$；
+  (3) $y' = \frac{y - x}{y + x}$；
+  (4) $y' = \frac{y}{x} + \left(\frac{y}{x}\right)^2$。
+\end{mathexercise}
+
+\begin{mathexercise}[恰当微分方程]\label{ex:de:15}
+  判断以下方程是否恰当，并求解其中的恰当方程：
+  (1) $\left(2x y + 3\right)\dif x + \left(x^2 + 4y\right)\dif y = 0$；
+  (2) $\left(3x^2 + y^2\right)\dif x + 2x y\dif y = 0$；
+  (3) $\left(y + x\right)\dif x + x\dif y = 0$；
+  (4) $y\dif x + 2x\dif y = 0$。
+\end{mathexercise}
+
+\begin{mathexercise}[恰当方程的积分因子]\label{ex:de:16}
+  考虑非恰当方程 $y\dif x + 2x\dif y = 0$（$x > 0$）。求一个仅依赖 $x$ 的积分因子 $\mu\left(x\right)$ 使其成为恰当方程，并求出通解。
+\end{mathexercise}
+
+\begin{mathexercise}[Bernoulli 方程]\label{ex:de:17}
+  使用 Bernoulli 变量代换求解下列方程，并讨论零解是否存在：
+  (1) $y' + y = x y^2$；
+  (2) $y' - 2y = \mathrm{e}^x y^3$；
+  (3) $y' + \frac{1}{x} y = x y^2$（$x > 0$）。
+\end{mathexercise}
+
+\begin{mathexercise}[Riccati 方程]\label{ex:de:18}
+  考虑 Riccati 方程 $y' = y^2 - 2x y + x^2 + 1$，已知特解 $y_p = x$。令 $y = x + 1 / v$ 将其转化为一阶线性 ODE，并求其解族。
+\end{mathexercise}
+
+\begin{mathexercise}[Clairaut 方程与奇解]\label{ex:de:19}
+  求解 Clairaut 方程 $y = x y' + 2\left(y'\right)^2$，推导普通直线解族、求出奇解，并解释奇解与普通解族包络线之间的几何关系。
+\end{mathexercise}
+
+\begin{mathexercise}[Logistic 种群方程]\label{ex:de:20}
+  考虑初值问题 $P' = 0.5 P\left(1 - P / 1000\right),\; P\left(0\right) = 100$。求：(1) $P\left(t\right)$ 的解析表达式；(2) 所有平衡点及其稳定性；(3) 种群达到 $500$ 与 $900$ 所需的时间；(4) 种群增长速度最大的时刻与最大增长速度。
+\end{mathexercise}
+
+\subsection{高阶线性常微分方程}
+
+\begin{mathexercise}[常系数齐次二阶方程]\label{ex:de:21}
+  求下列二阶常系数齐次 ODE 的通解：
+  (1) $y'' - 5y' + 6y = 0$；
+  (2) $y'' + 5y' + 6y = 0$；
+  (3) $y'' - 6y' + 9y = 0$；
+  (4) $y'' + 16y = 0$；
+  (5) $y'' + 2y' + 5y = 0$。
+\end{mathexercise}
+
+\begin{mathexercise}[二阶线性初值问题]\label{ex:de:22}
+  求解初值问题 $y'' + 3y' + 2y = 0$，满足 $y\left(0\right) = 4,\; y'\left(0\right) = -5$。
+\end{mathexercise}
+
+\begin{mathexercise}[三阶与四阶常系数方程]\label{ex:de:23}
+  求下列高阶方程的通解：
+  (1) $y''' - 6y'' + 11y' - 6y = 0$；
+  (2) $y''' - 3y'' + 3y' - y = 0$；
+  (3) $y^{\left(4\right)} - 5y'' + 4y = 0$；
+  (4) $y^{\left(4\right)} + 2y'' + y = 0$；
+  (5) $y^{\left(4\right)} - y = 0$。
+\end{mathexercise}
+
+\begin{mathexercise}[待定系数法]\label{ex:de:24}
+  用待定系数法求下列非齐次方程的通解：
+  (1) $y'' - 3y' + 2y = 5$；
+  (2) $y'' + y = x^2$；
+  (3) $y'' - y = \mathrm{e}^{2x}$；
+  (4) $y'' + 2y' + 2y = \sin x$；
+  (5) $y'' - 2y' + y = x^2 + \mathrm{e}^{2x}$。
+\end{mathexercise}
+
+\begin{mathexercise}[特征根重复与共振]\label{ex:de:25}
+  使用待定系数法求解下列方程，并解释试探特解为何需要乘以 $x$ 或 $x^2$：
+  (1) $y'' - 3y' + 2y = \mathrm{e}^{2x}$；
+  (2) $y'' - 2y' + y = \mathrm{e}^x$；
+  (3) $y'' + 4y = \cos 2x$；
+  (4) $y''' + y' = \sin x$。
+\end{mathexercise}
+
+\begin{mathexercise}[常数变易法]\label{ex:de:26}
+  使用常数变易法求解下列非齐次方程：
+  (1) $y'' + y = \sec x$（$-\pi / 2 < x < \pi / 2$）；
+  (2) $y'' - y = \frac{1}{1 + \mathrm{e}^x}$；
+  (3) $y'' + y = \tan x$（$-\pi / 2 < x < \pi / 2$）。
+\end{mathexercise}
+
+\begin{mathexercise}[Wronskian 行列式]\label{ex:de:27}
+  计算下列函数组的 Wronskian，并判断其线性无关性：
+  (1) $\mathrm{e}^x, \mathrm{e}^{-x}$；
+  (2) $\sin x, \cos x$；
+  (3) $\mathrm{e}^x, x\mathrm{e}^x$；
+  (4) $1, x, x^2$；
+  (5) $\mathrm{e}^x, \mathrm{e}^{2x}, \mathrm{e}^{3x}$。
+\end{mathexercise}
+
+\begin{mathexercise}[Abel 恒等式证明]\label{ex:de:28}
+  设 $y_1, y_2$ 是方程 $y'' + P\left(x\right) y' + Q\left(x\right) y = 0$ 的两个解。证明 $W' = -P\left(x\right) W$，进而推导 $W\left(x\right) = W\left(x_0\right)\exp\!\left(-\int_{x_0}^x P\left(s\right)\dif s\right)$，并解释该结论与解空间线性无关性的关系。
+\end{mathexercise}
+
+\begin{mathexercise}[降阶法]\label{ex:de:29}
+  利用降阶法分别求解：(1) $y'' = 2x y'$；(2) $y'' = \left(y'\right)^2$；(3) $y'' = -y^3$（通过 $p = y'$ 或能量积分降为一阶方程与积分形式解，不要求初等函数显化）。
+\end{mathexercise}
+
+\begin{mathexercise}[Cauchy--Euler 方程]\label{ex:de:30}
+  在 $x > 0$ 上分别尝试利用 $y = x^r$ 与代换 $t = \ln x$ 求解下列方程：
+  (1) $x^2 y'' - 2x y' + 2y = 0$；
+  (2) $x^2 y'' + x y' - 4y = 0$；
+  (3) $x^2 y'' - 3x y' + 4y = 0$；
+  (4) $x^2 y'' + x y' + y = 0$；
+  (5) $x^2 y'' - x y' + y = x$。
+\end{mathexercise}
+
+\subsection{级数解法、特殊函数与积分变换}
+
+\begin{mathexercise}[幂级数法求解 Airy 型方程]\label{ex:de:31}
+  使用幂级数法求解初值问题 $y'' + x y = 0,\; y\left(0\right) = 1,\; y'\left(0\right) = 0$，写出系数递推关系及前四个非零项。
+\end{mathexercise}
+
+\begin{mathexercise}[幂级数展开构造基本解组]\label{ex:de:32}
+  对 $y'' - x y' - y = 0$ 设 $y\left(x\right) = \sum_{n=0}^{\infty} a_n x^n$，推导 $a_n$ 的递推关系并分别构造两个线性无关的级数解。
+\end{mathexercise}
+
+\begin{mathexercise}[常点与奇点分类]\label{ex:de:33}
+  判断下列方程在 $x = 0$ 处属于常点、正则奇点还是非正则奇点：
+  (1) $y'' + x y' + y = 0$；
+  (2) $x^2 y'' + x y' + y = 0$；
+  (3) $x^3 y'' + y = 0$；
+  (4) $x y'' + y' + x y = 0$；
+  (5) $x^2 y'' + y' + y = 0$。
+\end{mathexercise}
+
+\begin{mathexercise}[Frobenius 方法]\label{ex:de:34}
+  使用 Frobenius 方法研究 $x^2 y'' + x y' + \left(x^2 - 1\right) y = 0$：写出指标方程、指标根及一个正则级数解，并说明第二个线性无关解为何需要额外处理。
+\end{mathexercise}
+
+\begin{mathexercise}[Legendre 方程与正交多项式]\label{ex:de:35}
+  考虑 Legendre 方程 $\left(1 - x^2\right) y'' - 2x y' + n\left(n + 1\right) y = 0$。分别取 $n = 0, 1, 2, 3$ 求出满足 $P_n\left(1\right) = 1$ 的多项式解，并验证它们在 $\left[-1, 1\right]$ 上两两正交。
+\end{mathexercise}
+
+\begin{mathexercise}[零阶 Bessel 函数]\label{ex:de:36}
+  对零阶 Bessel 方程 $x^2 y'' + x y' + x^2 y = 0$，利用级数法推导第一类零阶贝塞尔函数
+  \[
+    J_0\left(x\right) = \sum_{n=0}^{\infty} \frac{\left(-1\right)^n}{\left(n!\right)^2}\left(\frac{x}{2}\right)^{2n},
+  \]
+  并写出其前五个非零项。
+\end{mathexercise}
+
+\begin{mathexercise}[Laplace 变换解常系数初值问题]\label{ex:de:37}
+  使用 Laplace 变换求解下列初值问题：
+  (1) $y' + 2y = 1,\; y\left(0\right) = 0$；
+  (2) $y'' + 4y = 0,\; y\left(0\right) = 1,\; y'\left(0\right) = 2$；
+  (3) $y'' + 3y' + 2y = \mathrm{e}^{-t},\; y\left(0\right) = 0,\; y'\left(0\right) = 1$。
+\end{mathexercise}
+
+\begin{mathexercise}[阶跃输入与脉冲输入响应]\label{ex:de:38}
+  分别求解 $y'' + y = H\left(t - 2\right)$ 与 $y'' + y = \delta\left(t - 2\right)$，均满足零初值 $y\left(0\right) = y'\left(0\right) = 0$。比较两种系统响应，并判断 $t = 2$ 处函数及其一阶导数的连续性。
+\end{mathexercise}
+
+\begin{mathexercise}[一维边值问题的 Green 函数]\label{ex:de:39}
+  考虑边值问题 $-y'' = f\left(x\right)$（$0 < x < 1$），$y\left(0\right) = y\left(1\right) = 0$。构造满足 $-\partial_x^2 G\left(x, \xi\right) = \delta\left(x - \xi\right)$ 的 Green 函数，写出积分解并以 $f\left(x\right) = 1$ 验证。
+\end{mathexercise}
+
+\begin{mathexercise}[Sturm--Liouville 特征值问题]\label{ex:de:40}
+  对 $-y'' = \lambda y$（$0 < x < L$），分别在 (1) Dirichlet 条件 $y\left(0\right) = y\left(L\right) = 0$、(2) Neumann 条件 $y'\left(0\right) = y'\left(L\right) = 0$ 与 (3) 混合条件 $y\left(0\right) = 0,\; y'\left(L\right) = 0$ 下求全部特征值与特征函数，并证明不同特征值对应的特征函数相互正交。
+\end{mathexercise}
+
+\subsection{微分方程组与矩阵方法}
+
+\begin{mathexercise}[高阶 ODE 转化为一阶系统]\label{ex:de:41}
+  将下列方程转化为一阶常微分方程组，并尽可能写成矩阵形式：
+  (1) $y'' + 3y' + 2y = 0$；
+  (2) $y''' + y'' - 2y' + y = \mathrm{e}^t$；
+  (3) $y^{\left(4\right)} + y = 0$；
+  (4) $y'' + \sin y = 0$；
+  (5) $y'' - \mu\left(1 - y^2\right) y' + y = 0$。
+\end{mathexercise}
+
+\begin{mathexercise}[利用特征值求解线性系统]\label{ex:de:42}
+  求解初值问题
+  \[
+    \dv{}{t}\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} 3 & 1 \\ 1 & 3 \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix}, \qquad x\left(0\right) = 1,\quad y\left(0\right) = 0,
+  \]
+  要求给出特征值、特征向量、通解与特解。
+\end{mathexercise}
+
+\begin{mathexercise}[矩阵指数计算]\label{ex:de:43}
+  分别利用对角化、Jordan 分解或幂级数方法计算以下矩阵的 $\mathrm{e}^{\mathbf{A}t}$：
+  \[
+    \mathbf{A}_1 = \begin{bmatrix} 2 & 0 \\ 0 & -3 \end{bmatrix}, \quad
+    \mathbf{A}_2 = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}, \quad
+    \mathbf{A}_3 = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}, \quad
+    \mathbf{A}_4 = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}.
+  \]
+\end{mathexercise}
+
+\begin{mathexercise}[Jordan 块矩阵指数与长期行为]\label{ex:de:44}
+  求解 $\dot{\mathbf{x}} = \mathbf{A}\mathbf{x}$，其中
+  \[
+    \mathbf{A} = \begin{bmatrix} -1 & 1 & 0 \\ 0 & -1 & 1 \\ 0 & 0 & -1 \end{bmatrix},
+  \]
+  直接利用 Jordan 结构计算矩阵指数 $\mathrm{e}^{\mathbf{A}t}$，并分析原点的长期稳定性。
+\end{mathexercise}
+
+\begin{mathexercise}[复特征值线性系统]\label{ex:de:45}
+  求解初值问题 $x' = -x - 2y,\; y' = 2x - y$，满足 $x\left(0\right) = 1,\; y\left(0\right) = 0$，描述相轨迹几何形态并判断原点平衡点类型。
+\end{mathexercise}
+
+\begin{mathexercise}[非齐次线性方程组]\label{ex:de:46}
+  分别使用逐个消元求解和矩阵常数变易法求解
+  \[
+    \dot{\mathbf{x}} = \begin{bmatrix} -1 & 1 \\ 0 & -2 \end{bmatrix}\mathbf{x} + \begin{bmatrix} \mathrm{e}^t \\ 1 \end{bmatrix}, \qquad \mathbf{x}\left(0\right) = \begin{bmatrix} 0 \\ 0 \end{bmatrix}.
+  \]
+\end{mathexercise}
+
+\begin{mathexercise}[时变线性系统与状态转移矩阵]\label{ex:de:47}
+  对时变系统 $\dot{\mathbf{x}} = \mathbf{A}\left(t\right)\mathbf{x}$，其中 $\mathbf{A}\left(t\right) = \diag\left(t, -t\right)$，求基本解矩阵 $\boldsymbol{\Phi}\left(t\right)$ 与状态转移矩阵 $\boldsymbol{\Phi}\left(t, s\right)$，并验证半群恒等式 $\boldsymbol{\Phi}\left(t, s\right)\boldsymbol{\Phi}\left(s, r\right) = \boldsymbol{\Phi}\left(t, r\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[不可交换时变矩阵与 Airy 方程]\label{ex:de:48}
+  设 $\mathbf{A}\left(t\right) = \begin{bmatrix} 0 & 1 \\ t & 0 \end{bmatrix}$。计算交换子 $\left[\mathbf{A}\left(t_1\right), \mathbf{A}\left(t_2\right)\right] = \mathbf{A}\left(t_1\right)\mathbf{A}\left(t_2\right) - \mathbf{A}\left(t_2\right)\mathbf{A}\left(t_1\right)$，说明为何不能直接取 $\boldsymbol{\Phi}\left(t, 0\right) = \exp\!\left(\int_0^t \mathbf{A}\left(s\right)\dif s\right)$；再将该系统化为二阶标量 ODE 并识别其对应的特殊函数方程。
+\end{mathexercise}
+
+\begin{mathexercise}[状态空间模型与可控可观测性]\label{ex:de:49}
+  对机械系统 $2\ddot{x} + 3\dot{x} + 5x = u\left(t\right)$，选取状态 $x_1 = x,\; x_2 = \dot{x}$ 并以位移为输出，构造状态空间方程 $\dot{\mathbf{x}} = \mathbf{A}\mathbf{x} + \mathbf{B} u,\; y = \mathbf{C}\mathbf{x} + D u$，计算系统特征值、可控性矩阵与可观测性矩阵，并判定稳定性。
+\end{mathexercise}
+
+\begin{mathexercise}[周期系数 Mathieu 方程与 Floquet 理论]\label{ex:de:50}
+  考虑 Mathieu 方程 $y'' + \left(a - 2q\cos 2t\right) y = 0$。将其化为一阶周期系数线性系统，确定最小周期 $T$，定义单周期状态转移（单值）矩阵 $\mathbf{M} = \boldsymbol{\Phi}\left(T, 0\right)$，阐释 Floquet 乘子与零解稳定性的判据，并说明在 $a = 1,\; q = 0.2$ 下如何数值计算乘子与判定稳定性。
+\end{mathexercise}
+
+\subsection{存在性、唯一性与适定性}
+
+\begin{mathexercise}[Lipschitz 条件判别]\label{ex:de:51}
+  判断以下定义在 $\RR$ 上的函数是否局部 Lipschitz 或全局 Lipschitz：
+  (1) $f\left(y\right) = 2y$；
+  (2) $f\left(y\right) = y^2$；
+  (3) $f\left(y\right) = \sin y$；
+  (4) $f\left(y\right) = \abs{y}$；
+  (5) $f\left(y\right) = \sqrt{\abs{y}}$；
+  (6) $f\left(y\right) = \mathrm{e}^y$。
+\end{mathexercise}
+
+\begin{mathexercise}[Picard--Lindelöf 定理条件检验]\label{ex:de:52}
+  判断以下初值问题是否满足 Picard--Lindelöf 定理的局部存在唯一性条件，并区分“不满足定理充分条件”与“解一定不唯一”：
+  (1) $y' = x + y,\; y\left(0\right) = 1$；
+  (2) $y' = \sqrt{\abs{y}},\; y\left(0\right) = 0$；
+  (3) $y' = y^3,\; y\left(0\right) = 2$；
+  (4) $y' = 1 / y,\; y\left(0\right) = 0$；
+  (5) $y' = \abs{y},\; y\left(0\right) = 0$。
+\end{mathexercise}
+
+\begin{mathexercise}[连续右端下的非唯一解]\label{ex:de:53}
+  对初值问题 $y' = 3\abs{y}^{2/3},\; y\left(0\right) = 0$，在 $t \geq 0$ 上构造无穷多个解，由此说明仅要求右端连续不足以保证解的唯一性。
+\end{mathexercise}
+
+\begin{mathexercise}[Picard 迭代求解]\label{ex:de:54}
+  对 $y' = 1 + y,\; y\left(0\right) = 0$，取 $y_0\left(t\right) = 0$ 计算前五次 Picard 迭代，并求极限函数。
+\end{mathexercise}
+
+\begin{mathexercise}[Banach 不动点定理证明局部存在唯一性]\label{ex:de:55}
+  将 $y' = f\left(t, y\right),\; y\left(0\right) = y_0$（$f$ 连续且关于 $y$ 全局 Lipschitz，常数为 $L$）转化为 $C\left[0, T\right]$ 上的积分算子。证明当 $T < 1 / L$ 时该算子在一致范数下为压缩映射，并应用 Banach 不动点定理证明解的局部存在唯一性。
+\end{mathexercise}
+
+\begin{mathexercise}[有限时间爆破]\label{ex:de:56}
+  求解 $y' = y^2,\; y\left(0\right) = a$。分别讨论 $a > 0,\; a = 0,\; a < 0$ 时解的最大存在区间以及何时发生有限时间爆破。
+\end{mathexercise}
+
+\begin{mathexercise}[非线性幂次爆破模型]\label{ex:de:57}
+  考虑 $y' = y^p,\; y\left(0\right) = 1,\; y > 0$。分别讨论 $p < 1,\; p = 1,\; p > 1$，求出显式解并判断解是否在有限正时间内爆破。
+\end{mathexercise}
+
+\begin{mathexercise}[Grönwall 不等式及其应用]\label{ex:de:58}
+  设连续非负函数 $u\left(t\right)$ 满足 $u\left(t\right) \leq 2 + 3\int_0^t u\left(s\right)\dif s$，求 $u\left(t\right)$ 的显式上界；并证明一般积分形式 Grönwall 不等式，说明其在 ODE 唯一性证明中的作用。
+\end{mathexercise}
+
+\begin{mathexercise}[解对初始条件的连续依赖]\label{ex:de:59}
+  设 $x' = f\left(t, x\right)$ 与 $y' = f\left(t, y\right)$ 中 $f$ 关于状态满足 Lipschitz 条件 $\abs{f\left(t, x\right) - f\left(t, y\right)} \leq L\abs{x - y}$。证明对 $t \geq 0$ 有 $\abs{x\left(t\right) - y\left(t\right)} \leq \mathrm{e}^{L t}\abs{x\left(0\right) - y\left(0\right)}$，并讨论初值误差的演化机制。
+\end{mathexercise}
+
+\begin{mathexercise}[线性增长条件与全局存在性]\label{ex:de:60}
+  设 $\dot{x} = f\left(t, x\right)$ 中 $f$ 连续、关于 $x$ 局部 Lipschitz，且满足线性增长条件 $\abs{f\left(t, x\right)} \leq a + b\abs{x}$（$a, b \geq 0$）。结合 Grönwall 不等式与解的延拓定理，证明解在任意有限正时间内有界，从而具有全局正时间存在性。
+\end{mathexercise}
+
+\subsection{动力系统、稳定性与混沌}
+
+\begin{mathexercise}[一维自治系统相线与稳定性]\label{ex:de:61}
+  求下列一维自治系统的全部平衡点，分析相线（Phase Line）方向并判别稳定性：
+  (1) $x' = x\left(1 - x\right)$；
+  (2) $x' = x^2 - 4$；
+  (3) $x' = x - x^3$；
+  (4) $x' = -x^3$；
+  (5) $x' = x^2$；
+  (6) $x' = \sin x$。
+\end{mathexercise}
+
+\begin{mathexercise}[二维线性系统相图分类]\label{ex:de:62}
+  对系统 $\dot{\mathbf{x}} = \mathbf{A}_k \mathbf{x}$，分别针对矩阵
+  \[
+    \mathbf{A}_1 = \begin{bmatrix} -1 & 0 \\ 0 & -2 \end{bmatrix},\;
+    \mathbf{A}_2 = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix},\;
+    \mathbf{A}_3 = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix},\;
+    \mathbf{A}_4 = \begin{bmatrix} -1 & -2 \\ 2 & -1 \end{bmatrix},\;
+    \mathbf{A}_5 = \begin{bmatrix} 1 & -2 \\ 2 & 1 \end{bmatrix},\;
+    \mathbf{A}_6 = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}
+  \]
+  计算特征值、判断原点平衡点类型并分析长期行为。
+\end{mathexercise}
+
+\begin{mathexercise}[迹--行列式判别法]\label{ex:de:63}
+  设 $\mathbf{A} = \begin{bmatrix} a & b \\ c & d \end{bmatrix} \in \RR^{2 \times 2}$，记 $\tau = \tr\mathbf{A},\; \Delta = \det\mathbf{A}$。推导特征方程 $\lambda^2 - \tau\lambda + \Delta = 0$，证明二维实线性系统原点渐近稳定当且仅当 $\tau < 0$ 且 $\Delta > 0$，并说明迹--行列式平面上的区域划分。
+\end{mathexercise}
+
+\begin{mathexercise}[竞争种群非线性系统的局部线性化]\label{ex:de:64}
+  考虑二维竞争系统 $\dot{x} = x\left(1 - x - y\right),\; \dot{y} = y\left(2 - x - y\right)$。求所有平衡点、计算雅可比矩阵并由特征值判定局部稳定性，描述第一象限内的零斜线结构。
+\end{mathexercise}
+
+\begin{mathexercise}[Lyapunov 函数与全局指数稳定]\label{ex:de:65}
+  考虑系统 $\dot{x} = -x + y,\; \dot{y} = -x - y$。选取 $V\left(x, y\right) = \frac{1}{2}\left(x^2 + y^2\right)$，计算 $\dot{V}$，证明原点全局指数稳定并给出状态欧氏范数的衰减规律。
+\end{mathexercise}
+
+\begin{mathexercise}[非双曲平衡点与 LaSalle 不变性原理]\label{ex:de:66}
+  分别考察 $x' = -x^3$ 与 $x' = x^3$，说明线性化为何失效；再考虑阻尼单摆 $\ddot{\theta} + c\dot{\theta} + \sin\theta = 0$（$c > 0$），构造机械能函数并利用 LaSalle 不变性原理证明最低点平衡态渐近稳定。
+\end{mathexercise}
+
+\begin{mathexercise}[一维经典分岔分析]\label{ex:de:67}
+  分别分析 (1) $x' = \mu - x^2$、(2) $x' = \mu x - x^2$、(3) $x' = \mu x - x^3$ 与 (4) $x' = \mu x + x^3$ 在参数 $\mu$ 变化时的平衡点、稳定性与分岔类型，描述各分岔图结构。
+\end{mathexercise}
+
+\begin{mathexercise}[Hopf 分岔与极限环]\label{ex:de:68}
+  考虑平面系统 $\dot{x} = \mu x - y - x\left(x^2 + y^2\right),\; \dot{y} = x + \mu y - y\left(x^2 + y^2\right)$。通过极坐标 $x = r\cos\theta,\; y = r\sin\theta$ 推导径向与角向方程，分析 $\mu < 0,\; \mu = 0,\; \mu > 0$ 时的动力学行为，求极限环半径、周期及稳定性。
+\end{mathexercise}
+
+\begin{mathexercise}[Van der Pol 振子与弛豫振荡]\label{ex:de:69}
+  考虑 Van der Pol 方程 $\ddot{x} - \mu\left(1 - x^2\right)\dot{x} + x = 0$。针对 $\mu = 0.1, 1, 5, 10$ 分析其极限环形态、周期变化与快慢时间尺度特征，并阐释 $\mu \gg 1$ 时的弛豫振荡机制。
+\end{mathexercise}
+
+\begin{mathexercise}[Lorenz 混沌系统分析]\label{ex:de:70}
+  对经典 Lorenz 系统 $\dot{x} = 10\left(y - x\right),\; \dot{y} = x\left(28 - z\right) - y,\; \dot{z} = x y - \frac{8}{3} z$，求全部平衡点及其雅可比矩阵与特征值，讨论初值 $\left(1, 1, 1\right)$ 与 $\left(1.000001, 1, 1\right)$ 轨线的分离行为、最大 Lyapunov 指数的切向变分估计算法，并解释确定性系统难以长期预测的根源。
+\end{mathexercise}
+
+\subsection{ODE 物理建模与实际应用}
+
+\begin{mathexercise}[放射性衰变]\label{ex:de:71}
+  某放射性物质初始质量为 $100\,\mathrm{g}$，$10$ 年后剩余 $80\,\mathrm{g}$，满足 $m' = -k m$。求衰变系数 $k$、半衰期、$30$ 年后的剩余质量，以及质量降至 $10\,\mathrm{g}$ 所需时间。
+\end{mathexercise}
+
+\begin{mathexercise}[牛顿冷却定律]\label{ex:de:72}
+  一杯咖啡初始温度为 $90\,^\circ\mathrm{C}$，恒定环境温度为 $20\,^\circ\mathrm{C}$，$5$ 分钟后降至 $70\,^\circ\mathrm{C}$。依据模型 $T' = -k\left(T - T_a\right)$ 求温度变化规律及冷却至 $40\,^\circ\mathrm{C}$ 所需时间。
+\end{mathexercise}
+
+\begin{mathexercise}[线性空气阻力落体]\label{ex:de:73}
+  物体在重力与线性阻力下满足 $m\dv{v}{t} = m g - k v$，初速度与初位移均为零（竖直向下为正）。求速度 $v\left(t\right)$、位移 $x\left(t\right)$、终端速度、达到终端速度 $95\%$ 所需时间，以及 $k \to 0^+$ 时的极限。
+\end{mathexercise}
+
+\begin{mathexercise}[平方阻力落体模型]\label{ex:de:74}
+  考虑平方阻力模型 $m\dv{v}{t} = m g - k v^2,\; v\left(0\right) = 0$（$x\left(0\right) = 0$），求速度、位移与终端速度，并与线性阻力模型比较。
+\end{mathexercise}
+
+\begin{mathexercise}[简谐振子计算]\label{ex:de:75}
+  质量 $2\,\mathrm{kg}$ 的物体连于刚度 $18\,\mathrm{N/m}$ 的弹簧，初始位移 $0.1\,\mathrm{m}$、初速度 $0.3\,\mathrm{m/s}$。建立运动方程，求位移函数、振幅、周期、最大速度与机械能。
+\end{mathexercise}
+
+\begin{mathexercise}[三类阻尼振子比较]\label{ex:de:76}
+  对 $m\ddot{x} + c\dot{x} + k x = 0$（$m = 1,\; k = 4$）及初值 $x\left(0\right) = 1,\; \dot{x}\left(0\right) = 0$，分别取 $c = 1,\; 4,\; 6$ 求解并比较欠阻尼、临界阻尼与过阻尼的运动特征。
+\end{mathexercise}
+
+\begin{mathexercise}[受迫振动与共振峰]\label{ex:de:77}
+  对 $\ddot{x} + 0.4\dot{x} + 4x = F_0\cos\omega t$（$F_0 = 1$），推导稳态响应振幅 $A\left(\omega\right)$ 与相位差 $\phi\left(\omega\right)$，计算振幅共振频率与最大稳态振幅，并讨论阻尼趋于零时的极限情形。
+\end{mathexercise}
+
+\begin{mathexercise}[非线性单摆与椭圆积分]\label{ex:de:78}
+  对非线性单摆 $\ddot{\theta} + \frac{g}{l}\sin\theta = 0$，证明机械能守恒，区分小幅振荡、分界轨道与连续转动三类相轨迹；推导小角度近似周期 $T \approx 2\pi\sqrt{l / g}$，并将有限振幅 $\theta_0$ 下的精确周期表示为第一类完全椭圆积分。
+\end{mathexercise}
+
+\begin{mathexercise}[Lotka--Volterra 捕食者--猎物模型]\label{ex:de:79}
+  考虑系统 $\dot{x} = 1.5x - 0.1 x y,\; \dot{y} = -y + 0.075 x y$（$x, y > 0$）。求全部平衡点、分析局部稳定性，并构造沿轨线守恒的第一积分。
+\end{mathexercise}
+
+\begin{mathexercise}[SIR 传染病动力学模型]\label{ex:de:80}
+  考虑 SIR 系统 $S' = -\beta S I / N,\; I' = \beta S I / N - \gamma I,\; R' = \gamma I$，取 $N = 10000,\; \beta = 0.3,\; \gamma = 0.1$，初值 $S\left(0\right) = 9990,\; I\left(0\right) = 10,\; R\left(0\right) = 0$。证明总人口守恒，推导基本再生数 $R_0$ 与疫情增长条件，求感染峰值时的易感者数量 $S$。
+\end{mathexercise}
+
+\subsection{PDE 基础概念与分类}
+
+\begin{mathexercise}[偏导数计算与热方程验证]\label{ex:de:81}
+  已知 $u\left(x, y, t\right) = \mathrm{e}^{-2t}\sin x\cos y$，计算 $u_t, u_x, u_y, u_{xx}, u_{yy}, u_{xy}, u_{tt}$，并验证 $u_t = u_{xx} + u_{yy}$。
+\end{mathexercise}
+
+\begin{mathexercise}[梯度、散度、旋度与 Laplacian]\label{ex:de:82}
+  给定 $u\left(x, y, z\right) = x^2 + y^2 + z^2 + x y z$ 与向量场 $\mathbf{F} = \left[x y, y z, z x\right]^{\mathsf{T}}$，计算 $\nabla u,\; \Delta u,\; \nabla\cdot\mathbf{F}$ 与 $\nabla\times\mathbf{F}$。
+\end{mathexercise}
+
+\begin{mathexercise}[PDE 的非线性程度分类]\label{ex:de:83}
+  判断下列方程属于线性、半线性、拟线性还是完全非线性 PDE：
+  (1) $u_t - u_{xx} = x^2$；
+  (2) $u_t - u_{xx} = u^3$；
+  (3) $u_t - u u_{xx} = 0$；
+  (4) $u_t - \left(u_{xx}\right)^2 = 0$；
+  (5) $u_t + u u_x = 0$；
+  (6) $u_{xx} + u_{yy} + \sin u = 0$；
+  (7) $u_{xx} u_{yy} - u_{xy}^2 = 1$；
+  (8) $u_t - \nabla\cdot\left(u^2\nabla u\right) = 0$。
+\end{mathexercise}
+
+\begin{mathexercise}[常系数二阶 PDE 分类]\label{ex:de:84}
+  判断下列方程属于椭圆型、抛物型还是双曲型：
+  (1) $u_{xx} + u_{yy} = 0$；
+  (2) $u_{xx} - u_{yy} = 0$；
+  (3) $u_{xx} + 2 u_{xy} + u_{yy} = 0$；
+  (4) $u_{xx} + 4 u_{xy} + u_{yy} = 0$；
+  (5) $3 u_{xx} + 2 u_{xy} + 2 u_{yy} = 0$；
+  (6) $u_t - 2 u_{xx} = 0$。
+\end{mathexercise}
+
+\begin{mathexercise}[变系数 Tricomi 方程分类]\label{ex:de:85}
+  考虑 Tricomi 方程 $y u_{xx} + u_{yy} = 0$，分别讨论 $y > 0,\; y = 0,\; y < 0$ 三个区域的方程类型。
+\end{mathexercise}
+
+\begin{mathexercise}[主部矩阵对角化与标准型]\label{ex:de:86}
+  对 $3 u_{xx} + 4 u_{xy} + 3 u_{yy} = 0$，构造主部对称矩阵 $\mathbf{A} = \begin{bmatrix} 3 & 2 \\ 2 & 3 \end{bmatrix}$，利用正交特征值分解与坐标伸缩消去混合导数项，将其化为标准拉普拉斯方程。
+\end{mathexercise}
+
+\begin{mathexercise}[热方程边界条件的物理表述]\label{ex:de:87}
+  对区间 $0 < x < L$ 上的热方程，写出下列物理情形对应的边界条件并指出其英文名称：(1) 两端温度固定为 $T_1, T_2$；(2) 两端绝热；(3) 左端定温、右端绝热；(4) 右端与恒温环境对流换热；(5) 热量沿环形导体周期传播。
+\end{mathexercise}
+
+\begin{mathexercise}[PDE 解的验证]\label{ex:de:88}
+  验证下列函数满足相应 PDE：(1) $u = \mathrm{e}^{-\alpha k^2 t}\sin k x$ 与 $u_t = \alpha u_{xx}$；(2) $u = \sin\left(k x - \omega t\right)$ 与 $u_{tt} = c^2 u_{xx}$，并求 $\omega, k, c$ 的色散关系；(3) $u = x^2 - y^2$ 与 $\Delta u = 0$；(4) $u = \ln\sqrt{x^2 + y^2}$ 与 $\Delta u = 0$，并说明有效定义域。
+\end{mathexercise}
+
+\begin{mathexercise}[初边值相容性]\label{ex:de:89}
+  考虑热方程 $u_t = u_{xx}$（$0 < x < 1$），边界条件 $u\left(0, t\right) = u\left(1, t\right) = 0$。分别讨论初值 (1) $\sin\pi x$、(2) $x$、(3) $x\left(1 - x\right)$ 与 (4) $1$ 是否满足零阶相容性；进一步分析若要求解及导数光滑延拓至角点 $\left(0, 0\right)$ 与 $\left(1, 0\right)$ 所需的高阶相容条件。
+\end{mathexercise}
+
+\begin{mathexercise}[一维守恒律建模]\label{ex:de:90}
+  设 $\rho\left(x, t\right)$ 为物质密度、$J\left(x, t\right)$ 为通量、$s\left(x, t\right)$ 为源项。由任意区间 $\left[a, b\right]$ 上的积分质量守恒推导微分守恒律 $\rho_t + J_x = s$，再分别代入 $J = c\rho$、$J = -D\rho_x$ 与 $J = c\rho - D\rho_x$ 导出输运、扩散与平流扩散方程。
+\end{mathexercise}
+
+\subsection{一阶 PDE 与特征线法}
+
+\begin{mathexercise}[线性输运方程]\label{ex:de:91}
+  求解 $u_t + 3 u_x = 0$（$x \in \RR$），初值 $u\left(x, 0\right) = \mathrm{e}^{-x^2}$，分析 $t = 0, 1, 2, 3$ 时的波形位置与传播速度。
+\end{mathexercise}
+
+\begin{mathexercise}[一般常系数线性一阶 PDE]\label{ex:de:92}
+  求解 $2 u_x + 3 u_y = 0$，满足边界条件 $u\left(x, 0\right) = \sin x$。
+\end{mathexercise}
+
+\begin{mathexercise}[带源项的输运方程]\label{ex:de:93}
+  求解 $u_t + 2 u_x = 3,\; u\left(x, 0\right) = x^2$；进一步写出一般带源输运方程 $u_t + c u_x = f\left(x, t\right)$ 沿特征线积分得到的解公式。
+\end{mathexercise}
+
+\begin{mathexercise}[带衰减项的输运方程]\label{ex:de:94}
+  求解 $u_t + c u_x = -k u$（$c, k > 0$），初值 $u\left(x, 0\right) = \sin x$，解释输运与指数衰减的耦合效应。
+\end{mathexercise}
+
+\begin{mathexercise}[变系数特征线]\label{ex:de:95}
+  求解 $u_t + x u_x = 0$，初值 $u\left(x, 0\right) = \mathrm{e}^{-x^2}$，推导特征线方程以及初始位置与当前位置间的映射关系。
+\end{mathexercise}
+
+\begin{mathexercise}[带非线性源项的一阶 PDE]\label{ex:de:96}
+  求解 $u_t + c u_x = u^2$，初值 $u\left(x, 0\right) = \frac{1}{1 + x^2}$，确定解的存在时间区间及最早发生有限时间爆破的时刻。
+\end{mathexercise}
+
+\begin{mathexercise}[无黏 Burgers 方程与梯度爆破]\label{ex:de:97}
+  考虑 $u_t + u u_x = 0,\; u\left(x, 0\right) = \sin x$。写出特征线参数方程、经典解隐式表达式与 $u_x$ 的表达式，确定首次梯度爆破时间，并说明爆破后引入弱解的必要性。
+\end{mathexercise}
+
+\begin{mathexercise}[激波与 Rankine--Hugoniot 条件]\label{ex:de:98}
+  对守恒律 $u_t + \left(u^2 / 2\right)_x = 0$ 及间断初值 $u\left(x, 0\right) = 2$（$x < 0$）、$u\left(x, 0\right) = 0$（$x > 0$），求激波传播速度并写出唯一熵解表达式。
+\end{mathexercise}
+
+\begin{mathexercise}[稀疏波]\label{ex:de:99}
+  将习题~\ref{ex:de:98}~的初值改为 $u\left(x, 0\right) = 0$（$x < 0$）、$u\left(x, 0\right) = 2$（$x > 0$）。利用自相似变量 $\xi = x / t$ 求唯一熵解，并对比激波与稀疏波的几何特征。
+\end{mathexercise}
+
+\begin{mathexercise}[Cole--Hopf 变换线性化]\label{ex:de:100}
+  对有黏 Burgers 方程 $u_t + u u_x = \nu u_{xx}$（$\nu > 0$），令 $u = -2\nu\phi_x / \phi$（$\phi > 0$）。证明当 $\phi$ 满足热方程 $\phi_t = \nu\phi_{xx}$ 时 $u$ 满足 Burgers 方程；再由 $u\left(x, 0\right) = f\left(x\right)$ 导出初值 $\phi\left(x, 0\right)$ 及热核积分表示。
+\end{mathexercise}
+
+\subsection{Laplace 方程与 Poisson 方程}
+
+\begin{mathexercise}[调和函数判别]\label{ex:de:101}
+  判断下列函数是否为调和函数并指明有效区域：
+  (1) $u = x^2 - y^2$；
+  (2) $u = x^2 + y^2$；
+  (3) $u = \mathrm{e}^x\cos y$；
+  (4) $u = x^3 - 3x y^2$；
+  (5) $u = \ln\sqrt{x^2 + y^2}$；
+  (6) $u = \left(x^2 + y^2 + z^2\right)^{-1/2}$。
+\end{mathexercise}
+
+\begin{mathexercise}[一维 Poisson 方程]\label{ex:de:102}
+  求解 $-u'' = 6x$（$0 < x < 1$），满足 $u\left(0\right) = u\left(1\right) = 0$。
+\end{mathexercise}
+
+\begin{mathexercise}[矩形区域 Laplace 方程]\label{ex:de:103}
+  在矩形 $0 < x < L,\; 0 < y < H$ 上用分离变量法求解 $u_{xx} + u_{yy} = 0$，边界条件 $u\left(0, y\right) = u\left(L, y\right) = u\left(x, 0\right) = 0$ 且 $u\left(x, H\right) = T_0\sin\left(\pi x / L\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[一般矩形边界条件的级数解]\label{ex:de:104}
+  将习题~\ref{ex:de:103}~顶部边界改为 $u\left(x, H\right) = f\left(x\right)$，其余三边为零。用傅里叶正弦级数导出一般解，并计算 $L = H = 1,\; f\left(x\right) = x\left(1 - x\right)$ 时的展开系数。
+\end{mathexercise}
+
+\begin{mathexercise}[单位圆盘内的 Laplace 方程]\label{ex:de:105}
+  在单位圆盘 $r < 1$ 内求解极坐标 Laplace 方程，边界条件 $u\left(1, \theta\right) = 3 + 2\cos\theta + \sin 2\theta$，要求解在圆心处有界。
+\end{mathexercise}
+
+\begin{mathexercise}[圆环区域的径向稳态导热]\label{ex:de:106}
+  设 $\Delta u = 0$（$a < r < b$）具径向对称性，边界 $u\left(a\right) = T_1,\; u\left(b\right) = T_2$。求径向解并阐释其圆柱套筒稳态导热意义。
+\end{mathexercise}
+
+\begin{mathexercise}[球对称 Poisson 方程]\label{ex:de:107}
+  在半径为 $R$ 的三维球体内求解常数内热源球对称方程 $-\Delta u = q$，满足球心有界且 $u\left(R\right) = 0$，分析球心极值与半径 $R$ 的标度关系。
+\end{mathexercise}
+
+\begin{mathexercise}[最大值原理证明唯一性]\label{ex:de:108}
+  设 $\Omega$ 为有界连通区域，$u \in C^2\left(\Omega\right) \cap C\left(\overline{\Omega}\right)$ 满足 $\Delta u = 0$ 且 $\left.u\right\rvert_{\partial\Omega} = 0$。利用最大值原理证明 $u \equiv 0$，进而证明 Dirichlet 边值问题解的唯一性。
+\end{mathexercise}
+
+\begin{mathexercise}[Neumann 相容条件]\label{ex:de:109}
+  对泊松方程 $-\Delta u = f$（$\Omega$ 内）与 Neumann 边界 $\pdv{u}{n} = g$（$\partial\Omega$ 上），利用散度定理推导相容条件 $\int_\Omega f\dif\mathbf{x} = -\int_{\partial\Omega} g\dif S$，并说明连通域上解至多相差一个常数。
+\end{mathexercise}
+
+\begin{mathexercise}[三维 Poisson 方程的 Green 函数]\label{ex:de:110}
+  在分布意义下证明三维牛顿势核 $G\left(\mathbf{x}\right) = \frac{1}{4\pi\norm{\mathbf{x}}}$ 满足 $-\Delta G = \delta_0$，推导卷积分表示 $u\left(\mathbf{x}\right) = \int_{\RR^3} G\left(\mathbf{x} - \mathbf{y}\right) f\left(\mathbf{y}\right)\dif\mathbf{y}$，并讨论对 $f$ 的衰减、正则性及 $u$ 的远场条件。
+\end{mathexercise}
+
+\subsection{热传导方程与扩散方程}
+
+\begin{mathexercise}[单模态热方程]\label{ex:de:111}
+  求解 $u_t = 2 u_{xx}$（$0 < x < \pi$），$u\left(0, t\right) = u\left(\pi, t\right) = 0$，$u\left(x, 0\right) = 3\sin 2x$。
+\end{mathexercise}
+
+\begin{mathexercise}[多模态热衰减与渐近主导项]\label{ex:de:112}
+  求解零 Dirichlet 边界下 $u_t = u_{xx}$（$0 < x < \pi$），初值 $u\left(x, 0\right) = 2\sin x + 3\sin 3x - 4\sin 5x$，比较各频率衰减率并写出 $t \to +\infty$ 时的主导渐近项。
+\end{mathexercise}
+
+\begin{mathexercise}[抛物形初值的热方程]\label{ex:de:113}
+  求解 $u_t = \alpha u_{xx}$（$0 < x < L$），零 Dirichlet 边界，初值 $u\left(x, 0\right) = x\left(L - x\right)$，给出完整傅里叶正弦级数解与系数。
+\end{mathexercise}
+
+\begin{mathexercise}[非齐次边界热方程]\label{ex:de:114}
+  求解 $u_t = \alpha u_{xx}$（$0 < x < L$），边界 $u\left(0, t\right) = T_1,\; u\left(L, t\right) = T_2$，初值 $u\left(x, 0\right) = T_1 + \frac{T_2 - T_1}{L} x + A\sin\frac{\pi x}{L}$（提示：分解稳态解 $u_s$ 与瞬态差函数 $v = u - u_s$）。
+\end{mathexercise}
+
+\begin{mathexercise}[绝热边界 Neumann 热方程]\label{ex:de:115}
+  对两端绝热杆 $u_t = \alpha u_{xx}$（$0 < x < L$），$u_x\left(0, t\right) = u_x\left(L, t\right) = 0$，$u\left(x, 0\right) = f\left(x\right)$，推导傅里叶余弦级数解，证明总热量（平均温度）守恒，并求 $\lim_{t \to +\infty} u\left(x, t\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[周期边界热方程]\label{ex:de:116}
+  求解区间 $\left[0, 2\pi\right]$ 上周期边界条件 $u\left(0, t\right) = u\left(2\pi, t\right),\; u_x\left(0, t\right) = u_x\left(2\pi, t\right)$ 的热方程 $u_t = u_{xx}$，初值 $u\left(x, 0\right) = 2 + \cos x + 3\sin 2x$。
+\end{mathexercise}
+
+\begin{mathexercise}[傅里叶变换推导热核]\label{ex:de:117}
+  用傅里叶变换求解全空间热方程 $u_t = \alpha u_{xx},\; u\left(x, 0\right) = \delta\left(x\right)$，导出热核 $G\left(x, t\right) = \left(4\pi\alpha t\right)^{-1/2}\mathrm{e}^{-x^2 / \left(4\alpha t\right)}$，证明其总积分为 $1$，并求其均值与方差。
+\end{mathexercise}
+
+\begin{mathexercise}[高斯初值的热扩散]\label{ex:de:118}
+  对 $u_t = \alpha u_{xx}$ 与高斯初值 $u\left(x, 0\right) = \left(\sqrt{2\pi}\sigma_0\right)^{-1}\exp\bigl(-x^2 / \left(2\sigma_0^2\right)\bigr)$，通过热核卷积证明对任意 $t > 0$ 解仍为高斯分布，并求随时间演化的方差与峰值。
+\end{mathexercise}
+
+\begin{mathexercise}[热方程能量估计与指数衰减]\label{ex:de:119}
+  对有界域零 Dirichlet 边界热方程 $u_t = \alpha\Delta u$，定义能量 $E\left(t\right) = \frac{1}{2}\int_\Omega u^2\dif\mathbf{x}$。证明 $\dv{E}{t} = -\alpha\int_\Omega \norm{\nabla u}^2\dif\mathbf{x}$，并结合 Poincaré 不等式推出能量指数衰减估计。
+\end{mathexercise}
+
+\begin{mathexercise}[反向热方程的 Hadamard 不适定性]\label{ex:de:120}
+  对周期区域上的热方程 $u_t = u_{xx}$，试图由终端数据 $u\left(x, T\right)$ 恢复 $u\left(x, 0\right)$。构造一族高频扰动证明终端数据任意小的误差都会在 $t = 0$ 处导致任意大的误差，说明其如何违背 Hadamard 适定性以及正则化的作用。
+\end{mathexercise}
+
+\subsection{波动方程与数学物理方程}
+
+\begin{mathexercise}[达朗贝尔公式基础应用]\label{ex:de:121}
+  求解全空间波动方程 $u_{tt} = 4 u_{xx}$，初值 $u\left(x, 0\right) = \sin x,\; u_t\left(x, 0\right) = 0$。
+\end{mathexercise}
+
+\begin{mathexercise}[非零初速度的波动方程]\label{ex:de:122}
+  求解 $u_{tt} = c^2 u_{xx}$（$c > 0$），初值 $u\left(x, 0\right) = 0,\; u_t\left(x, 0\right) = \cos x$。
+\end{mathexercise}
+
+\begin{mathexercise}[固定端单模态弦振动]\label{ex:de:123}
+  求解 $u_{tt} = c^2 u_{xx}$（$0 < x < L$），$u\left(0, t\right) = u\left(L, t\right) = 0$，$u\left(x, 0\right) = \sin\left(\pi x / L\right),\; u_t\left(x, 0\right) = 0$，并求振动频率与周期。
+\end{mathexercise}
+
+\begin{mathexercise}[一般固定端弦振动]\label{ex:de:124}
+  用分离变量法推导固定端弦振动 $u_{tt} = c^2 u_{xx}$（$0 < x < L$）、初值 $u\left(x, 0\right) = f\left(x\right),\; u_t\left(x, 0\right) = g\left(x\right)$ 的一般傅里叶级数解；并求 $L = \pi,\; c = 1,\; f\left(x\right) = 2\sin x - \sin 3x,\; g\left(x\right) = 4\sin 2x$ 时的特解。
+\end{mathexercise}
+
+\begin{mathexercise}[波动方程的能量守恒与唯一性]\label{ex:de:125}
+  对 $u_{tt} = c^2\Delta u$ 定义总能量 $E\left(t\right) = \frac{1}{2}\int_\Omega \left(u_t^2 + c^2\norm{\nabla u}^2\right)\dif\mathbf{x}$。证明在零 Dirichlet 或零 Neumann 边界条件下 $E'\left(t\right) = 0$，并由此证明光滑解的唯一性。
+\end{mathexercise}
+
+\begin{mathexercise}[阻尼波动方程]\label{ex:de:126}
+  考虑零 Dirichlet 边界上的阻尼波动方程 $u_{tt} + 2\gamma u_t = c^2 u_{xx}$（$0 < x < L,\; \gamma > 0$），初值 $u\left(x, 0\right) = \sin\left(n\pi x / L\right),\; u_t\left(x, 0\right) = 0$。求时间演化方程，并讨论欠阻尼、临界阻尼与过阻尼的临界模态判据。
+\end{mathexercise}
+
+\begin{mathexercise}[二维矩形薄膜振动与 Helmholtz 特征值]\label{ex:de:127}
+  对四周固定的矩形薄膜 $u_{tt} = c^2\left(u_{xx} + u_{yy}\right)$（$0 < x < a,\; 0 < y < b$），利用分离变量推导空间特征函数、固有角频率与一般模态展开，说明其与 Helmholtz 特征值问题 $-\Delta\phi = \lambda\phi$ 的联系。
+\end{mathexercise}
+
+\begin{mathexercise}[一维无限深势阱 Schrödinger 方程]\label{ex:de:128}
+  求解一维无限深势阱（$0 < x < L$ 内 $V = 0$，外部 $V = +\infty$）的定态方程 $-\frac{\hbar^2}{2m}\psi'' = E\psi$，给出归一化本征态、量子化能级，以及任意归一化初态的含时演化展开式。
+\end{mathexercise}
+
+\begin{mathexercise}[由 Maxwell 方程组推导电磁波方程]\label{ex:de:129}
+  在真空无源区域，从 $\nabla\times\mathbf{E} = -\mathbf{B}_t$、$\nabla\times\mathbf{B} = \mu_0\varepsilon_0\mathbf{E}_t$、$\nabla\cdot\mathbf{E} = 0$ 与 $\nabla\cdot\mathbf{B} = 0$ 出发，结合向量恒等式 $\nabla\times\left(\nabla\times\mathbf{E}\right) = \nabla\left(\nabla\cdot\mathbf{E}\right) - \Delta\mathbf{E}$，推导 $\mathbf{E}, \mathbf{B}$ 的波动方程及光速 $c$。
+\end{mathexercise}
+
+\begin{mathexercise}[Navier--Stokes 方程与平面 Poiseuille 流]\label{ex:de:130}
+  考察两平行平板 $y = 0, H$ 间的稳态不可压缩二维充分发展层流：速度 $\mathbf{v} = \left[u\left(y\right), 0\right]^{\mathsf{T}}$，压力梯度 $\dv{p}{x} = -G < 0$，无滑移边界 $u\left(0\right) = u\left(H\right) = 0$。从 Navier--Stokes 方程推导速度剖面、最大速度、平均速度与单位宽度流量。
+\end{mathexercise}
+
+\subsection{弱解、Sobolev 空间与变分法}
+
+\begin{mathexercise}[绝对值函数的弱导数]\label{ex:de:131}
+  设 $u\left(x\right) = \abs{x}$（$x \in \left(-1, 1\right)$）。从弱导数定义出发证明其一阶弱导数为 $u' = \sgn\left(x\right)$，并判断 $u$ 是否属于 $H^1\left(-1, 1\right)$ 与 $H^2\left(-1, 1\right)$。
+\end{mathexercise}
+
+\begin{mathexercise}[分布导数计算]\label{ex:de:132}
+  对阶跃函数 $H\left(x\right) = \ind{\left(0, +\infty\right)}\left(x\right)$ 证明分布导数 $H' = \delta_0$，进而证明 $\left(\abs{x}\right)'' = 2\delta_0$，并求 $u\left(x\right) = \max\left(x, 0\right)$ 的一阶与二阶分布导数。
+\end{mathexercise}
+
+\begin{mathexercise}[幂函数所属的 $L^p$ 与 Sobolev 空间]\label{ex:de:133}
+  对 $f\left(x\right) = x^{-\alpha}$（$x \in \left(0, 1\right)$），确定参数 $\alpha \in \RR$ 使 $f$ 分别属于 $L^1\left(0, 1\right)$、$L^2\left(0, 1\right)$、$L^p\left(0, 1\right)$（$1 \leq p < \infty$）以及 $H^1\left(0, 1\right)$（注意 $\alpha = 0$ 的特殊情形）。
+\end{mathexercise}
+
+\begin{mathexercise}[Sobolev 范数计算]\label{ex:de:134}
+  设 $u\left(x\right) = x\left(1 - x\right)$（$0 < x < 1$）。计算 $\norm{u}_{L^1},\; \norm{u}_{L^2},\; \norm{u}_{L^\infty},\; \norm{u'}_{L^2}$ 与 $\norm{u}_{H^1}$，并判断 $u \in H_0^1\left(0, 1\right)$ 是否成立。
+\end{mathexercise}
+
+\begin{mathexercise}[一维 Poincaré 不等式与最佳常数]\label{ex:de:135}
+  对 $u \in H_0^1\left(0, L\right)$，证明 $\int_0^L \abs{u}^2\dif x \leq L^2\int_0^L \abs{u'}^2\dif x$；进一步借助傅里叶正弦级数导出最佳常数 $\int_0^L \abs{u}^2\dif x \leq \frac{L^2}{\pi^2}\int_0^L \abs{u'}^2\dif x$，并指出等号成立条件。
+\end{mathexercise}
+
+\begin{mathexercise}[变系数散度型椭圆方程的弱形式]\label{ex:de:136}
+  对 $-\nabla\cdot\left(a\left(\mathbf{x}\right)\nabla u\right) = f$、$\left.u\right\rvert_{\partial\Omega} = 0$（假设 $0 < a_0 \leq a\left(\mathbf{x}\right) \leq a_1 < \infty$），推导弱形式，定义双线性形式 $a\left(u, v\right)$ 与泛函 $F\left(v\right)$，并证明 $a$ 在 $H_0^1\left(\Omega\right)$ 上连续且强制。
+\end{mathexercise}
+
+\begin{mathexercise}[Lax--Milgram 定理应用与先验估计]\label{ex:de:137}
+  设 $\Omega$ 为有界 Lipschitz 区域、$f \in L^2\left(\Omega\right)$。利用 Lax--Milgram 定理证明 $-\Delta u + u = f$（$\Omega$ 内）、$u = 0$（$\partial\Omega$ 上）存在唯一弱解 $u \in H_0^1\left(\Omega\right)$，并推导先验估计 $\norm{u}_{H^1} \leq C\norm{f}_{L^2}$。
+\end{mathexercise}
+
+\begin{mathexercise}[Euler--Lagrange 方程推导]\label{ex:de:138}
+  在固定边界条件下，求下列泛函的 Euler--Lagrange 方程并说明其几何或物理含义：
+  (1) $J\left[y\right] = \int_a^b \left(y'\right)^2\dif x$；
+  (2) $J\left[y\right] = \int_a^b \bigl[\frac{1}{2}\left(y'\right)^2 + \frac{1}{2} y^2 - x y\bigr]\dif x$；
+  (3) $J\left[y\right] = \int_a^b \sqrt{1 + \left(y'\right)^2}\dif x$；
+  (4) $J\left[u\right] = \int_\Omega \bigl[\frac{1}{2}\norm{\nabla u}^2 + \frac{1}{4} u^4 - f u\bigr]\dif\mathbf{x}$。
+\end{mathexercise}
+
+\begin{mathexercise}[弱解与变分极小化的等价性]\label{ex:de:139}
+  对 $J\left[u\right] = \frac{1}{2}\int_\Omega \norm{\nabla u}^2\dif\mathbf{x} - \int_\Omega f u\dif\mathbf{x}$（$u \in H_0^1\left(\Omega\right)$），证明 $u^* = \argmin_{u \in H_0^1\left(\Omega\right)} J\left[u\right]$ 等价于 $\int_\Omega \nabla u^*\cdot\nabla v\dif\mathbf{x} = \int_\Omega f v\dif\mathbf{x}$（$\forall v \in H_0^1\left(\Omega\right)$），并说明严格凸性如何保证极小点唯一。
+\end{mathexercise}
+
+\begin{mathexercise}[弱解、熵解与黏性解综合比较]\label{ex:de:140}
+  完成以下三部分：(1) 对 Burgers 方程，证明左态 $u_L = 0$ 到右态 $u_R = 2$ 的跳跃间断虽满足 Rankine--Hugoniot 条件（为弱解），却违反 Lax 熵条件；(2) 对 Hamilton--Jacobi 方程 $u_t + \frac{1}{2} u_x^2 = 0,\; u\left(x, 0\right) = \abs{x}$，利用 Hopf--Lax 公式 $u\left(x, t\right) = \min_{y \in \RR}\bigl\{\abs{y} + \frac{\left(x - y\right)^2}{2t}\bigr\}$ 求黏性解；(3) 比较经典解、弱解、熵解与黏性解的适用范围。
+\end{mathexercise}
+
+\subsection{ODE 数值计算}
+
+\begin{mathexercise}[显式欧拉法误差比较]\label{ex:de:141}
+  对 $y' = y,\; y\left(0\right) = 1$，分别取步长 $h = 0.5,\; 0.25,\; 0.1$ 用显式 Euler 法计算 $t = 1$ 处的数值解，并与精确值 $\mathrm{e}$ 比较绝对误差与相对误差。
+\end{mathexercise}
+
+\begin{mathexercise}[显式与隐式欧拉法稳定性对比]\label{ex:de:142}
+  对 $y' = -5y,\; y\left(0\right) = 1$，分别用显式 Euler 与隐式 Euler 取步长 $h = 0.1,\; 0.4,\; 0.5$ 计算前五步并比较数值稳定性。
+\end{mathexercise}
+
+\begin{mathexercise}[改进欧拉法与显式中点法]\label{ex:de:143}
+  对 $y' = t + y,\; y\left(0\right) = 1$，取步长 $h = 0.1$，分别用显式 Euler、Heun 法与显式中点法计算 $y\left(0.1\right)$ 和 $y\left(0.2\right)$，并与精确解比较误差。
+\end{mathexercise}
+
+\begin{mathexercise}[经典 RK4 手工递推]\label{ex:de:144}
+  对 $y' = y - t^2 + 1,\; y\left(0\right) = 0.5$，用步长 $h = 0.2$ 的经典四阶 RK4 计算前两个时间步，并与精确解 $y\left(t\right) = \left(t + 1\right)^2 - \frac{1}{2}\mathrm{e}^t$ 对比误差。
+\end{mathexercise}
+
+\begin{mathexercise}[收敛阶数数值验证]\label{ex:de:145}
+  对 $y' = -2y,\; y\left(0\right) = 1$，取 $h = 2^{-k}$（$k = 2, \dots, 8$）分别以 Euler、Heun 与 RK4 算至 $t = 1$，利用 $p \approx \frac{\ln\bigl(E\left(h\right) / E\left(h / 2\right)\bigr)}{\ln 2}$ 估计并解释三种方法的收敛阶。
+\end{mathexercise}
+
+\begin{mathexercise}[绝对稳定域与 A-/L-稳定性]\label{ex:de:146}
+  对测试方程 $y' = \lambda y$（$z = h\lambda$），推导显式 Euler、隐式 Euler、Heun 与 RK4 的稳定函数 $R\left(z\right)$，描述其绝对稳定域 $\abs{R\left(z\right)} \leq 1$ 并判别 A-稳定性与 L-稳定性。
+\end{mathexercise}
+
+\begin{mathexercise}[刚性微分方程的步长瓶颈]\label{ex:de:147}
+  考察刚性系统 $x' = -x,\; y' = -1000y$，$x\left(0\right) = y\left(0\right) = 1$（$0 \leq t \leq 5$）。分析显式 Euler 与 RK45 的稳定性步长限制，并与隐式 Euler、BDF 及 Radau 方法对比步数、精度与效率。
+\end{mathexercise}
+
+\begin{mathexercise}[带快瞬态层的自适应步长问题]\label{ex:de:148}
+  求刚性初值问题 $y' = -1000\left(y - \cos t\right) - \sin t,\; y\left(0\right) = 0$ 的精确解，分析在初始快速边界层与后续缓慢跟踪阶段 RK45 与 Radau 自适应步长的演化差异。
+\end{mathexercise}
+
+\begin{mathexercise}[辛积分器与长期能量守恒]\label{ex:de:149}
+  对简谐振子 $q' = p,\; p' = -q$（$q\left(0\right) = 1,\; p\left(0\right) = 0$），取 $h = 0.1$ 积分至 $t = 1000$，比较显式 Euler、辛 Euler、Velocity Verlet 与 RK4 的离散放大因子、相空间面积保持与长期能量误差行为。
+\end{mathexercise}
+
+\begin{mathexercise}[边值问题的打靶法与有限差分法]\label{ex:de:150}
+  对边值问题 $y'' = -y,\; y\left(0\right) = 0,\; y\left(1\right) = 1$，阐述打靶法（设 $y'\left(0\right) = s$，求残差 $F\left(s\right) = y\left(1; s\right) - 1 = 0$ 的根）与有限差分法的离散步骤，并与精确解 $y = \sin x / \sin 1$ 比较。
+\end{mathexercise}
+
+\subsection{PDE 数值计算}
+
+\begin{mathexercise}[有限差分格式与四阶中心差分]\label{ex:de:151}
+  利用泰勒展开推导前向差分 $\frac{u_{i+1} - u_i}{h}$、中心差分 $\frac{u_{i+1} - u_{i-1}}{2h}$ 与二阶中心差分 $\frac{u_{i+1} - 2 u_i + u_{i-1}}{h^2}$ 的截断误差主项与阶数，并构造一阶导数的四阶精度中心差分格式。
+\end{mathexercise}
+
+\begin{mathexercise}[一维 Poisson 方程的有限差分]\label{ex:de:152}
+  对 $-u'' = 2$（$0 < x < 1$）、$u\left(0\right) = u\left(1\right) = 0$，取 $h = 1 / 4$ 构造三对角线性方程组 $\mathbf{A}\mathbf{U} = \mathbf{b}$，手工求解全部内部节点并与精确解比较。
+\end{mathexercise}
+
+\begin{mathexercise}[二维五点差分格式]\label{ex:de:153}
+  对单位正方形上零边界泊松方程 $-u_{xx} - u_{yy} = 1$，构造二维五点差分矩阵；手工求解 $h = 1 / 3$ 时的内部四节点解，并说明 $h = 1 / 10,\; 1 / 50$ 时稀疏矩阵组装与求解策略。
+\end{mathexercise}
+
+\begin{mathexercise}[热方程 FTCS 格式手工推进]\label{ex:de:154}
+  对 $u_t = 0.1 u_{xx}$（$0 < x < 1$）、零 Dirichlet 边界与 $u\left(x, 0\right) = \sin\pi x$，取 $\Delta x = 0.25,\; \Delta t = 0.1$，检验稳定性并手工计算前三个时间层的节点值。
+\end{mathexercise}
+
+\begin{mathexercise}[Von Neumann 稳定性分析]\label{ex:de:155}
+  对一维热方程 FTCS 格式 $u_i^{n+1} = u_i^n + r\left(u_{i+1}^n - 2 u_i^n + u_{i-1}^n\right)$，代入 $u_i^n = G^n \mathrm{e}^{\mathrm{i} k i\Delta x}$ 推导放大因子 $G = 1 - 4r\sin^2\left(k\Delta x / 2\right)$ 与稳定性条件；进一步导出二维等距网格显式热方程的稳定限制。
+\end{mathexercise}
+
+\begin{mathexercise}[Crank--Nicolson 方法分析]\label{ex:de:156}
+  推导 $u_t = \alpha u_{xx}$ 的 Crank--Nicolson 矩阵形式并进行 Von Neumann 稳定性分析，说明如何用精确解 $\mathrm{e}^{-\alpha\pi^2 t}\sin\pi x$ 验证算法，并比较 FTCS、隐式 Euler 与 Crank--Nicolson 的优劣。
+\end{mathexercise}
+
+\begin{mathexercise}[线性平流方程差分格式对比]\label{ex:de:157}
+  对 $u_t + c u_x = 0$（$c > 0$），写出 FTCS、一阶迎风、Lax--Friedrichs 与 Lax--Wendroff 四种格式，推导各自的放大因子与稳定性条件，并比较它们在光滑波与方波上的数值扩散与数值色散效应。
+\end{mathexercise}
+
+\begin{mathexercise}[一维分段线性有限元法]\label{ex:de:158}
+  对 $-u'' = 1$（$0 < x < 1$）、$u\left(0\right) = u\left(1\right) = 0$，均匀剖分为 $4$ 个单元并使用分段线性帽函数。推导弱形式、单元刚度矩阵与单元载荷向量，组装全局系统施加边界条件求数值解，并计算 $L^2$ 与 $H^1$ 半范数误差。
+\end{mathexercise}
+
+\begin{mathexercise}[有限体积法与数值通量]\label{ex:de:159}
+  对 Burgers 守恒律 $u_t + \left(u^2 / 2\right)_x = 0$ 构造有限体积格式 $U_i^{n+1} = U_i^n - \frac{\Delta t}{\Delta x}\left(F_{i+1/2} - F_{i-1/2}\right)$，写出 Rusanov（局部 Lax--Friedrichs）通量与 Godunov 通量的表达式，比较两者对激波与稀疏波的捕捉及守恒特性。
+\end{mathexercise}
+
+\begin{mathexercise}[Fourier 谱方法与线法]\label{ex:de:160}
+  对周期热方程 $u_t = \alpha u_{xx}$ 与初值 $u\left(x, 0\right) = \cos x + \sin 3x + \frac{1}{2}\cos 5x$，分别用二阶有限差分与 Fourier 谱方法构造半离散系统 $\dot{\mathbf{U}} = \mathbf{A}_h \mathbf{U}$，比较两者的空间收敛阶、最大特征值模（刚性程度）与计算精度。
+\end{mathexercise}
+
+\subsection{随机微分方程、金融数学与最优控制}
+
+\begin{mathexercise}[ODE 与 SDE 的核心差异]\label{ex:de:161}
+  比较 $\mathrm{d}X_t = \mu X_t\dif t$ 与 $\mathrm{d}X_t = \mu X_t\dif t + \sigma X_t\dif W_t$（$X_0 = x_0 > 0$）。分别求解并阐释确定性解与随机过程、漂移项与扩散项的意义、为何 $\mathrm{d}W_t / \mathrm{d}t$ 非经典导数，以及为何期望仍满足确定性 ODE。
+\end{mathexercise}
+
+\begin{mathexercise}[Itô 引理与几何布朗运动]\label{ex:de:162}
+  对 $\mathrm{d}S_t = \mu S_t\dif t + \sigma S_t\dif W_t$ 应用 Itô 引理求 $\mathrm{d}\ln S_t$ 及显式解 $S_t$，并推导 $\expect{S_t},\; \expect{S_t^2}$ 与 $\variance{S_t}$。
+\end{mathexercise}
+
+\begin{mathexercise}[Ornstein--Uhlenbeck 过程]\label{ex:de:163}
+  对 $\mathrm{d}X_t = \theta\left(\mu - X_t\right)\dif t + \sigma\dif W_t$（$\theta > 0,\; X_0 = x_0$），用积分因子 $\mathrm{e}^{\theta t}$ 求显式解，推导条件期望、条件方差、平稳分布、平稳自协方差函数与均值回归半衰期。
+\end{mathexercise}
+
+\begin{mathexercise}[Fokker--Planck 方程与平稳密度]\label{ex:de:164}
+  写出 $\mathrm{d}X_t = -\theta X_t\dif t + \sigma\dif W_t$ 对应的 Fokker--Planck 方程，求零概率通量条件下的归一化平稳密度 $p_\infty\left(x\right)$，并验证其与 OU 过程长期分布一致。
+\end{mathexercise}
+
+\begin{mathexercise}[Kolmogorov 后向方程]\label{ex:de:165}
+  对扩散过程 $\mathrm{d}X_t = b\left(X_t\right)\dif t + \sigma\left(X_t\right)\dif W_t$，定义 $u\left(t, x\right) = \expect{g\left(X_T\right) \mid X_t = x}$。利用 Itô 公式与马尔可夫鞅性推导后向方程 $u_t + b u_x + \frac{1}{2}\sigma^2 u_{xx} = 0$ 与终端条件 $u\left(T, x\right) = g\left(x\right)$，并与前向方程对比。
+\end{mathexercise}
+
+\begin{mathexercise}[Black--Scholes 偏微分方程推导]\label{ex:de:166}
+  在资产价格服从几何布朗运动 $\mathrm{d}S_t = \mu S_t\dif t + \sigma S_t\dif W_t$ 的假设下，应用 Itô 公式、Delta 对冲与无套利原理推导 Black--Scholes 方程 $V_t + \frac{1}{2}\sigma^2 S^2 V_{SS} + r S V_S - r V = 0$，并解释为何真实漂移率 $\mu$ 消失。
+\end{mathexercise}
+
+\begin{mathexercise}[Black--Scholes 方程归约为热方程]\label{ex:de:167}
+  对 Black--Scholes 方程作代换 $x = \ln\left(S / K\right),\; \tau = T - t$ 并构造适当指数因子变换，将其化归为标准一维热传导方程；再对欧式看涨终端条件 $V\left(S, T\right) = \left(S - K\right)^+$ 利用热核导出 Black--Scholes 定价公式。
+\end{mathexercise}
+
+\begin{mathexercise}[Feynman--Kac 公式求解终端值 PDE]\label{ex:de:168}
+  用 Feynman--Kac 公式将终端值问题 $u_t + \frac{1}{2}\sigma^2 u_{xx} - r u = 0,\; u\left(T, x\right) = x^2$ 表示为条件期望并算出显式解，再直接回代 PDE 验证。
+\end{mathexercise}
+
+\begin{mathexercise}[LQR 最优控制与 HJB 方程]\label{ex:de:169}
+  对确定性系统 $\dot{x} = a$ 与代价 $J = \int_t^T \left(x_s^2 + a_s^2\right)\dif s + q x_T^2$（$q \geq 0$），推导 HJB 方程与最优反馈控制 $a^*\left(t, x\right)$；设二次价值函数 $V\left(t, x\right) = P\left(t\right) x^2$，导出 $P\left(t\right)$ 满足的 Riccati 方程及终端条件。
+\end{mathexercise}
+
+\begin{mathexercise}[Euler--Maruyama 与 Milstein 格式]\label{ex:de:170}
+  对几何布朗运动 $\mathrm{d}S_t = \mu S_t\dif t + \sigma S_t\dif W_t$，推导 Euler--Maruyama 与 Milstein 离散格式，给出两者的强收敛阶与弱收敛阶，并解释两类随机收敛概念的区别。
+\end{mathexercise}
+
+\subsection{高级微分方程、反问题与人工智能}
+
+\begin{mathexercise}[微分代数方程 DAE]\label{ex:de:171}
+  考虑指标 $1$ 微分代数系统 $x' = -x + z,\; x + z = 1$。检验初值相容性，将其化为普通 ODE 求解满足 $x\left(0\right) = 0$ 的解，并解释代数变量初值不可任意指定的原因。
+\end{mathexercise}
+
+\begin{mathexercise}[时滞微分方程与步进法]\label{ex:de:172}
+  对时滞方程 $x'\left(t\right) = -x\left(t - 1\right)$ 及历史条件 $x\left(t\right) = 1$（$-1 \leq t \leq 0$），用步进法依次求出区间 $\left[0, 1\right]$、$\left[1, 2\right]$ 与 $\left[2, 3\right]$ 上的解析解；并推导 $x'\left(t\right) = -a x\left(t - \tau\right)$ 的特征方程 $\lambda + a\mathrm{e}^{-\lambda\tau} = 0$。
+\end{mathexercise}
+
+\begin{mathexercise}[Caputo 分数阶微分方程与 Mittag--Leffler 函数]\label{ex:de:173}
+  对 Caputo 分数阶方程 ${}^{\mathrm{C}} D_t^\alpha y = -k y$（$0 < \alpha < 1,\; k > 0$）、$y\left(0\right) = 1$，利用拉普拉斯变换 $\mathcal{L}\bigl\{{}^{\mathrm{C}} D_t^\alpha y\bigr\} = s^\alpha Y\left(s\right) - s^{\alpha - 1} y\left(0\right)$ 推导解 $y\left(t\right) = E_\alpha\left(-k t^\alpha\right) = \sum_{n=0}^{\infty}\frac{\left(-k t^\alpha\right)^n}{\Gamma\left(\alpha n + 1\right)}$，并分析 $\alpha \to 1^-$ 极限与慢衰减记忆效应。
+\end{mathexercise}
+
+\begin{mathexercise}[积分微分方程化归]\label{ex:de:174}
+  (1) 通过求导求解 $y'\left(t\right) = -\int_0^t y\left(s\right)\dif s,\; y\left(0\right) = 1$；(2) 对含指数记忆核的方程 $y'\left(t\right) = -a\int_0^t \mathrm{e}^{-b\left(t - s\right)} y\left(s\right)\dif s$（$a, b > 0$），引入辅助变量消去积分项，将其化为二阶常系数 ODE。
+\end{mathexercise}
+
+\begin{mathexercise}[常规摄动与奇异摄动边界层]\label{ex:de:175}
+  (1) 对 $y' + y + \varepsilon y^2 = 0,\; y\left(0\right) = 1$ 求一阶常规摄动近似并与精确解比较；(2) 对奇异摄动边值问题 $\varepsilon y'' + y' = 0,\; y\left(0\right) = 0,\; y\left(1\right) = 1$（$0 < \varepsilon \ll 1$），求精确解、外层近似、内层近似与匹配复合近似，确定边界层位置与厚度尺度。
+\end{mathexercise}
+
+\begin{mathexercise}[反应扩散系统与 Turing 不稳定性]\label{ex:de:176}
+  考虑二维反应扩散系统 $u_t = D_u\Delta u + f\left(u, v\right),\; v_t = D_v\Delta v + g\left(u, v\right)$，均匀平衡点处反应雅可比矩阵为 $\mathbf{J} = \begin{bmatrix} 1 & -2 \\ 2 & -3 \end{bmatrix}$，扩散系数 $D_u = 0.01,\; D_v = 1$。证明无扩散时平衡点稳定，再分析矩阵 $\mathbf{J}_k = \mathbf{J} - k^2\diag\left(D_u, D_v\right)$ 求出产生扩散驱动失稳的波数范围，解释 Turing 不稳定机制。
+\end{mathexercise}
+
+\begin{mathexercise}[一维随机热方程的模态展开]\label{ex:de:177}
+  考虑区间 $\left(0, \pi\right)$ 上零 Dirichlet 边界的一维随机热方程 $\mathrm{d}u = \alpha u_{xx}\dif t + \sigma\dif W\left(t, x\right)$（$W$ 为柱状 Wiener 过程，初值为零）。按正交基 $e_n\left(x\right) = \sqrt{2 / \pi}\sin n x$ 展开 $u\left(x, t\right) = \sum_{n=1}^{\infty} X_n\left(t\right) e_n\left(x\right)$，推导各模态 SDE、方差 $\expect{X_n\left(t\right)^2}$，并判断 $\expect{\norm{u\left(\cdot, t\right)}_{L^2}^2}$ 是否有限。
+\end{mathexercise}
+
+\begin{mathexercise}[热扩散率反演与正则化优化]\label{ex:de:178}
+  考虑零边界热方程 $u_t = \alpha u_{xx}$（$0 < x < 1$）、初值 $u\left(x, 0\right) = \sin\pi x$。已知无噪声观测 $u\left(0.5, 1\right) = 0.4$，解析反演热扩散率 $\alpha$；并阐述在含高斯噪声多点观测下利用最小二乘与 Tikhonov 正则化估计 $\alpha$ 的策略。
+\end{mathexercise}
+
+\begin{mathexercise}[Neural ODE 与伴随灵敏度等价性]\label{ex:de:179}
+  考虑参数化 ODE $\dot{x} = \theta x,\; x\left(0\right) = 1$ 与目标 $J\left(\theta\right) = \frac{1}{2}\bigl(x\left(T\right) - y\bigr)^2$。求 $x\left(T\right)$ 与直接梯度 $\pdv{J}{\theta}$，再推导伴随方程并用伴随积分重算 $\pdv{J}{\theta}$ 验证两者等价；取 $T = 2,\; y = 3$ 求最优参数 $\theta^*$ 并说明推广至 Neural ODE 的机制。
+\end{mathexercise}
+
+\begin{mathexercise}[PINN 与神经算子设计]\label{ex:de:180}
+  针对热传导方程 $u_t = 0.1 u_{xx}$（$x \in \left(0, 1\right),\; t \in \left(0, 1\right]$）、零边界与初值 $u\left(x, 0\right) = \sin\pi x$，写出 PINN 近似 $u_\theta\left(x, t\right)$ 的 PDE 残差损失、初值损失与边值损失构成，说明自动微分求导、与解析解及 FTCS/Crank--Nicolson 的误差度量指标，以及将单一初值推广为一般初值族 $u\left(x, 0\right) = \sum_{n=1}^N a_n\sin\left(n\pi x\right)$ 上神经算子学习的架构思路。
+\end{mathexercise}
+
+\section{习题参考答案与提示}\label{sec:de:solutions}
+
+以下按章节顺序给出全部 180 道习题的参考答案与核心推导要点。所有不定积分与通解均在其有效定义区间内理解，且默认包含任意积分常数 $C$ 或 $C_k$。
+
+\subsection{微分方程基础概念解答}
+
+\solitem{ex:de:1}{(1) 一阶一次线性 ODE；(2) 二阶一次非线性 ODE；(3) 三阶二次非线性 ODE；(4) 二阶一次线性 PDE；(5) 二阶一次线性 PDE；(6) 一阶一次非线性（拟线性）PDE；(7) 四阶一次线性 ODE；(8) 二阶非线性 ODE（非最高阶导数的多项式，故不定义次数）。}
+\solitem{ex:de:2}{(1)、(4)、(6) 为线性 ODE（系数可含自变量非线性函数，但 $y, y', y''$ 仅一次线性出现）；(2) 含 $y^2$、(3) 含乘积 $y y'$、(5) 含 $\cos y$，均为非线性 ODE。}
+\solitem{ex:de:3}{直接求导回代均恒等成立：(1) $-2\mathrm{e}^{-2x} + 2\mathrm{e}^{-2x} = 0$；(2) $x\left(2x\right) = 2\left(x^2 + 1\right) - 2$；(3) $-9\sin 3x + 9\sin 3x = 0$；(4) $\left(x + 2\right)\mathrm{e}^x - 2\left(x + 1\right)\mathrm{e}^x + x\mathrm{e}^x = 0$；(5) $u_t = -4\mathrm{e}^{-4t}\sin 2x = u_{xx}$。}
+\solitem{ex:de:4}{通解为 $y = 2x^3 - 2x^2 + x + C$；三个初值依次对应 $C = 2,\; -1,\; 8$。}
+\solitem{ex:de:5}{(1) $y' = 2y$；(2) $y'' = 0$；(3) $y'' + y = 0$；(4) $y'' - y = 0$；(5) $y''' = 0$。}
+\solitem{ex:de:6}{记线性算子 $L\left[y\right] = y'' + p y' + q y$，则 $L\left[C_1 y_1 + C_2 y_2\right] = C_1 L\left[y_1\right] + C_2 L\left[y_2\right] = 0$。对非线性方程（如 $y' = y^2$），$\left(C_1 y_1 + C_2 y_2\right)^2$ 会产生交叉项 $2 C_1 C_2 y_1 y_2$ 及非线性伸缩，叠加原理失效。}
+\solitem{ex:de:7}{通解 $y = C_1\cos 3x + C_2\sin 3x$，由初值解得特解 $y = 2\cos 3x + \sin 3x$。}
+\solitem{ex:de:8}{通解 $y = C_1\cos x + C_2\sin x$，由 $y\left(0\right) = 0$ 得 $C_1 = 0$。(1) 唯一解 $y = \sin x$；(2) 无穷多解 $y = C_2\sin x$；(3) 因 $C_2\sin\pi = 0 \neq 1$ 故无解。}
+\solitem{ex:de:9}{两边求导得 $x + y y' = 0$（即 $y' = -x / y$）。上半圆 $y = \sqrt{C - x^2}$ 与下半圆 $y = -\sqrt{C - x^2}$ 均在开区间 $\left(-\sqrt{C}, \sqrt{C}\right)$ 上构成光滑显函数解，端点处切线垂直。}
+\solitem{ex:de:10}{代入 $\dv{x}{t} = \frac{L}{T} X'$ 与 $\dv[2]{x}{t} = \frac{L}{T^2} X''$，令 $\frac{m}{T^2} = k$ 得特征时间尺度 $T = \sqrt{m / k}$，阻尼比 $\zeta = \frac{c}{2\sqrt{m k}}$。无量纲化将三参数压缩为单参数 $\zeta$，清晰揭示主导机制与动力学相似性。}
+
+\subsection{一阶常微分方程解答}
+
+\solitem{ex:de:11}{(1) $y = C\mathrm{e}^{x^2 / 2}$；(2) $y = \tan\left(x^2 / 2 + C\right)$；(3) $y = \frac{1}{1 + C\mathrm{e}^{-x}}$ 及常数解 $y \equiv 0,\; y \equiv 1$；(4) $y = \left(x^3 + C\right)^{1/3}$（$y \neq 0$）；(5) $y = \ln\left(\mathrm{e}^x + C\right)$（$\mathrm{e}^x + C > 0$）。}
+\solitem{ex:de:12}{(1) $y = 2 + C\mathrm{e}^{-2x}$；(2) $y = -\frac{1}{2}\mathrm{e}^x + C\mathrm{e}^{3x}$；(3) $y = \frac{x^3}{4} + \frac{C}{x}$；(4) $y = 1 + C\mathrm{e}^{-x^2}$；(5) $y = \frac{1}{2}\left(\sin x - \cos x\right) + C\mathrm{e}^{-x}$。}
+\solitem{ex:de:13}{积分因子 $\mu\left(x\right) = x^2$，得 $\left(x^2 y\right)' = x^5 \Rightarrow y = \frac{x^4}{6} + \frac{C}{x^2}$，由 $y\left(1\right) = 2$ 解得 $C = 11 / 6$，故 $y = \frac{x^4}{6} + \frac{11}{6x^2}$。}
+\solitem{ex:de:14}{(1) $y = x\ln\abs{x} + C x$；(2) $y^2 = x^2\left(2\ln\abs{x} + C\right)$（$x \neq 0, y \neq 0$）；(3) $\frac{1}{2}\ln\left(x^2 + y^2\right) + \arctan\left(y / x\right) = C$；(4) $y = -\frac{x}{\ln\abs{x} + C}$ 及漏检验的解 $y \equiv 0$。}
+\solitem{ex:de:15}{(1) 恰当，$x^2 y + 3x + 2y^2 = C$；(2) 恰当，$x^3 + x y^2 = C$；(3) 恰当，$x y + \frac{1}{2} x^2 = C$；(4) 非恰当（$M_y = 1 \neq 2 = N_x$）。}
+\solitem{ex:de:16}{由 $\frac{M_y - N_x}{N} = -\frac{1}{2x}$ 取积分因子 $\mu\left(x\right) = x^{-1/2}$，化为 $\mathrm{d}\left(y\sqrt{x}\right) = 0$，通解为 $y\sqrt{x} = C$。}
+\solitem{ex:de:17}{(1) 令 $z = y^{-1}$ 得 $y = \frac{1}{x + 1 + C\mathrm{e}^x}$ 及零解 $y \equiv 0$；(2) 令 $z = y^{-2}$ 得 $y^{-2} = -\frac{2}{5}\mathrm{e}^x + C\mathrm{e}^{-4x}$ 及零解 $y \equiv 0$；(3) 令 $z = y^{-1}$ 得 $y = \frac{1}{C x - x^2}$ 及零解 $y \equiv 0$。}
+\solitem{ex:de:18}{代入 $y = x + 1 / v$ 化为 $v' = -1 \Rightarrow v = C - x$，故解族为 $y = x + \frac{1}{C - x}$，以及特解 $y = x$。}
+\solitem{ex:de:19}{两端求导得 $y''\left(x + 4y'\right) = 0$。$y'' = 0$ 给出直线族 $y = C x + 2 C^2$；$y' = -x / 4$ 代回原方程给出包络奇解 $y = -x^2 / 8$，它在每一点均与对应直线相切但不属于该直线族。}
+\solitem{ex:de:20}{(1) $P\left(t\right) = \frac{1000}{1 + 9\mathrm{e}^{-0.5t}}$；(2) 平衡点 $P^* = 0$（不稳定）与 $P^* = 1000$（渐近稳定）；(3) 达 $500$ 需 $t = 2\ln 9 \approx 4.3944$，达 $900$ 需 $t = 2\ln 81 \approx 8.7889$；(4) 最大增长发生于 $P = 500$（$t = 2\ln 9$），最大速率 $P'_{\max} = r K / 4 = 125$。}
+
+\subsection{高阶线性常微分方程解答}
+
+\solitem{ex:de:21}{(1) $C_1 \mathrm{e}^{2x} + C_2 \mathrm{e}^{3x}$；(2) $C_1 \mathrm{e}^{-2x} + C_2 \mathrm{e}^{-3x}$；(3) $\left(C_1 + C_2 x\right)\mathrm{e}^{3x}$；(4) $C_1\cos 4x + C_2\sin 4x$；(5) $\mathrm{e}^{-x}\left(C_1\cos 2x + C_2\sin 2x\right)$。}
+\solitem{ex:de:22}{特征根 $-1, -2$，代入初值解得 $y\left(t\right) = 3\mathrm{e}^{-t} + \mathrm{e}^{-2t}$。}
+\solitem{ex:de:23}{(1) $C_1 \mathrm{e}^x + C_2 \mathrm{e}^{2x} + C_3 \mathrm{e}^{3x}$；(2) $\left(C_1 + C_2 x + C_3 x^2\right)\mathrm{e}^x$；(3) $C_1 \mathrm{e}^x + C_2 \mathrm{e}^{-x} + C_3 \mathrm{e}^{2x} + C_4 \mathrm{e}^{-2x}$；(4) $\left(C_1 + C_2 x\right)\cos x + \left(C_3 + C_4 x\right)\sin x$；(5) $C_1 \mathrm{e}^x + C_2 \mathrm{e}^{-x} + C_3\cos x + C_4\sin x$。}
+\solitem{ex:de:24}{(1) $C_1 \mathrm{e}^x + C_2 \mathrm{e}^{2x} + \frac{5}{2}$；(2) $C_1\cos x + C_2\sin x + x^2 - 2$；(3) $C_1 \mathrm{e}^x + C_2 \mathrm{e}^{-x} + \frac{1}{3}\mathrm{e}^{2x}$；(4) $\mathrm{e}^{-x}\left(C_1\cos x + C_2\sin x\right) + \frac{1}{5}\left(\sin x - 2\cos x\right)$；(5) $\left(C_1 + C_2 x\right)\mathrm{e}^x + x^2 + 4x + 6 + \mathrm{e}^{2x}$。}
+\solitem{ex:de:25}{(1) $C_1 \mathrm{e}^x + C_2 \mathrm{e}^{2x} + x\mathrm{e}^{2x}$；(2) $\mathrm{e}^x\left(C_1 + C_2 x + x^2 / 2\right)$；(3) $C_1\cos 2x + C_2\sin 2x + \frac{x}{4}\sin 2x$；(4) $C_1 + C_2\cos x + C_3\sin x - \frac{x}{2}\sin x$。当激励频率与 $s$ 重齐次特征根重合时，普通试探项落入微分算子零空间而被湮灭，须乘 $x^s$ 使其跳出零空间。}
+\solitem{ex:de:26}{(1) $C_1\cos x + C_2\sin x + \cos x\ln\cos x + x\sin x$；(2) $C_1 \mathrm{e}^x + C_2 \mathrm{e}^{-x} - \frac{1}{2} - \frac{x}{2}\mathrm{e}^x + \frac{1}{2}\left(\mathrm{e}^x - \mathrm{e}^{-x}\right)\ln\left(1 + \mathrm{e}^x\right)$；(3) $C_1\cos x + C_2\sin x - \cos x\ln\left(\sec x + \tan x\right)$。}
+\solitem{ex:de:27}{(1) $W = -2$；(2) $W = -1$；(3) $W = \mathrm{e}^{2x}$；(4) $W = 2$；(5) $W = 2\mathrm{e}^{6x}$。五组函数的 Wronskian 均处处非零，故均线性无关。}
+\solitem{ex:de:28}{对 $W = y_1 y_2' - y_1' y_2$ 求导并代入 $y_i'' = -P y_i' - Q y_i$ 得 $W' = y_1 y_2'' - y_1'' y_2 = -P W$，积分即得 Abel 恒等式；由此同方程解组的 Wronskian 要么恒零（线性相关）要么处处非零（线性无关）。}
+\solitem{ex:de:29}{(1) 令 $p = y'$ 得 $p = C_1 \mathrm{e}^{x^2}$，故 $y = C_1\int \mathrm{e}^{x^2}\dif x + C_2$；(2) 令 $p = y'$ 得 $p = -1 / \left(x + C_1\right)$ 或 $p \equiv 0$，故 $y = -\ln\abs{x + C_1} + C_2$ 及常数解 $y = C$；(3) 乘以 $y'$ 积分得能量守恒 $\frac{1}{2}\left(y'\right)^2 + \frac{1}{4} y^4 = E$，故 $y' = \pm\sqrt{2E - y^4 / 2}$，隐式积分解为 $\int \frac{\mathrm{d}y}{\sqrt{2E - y^4 / 2}} = \pm x + C$。}
+\solitem{ex:de:30}{(1) $C_1 x + C_2 x^2$；(2) $C_1 x^2 + C_2 x^{-2}$；(3) $x^2\left(C_1 + C_2\ln x\right)$；(4) $C_1\cos\left(\ln x\right) + C_2\sin\left(\ln x\right)$；(5) 令 $t = \ln x$ 化为 $\ddot{y} - 2\dot{y} + y = \mathrm{e}^t$，得 $y = x\bigl(C_1 + C_2\ln x + \frac{1}{2}\left(\ln x\right)^2\bigr)$。}
+
+\subsection{级数解法、特殊函数与积分变换解答}
+
+\solitem{ex:de:31}{比较 $x^{n+1}$ 系数得递推 $a_{n+3} = -\frac{a_n}{\left(n + 3\right)\left(n + 2\right)}$，初值给出 $a_0 = 1,\; a_1 = a_2 = 0$，前四个非零项为 $y\left(x\right) = 1 - \frac{x^3}{6} + \frac{x^6}{180} - \frac{x^9}{12960} + \cdots$。}
+\solitem{ex:de:32}{递推关系 $a_{n+2} = \frac{a_n}{n + 2}$。取 $a_0 = 1, a_1 = 0$ 得 $y_1\left(x\right) = \sum_{k=0}^{\infty} \frac{x^{2k}}{2^k k!} = \mathrm{e}^{x^2 / 2}$；取 $a_0 = 0, a_1 = 1$ 得 $y_2\left(x\right) = \sum_{k=0}^{\infty} \frac{x^{2k+1}}{\left(2k + 1\right)!!}$。}
+\solitem{ex:de:33}{(1) 常点；(2) 正则奇点；(3) 非正则奇点（$x^2 Q = 1 / x$ 不解析）；(4) 正则奇点；(5) 非正则奇点（$x P = 1 / x$ 不解析）。}
+\solitem{ex:de:34}{指标方程 $r\left(r - 1\right) + r - 1 = r^2 - 1 = 0$，指标根 $r_1 = 1,\; r_2 = -1$。较大根给出 $J_1\left(x\right) = \sum_{k=0}^{\infty}\frac{\left(-1\right)^k}{k!\left(k + 1\right)!}\left(x / 2\right)^{2k+1}$；因 $r_1 - r_2 = 2 \in \NN$ 为正整数，较小根处递推出现零分母，第二解 $Y_1\left(x\right)$ 必须含对数项 $\ln x$。}
+\solitem{ex:de:35}{$P_0\left(x\right) = 1$，$P_1\left(x\right) = x$，$P_2\left(x\right) = \frac{1}{2}\left(3x^2 - 1\right)$，$P_3\left(x\right) = \frac{1}{2}\left(5x^3 - 3x\right)$。直接逐对积分或利用 Sturm--Liouville 自伴形式 $-\bigl(\left(1 - x^2\right) y'\bigr)' = n\left(n + 1\right) y$ 可证 $\int_{-1}^1 P_m P_n\dif x = 0$（$m \neq n$）。}
+\solitem{ex:de:36}{指标根 $r_1 = r_2 = 0$，递推 $a_1 = 0$、$a_k = -\frac{a_{k-2}}{k^2}$（$k \geq 2$），取 $a_0 = 1$ 即得 $J_0\left(x\right)$ 级数；前五项为 $1 - \frac{x^2}{4} + \frac{x^4}{64} - \frac{x^6}{2304} + \frac{x^8}{147456}$。}
+\solitem{ex:de:37}{(1) $y = \frac{1}{2}\left(1 - \mathrm{e}^{-2t}\right)$；(2) $y = \cos 2t + \sin 2t$；(3) 变换得 $Y\left(s\right) = \frac{1}{\left(s + 1\right)^2}$，逆变换得 $y = t\mathrm{e}^{-t}$。}
+\solitem{ex:de:38}{阶跃响应 $y_H\left(t\right) = \bigl[1 - \cos\left(t - 2\right)\bigr] H\left(t - 2\right)$，在 $t = 2$ 处 $y_H$ 与 $y_H'$ 均连续（二阶导数跃变 $1$）；脉冲响应 $y_\delta\left(t\right) = \sin\left(t - 2\right) H\left(t - 2\right)$，在 $t = 2$ 处 $y_\delta$ 连续而 $y_\delta'$ 发生从 $0$ 到 $1$ 的单位阶跃。}
+\solitem{ex:de:39}{$G\left(x, \xi\right) = x\left(1 - \xi\right)$（$x \leq \xi$）及 $\xi\left(1 - x\right)$（$x \geq \xi$）；积分解 $y\left(x\right) = \int_0^1 G\left(x, \xi\right) f\left(\xi\right)\dif\xi$；当 $f \equiv 1$ 时算出 $y\left(x\right) = \frac{1}{2} x\left(1 - x\right)$，满足 $-y'' = 1$ 与零边值。}
+\solitem{ex:de:40}{(1) Dirichlet：$\lambda_n = \left(n\pi / L\right)^2,\; y_n = \sin\left(n\pi x / L\right)$（$n = 1, 2, \dots$）；(2) Neumann：$\lambda_n = \left(n\pi / L\right)^2,\; y_n = \cos\left(n\pi x / L\right)$（$n = 0, 1, 2, \dots$，含零特征值与常数特征函数）；(3) 混合：$\lambda_n = \bigl(\left(n + 1 / 2\right)\pi / L\bigr)^2,\; y_n = \sin\bigl(\left(n + 1 / 2\right)\pi x / L\bigr)$（$n = 0, 1, 2, \dots$）。正交性由定理~\ref{thm:de:sl-theorem}~分部积分直接证明。}
+
+\subsection{微分方程组与矩阵方法解答}
+
+\solitem{ex:de:41}{令 $x_k = y^{\left(k - 1\right)}$：(1) $\dot{\mathbf{x}} = \begin{bmatrix} 0 & 1 \\ -2 & -3 \end{bmatrix}\mathbf{x}$；(2) $\dot{\mathbf{x}} = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ -1 & 2 & -1 \end{bmatrix}\mathbf{x} + \begin{bmatrix} 0 \\ 0 \\ \mathrm{e}^t \end{bmatrix}$；(3) 四维伴随矩阵最后一行 $\left[-1, 0, 0, 0\right]$；(4) $x_1' = x_2,\; x_2' = -\sin x_1$；(5) $x_1' = x_2,\; x_2' = -x_1 + \mu\left(1 - x_1^2\right) x_2$（后两者非线性，不写常矩阵乘法形式）。}
+\solitem{ex:de:42}{特征值 $\lambda_1 = 4$（特征向量 $\left[1, 1\right]^{\mathsf{T}}$），$\lambda_2 = 2$（特征向量 $\left[1, -1\right]^{\mathsf{T}}$）；通解 $C_1 \mathrm{e}^{4t}\left[1, 1\right]^{\mathsf{T}} + C_2 \mathrm{e}^{2t}\left[1, -1\right]^{\mathsf{T}}$；特解 $x = \frac{1}{2}\left(\mathrm{e}^{4t} + \mathrm{e}^{2t}\right),\; y = \frac{1}{2}\left(\mathrm{e}^{4t} - \mathrm{e}^{2t}\right)$。}
+\solitem{ex:de:43}{$\mathrm{e}^{\mathbf{A}_1 t} = \diag\left(\mathrm{e}^{2t}, \mathrm{e}^{-3t}\right)$；$\mathrm{e}^{\mathbf{A}_2 t} = \begin{bmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{bmatrix}$；$\mathrm{e}^{\mathbf{A}_3 t} = \mathrm{e}^t\begin{bmatrix} 1 & t \\ 0 & 1 \end{bmatrix}$；$\mathrm{e}^{\mathbf{A}_4 t} = \begin{bmatrix} 1 & t \\ 0 & 1 \end{bmatrix}$。}
+\solitem{ex:de:44}{$\mathrm{e}^{\mathbf{A}t} = \mathrm{e}^{-t}\begin{bmatrix} 1 & t & t^2 / 2 \\ 0 & 1 & t \\ 0 & 0 & 1 \end{bmatrix}$。虽然存在多项式项 $t, t^2 / 2$，但衰减因子 $\mathrm{e}^{-t}$ 绝对占优，故当 $t \to +\infty$ 时所有解趋于零，原点全局指数稳定。}
+\solitem{ex:de:45}{特征值 $-1 \pm 2\mathrm{i}$，特解 $x\left(t\right) = \mathrm{e}^{-t}\cos 2t,\; y\left(t\right) = \mathrm{e}^{-t}\sin 2t$，相轨迹为逆时针向原点收缩的对数螺线，原点为稳定焦点。}
+\solitem{ex:de:46}{解得 $x_2\left(t\right) = \frac{1}{2}\left(1 - \mathrm{e}^{-2t}\right)$，$x_1\left(t\right) = \frac{1}{2}\mathrm{e}^t + \frac{1}{2} - \frac{3}{2}\mathrm{e}^{-t} + \frac{1}{2}\mathrm{e}^{-2t}$。}
+\solitem{ex:de:47}{$\boldsymbol{\Phi}\left(t\right) = \diag\left(\mathrm{e}^{t^2 / 2}, \mathrm{e}^{-t^2 / 2}\right)$，$\boldsymbol{\Phi}\left(t, s\right) = \diag\bigl(\mathrm{e}^{\left(t^2 - s^2\right) / 2}, \mathrm{e}^{-\left(t^2 - s^2\right) / 2}\bigr)$，由指数加法性直接验证 $\boldsymbol{\Phi}\left(t, s\right)\boldsymbol{\Phi}\left(s, r\right) = \boldsymbol{\Phi}\left(t, r\right)$。}
+\solitem{ex:de:48}{$\left[\mathbf{A}\left(t_1\right), \mathbf{A}\left(t_2\right)\right] = \left(t_2 - t_1\right)\diag\left(1, -1\right) \neq \mathbf{0}$（$t_1 \neq t_2$），因矩阵不同时刻不可交换，矩阵指数求导链式法则失效故不能直接套用积分指数公式；消去 $x_2$ 得 $x_1'' = t x_1$，即 Airy 方程。}
+\solitem{ex:de:49}{$\mathbf{A} = \begin{bmatrix} 0 & 1 \\ -5 / 2 & -3 / 2 \end{bmatrix},\; \mathbf{B} = \begin{bmatrix} 0 \\ 1 / 2 \end{bmatrix},\; \mathbf{C} = \begin{bmatrix} 1 & 0 \end{bmatrix},\; D = 0$。特征值 $\frac{-3 \pm \mathrm{i}\sqrt{31}}{4}$ 实部均为负故渐近稳定；可控性矩阵 $\begin{bmatrix} 0 & 1 / 2 \\ 1 / 2 & -3 / 4 \end{bmatrix}$ 与可观测性矩阵 $\mathbf{I}_2$ 均满秩，系统完全可控且完全可观测。}
+\solitem{ex:de:50}{$\mathbf{A}\left(t\right) = \begin{bmatrix} 0 & 1 \\ 2q\cos 2t - a & 0 \end{bmatrix}$，最小周期 $T = \pi$。由刘维尔公式 $\det\mathbf{M} = \exp\bigl(\int_0^\pi \tr\mathbf{A}\dif t\bigr) = 1$，故两 Floquet 乘子 $\rho_1, \rho_2$ 满足 $\rho_1 \rho_2 = 1$：若 $\abs{\tr\mathbf{M}} < 2$ 则两乘子位于单位圆上共轭且零解稳定；若 $\abs{\tr\mathbf{M}} > 2$ 则有一乘子模大于 $1$ 而参数共振失稳。$a = 1,\; q = 0.2$ 处于主共振舌内，数值积分单周期得 $\abs{\tr\mathbf{M}} > 2$，零解不稳定。}
+
+\subsection{存在性、唯一性与适定性解答}
+
+\solitem{ex:de:51}{(1)、(3)、(4) 全局 Lipschitz（常数依次为 $2, 1, 1$）；(2)、(6) 局部 Lipschitz 但非全局 Lipschitz（导数无界）；(5) 在原点不满足局部 Lipschitz（其他点处局部 Lipschitz）。}
+\solitem{ex:de:52}{(1)、(3)、(5) 满足 Picard--Lindelöf 条件（注意 $\abs{y}$ 全局 Lipschitz，虽在原点不可微但仍唯一解 $y \equiv 0$）；(2) 在 $y = 0$ 不满足 Lipschitz 且解不唯一；(4) 在 $y = 0$ 处连连续性都丧失，不满足条件。一般地，不满足定理充分条件并不自动意味着解不唯一。}
+\solitem{ex:de:53}{对任意 $a \geq 0$，分段函数 $y_a\left(t\right) = 0$（$0 \leq t \leq a$）及 $y_a\left(t\right) = \left(t - a\right)^3$（$t > a$）与零解 $y \equiv 0$ 均为 $t \geq 0$ 上的光滑解，说明仅有连续性不足以保证唯一性。}
+\solitem{ex:de:54}{$y_k\left(t\right) = \sum_{m=1}^k \frac{t^m}{m!}$（$k = 1, \dots, 5$），迭代极限为 $y\left(t\right) = \mathrm{e}^t - 1$。}
+\solitem{ex:de:55}{定义 $\left(\mathcal{T} y\right)\left(t\right) = y_0 + \int_0^t f\left(s, y\left(s\right)\right)\dif s$，则 $\norm{\mathcal{T} u - \mathcal{T} v}_\infty \leq L T\norm{u - v}_\infty$；取 $T < 1 / L$ 使 $L T < 1$，由完备空间 $C\left[0, T\right]$ 上的 Banach 不动点定理即证唯一解存在。}
+\solitem{ex:de:56}{$y\left(t\right) = \frac{a}{1 - a t}$。$a = 0$ 时全局解 $y \equiv 0$；$a > 0$ 时最大存在区间 $\left(-\infty, 1 / a\right)$，在 $t \to \left(1 / a\right)^-$ 处正向爆破；$a < 0$ 时最大存在区间 $\left(1 / a, +\infty\right)$，正向全局存在但在负时间 $t \to \left(1 / a\right)^+$ 爆破。}
+\solitem{ex:de:57}{$p = 1$ 时 $y = \mathrm{e}^t$ 无有限时间爆破；$p \neq 1$ 时 $y\left(t\right) = \bigl[1 + \left(1 - p\right) t\bigr]^{1 / \left(1 - p\right)}$：$p < 1$ 时 $t \geq 0$ 恒有定义不爆破；$p > 1$ 时在有限正时刻 $t_* = \frac{1}{p - 1}$ 发生爆破。}
+\solitem{ex:de:58}{$u\left(t\right) \leq 2\mathrm{e}^{3t}$。积分形式证明参见引理~\ref{lem:de:gronwall}；将两同初值解之差写为积分不等式应用 Grönwall 即立得差值恒为零。}
+\solitem{ex:de:59}{记 $u\left(t\right) = \abs{x\left(t\right) - y\left(t\right)}$，由积分形式与 Lipschitz 条件得 $u\left(t\right) \leq u\left(0\right) + L\int_0^t u\left(s\right)\dif s$，套用 Grönwall 不等式即证。初值误差最坏按指数 $\mathrm{e}^{L t}$ 放大，但在有限时间区间上对初值一致连续依赖。}
+\solitem{ex:de:60}{由积分形式得 $\abs{x\left(t\right)} \leq \abs{x_0} + a t + b\int_0^t \abs{x\left(s\right)}\dif s$，在任意有限区间 $\left[0, T\right]$ 上由 Grönwall 得 $\abs{x\left(t\right)} \leq \left(\abs{x_0} + a T\right)\mathrm{e}^{b T} < \infty$。状态在任意有限时间内不逃逸至无穷，由延拓定理知解可延拓至 $\left[0, +\infty\right)$。}
+
+\subsection{动力系统、稳定性与混沌解答}
+
+\solitem{ex:de:61}{(1) $0$ 不稳定，$1$ 渐近稳定；(2) $-2$ 渐近稳定，$2$ 不稳定；(3) $\pm 1$ 渐近稳定，$0$ 不稳定；(4) $0$ 渐近稳定但非指数稳定；(5) $0$ 为半稳定（左吸引右排斥，整体不稳定）；(6) 偶数倍 $\pi$ 不稳定，奇数倍 $\pi$ 渐近稳定。}
+\solitem{ex:de:62}{$\mathbf{A}_1$：$-1, -2$，稳定节点；$\mathbf{A}_2$：$2, 1$，不稳定节点；$\mathbf{A}_3$：$1, -1$，鞍点；$\mathbf{A}_4$：$-1 \pm 2\mathrm{i}$，稳定焦点；$\mathbf{A}_5$：$1 \pm 2\mathrm{i}$，不稳定焦点；$\mathbf{A}_6$：$\pm\mathrm{i}$，中心（稳定但不渐近稳定）。}
+\solitem{ex:de:63}{展开 $\det\left(\lambda\mathbf{I} - \mathbf{A}\right) = \lambda^2 - \left(a + d\right)\lambda + \left(a d - b c\right) = \lambda^2 - \tau\lambda + \Delta = 0$。由韦达定理 $\lambda_1 + \lambda_2 = \tau,\; \lambda_1\lambda_2 = \Delta$，两根实部皆负当且仅当 $\tau < 0$ 且 $\Delta > 0$；区域划分详见图~\ref{fig:de:trace-det}。}
+\solitem{ex:de:64}{三个平衡点：$\left(0, 0\right)$ 雅可比特征值 $1, 2$（不稳定节点）；$\left(1, 0\right)$ 特征值 $-1, 1$（鞍点）；$\left(0, 2\right)$ 特征值 $-1, -2$（稳定节点）。两非平凡零斜线 $x + y = 1$ 与 $x + y = 2$ 在第一象限平行不相交，物种 $y$ 在竞争中彻底排斥 $x$。}
+\solitem{ex:de:65}{$\dot{V} = x\left(-x + y\right) + y\left(-x - y\right) = -\left(x^2 + y^2\right) = -2V$，故 $V\left(t\right) = V\left(0\right)\mathrm{e}^{-2t}$，即 $\norm{\mathbf{x}\left(t\right)} = \norm{\mathbf{x}\left(0\right)}\mathrm{e}^{-t}$，原点全局指数稳定。}
+\solitem{ex:de:66}{两者在原点均满足 $f'\left(0\right) = 0$，线性化无法分辨，但取 $V = x^2 / 2$ 知前者 $\dot{V} = -x^4 < 0$ 稳定、后者 $\dot{V} = x^4 > 0$ 不稳定。阻尼单摆详细证明见例~\ref{exa:de:lyapunov}。}
+\solitem{ex:de:67}{(1) 鞍结分岔：$\mu < 0$ 无平衡点，$\mu > 0$ 为 $\sqrt{\mu}$ 稳定、$-\sqrt{\mu}$ 不稳定；(2) 跨临界分岔：$0$ 与 $\mu$ 穿越 $\mu = 0$ 交换稳定性；(3) 超临界叉形分岔：$\mu \leq 0$ 时 $0$ 稳定，$\mu > 0$ 时 $0$ 失稳且 $\pm\sqrt{\mu}$ 稳定；(4) 亚临界叉形分岔：$\mu < 0$ 时 $0$ 稳定且 $\pm\sqrt{-\mu}$ 不稳定，$\mu \geq 0$ 时仅 $0$ 且不稳定。}
+\solitem{ex:de:68}{极坐标方程为 $\dot{r} = \mu r - r^3,\; \dot{\theta} = 1$。$\mu \leq 0$ 时原点全局渐近稳定；$\mu > 0$ 时原点变为不稳定焦点，并经超临界 Hopf 分岔生成唯一稳定极限环 $r = \sqrt{\mu}$，周期 $T = 2\pi$。}
+\solitem{ex:de:69}{对所有 $\mu > 0$ 系统均存在唯一稳定极限环。$\mu = 0.1$ 时近似半径 $2$ 的圆、周期约 $2\pi$；随 $\mu$ 增大至 $5, 10$，轨线沿三次零斜线缓慢爬行再瞬间跳变，呈现典型快慢弛豫振荡，周期渐近增长为 $T \approx \left(3 - 2\ln 2\right)\mu$。}
+\solitem{ex:de:70}{平衡点为原点 $\left(0, 0, 0\right)$（鞍点，特征值约 $11.83, -22.83, -2.67$）及两对称点 $\bigl(\pm 6\sqrt{2}, \pm 6\sqrt{2}, 27\bigr)$（特征值约 $-13.85,\; 0.094 \pm 10.19\mathrm{i}$，不稳定鞍焦点）。两相近初值轨线最初贴合，经约 $t \approx 15$--$20$ 后彻底分离；联立切向线性变分方程 $\delta\dot{\mathbf{x}} = \mathbf{J}\left(\mathbf{x}\left(t\right)\right)\delta\mathbf{x}$ 并定期重归一化可得最大 Lyapunov 指数 $\lambda_{\max} \approx 0.906 > 0$，微小的初值测量或舍入误差在有限时间内被指数放大至系统尺度，导致长期逐点不可预测。}
+
+\subsection{ODE 物理建模与实际应用解答}
+
+\solitem{ex:de:71}{$k = \frac{1}{10}\ln\frac{5}{4} \approx 0.02231\,\text{年}^{-1}$；半衰期 $t_{1/2} = \frac{10\ln 2}{\ln\left(5 / 4\right)} \approx 31.06$ 年；$30$ 年后剩余 $100 \times 0.8^3 = 51.2\,\mathrm{g}$；降至 $10\,\mathrm{g}$ 需 $\frac{10\ln 10}{\ln\left(5 / 4\right)} \approx 103.19$ 年。}
+\solitem{ex:de:72}{$T\left(t\right) = 20 + 70\left(\frac{5}{7}\right)^{t / 5}$；冷却至 $40\,^\circ\mathrm{C}$ 需 $t = 5\frac{\ln\left(7 / 2\right)}{\ln\left(7 / 5\right)} \approx 18.62$ 分钟。}
+\solitem{ex:de:73}{$v\left(t\right) = \frac{m g}{k}\left(1 - \mathrm{e}^{-k t / m}\right)$；$x\left(t\right) = \frac{m g}{k} t - \frac{m^2 g}{k^2}\left(1 - \mathrm{e}^{-k t / m}\right)$；终端速度 $v_\infty = m g / k$；达 $95\%$ 需 $t = \frac{m}{k}\ln 20$；$k \to 0^+$ 时展开指数得 $v \to g t,\; x \to \frac{1}{2} g t^2$。}
+\solitem{ex:de:74}{终端速度 $v_\infty = \sqrt{m g / k}$；$v\left(t\right) = v_\infty\tanh\left(\frac{g t}{v_\infty}\right)$；$x\left(t\right) = \frac{m}{k}\ln\cosh\left(\frac{g t}{v_\infty}\right)$。相比线性阻力，平方阻力在高速段制动更强、趋近终端速度更快。}
+\solitem{ex:de:75}{方程 $2\ddot{x} + 18x = 0$（$\omega_0 = 3\,\mathrm{rad/s}$），解为 $x\left(t\right) = 0.1\cos 3t + 0.1\sin 3t = 0.1\sqrt{2}\cos\left(3t - \pi / 4\right)$；振幅 $0.1\sqrt{2}\,\mathrm{m}$，周期 $2\pi / 3\,\mathrm{s}$，最大速度 $0.3\sqrt{2}\,\mathrm{m/s}$，总机械能 $0.18\,\mathrm{J}$。}
+\solitem{ex:de:76}{$c = 1$（欠阻尼）：$\mathrm{e}^{-t / 2}\bigl(\cos\frac{\sqrt{15}}{2}t + \frac{1}{\sqrt{15}}\sin\frac{\sqrt{15}}{2}t\bigr)$；$c = 4$（临界阻尼）：$\left(1 + 2t\right)\mathrm{e}^{-2t}$；$c = 6$（过阻尼）：$\frac{5 + 3\sqrt{5}}{10}\mathrm{e}^{\left(-3 + \sqrt{5}\right)t} + \frac{5 - 3\sqrt{5}}{10}\mathrm{e}^{\left(-3 - \sqrt{5}\right)t}$。}
+\solitem{ex:de:77}{$A\left(\omega\right) = \bigl[\left(4 - \omega^2\right)^2 + 0.16\omega^2\bigr]^{-1/2}$，$\phi = \operatorname{atan2}\left(0.4\omega, 4 - \omega^2\right)$；共振频率 $\omega_r = \sqrt{3.92} \approx 1.980$，最大振幅 $A_{\max} = \left(0.6336\right)^{-1/2} \approx 1.256$；阻尼趋零时峰值在 $\omega = 2$ 处趋于无穷。}
+\solitem{ex:de:78}{机械能 $E = \frac{1}{2}\dot{\theta}^2 + \frac{g}{l}\left(1 - \cos\theta\right)$ 满足 $\dot{E} = 0$。$E < 2g / l$ 为闭合振荡，$E = 2g / l$ 为连接鞍点 $\left(\pm\pi, 0\right)$ 的异宿分界轨，$E > 2g / l$ 为连续旋转。小角度 $\sin\theta \approx \theta$ 得 $T \approx 2\pi\sqrt{l / g}$；振幅 $\theta_0$ 时的精确周期为 $T = 4\sqrt{\frac{l}{g}}\int_0^{\pi / 2}\frac{\mathrm{d}\varphi}{\sqrt{1 - k^2\sin^2\varphi}}$，其中 $k = \sin\left(\theta_0 / 2\right)$。}
+\solitem{ex:de:79}{平衡点为原点 $\left(0, 0\right)$（鞍点）与正共存点 $\left(40 / 3, 15\right)$（线性化为纯虚特征值中心）。第一积分 $H\left(x, y\right) = 0.075 x - \ln x + 0.1 y - 1.5\ln y$ 沿轨线严格守恒，证明正平衡点为非线性中心，周围全为周期闭合轨线。}
+\solitem{ex:de:80}{三式相加得 $\left(S + I + R\right)' = 0$，总人口守恒于 $N$。基本再生数 $R_0 = \beta / \gamma = 3$；当 $S > N / R_0$ 时 $I' > 0$ 疫情扩张，感染达峰值时 $I' = 0$，对应易感人数 $S = N / 3 \approx 3333.3$。}
+
+\subsection{PDE 基础概念与分类解答}
+
+\solitem{ex:de:81}{$u_t = -2\mathrm{e}^{-2t}\sin x\cos y$，$u_x = \mathrm{e}^{-2t}\cos x\cos y$，$u_y = -\mathrm{e}^{-2t}\sin x\sin y$，$u_{xx} = u_{yy} = -\mathrm{e}^{-2t}\sin x\cos y$，$u_{xy} = -\mathrm{e}^{-2t}\cos x\sin y$，$u_{tt} = 4\mathrm{e}^{-2t}\sin x\cos y$；显然 $u_{xx} + u_{yy} = u_t$。}
+\solitem{ex:de:82}{$\nabla u = \left[2x + y z,\; 2y + z x,\; 2z + x y\right]^{\mathsf{T}}$，$\Delta u = 6$，$\nabla\cdot\mathbf{F} = x + y + z$，$\nabla\times\mathbf{F} = \left[-y,\; -z,\; -x\right]^{\mathsf{T}}$。}
+\solitem{ex:de:83}{(1) 线性；(2)、(6) 半线性；(3)、(5)、(8) 拟线性（注：(8) 展开为 $u_t - u^2\Delta u - 2u\norm{\nabla u}^2 = 0$）；(4)、(7) 完全非线性。}
+\solitem{ex:de:84}{(1)、(5) 椭圆型；(2)、(4) 双曲型；(3)、(6) 抛物型。}
+\solitem{ex:de:85}{判别式 $\mathcal{D} = -y$：$y > 0$ 为椭圆型，$y = 0$ 退化为抛物型，$y < 0$ 为双曲型。}
+\solitem{ex:de:86}{$\mathbf{A}$ 的特征值为 $5$ 与 $1$，对应单位正交特征向量 $\frac{1}{\sqrt{2}}\left[1, 1\right]^{\mathsf{T}}$ 与 $\frac{1}{\sqrt{2}}\left[-1, 1\right]^{\mathsf{T}}$。先旋转 $\xi = \frac{x + y}{\sqrt{2}},\; \eta = \frac{-x + y}{\sqrt{2}}$ 化为 $5 u_{\xi\xi} + u_{\eta\eta} = 0$，再伸缩 $\tilde{\xi} = \xi / \sqrt{5}$ 即得标准拉普拉斯方程 $u_{\tilde{\xi}\tilde{\xi}} + u_{\eta\eta} = 0$。}
+\solitem{ex:de:87}{(1) $u\left(0, t\right) = T_1,\; u\left(L, t\right) = T_2$（Dirichlet）；(2) $u_x\left(0, t\right) = u_x\left(L, t\right) = 0$（Neumann）；(3) $u\left(0, t\right) = T_1,\; u_x\left(L, t\right) = 0$（Mixed）；(4) $u_x\left(L, t\right) + h\bigl(u\left(L, t\right) - T_{\mathrm{env}}\bigr) = 0$（Robin）；(5) $u\left(0, t\right) = u\left(L, t\right),\; u_x\left(0, t\right) = u_x\left(L, t\right)$（Periodic）。}
+\solitem{ex:de:88}{(1) 两端均为 $-\alpha k^2 u$；(2) 色散关系 $\omega^2 = c^2 k^2$（即 $\omega = \pm c k$）；(3) $2 - 2 = 0$；(4) 有效定义域为穿孔平面 $\RR^2 \setminus \left\{\left(0, 0\right)\right\}$，原点处对数奇异。}
+\solitem{ex:de:89}{零阶相容条件要求 $u\left(0, 0\right) = u\left(1, 0\right) = 0$，故 (1)、(3) 满足而 (2)、(4) 不满足。若要求 $C^{2, 1}$ 光滑延拓至角点，还须满足一阶相容条件 $f''\left(0\right) = f''\left(1\right) = 0$（(1) 满足，(3) 因 $f'' = -2 \neq 0$ 不满足）。}
+\solitem{ex:de:90}{由 $\dv{}{t}\int_a^b \rho\dif x = J\left(a, t\right) - J\left(b, t\right) + \int_a^b s\dif x = \int_a^b \left(-J_x + s\right)\dif x$ 及区间任意性即得 $\rho_t + J_x = s$；分别代入三种通量立得 $\rho_t + c\rho_x = s$、$\rho_t = D\rho_{xx} + s$ 与 $\rho_t + c\rho_x = D\rho_{xx} + s$。}
+
+\subsection{一阶 PDE 与特征线法解答}
+
+\solitem{ex:de:91}{$u\left(x, t\right) = \mathrm{e}^{-\left(x - 3t\right)^2}$；高斯波峰以恒定速度 $c = 3$ 向右无畸变平移，$t = 0, 1, 2, 3$ 时波峰分别位于 $x = 0, 3, 6, 9$。}
+\solitem{ex:de:92}{特征线满足 $3x - 2y = C$，结合 $u\left(x, 0\right) = \sin x$ 得 $u\left(x, y\right) = \sin\left(x - \frac{2}{3} y\right)$。}
+\solitem{ex:de:93}{$u\left(x, t\right) = \left(x - 2t\right)^2 + 3t$；一般情形沿特征线积分得 $u\left(x, t\right) = u_0\left(x - c t\right) + \int_0^t f\bigl(x - c\left(t - s\right), s\bigr)\dif s$。}
+\solitem{ex:de:94}{$u\left(x, t\right) = \mathrm{e}^{-k t}\sin\left(x - c t\right)$；波形以速度 $c$ 向右输运的同时振幅按 $\mathrm{e}^{-k t}$ 指数衰减。}
+\solitem{ex:de:95}{特征线 $\dv{x}{t} = x \Rightarrow x = x_0 \mathrm{e}^t$（逆映射 $x_0 = x\mathrm{e}^{-t}$），故 $u\left(x, t\right) = \exp\bigl(-x^2 \mathrm{e}^{-2t}\bigr)$。}
+\solitem{ex:de:96}{沿特征线 $\dv{u}{t} = u^2$ 解得 $u\left(x, t\right) = \frac{1}{1 + \left(x - c t\right)^2 - t}$。分母在 $x = c t$ 处取最小值 $1 - t$，故经典解存在于 $0 \leq t < 1$，最早爆破时刻为 $t_* = 1$。}
+\solitem{ex:de:97}{特征线 $x = \xi + t\sin\xi$，隐式解 $u = \sin\left(x - u t\right)$，空间导数 $u_x = \frac{\cos\xi}{1 + t\cos\xi}$。因 $\min_\xi \cos\xi = -1$，首次梯度爆破时间为 $t_* = 1$；此后特征线相交解变为多值，必须引入积分守恒律弱解与熵解。}
+\solitem{ex:de:98}{由 Rankine--Hugoniot 条件得激波速度 $s = \frac{0^2 / 2 - 2^2 / 2}{0 - 2} = 1$，且满足熵条件 $2 > 1 > 0$；唯一熵解为 $u\left(x, t\right) = 2$（$x < t$）、$0$（$x > t$）。}
+\solitem{ex:de:99}{自相似稀疏波熵解为 $u\left(x, t\right) = 0$（$x \leq 0$）、$x / t$（$0 < x < 2t$）、$2$（$x \geq 2t$）。激波处特征线从两侧汇入间断，而稀疏波处特征线呈扇形发散，将间断瞬间拉平为连续斜坡。}
+\solitem{ex:de:100}{代入 $u = -2\nu\phi_x / \phi$ 化简得 $u_t + u u_x - \nu u_{xx} = -2\nu\partial_x\bigl(\frac{\phi_t - \nu\phi_{xx}}{\phi}\bigr) = 0$。由初值积分得 $\phi\left(x, 0\right) = \exp\!\left(-\frac{1}{2\nu}\int_0^x f\left(s\right)\dif s\right)$，再与一维热核卷积即得有黏 Burgers 方程的显式积分解。}
+
+\subsection{Laplace 方程与 Poisson 方程解答}
+
+\solitem{ex:de:101}{(1)、(3)、(4) 在全平面 $\RR^2$ 上调和；(2) $\Delta u = 4 \neq 0$，非调和；(5) 在 $\RR^2 \setminus \left\{\mathbf{0}\right\}$ 上调和；(6) 在 $\RR^3 \setminus \left\{\mathbf{0}\right\}$ 上调和。}
+\solitem{ex:de:102}{连续积分两次并定出边界常数得 $u\left(x\right) = x - x^3$。}
+\solitem{ex:de:103}{$u\left(x, y\right) = T_0\frac{\sinh\left(\pi y / L\right)}{\sinh\left(\pi H / L\right)}\sin\frac{\pi x}{L}$。}
+\solitem{ex:de:104}{$u\left(x, y\right) = \sum_{n=1}^{\infty} b_n\frac{\sinh\left(n\pi y / L\right)}{\sinh\left(n\pi H / L\right)}\sin\frac{n\pi x}{L}$，其中 $b_n = \frac{2}{L}\int_0^L f\left(x\right)\sin\frac{n\pi x}{L}\dif x$。对 $L = H = 1,\; f\left(x\right) = x\left(1 - x\right)$，分部积分得 $b_n = \frac{4\left[1 - \left(-1\right)^n\right]}{n^3 \pi^3}$。}
+\solitem{ex:de:105}{有界调和模态为 $1,\; r^n\cos n\theta,\; r^n\sin n\theta$，直接匹配边界得 $u\left(r, \theta\right) = 3 + 2r\cos\theta + r^2\sin 2\theta$。}
+\solitem{ex:de:106}{由径向方程 $u'' + u' / r = 0$ 得 $u\left(r\right) = T_1 + \frac{T_2 - T_1}{\ln\left(b / a\right)}\ln\frac{r}{a}$，描述内外壁定温长圆筒壁内的对数稳态温度分布。}
+\solitem{ex:de:107}{球对称方程 $-\frac{1}{r^2}\left(r^2 u'\right)' = q$ 积分并利用球心有界（剔除 $1 / r$ 项）与 $u\left(R\right) = 0$ 得 $u\left(r\right) = \frac{q}{6}\left(R^2 - r^2\right)$，球心峰值 $u\left(0\right) = q R^2 / 6$ 与半径平方成正比。}
+\solitem{ex:de:108}{由最大值原理 $0 = \min_{\partial\Omega} u \leq u\left(\mathbf{x}\right) \leq \max_{\partial\Omega} u = 0$，故 $u \equiv 0$；对两个同边值调和函数 $u_1, u_2$，其差 $w = u_1 - u_2$ 调和且边界为零，从而 $u_1 \equiv u_2$。}
+\solitem{ex:de:109}{对 $-\Delta u = f$ 在 $\Omega$ 上积分并应用散度定理得 $\int_\Omega f\dif\mathbf{x} = -\int_\Omega \nabla\cdot\left(\nabla u\right)\dif\mathbf{x} = -\int_{\partial\Omega}\pdv{u}{n}\dif S = -\int_{\partial\Omega} g\dif S$。若 $u_1, u_2$ 同解，则差函数 $w$ 满足 $\int_\Omega \norm{\nabla w}^2\dif\mathbf{x} = 0$，连通域上必为常数。}
+\solitem{ex:de:110}{在挖去小球 $B_\varepsilon\left(\mathbf{0}\right)$ 的区域上对测试函数 $\varphi \in C_c^\infty\left(\RR^3\right)$ 应用格林第二恒等式，因 $G$ 在原点外调和，体积分为零；球面积分中 $\partial_r G = -\left(4\pi\varepsilon^2\right)^{-1}$ 与球面积 $4\pi\varepsilon^2$ 恰好相消，令 $\varepsilon \to 0^+$ 得 $-\int_{\RR^3} G\Delta\varphi\dif\mathbf{x} = \varphi\left(\mathbf{0}\right)$，即 $-\Delta G = \delta_0$。卷积解要求 $f$ 具足够衰减与局部 Hölder 连续性（如 $f \in C_c^2\left(\RR^3\right)$），并自动满足无穷远衰减 $u\left(\mathbf{x}\right) \to 0$。}
+
+\subsection{热传导方程与扩散方程解答}
+
+\solitem{ex:de:111}{$u\left(x, t\right) = 3\mathrm{e}^{-8t}\sin 2x$。}
+\solitem{ex:de:112}{$u\left(x, t\right) = 2\mathrm{e}^{-t}\sin x + 3\mathrm{e}^{-9t}\sin 3x - 4\mathrm{e}^{-25t}\sin 5x$。高波数模态按 $\mathrm{e}^{-n^2 t}$ 极速衰减，当 $t \to +\infty$ 时主导渐近项为 $2\mathrm{e}^{-t}\sin x$。}
+\solitem{ex:de:113}{$u\left(x, t\right) = \sum_{n=1}^{\infty} b_n\sin\frac{n\pi x}{L}\mathrm{e}^{-\alpha n^2 \pi^2 t / L^2}$，其中 $b_n = \frac{4 L^2\left[1 - \left(-1\right)^n\right]}{n^3 \pi^3}$。}
+\solitem{ex:de:114}{稳态解 $u_s\left(x\right) = T_1 + \frac{T_2 - T_1}{L} x$，差函数满足齐次热方程与初值 $A\sin\left(\pi x / L\right)$，故 $u\left(x, t\right) = T_1 + \frac{T_2 - T_1}{L} x + A\sin\frac{\pi x}{L}\mathrm{e}^{-\alpha\pi^2 t / L^2}$。}
+\solitem{ex:de:115}{$u\left(x, t\right) = \frac{a_0}{2} + \sum_{n=1}^{\infty} a_n\cos\frac{n\pi x}{L}\mathrm{e}^{-\alpha n^2 \pi^2 t / L^2}$，$a_n = \frac{2}{L}\int_0^L f\left(\xi\right)\cos\frac{n\pi\xi}{L}\dif\xi$。因 $\dv{}{t}\int_0^L u\dif x = \alpha\bigl[u_x\bigr]_0^L = 0$，总热量守恒，且 $\lim_{t \to +\infty} u\left(x, t\right) = \frac{a_0}{2} = \frac{1}{L}\int_0^L f\left(\xi\right)\dif\xi$。}
+\solitem{ex:de:116}{$u\left(x, t\right) = 2 + \mathrm{e}^{-t}\cos x + 3\mathrm{e}^{-4t}\sin 2x$。}
+\solitem{ex:de:117}{空间傅里叶变换得 $\hat{u}\left(k, t\right) = \mathrm{e}^{-\alpha k^2 t}$，配平方逆变换得 $G\left(x, t\right) = \left(4\pi\alpha t\right)^{-1/2}\mathrm{e}^{-x^2 / \left(4\alpha t\right)}$，恰好为均值 $0$、方差 $2\alpha t$ 的正态概率密度，故总积分为 $1$。}
+\solitem{ex:de:118}{两独立正态密度卷积仍为正态密度，方差相加得 $\sigma\left(t\right)^2 = \sigma_0^2 + 2\alpha t$，故 $u\left(x, t\right) = \frac{1}{\sqrt{2\pi\left(\sigma_0^2 + 2\alpha t\right)}}\exp\!\left(-\frac{x^2}{2\left(\sigma_0^2 + 2\alpha t\right)}\right)$，峰值按 $\bigl(2\pi\left(\sigma_0^2 + 2\alpha t\right)\bigr)^{-1/2}$ 下降。}
+\solitem{ex:de:119}{$\dv{E}{t} = \int_\Omega u u_t\dif\mathbf{x} = \alpha\int_\Omega u\Delta u\dif\mathbf{x} = -\alpha\int_\Omega \norm{\nabla u}^2\dif\mathbf{x}$。由 Poincaré 不等式 $\norm{\nabla u}_{L^2}^2 \geq \lambda_1\norm{u}_{L^2}^2 = 2\lambda_1 E$ 得 $E'\left(t\right) \leq -2\alpha\lambda_1 E\left(t\right)$，故 $E\left(t\right) \leq E\left(0\right)\mathrm{e}^{-2\alpha\lambda_1 t}$。}
+\solitem{ex:de:120}{取终端扰动 $\delta u_n\left(x, T\right) = n^{-1}\sin n x \to 0$，对应初始扰动 $\delta u_n\left(x, 0\right) = n^{-1}\mathrm{e}^{n^2 T}\sin n x$ 在 $n \to \infty$ 时振幅指数发散，彻底破坏对数据的连续依赖性（违背 Hadamard 适定性）。Tikhonov 正则化或高频截断通过压制大 $n$ 模态恢复反演稳定性。}
+
+\subsection{波动方程与数学物理方程解答}
+
+\solitem{ex:de:121}{$u\left(x, t\right) = \frac{1}{2}\bigl[\sin\left(x - 2t\right) + \sin\left(x + 2t\right)\bigr] = \sin x\cos 2t$。}
+\solitem{ex:de:122}{$u\left(x, t\right) = \frac{1}{2c}\int_{x - c t}^{x + c t}\cos s\dif s = \frac{1}{c}\cos x\sin c t$。}
+\solitem{ex:de:123}{$u\left(x, t\right) = \sin\frac{\pi x}{L}\cos\frac{c\pi t}{L}$；角频率 $\omega_1 = \frac{c\pi}{L}$，频率 $\nu_1 = \frac{c}{2L}$，周期 $T_1 = \frac{2L}{c}$。}
+\solitem{ex:de:124}{一般解 $u\left(x, t\right) = \sum_{n=1}^{\infty}\left(A_n\cos\frac{n\pi c t}{L} + B_n\sin\frac{n\pi c t}{L}\right)\sin\frac{n\pi x}{L}$，其中 $A_n = \frac{2}{L}\int_0^L f\sin\frac{n\pi x}{L}\dif x$，$B_n = \frac{2}{n\pi c}\int_0^L g\sin\frac{n\pi x}{L}\dif x$；特例解为 $u\left(x, t\right) = 2\sin x\cos t - \sin 3x\cos 3t + 2\sin 2x\sin 2t$。}
+\solitem{ex:de:125}{$E'\left(t\right) = \int_\Omega \left(u_t u_{tt} + c^2\nabla u\cdot\nabla u_t\right)\dif\mathbf{x} = \int_\Omega u_t\left(u_{tt} - c^2\Delta u\right)\dif\mathbf{x} + c^2\int_{\partial\Omega} u_t\pdv{u}{n}\dif S = 0$。两同初边值解之差 $w$ 满足 $E_w\left(t\right) \equiv E_w\left(0\right) = 0$，故 $w_t \equiv 0$ 且 $\nabla w \equiv \mathbf{0}$，结合零初值立得 $w \equiv 0$。}
+\solitem{ex:de:126}{设 $u = T_n\left(t\right)\sin\frac{n\pi x}{L}$，时间函数满足 $T_n'' + 2\gamma T_n' + \omega_n^2 T_n = 0$（$\omega_n = \frac{n\pi c}{L}$），$T_n\left(0\right) = 1,\; T_n'\left(0\right) = 0$。当 $\omega_n > \gamma$（高频模态）呈欠阻尼衰减振荡；$\omega_n = \gamma$ 临界阻尼；$\omega_n < \gamma$（低频模态）过阻尼非振荡衰减。}
+\solitem{ex:de:127}{空间特征函数 $\phi_{m, n}\left(x, y\right) = \sin\frac{m\pi x}{a}\sin\frac{n\pi y}{b}$，对应 Helmholtz 特征值 $\lambda_{m, n} = \pi^2\left(\frac{m^2}{a^2} + \frac{n^2}{b^2}\right)$ 与角频率 $\omega_{m, n} = c\sqrt{\lambda_{m, n}}$；一般解为各模态关于时间因子 $A_{m, n}\cos\omega_{m, n} t + B_{m, n}\sin\omega_{m, n} t$ 的双重级数叠加。}
+\solitem{ex:de:128}{边界条件 $\psi\left(0\right) = \psi\left(L\right) = 0$ 导出本征态 $\phi_n\left(x\right) = \sqrt{\frac{2}{L}}\sin\frac{n\pi x}{L}$ 与量子化能级 $E_n = \frac{n^2 \pi^2 \hbar^2}{2m L^2}$（$n \in \NN$）；任意归一化初态 $\psi_0 = \sum c_n\phi_n$ 的含时演化为 $\psi\left(x, t\right) = \sum_{n=1}^{\infty} c_n\phi_n\left(x\right)\mathrm{e}^{-\mathrm{i} E_n t / \hbar}$。}
+\solitem{ex:de:129}{对法拉第定律取旋度得 $\nabla\times\left(\nabla\times\mathbf{E}\right) = -\partial_t\left(\nabla\times\mathbf{B}\right) = -\mu_0\varepsilon_0 \mathbf{E}_{tt}$；结合 $\nabla\cdot\mathbf{E} = 0$ 化为 $\mathbf{E}_{tt} = c^2\Delta\mathbf{E}$，同理 $\mathbf{B}_{tt} = c^2\Delta\mathbf{B}$，其中电磁波速 $c = \left(\mu_0\varepsilon_0\right)^{-1/2}$。}
+\solitem{ex:de:130}{因对流项 $\left(\mathbf{v}\cdot\nabla\right)\mathbf{v} = \mathbf{0}$，动量方程简化为 $\mu u''\left(y\right) = -G$，结合 $u\left(0\right) = u\left(H\right) = 0$ 得抛物线速度剖面 $u\left(y\right) = \frac{G}{2\mu} y\left(H - y\right)$；最大速度 $u_{\max} = \frac{G H^2}{8\mu}$，平均速度 $\bar{u} = \frac{G H^2}{12\mu}$，单位宽度体积流量 $Q = \frac{G H^3}{12\mu}$。}
+
+\subsection{弱解、Sobolev 空间与变分法解答}
+
+\solitem{ex:de:131}{对任意 $\varphi \in C_c^\infty\left(-1, 1\right)$ 分区间 $\left(-1, 0\right)$ 与 $\left(0, 1\right)$ 分部积分得 $\int_{-1}^1 \abs{x}\varphi'\dif x = -\int_{-1}^1 \sgn\left(x\right)\varphi\dif x$，故弱导数 $u' = \sgn\left(x\right) \in L^2\left(-1, 1\right)$，从而 $u \in H^1\left(-1, 1\right)$。二阶分布导数 $2\delta_0$ 非局部可积函数，故 $u \notin H^2\left(-1, 1\right)$。}
+\solitem{ex:de:132}{$\inner{H'}{\varphi} = -\int_0^\infty \varphi'\dif x = \varphi\left(0\right) = \inner{\delta_0}{\varphi}$，故 $H' = \delta_0$；由 $\sgn\left(x\right) = 2H\left(x\right) - 1$ 得 $\left(\abs{x}\right)'' = 2\delta_0$；对 $x_+ = \max\left(x, 0\right)$，一阶弱导数为 $H\left(x\right)$，二阶分布导数为 $\delta_0$。}
+\solitem{ex:de:133}{由 $\int_0^1 x^{-p\alpha}\dif x < \infty \Leftrightarrow p\alpha < 1$，得 $f \in L^p\left(0, 1\right) \Leftrightarrow \alpha < 1 / p$（特别地，$L^1$ 需 $\alpha < 1$，$L^2$ 需 $\alpha < 1 / 2$）。$f' = -\alpha x^{-\alpha - 1} \in L^2$ 要求 $\alpha = 0$ 或 $2\left(\alpha + 1\right) < 1$，故 $f \in H^1\left(0, 1\right) \Leftrightarrow \alpha < -1 / 2$ 或 $\alpha = 0$。}
+\solitem{ex:de:134}{$\norm{u}_{L^1} = \frac{1}{6}$，$\norm{u}_{L^2} = \frac{1}{\sqrt{30}}$，$\norm{u}_{L^\infty} = \frac{1}{4}$，$\norm{u'}_{L^2} = \frac{1}{\sqrt{3}}$，$\norm{u}_{H^1} = \sqrt{\frac{11}{30}}$；因 $u \in C^1\left[0, 1\right]$ 且满足零边界 $u\left(0\right) = u\left(1\right) = 0$，故 $u \in H_0^1\left(0, 1\right)$ 成立。}
+\solitem{ex:de:135}{由 $u\left(x\right) = \int_0^x u'\left(s\right)\dif s$ 与 Cauchy--Schwarz 不等式得 $\abs{u\left(x\right)}^2 \leq x\int_0^L \abs{u'}^2\dif s$，再积分得 $\int_0^L \abs{u}^2\dif x \leq \frac{L^2}{2}\int_0^L \abs{u'}^2\dif x \leq L^2\int_0^L \abs{u'}^2\dif x$。按正弦基展开 $u = \sum c_n\sin\frac{n\pi x}{L}$，由 Parseval 恒等式 $\norm{u'}_{L^2}^2 = \sum \left(\frac{n\pi}{L}\right)^2\frac{L}{2}\abs{c_n}^2 \geq \frac{\pi^2}{L^2}\norm{u}_{L^2}^2$ 得最佳常数 $L^2 / \pi^2$，等号当且仅当 $u = C\sin\left(\pi x / L\right)$ 时取到。}
+\solitem{ex:de:136}{弱形式：$a\left(u, v\right) \coloneqq \int_\Omega a\left(\mathbf{x}\right)\nabla u\cdot\nabla v\dif\mathbf{x} = \int_\Omega f v\dif\mathbf{x} \eqqcolon F\left(v\right)$（$\forall v \in H_0^1\left(\Omega\right)$）。连续性：$\abs{a\left(u, v\right)} \leq a_1\norm{\nabla u}_{L^2}\norm{\nabla v}_{L^2} \leq a_1\norm{u}_{H^1}\norm{v}_{H^1}$；强制性：结合 Poincaré 不等式 $\norm{v}_{L^2} \leq C_P\norm{\nabla v}_{L^2}$ 得 $a\left(v, v\right) \geq \frac{a_0}{1 + C_P^2}\norm{v}_{H^1}^2$。}
+\solitem{ex:de:137}{双线性形式 $a\left(u, v\right) = \int_\Omega \left(\nabla u\cdot\nabla v + u v\right)\dif\mathbf{x} = \inner{u}{v}_{H^1}$ 恰好是 $H_0^1\left(\Omega\right)$ 的标准内积，自动满足连续性（$M = 1$）与强制性（$c = 1$）；且 $\abs{F\left(v\right)} \leq \norm{f}_{L^2}\norm{v}_{L^2} \leq \norm{f}_{L^2}\norm{v}_{H^1}$。由 Lax--Milgram 定理存在唯一弱解且 $\norm{u}_{H^1} \leq \norm{f}_{L^2}$（$C = 1$）。}
+\solitem{ex:de:138}{(1) $y'' = 0$（直线，一维狄利克雷能量极小）；(2) $-y'' + y = x$（弹性基础梁平衡）；(3) $\dv{}{x}\bigl(y' / \sqrt{1 + \left(y'\right)^2}\bigr) = 0 \Rightarrow y'' = 0$（平面两点间最短曲线为直线）；(4) $-\Delta u + u^3 = f$（非线性半线性椭圆 PDE）。}
+\solitem{ex:de:139}{展开 $J\left[u^* + \varepsilon v\right] = J\left[u^*\right] + \varepsilon\bigl(\int_\Omega \nabla u^*\cdot\nabla v\dif\mathbf{x} - \int_\Omega f v\dif\mathbf{x}\bigr) + \frac{\varepsilon^2}{2}\int_\Omega \norm{\nabla v}^2\dif\mathbf{x}$。因最后一项恒非负，一阶项恒零当且仅当 $u^*$ 为全局极小点；又当 $v \neq 0$ 时 $\int_\Omega \norm{\nabla v}^2\dif\mathbf{x} > 0$（Poincaré 不等式），泛函严格凸故极小点唯一。}
+\solitem{ex:de:140}{(1) $s = \frac{2 - 0}{2 - 0} = 1$，弱解恒等式满足，但 $f'\left(u_L\right) = 0 < s = 1 < 2 = f'\left(u_R\right)$，特征线背离间断发散，违背 Lax 熵条件；(2) 分段极小化得黏性解 $u\left(x, t\right) = \abs{x} - t / 2$（$\abs{x} > t$）与 $x^2 / \left(2t\right)$（$\abs{x} \leq t$）；(3) 经典解需逐点光滑；弱解适合散度型线性/拟线性 PDE；熵解专治双曲守恒律激波唯一性；黏性解针对非散度型完全非线性一阶或二阶椭圆/抛物 PDE（如 HJ/HJB 方程）。}
+
+\subsection{ODE 数值计算解答}
+
+\solitem{ex:de:141}{公式 $y_N = \left(1 + h\right)^{1 / h}$：$h = 0.5$ 得 $2.25$（绝对误差 $0.4683$，相对误差 $17.2\%$）；$h = 0.25$ 得 $2.441406$（误差 $0.2769$，$10.2\%$）；$h = 0.1$ 得 $2.593742$（误差 $0.1245$，$4.58\%$）。误差与步长 $h$ 近似成正比。}
+\solitem{ex:de:142}{显式 Euler 放大因子 $1 - 5h$：$h = 0.1$ 时因子 $0.5$ 单调稳定衰减；$h = 0.4$ 时因子 $-1$ 等幅振荡不衰减；$h = 0.5$ 时因子 $-1.5$ 振荡发散爆炸。隐式 Euler 放大因子 $\left(1 + 5h\right)^{-1}$ 在三个步长下依次为 $2 / 3,\; 1 / 3,\; 2 / 7$，始终严格单调衰减且无条件稳定。}
+\solitem{ex:de:143}{精确解 $y\left(t\right) = 2\mathrm{e}^t - t - 1$，$y\left(0.1\right) \approx 1.110342,\; y\left(0.2\right) \approx 1.242806$。显式 Euler 得 $1.1,\; 1.22$；Heun 与显式中点法（对该线性方程数值一致）均得 $1.11,\; 1.24205$，精度较 Euler 高约两个数量级。}
+\solitem{ex:de:144}{步长 $h = 0.2$ 下 RK4 给出 $y_1 \approx 0.8292933$（精确值 $0.8292986$，误差 $5.3 \times 10^{-6}$），$y_2 \approx 1.2140762$（精确值 $1.2140877$，误差 $1.1 \times 10^{-5}$）。}
+\solitem{ex:de:145}{理论收敛阶依次为 Euler $p = 1$、Heun $p = 2$、RK4 $p = 4$；在双对数坐标图上，误差曲线的渐近斜率在舍入误差占优前应精确吻合 $1, 2, 4$。}
+\solitem{ex:de:146}{显式 Euler：$R\left(z\right) = 1 + z$（以 $-1$ 为圆心、半径 $1$ 的闭圆盘）；隐式 Euler：$R\left(z\right) = \left(1 - z\right)^{-1}$（以 $+1$ 为圆心、半径 $1$ 的开圆盘外部，兼具 A-稳定与 L-稳定）；Heun：$R\left(z\right) = 1 + z + z^2 / 2$；RK4：$R\left(z\right) = 1 + z + z^2 / 2 + z^3 / 6 + z^4 / 24$。三个显式方法的稳定域均有界，均非 A-稳定也非 L-稳定。}
+\solitem{ex:de:147}{快分量特征值 $\lambda_2 = -1000$ 迫使显式 Euler 步长 $h < 0.002$、RK45 步长亦被锁定在 $O\left(10^{-3}\right)$，在 $\left[0, 5\right]$ 上需数千步；而隐式 Euler、BDF 与 Radau 具 A-/L-稳定性，在初始瞬态层 $t \lesssim 0.01$ 过去后可大幅放宽步长，仅需数十步即可高精度完成积分。}
+\solitem{ex:de:148}{精确解为 $y\left(t\right) = \cos t - \mathrm{e}^{-1000t}$。初始极短边界层内 $\mathrm{e}^{-1000t}$ 剧变，两者均自动取极小步长；当 $t > 0.02$ 跟踪光滑慢曲线 $\cos t$ 时，Radau 步长迅速放大几个数量级，而 RK45 仍因刚性稳定性约束被迫维持小步长。}
+\solitem{ex:de:149}{显式 Euler 放大因子 $\sqrt{1 + h^2} > 1$，能量指数发散；RK4 虽精度高但放大因子略小于 $1$，长时下能量单调耗散衰减；辛 Euler 与 Velocity Verlet 精确保持相空间面积（雅可比行列式为 $1$），存在修正影子哈密顿量，因此能量误差仅在 $O\left(h\right)$ 或 $O\left(h^2\right)$ 幅度内长期有界振荡而不发生系统性漂移。}
+\solitem{ex:de:150}{打靶法由线性性知 $y\left(1; s\right) = s\sin 1$，牛顿法一步收敛至 $s^* = 1 / \sin 1 \approx 1.188395$；有限差分法则在等距网格上离散为三对角系统 $\left(u_{i+1} - 2 u_i + u_{i-1}\right) / h^2 + u_i = 0$，一次线性求解即可达 $O\left(h^2\right)$ 全局精度。}
+
+\subsection{PDE 数值计算解答}
+
+\solitem{ex:de:151}{前向差分误差 $\frac{h}{2} u'' + O\left(h^2\right)$（一阶）；一阶中心差分误差 $\frac{h^2}{6} u''' + O\left(h^4\right)$（二阶）；二阶中心差分误差 $\frac{h^2}{12} u^{\left(4\right)} + O\left(h^4\right)$（二阶）。一阶导数四阶中心差分格式为 $\frac{-u_{i+2} + 8 u_{i+1} - 8 u_{i-1} + u_{i-2}}{12h} = u_i' + O\left(h^4\right)$。}
+\solitem{ex:de:152}{三对角系统 $16\begin{bmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{bmatrix}\mathbf{U} = \begin{bmatrix} 2 \\ 2 \\ 2 \end{bmatrix}$，解得内部节点 $U_1 = \frac{3}{16},\; U_2 = \frac{1}{4},\; U_3 = \frac{3}{16}$；因精确解 $u\left(x\right) = x\left(1 - x\right)$ 为二次多项式，四阶导数为零，故节点数值解与精确解完全重合。}
+\solitem{ex:de:153}{当 $h = 1 / 3$ 时有 $4$ 个对称内部节点，由对称性值全相等且满足 $9\left(4U - 2U\right) = 1$，解得 $U = 1 / 18$。对 $h = 1 / 10,\; 1 / 50$，利用 Kronecker 和 $\mathbf{K}_{2\mathrm{D}} = \mathbf{K}_{1\mathrm{D}} \otimes \mathbf{I} + \mathbf{I} \otimes \mathbf{K}_{1\mathrm{D}}$ 以 CSR 稀疏格式组装，并用稀疏直接求解器或共轭梯度法求解。}
+\solitem{ex:de:154}{傅里叶数 $r = \frac{0.1 \times 0.1}{0.25^2} = 0.16 \leq 0.5$，满足稳定性条件。因 $\sin\left(i\pi / 4\right)$ 为离散拉普拉斯精确特征模态，单步放大因子为 $G = 1 - 4r\sin^2\left(\pi / 8\right) = 0.68 + 0.16\sqrt{2} \approx 0.906274$，故第 $n = 1, 2, 3$ 层内部节点 $\left(U_1^n, U_2^n, U_3^n\right) = G^n\bigl(\frac{\sqrt{2}}{2}, 1, \frac{\sqrt{2}}{2}\bigr)$（例如 $U_2^1 \approx 0.9063,\; U_2^2 \approx 0.8213,\; U_2^3 \approx 0.7444$）。}
+\solitem{ex:de:155}{代入模态得 $G = 1 + r\left(\mathrm{e}^{\mathrm{i}\theta} - 2 + \mathrm{e}^{-\mathrm{i}\theta}\right) = 1 - 4r\sin^2\left(\theta / 2\right)$（$\theta = k\Delta x$）。要求 $-1 \leq G \leq 1$ 对所有 $\theta$ 成立即得 $r \leq 1 / 2$；二维等距网格下 $G = 1 - 4r\left(\sin^2\frac{\theta_x}{2} + \sin^2\frac{\theta_y}{2}\right)$，最坏情形为 $1 - 8r \geq -1$，故须满足 $r \leq 1 / 4$。}
+\solitem{ex:de:156}{矩阵形式为 $\left(\mathbf{I} - \frac{r}{2}\mathbf{D}_2\right)\mathbf{U}^{n+1} = \left(\mathbf{I} + \frac{r}{2}\mathbf{D}_2\right)\mathbf{U}^n$，放大因子 $G = \frac{1 - 2r\sin^2\left(\theta / 2\right)}{1 + 2r\sin^2\left(\theta / 2\right)}$ 恒满足 $\abs{G} \leq 1$（无条件稳定，且具时间、空间二阶精度）。FTCS 最简单但受 $r \leq 1 / 2$ 限制；隐式 Euler 无条件稳定但仅时间一阶；Crank--Nicolson 兼顾二阶精度与无条件稳定，仅在极粗步长下高频模态 $G \to -1$ 可能出现轻微衰减振荡。}
+\solitem{ex:de:157}{记库朗数 $C = c\Delta t / \Delta x$：(1) FTCS 放大因子 $1 - \mathrm{i} C\sin\theta$，模恒大于 $1$，无条件不稳定；(2) 一阶迎风 $U_i^{n+1} = U_i^n - C\left(U_i^n - U_{i-1}^n\right)$，稳定条件 $0 \leq C \leq 1$，具较强数值扩散；(3) Lax--Friedrichs 稳定条件 $0 \leq C \leq 1$，数值扩散更强；(4) Lax--Wendroff 为二阶精度，稳定条件 $0 \leq C \leq 1$，光滑波精度高但遇方波间断因数值色散产生过冲振荡。}
+\solitem{ex:de:158}{单元刚度矩阵 $\mathbf{K}_e = \frac{1}{h}\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$，单元载荷 $\mathbf{F}_e = \frac{h}{2}\begin{bmatrix} 1 \\ 1 \end{bmatrix}$；施加零边界后得 $4\begin{bmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{bmatrix}\mathbf{U} = \begin{bmatrix} 1 / 4 \\ 1 / 4 \\ 1 / 4 \end{bmatrix}$，解得内部节点 $U_1 = U_3 = \frac{3}{32},\; U_2 = \frac{1}{8}$（节点精确）。精确误差 $\norm{u - u_h}_{L^2} = \frac{1}{32\sqrt{30}}$，$H^1$ 半范数误差 $\abs{u - u_h}_{H^1} = \frac{1}{8\sqrt{3}}$。}
+\solitem{ex:de:159}{Rusanov 通量：$F_{i+1/2} = \frac{1}{2}\bigl(f\left(U_L\right) + f\left(U_R\right)\bigr) - \frac{1}{2}\max\left(\abs{U_L}, \abs{U_R}\right)\left(U_R - U_L\right)$；Godunov 通量对凸通量 $f\left(u\right) = u^2 / 2$ 精确求解局部黎曼问题：$U_L \leq U_R$ 时取 $\min_{u \in \left[U_L, U_R\right]} f\left(u\right)$，$U_L > U_R$ 时取 $\max\left(f\left(U_L\right), f\left(U_R\right)\right)$。两者均严格守恒，Godunov 激波过渡更锐利且无熵违背，Rusanov 计算简便但数值耗散稍大。}
+\solitem{ex:de:160}{该初值仅含前 $5$ 阶有限傅里叶模态：只要网格点数 $N > 10$，Fourier 谱方法在空间上即达到机器精度（谱精确，误差随光滑度指数衰减），而二阶有限差分误差仅为 $O\left(N^{-2}\right)$。但谱离散最大特征值模为 $\alpha\left(N / 2\right)^2$，比有限差分的 $4\alpha / \Delta x^2 = \alpha N^2 / \pi^2$ 略大，两者均呈 $O\left(N^2\right)$ 刚性。}
+
+\subsection{随机微分方程、金融数学与最优控制解答}
+
+\solitem{ex:de:161}{确定性解为 $x_0 \mathrm{e}^{\mu t}$，SDE 解为随机过程 $x_0\exp\bigl[\left(\mu - \sigma^2 / 2\right)t + \sigma W_t\bigr]$。漂移项刻画确定性平均趋势，扩散项刻画随机波动强度；布朗运动轨道具有非零二次变差 $\left(\mathrm{d}W_t\right)^2 = \mathrm{d}t$ 而几乎处处不可微，故 $\mathrm{d}W_t / \mathrm{d}t$ 不存在经典导数；由于 Itô 积分均值恒为零，对 SDE 积分形式取期望消去扩散项，故期望满足 $\dv{}{t}\expect{X_t} = \mu\expect{X_t}$。}
+\solitem{ex:de:162}{由 Itô 引理 $\mathrm{d}\ln S_t = \left(\mu - \frac{\sigma^2}{2}\right)\dif t + \sigma\dif W_t$，解得 $S_t = S_0\exp\bigl[\left(\mu - \sigma^2 / 2\right)t + \sigma W_t\bigr]$；利用对数正态矩公式得 $\expect{S_t} = S_0 \mathrm{e}^{\mu t}$，$\expect{S_t^2} = S_0^2 \mathrm{e}^{\left(2\mu + \sigma^2\right)t}$，$\variance{S_t} = S_0^2 \mathrm{e}^{2\mu t}\left(\mathrm{e}^{\sigma^2 t} - 1\right)$。}
+\solitem{ex:de:163}{解为 $X_t = \mu + \left(x_0 - \mu\right)\mathrm{e}^{-\theta t} + \sigma\int_0^t \mathrm{e}^{-\theta\left(t - s\right)}\dif W_s$。条件期望 $\mu + \left(x_0 - \mu\right)\mathrm{e}^{-\theta t}$，条件方差 $\frac{\sigma^2}{2\theta}\left(1 - \mathrm{e}^{-2\theta t}\right)$，平稳分布 $\mathcal{N}\bigl(\mu, \frac{\sigma^2}{2\theta}\bigr)$，平稳自协方差 $\frac{\sigma^2}{2\theta}\mathrm{e}^{-\theta\abs{h}}$，均值回归半衰期 $t_{1/2} = \frac{\ln 2}{\theta}$。}
+\solitem{ex:de:164}{Fokker--Planck 方程为 $p_t = \theta\left(x p\right)_x + \frac{\sigma^2}{2} p_{xx}$。令稳态概率通量 $J = -\theta x p_\infty - \frac{\sigma^2}{2} p_\infty' = 0$，积分并归一化得 $p_\infty\left(x\right) = \sqrt{\frac{\theta}{\pi\sigma^2}}\exp\!\left(-\frac{\theta x^2}{\sigma^2}\right)$，恰好与零均值 OU 过程的平稳高斯分布 $\mathcal{N}\bigl(0, \sigma^2 / \left(2\theta\right)\bigr)$ 一致。}
+\solitem{ex:de:165}{由马尔可夫性 $M_t \coloneqq u\left(t, X_t\right)$ 为鞅；应用 Itô 公式得漂移项 $\bigl(u_t + b u_x + \frac{1}{2}\sigma^2 u_{xx}\bigr)\dif t$ 必须恒零，并配终端条件 $u\left(T, x\right) = g\left(x\right)$。后向方程关于初始时空变量沿时间倒推演化期望，算子 $\mathcal{L}$ 恰好是前向方程（关于终端变量顺推密度）算子 $\mathcal{L}^*$ 的形式伴随。}
+\solitem{ex:de:166}{构造无风险自融资组合 $\Pi = V - V_S S$（Delta 对冲），应用 Itô 公式消去 $\mathrm{d}W_t$ 项得 $\mathrm{d}\Pi = \bigl(V_t + \frac{1}{2}\sigma^2 S^2 V_{SS}\bigr)\dif t$；由无套利原理其收益率必须等于无风险利率 $r\Pi\dif t$，整理即得 Black--Scholes PDE。因随机风险已被完全复制对冲，投资者风险偏好与真实漂移 $\mu$ 彻底消去。}
+\solitem{ex:de:167}{令 $x = \ln\left(S / K\right),\; \tau = T - t,\; k = 2r / \sigma^2$，并作变换 $V = K\exp\bigl(-\frac{1}{2}\left(k - 1\right) x - \frac{1}{4}\left(k + 1\right)^2\frac{\sigma^2\tau}{2}\bigr) u\left(x, \tau\right)$，方程化为 $u_\tau = \frac{\sigma^2}{2} u_{xx}$；对初值 $u\left(x, 0\right) = \max\bigl(\mathrm{e}^{\frac{k+1}{2}x} - \mathrm{e}^{\frac{k-1}{2}x}, 0\bigr)$ 应用热核卷积即得经典 Black--Scholes 看涨期权定价公式。}
+\solitem{ex:de:168}{对应扩散过程 $\mathrm{d}X_s = \sigma\dif W_s$，由 Feynman--Kac 公式 $u\left(t, x\right) = \mathrm{e}^{-r\left(T - t\right)}\expect{\left(x + \sigma W_{T - t}\right)^2} = \mathrm{e}^{-r\left(T - t\right)}\bigl[x^2 + \sigma^2\left(T - t\right)\bigr]$，直接求导回代满足原方程及终端条件。}
+\solitem{ex:de:169}{HJB 方程为 $V_t + \inf_a\left(x^2 + a^2 + V_x a\right) = 0$，极小值在 $a^* = -V_x / 2$ 处取到，化为 $V_t + x^2 - \frac{1}{4} V_x^2 = 0$。代入 $V = P\left(t\right) x^2$ 得最优反馈 $a^*\left(t, x\right) = -P\left(t\right) x$ 以及标量 Riccati 方程 $P' = P^2 - 1,\; P\left(T\right) = q$。}
+\solitem{ex:de:170}{Euler--Maruyama：$S_{n+1} = S_n + \mu S_n\Delta t + \sigma S_n\Delta W_n$（强阶 $1 / 2$、弱阶 $1$）；Milstein：$S_{n+1} = S_n + \mu S_n\Delta t + \sigma S_n\Delta W_n + \frac{1}{2}\sigma^2 S_n\bigl(\left(\Delta W_n\right)^2 - \Delta t\bigr)$（强阶 $1$、弱阶 $1$）。强收敛衡量逐条轨道误差 $\expect{\abs{S_T - \hat{S}_T}}$，弱收敛衡量统计期望误差 $\abs{\expect{\phi\left(S_T\right)} - \expect{\phi\left(\hat{S}_T\right)}}$。}
+
+\subsection{高级微分方程、反问题与人工智能解答}
+
+\solitem{ex:de:171}{代数约束 $x + z = 1$ 要求初值满足相容条件 $z\left(0\right) = 1 - x\left(0\right) = 1$，故 $z\left(0\right)$ 不能独立指定。消去 $z = 1 - x$ 得 ODE $x' = -2x + 1$，解得 $x\left(t\right) = \frac{1}{2}\left(1 - \mathrm{e}^{-2t}\right)$、$z\left(t\right) = \frac{1}{2}\left(1 + \mathrm{e}^{-2t}\right)$。}
+\solitem{ex:de:172}{步进法依次积分得：$x\left(t\right) = 1 - t$（$\left[0, 1\right]$）；$x\left(t\right) = \frac{1}{2}\left(t - 1\right)^2 - \left(t - 1\right)$（$\left[1, 2\right]$）；$x\left(t\right) = -\frac{1}{2} + \frac{1}{2}\left(t - 2\right)^2 - \frac{1}{6}\left(t - 2\right)^3$（$\left[2, 3\right]$）。将 $x = \mathrm{e}^{\lambda t}$ 代入 $x'\left(t\right) = -a x\left(t - \tau\right)$ 即得超越特征方程 $\lambda + a\mathrm{e}^{-\lambda\tau} = 0$（具有无穷多复根）。}
+\solitem{ex:de:173}{拉普拉斯变换得 $Y\left(s\right) = \frac{s^{\alpha - 1}}{s^\alpha + k} = \sum_{n=0}^{\infty}\left(-k\right)^n s^{-\alpha n - 1}$，逐项逆变换即得 $y\left(t\right) = E_\alpha\left(-k t^\alpha\right)$。当 $\alpha \to 1^-$ 时 $\Gamma\left(n + 1\right) = n!$，退化为经典指数衰减 $\mathrm{e}^{-k t}$；而 $0 < \alpha < 1$ 时大时间呈幂律拖尾 $t^{-\alpha}$，体现显著长程记忆效应。}
+\solitem{ex:de:174}{(1) 求导得 $y'' + y = 0$，且 $y\left(0\right) = 1,\; y'\left(0\right) = 0$，解为 $y\left(t\right) = \cos t$；(2) 令辅助变量 $z\left(t\right) = \int_0^t \mathrm{e}^{-b\left(t - s\right)} y\left(s\right)\dif s$，则 $y' = -a z,\; z' = y - b z$，消去 $z$ 化为二阶方程 $y'' + b y' + a y = 0$（配初值 $y'\left(0\right) = 0$）。}
+\solitem{ex:de:175}{(1) 逐阶求解得一阶摄动近似 $y\left(t\right) = \mathrm{e}^{-t} - \varepsilon\mathrm{e}^{-t}\left(1 - \mathrm{e}^{-t}\right) + O\left(\varepsilon^2\right)$，与 Bernoulli 精确解 $\frac{\mathrm{e}^{-t}}{1 + \varepsilon\left(1 - \mathrm{e}^{-t}\right)}$ 的泰勒展开完全吻合；(2) 精确解 $y\left(x\right) = \frac{1 - \mathrm{e}^{-x / \varepsilon}}{1 - \mathrm{e}^{-1 / \varepsilon}}$；外层解 $y_{\mathrm{out}} \equiv 1$，内层伸缩坐标 $X = x / \varepsilon$ 下 $y_{\mathrm{in}} = 1 - \mathrm{e}^{-X}$，匹配复合近似 $y_c\left(x\right) = 1 - \mathrm{e}^{-x / \varepsilon}$，边界层位于左端 $x = 0$，厚度尺度 $O\left(\varepsilon\right)$。}
+\solitem{ex:de:176}{无扩散时 $\tr\mathbf{J} = -2 < 0,\; \det\mathbf{J} = 1 > 0$，平衡点渐近稳定。加入扩散后 $\tr\mathbf{J}_k = -2 - 1.01 k^2 < 0$ 恒成立，而 $\det\mathbf{J}_k = 0.01 k^4 - 0.97 k^2 + 1$。失稳当且仅当 $\det\mathbf{J}_k < 0$，解得不稳定波数区间 $1.042 < k^2 < 95.958$（即 $1.021 < k < 9.796$），由慢扩散激活子与快扩散抑制子的协同反馈触发空间图灵斑图。}
+\solitem{ex:de:177}{各模态系数满足独立 OU 型 SDE $\mathrm{d}X_n = -\alpha n^2 X_n\dif t + \sigma\dif W_n\left(t\right)$，零初值下方差 $\expect{X_n\left(t\right)^2} = \frac{\sigma^2}{2\alpha n^2}\left(1 - \mathrm{e}^{-2\alpha n^2 t}\right)$。由 Parseval 等式 $\expect{\norm{u\left(\cdot, t\right)}_{L^2}^2} = \sum_{n=1}^{\infty}\expect{X_n\left(t\right)^2} < \frac{\sigma^2 \pi^2}{12\alpha} < \infty$，一维随机热方程具良定义 $L^2$ 温和解。}
+\solitem{ex:de:178}{精确解 $u\left(x, t\right) = \mathrm{e}^{-\alpha\pi^2 t}\sin\pi x$，代入 $u\left(0.5, 1\right) = \mathrm{e}^{-\alpha\pi^2} = 0.4$ 解得 $\alpha = -\frac{\ln 0.4}{\pi^2} \approx 0.09284$。含噪情形下极小化 $\sum_{i=1}^N \abs{u_\alpha\left(x_i, t_i\right) - y_i}^2 + \lambda\left(\alpha - \alpha_0\right)^2$，可通过解析或伴随梯度执行梯度下降/Gauss--Newton 迭代，适当正则化可抑制高噪声引起的估计方差膨胀。}
+\solitem{ex:de:179}{$x\left(T\right) = \mathrm{e}^{\theta T}$，直接求导 $\pdv{J}{\theta} = T\mathrm{e}^{\theta T}\left(\mathrm{e}^{\theta T} - y\right)$。伴随方程 $\dot{a} = -\theta a,\; a\left(T\right) = \mathrm{e}^{\theta T} - y$ 解为 $a\left(t\right) = \left(\mathrm{e}^{\theta T} - y\right)\mathrm{e}^{\theta\left(T - t\right)}$，伴随积分 $\int_0^T x\left(t\right) a\left(t\right)\dif t = \int_0^T \mathrm{e}^{\theta T}\left(\mathrm{e}^{\theta T} - y\right)\dif t = T\mathrm{e}^{\theta T}\left(\mathrm{e}^{\theta T} - y\right)$，两者严格一致。当 $T = 2,\; y = 3$ 时 $\theta^* = \frac{\ln 3}{2} \approx 0.549306$；将右端推广为神经网络 $\mathbf{f}_\theta\left(\mathbf{x}, t\right)$ 即得常数显存反传的 Neural ODE。}
+\solitem{ex:de:180}{三项均方损失为 $\mathcal{L}_r = \frac{1}{N_r}\sum\abs{u_{\theta, t} - 0.1 u_{\theta, xx}}^2$、$\mathcal{L}_i = \frac{1}{N_i}\sum\abs{u_\theta\left(x_j, 0\right) - \sin\pi x_j}^2$ 与 $\mathcal{L}_b = \frac{1}{N_b}\sum\bigl(\abs{u_\theta\left(0, t_k\right)}^2 + \abs{u_\theta\left(1, t_k\right)}^2\bigr)$，偏导借反向自动微分精确求得，并相对精确解 $\mathrm{e}^{-0.1\pi^2 t}\sin\pi x$ 评估 $L^\infty$ 与相对 $L^2$ 误差。面向一般初值函数族时，可采用 DeepONet（Branch 网编码初值采样、Trunk 网编码查询点 $\left(x, t\right)$）或傅里叶神经算子（FNO）直接学习从初值函数到时空解场的算子映射。}

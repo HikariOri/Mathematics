@@ -1,0 +1,200 @@
+\chapter{算术函数与二次互反律}\label{ch:nt:arithmetic}
+
+算术函数刻画整数的因数结构、素因子分布与乘法规律，是通向乘法数论与解析数论的关键桥梁；二次剩余与二次互反律则是初等数论的皇冠，高斯称之为“算术中的黄金定理”~\cite{hardy-wright, ireland-rosen}。本章系统阐述狄利克雷卷积、莫比乌斯反演、勒让德与雅可比符号，以及二次互反律和模平方根算法。
+
+\section{算术函数、狄利克雷卷积与莫比乌斯反演}\label{sec:nt:arithmetic-functions}
+
+定义在正整数集上的复值函数 $f \colon \NN^+ \to \CC$ 称为算术函数（Arithmetic Function）。若对一切互素的正整数对 $\gcd\left(m, n\right) = 1$ 满足 $f\left(mn\right) = f\left(m\right) f\left(n\right)$（且通常约定 $f\left(1\right) = 1$），则称 $f$ 为积性函数（Multiplicative Function）；若该等式对任意正整数 $m, n \in \NN^+$ 皆成立，则称 $f$ 为完全积性函数（Completely Multiplicative Function）。积性函数完全由其在素数幂 $p^a$ 处的取值决定。
+
+\subsection{核心积性算术函数}
+
+\begin{definition}{约数函数、欧拉函数与莫比乌斯函数}\label{def:nt:basic-arith-funcs}
+  设 $n \in \NN^+$，其标准素因数分解为 $n = \prod_{i=1}^{k} p_i^{a_i}$。定义下列基本算术函数：
+  \begin{enumerate}
+    \item 约数个数函数 $\tau\left(n\right) \coloneqq \sum_{d \mid n} 1$（亦记作 $d\left(n\right)$），满足 $\tau\left(n\right) = \prod_{i=1}^{k} \left(a_i + 1\right)$；
+    \item $s$ 次约数和函数 $\sigma_s\left(n\right) \coloneqq \sum_{d \mid n} d^s$，特别地 $\sigma\left(n\right) \coloneqq \sigma_1\left(n\right) = \sum_{d \mid n} d = \prod_{i=1}^{k} \frac{p_i^{a_i + 1} - 1}{p_i - 1}$；
+    \item 欧拉函数 $\varphi\left(n\right) \coloneqq \card{\setof{k \in \left\{1, \dots, n\right\}}{\gcd\left(k, n\right) = 1}}$，在素数幂处有 $\varphi\left(p^a\right) = p^a - p^{a-1}$，一般乘积公式为
+    \begin{equation}\label{eq:nt:euler-totient-prod}
+      \varphi\left(n\right) = n \prod_{p \mid n} \left(1 - \frac{1}{p}\right);
+    \end{equation}
+    \item 莫比乌斯函数（M\"obius Function）$\mu\left(n\right)$ 定义为
+    \begin{equation}\label{eq:nt:mobius-def}
+      \mu\left(n\right) \coloneqq \begin{cases}
+        1, & n = 1, \\
+        \left(-1\right)^k, & n \text{ 是 } k \text{ 个互异素数的乘积}, \\
+        0, & n \text{ 含有平方素因子}.
+      \end{cases}
+    \end{equation}
+  \end{enumerate}
+\end{definition}
+
+例如对 $360 = 2^3 \times 3^2 \times 5$ 有 $\tau\left(360\right) = 4 \times 3 \times 2 = 24$；对 $12$ 有 $\sigma\left(12\right) = 1 + 2 + 3 + 4 + 6 + 12 = 28$，$\mu\left(12\right) = 0$；对 $60$ 有 $\varphi\left(60\right) = 60\left(1 - 1/2\right)\left(1 - 1/3\right)\left(1 - 1/5\right) = 16$；而 $\mu\left(6\right) = 1$，$\mu\left(30\right) = -1$。上述函数 $\tau, \sigma_s, \varphi, \mu$ 均为积性函数，但均非完全积性函数。
+
+除这四个最基本的函数外，数论中还广泛使用~\tabref{tab:nt:other-arith-funcs}~所列的算术函数。其中卡迈克尔函数 $\lambda_C\left(n\right)$ 定义为模乘法群 $\left(\ZZ / n\ZZ\right)^\times$ 的群指数，即使得一切满足 $\gcd\left(a, n\right) = 1$ 的整数均满足 $a^{\lambda_C\left(n\right)} \equiv 1 \pmod{n}$ 的最小正整数，恒有 $\lambda_C\left(n\right) \mid \varphi\left(n\right)$。
+
+\begin{table}[H]
+  \centering
+  \caption{其他重要算术函数及其定义}\label{tab:nt:other-arith-funcs}
+  \small
+  \begin{tabular}{llp{6.5cm}}
+    \toprule
+    \textbf{函数名称} & \textbf{符号} & \textbf{数学定义与说明} \\
+    \midrule
+    互异素因子个数 & $\omega\left(n\right)$ & 整除 $n$ 的不同素数个数 \\
+    计重素因子个数 & $\Omega\left(n\right)$ & 计入重数的素因子总数（若 $n = \prod p_i^{a_i}$，则 $\Omega\left(n\right) = \sum a_i$） \\
+    刘维尔函数 & $\lambda\left(n\right)$ & $\lambda\left(n\right) = \left(-1\right)^{\Omega\left(n\right)}$（完全积性函数） \\
+    冯·曼戈尔特函数 & $\Lambda\left(n\right)$ & 若 $n = p^k$（$k \geq 1$）取 $\ln p$，否则取 $0$ \\
+    若尔当函数 & $J_k\left(n\right)$ & $J_k\left(n\right) = n^k \prod_{p \mid n} \left(1 - p^{-k}\right)$（$k = 1$ 时退化为 $\varphi\left(n\right)$） \\
+    卡迈克尔函数 & $\lambda_C\left(n\right)$ & 模乘法群 $\left(\ZZ / n\ZZ\right)^\times$ 的最小公共指数 \\
+    整数根基 & $\operatorname{rad}\left(n\right)$ & $\operatorname{rad}\left(n\right) = \prod_{p \mid n} p$（$n$ 的所有互异素因子之积） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在涉及二项式系数的模算术与素因子指数时，与勒让德公式（定理~\ref{thm:nt:legendre-formula}）并列的重要工具还包括卢卡斯定理（Lucas' Theorem，将 $\binom{m}{n} \bmod p$ 分解为 $p$ 进制各位组合数之积）与库默尔定理（Kummer's Theorem，断言 $v_p\binom{m+n}{m}$ 恰等于 $m$ 与 $n$ 在 $p$ 进制下相加时产生的进位次数）。
+
+\subsection{狄利克雷卷积与莫比乌斯反演}
+
+\begin{definition}{狄利克雷卷积}\label{def:nt:dirichlet-conv}
+  设 $f, g \colon \NN^+ \to \CC$ 为算术函数，定义二者的狄利克雷卷积（Dirichlet Convolution）$f * g$ 为
+  \begin{equation}\label{eq:nt:dirichlet-conv}
+    \left(f * g\right)\left(n\right) \coloneqq \sum_{d \mid n} f\left(d\right) g\left(\frac{n}{d}\right) = \sum_{ab = n} f\left(a\right) g\left(b\right).
+  \end{equation}
+\end{definition}
+
+容易验证狄利克雷卷积满足交换律、结合律与对加法的分配律，且两积性函数的卷积仍为积性函数。引入三个基本算术函数：常值函数 $\mathbf{1}\left(n\right) \coloneqq 1$，恒等函数 $\operatorname{id}\left(n\right) \coloneqq n$，以及卷积单位元
+\[
+  \varepsilon\left(n\right) \coloneqq \begin{cases}
+    1, & n = 1, \\
+    0, & n > 1.
+  \end{cases}
+\]
+全体算术函数在逐点加法与狄利克雷卷积下构成交换幺环，其中 $\varepsilon$ 为乘法单位元（满足 $f * \varepsilon = f$），而函数 $f$ 存在卷积逆元当且仅当 $f\left(1\right) \neq 0$。
+
+\begin{proposition}{基本卷积恒等式}\label{prop:nt:conv-identities}
+  上述经典算术函数满足以下狄利克雷卷积关系：
+  \begin{equation}\label{eq:nt:conv-identities}
+    \tau = \mathbf{1} * \mathbf{1}, \qquad
+    \sigma = \operatorname{id} * \mathbf{1}, \qquad
+    \mu * \mathbf{1} = \varepsilon, \qquad
+    \varphi * \mathbf{1} = \operatorname{id}, \qquad
+    \varphi = \mu * \operatorname{id}.
+  \end{equation}
+\end{proposition}
+\begin{proof}
+  前两式由定义立得。为证 $\mu * \mathbf{1} = \varepsilon$，当 $n = 1$ 时 $\sum_{d \mid 1} \mu\left(d\right) = 1$；当 $n > 1$ 且 $n$ 有 $k \geq 1$ 个互异素因子时，仅无平方因子的约数有非零贡献，故
+  \[
+    \sum_{d \mid n} \mu\left(d\right) = \sum_{j=0}^{k} \binom{k}{j} \left(-1\right)^j = \left(1 - 1\right)^k = 0.
+  \]
+  至于 $\sum_{d \mid n} \varphi\left(d\right) = n$，将集合 $\left\{1, 2, \dots, n\right\}$ 按 $g = \gcd\left(k, n\right)$ 划分：满足 $\gcd\left(k, n\right) = g$ 的 $k$ 可唯一写作 $k = g t$（$1 \leq t \leq n / g$ 且 $\gcd\left(t, n / g\right) = 1$），故该类恰有 $\varphi\left(n / g\right)$ 个元素；对所有约数求和即得 $\sum_{g \mid n} \varphi\left(n / g\right) = \sum_{d \mid n} \varphi\left(d\right) = n$。最后将 $\varphi * \mathbf{1} = \operatorname{id}$ 两端同卷 $\mu$，结合 $\mu * \mathbf{1} = \varepsilon$ 即得 $\varphi = \mu * \operatorname{id}$。
+\end{proof}
+
+恒等式 $\mu * \mathbf{1} = \varepsilon$ 表明莫比乌斯函数恰是常值函数 $\mathbf{1}$ 在狄利克雷卷积下的逆元，由此直接导出数论中最常用的反演工具。
+
+\begin{theorem}{莫比乌斯反演公式}\label{thm:nt:mobius-inversion}
+  设 $f, F \colon \NN^+ \to \CC$ 为算术函数，则
+  \begin{keyeq}
+  \begin{equation}\label{eq:nt:mobius-inversion}
+    F\left(n\right) = \sum_{d \mid n} f\left(d\right) \quad \left(\forall n \in \NN^+\right)
+    \iff
+    f\left(n\right) = \sum_{d \mid n} \mu\left(d\right) F\left(\frac{n}{d}\right) \quad \left(\forall n \in \NN^+\right).
+  \end{equation}
+  \end{keyeq}
+\end{theorem}
+\begin{proof}
+  以狄利克雷卷积改写，左式即 $F = f * \mathbf{1}$。两端同卷 $\mu$ 得 $F * \mu = f * \left(\mathbf{1} * \mu\right) = f * \varepsilon = f$；反之若 $f = \mu * F$，两端同卷 $\mathbf{1}$ 即还原 $f * \mathbf{1} = F$。
+\end{proof}
+
+莫比乌斯反演本质上是约数偏序集上的容斥原理。例如将其应用于互素指示函数 $\ind{\gcd\left(a, b\right) = 1} = \varepsilon\left(\gcd\left(a, b\right)\right) = \sum_{d \mid \gcd\left(a, b\right)} \mu\left(d\right)$，交换求和次序立得区间 $\left\{1, \dots, N\right\}^2$ 中有序互素整数对的精确计数公式
+\begin{equation}\label{eq:nt:coprime-count}
+  \card{\setof{\left(a, b\right) \in \left\{1, \dots, N\right\}^2}{\gcd\left(a, b\right) = 1}} = \sum_{d=1}^{N} \mu\left(d\right) \left\lfloor \frac{N}{d} \right\rfloor^2.
+\end{equation}
+
+\section{二次剩余、勒让德符号与二次互反律}\label{sec:nt:quadratic-reciprocity}
+
+线性同余方程已由命题~\ref{prop:nt:linear-congruence}~完全解决，接下来自然进入二次同余方程 $x^2 \equiv a \pmod{n}$ 的研究。
+
+\subsection{二次剩余、勒让德符号与欧拉判别准则}
+
+\begin{definition}{二次剩余与勒让德符号}\label{def:nt:legendre}
+  设 $n \in \NN^+$，$a \in \ZZ$ 且 $\gcd\left(a, n\right) = 1$。若同余方程 $x^2 \equiv a \pmod{n}$ 有解，称 $a$ 为模 $n$ 的二次剩余（Quadratic Residue）；否则称为二次非剩余（Quadratic Non-residue）。
+
+  对于奇素数 $p$ 与任意整数 $a \in \ZZ$，定义勒让德符号（Legendre Symbol）$\left(\frac{a}{p}\right)$ 为（注意此处并非普通分数记号）：
+  \begin{equation}\label{eq:nt:legendre-def}
+    \left(\frac{a}{p}\right) \coloneqq \begin{cases}
+      0, & p \mid a, \\
+      1, & p \nmid a \text{ 且 } a \text{ 为模 } p \text{ 的二次剩余}, \\
+      -1, & p \nmid a \text{ 且 } a \text{ 为模 } p \text{ 的二次非剩余}.
+    \end{cases}
+  \end{equation}
+\end{definition}
+
+例如在模 $7$ 下，非零平方依次为 $1^2 \equiv 6^2 \equiv 1$，$2^2 \equiv 5^2 \equiv 4$，$3^2 \equiv 4^2 \equiv 2 \pmod{7}$，故非零二次剩余集为 $\left\{1, 2, 4\right\}$，二次非剩余集为 $\left\{3, 5, 6\right\}$，于是 $\left(\frac{2}{7}\right) = 1$ 而 $\left(\frac{3}{7}\right) = -1$。一般地，对任意奇素数 $p$，平方映射 $x \mapsto x^2$ 在 $\FF_p^\times$ 上恰为二对一（因为 $x^2 \equiv y^2 \pmod{p} \iff x \equiv \pm y \pmod{p}$），因此模 $p$ 恰有 $\left(p - 1\right) / 2$ 个非零二次剩余与 $\left(p - 1\right) / 2$ 个二次非剩余。
+
+\begin{theorem}{欧拉判别准则}\label{thm:nt:euler-criterion}
+  设 $p$ 为奇素数，$a \in \ZZ$。则
+  \begin{keyeq}
+  \begin{equation}\label{eq:nt:euler-criterion}
+    \left(\frac{a}{p}\right) \equiv a^{\left(p-1\right)/2} \pmod{p}.
+  \end{equation}
+  \end{keyeq}
+  由此立得勒让德符号关于上指标完全积性：$\left(\frac{ab}{p}\right) = \left(\frac{a}{p}\right) \left(\frac{b}{p}\right)$。
+\end{theorem}
+\begin{proof}
+  若 $p \mid a$ 则两端均同余于 $0$。下设 $p \nmid a$。由费马小定理，$\bigl(a^{\left(p-1\right)/2}\bigr)^2 - 1 \equiv 0 \pmod{p}$，故 $a^{\left(p-1\right)/2} \equiv \pm 1 \pmod{p}$。若 $a \equiv x^2 \pmod{p}$ 为二次剩余，则 $a^{\left(p-1\right)/2} \equiv x^{p-1} \equiv 1 \pmod{p}$。另一方面，在域 $\FF_p$ 上多项式 $X^{\left(p-1\right)/2} - 1$ 至多有 $\left(p - 1\right) / 2$ 个根，而全体 $\left(p - 1\right) / 2$ 个非零二次剩余已恰好耗尽所有根，故每个二次非剩余必满足 $a^{\left(p-1\right)/2} \equiv -1 \pmod{p}$。最后由 $\left(ab\right)^{\left(p-1\right)/2} = a^{\left(p-1\right)/2} b^{\left(p-1\right)/2}$ 结合 $p > 2$ 即证完全积性。
+\end{proof}
+
+\subsection{二次互反律、雅可比符号与模平方根}
+
+欧拉判别准则立即可推出第一补充定律：$\left(\frac{-1}{p}\right) = \left(-1\right)^{\left(p-1\right)/2}$，即 $-1$ 是模奇素数 $p$ 的二次剩余当且仅当 $p \equiv 1 \pmod{4}$。高斯在 1796 年首次给出严格证明的二次互反律，则揭示了两个不同奇素数之间令人惊叹的对称联系~\cite{ireland-rosen}。
+
+\begin{theorem}{高斯二次互反律（Law of Quadratic Reciprocity）}\label{thm:nt:qr}
+  设 $p, q$ 为互不相同的奇素数，则
+  \begin{keyeq}
+  \begin{equation}\label{eq:nt:qr}
+    \left(\frac{p}{q}\right) \left(\frac{q}{p}\right) = \left(-1\right)^{\frac{p-1}{2}\cdot\frac{q-1}{2}},
+  \end{equation}
+  \end{keyeq}
+  且伴随两条补充定律：
+  \begin{equation}\label{eq:nt:qr-supplements}
+    \left(\frac{-1}{p}\right) = \left(-1\right)^{\left(p-1\right)/2}, \qquad
+    \left(\frac{2}{p}\right) = \left(-1\right)^{\left(p^2 - 1\right)/8}.
+  \end{equation}
+\end{theorem}
+
+式~\eqref{eq:nt:qr}~意味着：只要 $p, q$ 不同时满足模 $4$ 余 $3$，两个勒让德符号便相等；仅当 $p \equiv q \equiv 3 \pmod{4}$ 时二者互为相反数。第二补充定律则表明 $2$ 是模奇素数 $p$ 的二次剩余当且仅当 $p \equiv \pm 1 \pmod{8}$。高斯一生给出了二次互反律的八种不同证明（涵盖高斯引理、格点计数、高斯和与分圆域），而更高次的互反律最终孕育了二十世纪的类域论。
+
+\begin{example}[利用二次互反律判定同余可解性]\label{exa:nt:qr-calc}
+  考察 $x^2 \equiv 7 \pmod{11}$ 是否有解。因 $7 \equiv 11 \equiv 3 \pmod{4}$，由二次互反律得
+  \[
+    \left(\frac{7}{11}\right) = -\left(\frac{11}{7}\right) = -\left(\frac{4}{7}\right) = -1,
+  \]
+  故方程 $x^2 \equiv 7 \pmod{11}$ 无整数解。
+\end{example}
+
+为避免在计算过程中对大整数进行素因数分解，可将勒让德符号推广至任意正奇数模数。
+
+\begin{definition}{雅可比符号}\label{def:nt:jacobi}
+  设正奇数 $n = \prod_{i=1}^{k} p_i^{e_i}$ 为其素因数分解，对任意整数 $a \in \ZZ$ 定义雅可比符号（Jacobi Symbol）为
+  \begin{equation}\label{eq:nt:jacobi}
+    \left(\frac{a}{n}\right) \coloneqq \prod_{i=1}^{k} \left(\frac{a}{p_i}\right)^{e_i}.
+  \end{equation}
+\end{definition}
+
+雅可比符号同样满足二次互反律及两条补充定律（对任意互素正奇数 $m, n$ 成立），因此可用类似欧几里得算法的快速约化在 $O\left(\left(\log n\right)^2\right)$ 时间内算出而无须分解 $n$。但须高度警惕一个常见误区：当 $n$ 为合数时，$\left(\frac{a}{n}\right) = 1$ 并不保证 $a$ 是模 $n$ 的二次剩余！例如
+\[
+  \left(\frac{2}{15}\right) = \left(\frac{2}{3}\right)\left(\frac{2}{5}\right) = \left(-1\right)\left(-1\right) = 1,
+\]
+然而 $x^2 \equiv 2 \pmod{3}$ 已无解，故 $x^2 \equiv 2 \pmod{15}$ 必无解。仅当 $\left(\frac{a}{n}\right) = -1$ 时，才可断定 $a$ 必为模 $n$ 的二次非剩余。
+
+在确定 $a$ 为模奇素数 $p$ 的二次剩余后，如何显式求出模平方根 $x^2 \equiv a \pmod{p}$？当 $p \equiv 3 \pmod{4}$ 时，存在简洁的闭式解：令 $x \equiv \pm a^{\left(p+1\right)/4} \pmod{p}$，由欧拉判别准则直接验得
+\[
+  x^2 \equiv a^{\left(p+1\right)/2} = a \cdot a^{\left(p-1\right)/2} \equiv a \cdot 1 = a \pmod{p}.
+\]
+当 $p \equiv 1 \pmod{4}$ 时，可将 $p - 1 = 2^s q$（$q$ 为奇数），借助一个二次非剩余 $z$ 在 $2$-Sylow 子群中逐位校正指数，即 Tonelli--Shanks 算法（亦可用基于二次扩域 $\FF_{p^2}$ 的 Cipolla 算法），均可在概率多项式时间内高效求解模平方根。对于无平方因子奇数合数模 $n = p_1 \cdots p_k$，分别求解模 $p_i$ 的平方根再用中国剩余定理组合，恰得 $2^k$ 个模平方根；这一现象亦是 Rabin 密码体制的数学核心~\cite{katz-lindell}。\figref{fig:nt:phi-reciprocity}直观展示了欧拉函数 $\varphi(n)$ 的振荡分布与素数对间勒让德符号的二次互反热力图。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{nt_euler_phi_reciprocity.pdf}
+  \caption{欧拉函数 $\varphi(n)$ 分布与素数对二次互反律符号矩阵}\label{fig:nt:phi-reciprocity}
+\end{figure}

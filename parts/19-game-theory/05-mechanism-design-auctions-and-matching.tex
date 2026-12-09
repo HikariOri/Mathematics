@@ -1,0 +1,114 @@
+\chapter{机制设计、拍卖理论与双边匹配}\label{ch:gt-mechanism-auction-matching}
+
+机制设计（Mechanism Design）被誉为“逆向博弈论”：如果说经典博弈论是在给定规则下预测均衡行为，那么机制设计则是先设定社会期望实现的目标函数，再反过来设计博弈规则与转移支付，使自利参与者在均衡中自动实现该目标~\cite{fudenberg-tirole,nisan-agt}。本章系统讲述机制设计的基本原理、VCG 机制与不可能性定理、拍卖理论与迈尔森最优拍卖，以及双边稳定匹配与市场设计。
+
+\section{机制设计、显示原理与 VCG 机制}\label{sec:gt-mechanism}
+
+设参与者 $i \in N$ 拥有私有类型 $\theta_i \in \Theta_i$，记类型组合为 $\boldsymbol{\theta} = (\theta_1, \dots, \theta_n) \in \Theta \coloneqq \prod_{i=1}^{n} \Theta_i$。社会选择函数（Social Choice Function）将类型组合映射至结果集 $X$：$f \colon \Theta \to X$。一般机制为 $M = (M_1, \dots, M_n, g)$，参与者提交消息 $m_i \in M_i$，机制输出结果 $g(m_1, \dots, m_n) \in X$。在具有货币转移的准线性效用（Quasilinear Utility）框架下，直接机制写为 $M = \left(x(\hat{\boldsymbol{\theta}}), \mathbf{p}(\hat{\boldsymbol{\theta}})\right)$，参与者效用为
+\begin{equation}\label{eq:gt-quasilinear}
+  u_i\left(\hat{\boldsymbol{\theta}}; \theta_i\right) = v_i\left(x(\hat{\boldsymbol{\theta}}), \theta_i\right) - p_i\left(\hat{\boldsymbol{\theta}}\right).
+\end{equation}
+
+机制设计的三大核心约束为：
+\begin{enumerate}
+  \item 激励相容（IC）：诚实报告真实类型是最优策略。占优策略激励相容（DSIC）要求对一切 $\theta_i, \hat{\theta}_i, \hat{\boldsymbol{\theta}}_{-i}$ 均有
+  \begin{equation}\label{eq:gt-dsic}
+    u_i\left(\theta_i, \hat{\boldsymbol{\theta}}_{-i}; \theta_i\right) \geq u_i\left(\hat{\theta}_i, \hat{\boldsymbol{\theta}}_{-i}; \theta_i\right);
+  \end{equation}
+  贝叶斯激励相容（BIC）则放宽为给定自身类型下的条件期望最优：$\mathbb{E}_{\boldsymbol{\theta}_{-i}\mid\theta_i}[u_i(\theta_i, \boldsymbol{\theta}_{-i}; \theta_i)] \geq \mathbb{E}_{\boldsymbol{\theta}_{-i}\mid\theta_i}[u_i(\hat{\theta}_i, \boldsymbol{\theta}_{-i}; \theta_i)]$。
+  \item 个体理性（IR）：参与机制所得效用不低于外部保留效用 $\bar{u}_i$（常归一化为 $0$），按知晓类型的时间点分为事前（Ex-ante）、事中（Interim）与事后（Ex-post）个体理性。
+  \item 预算平衡（BB）：若 $\sum_{i=1}^{n} p_i(\boldsymbol{\theta}) = 0$ 则为严格预算平衡；若 $\sum_{i=1}^{n} p_i(\boldsymbol{\theta}) \geq 0$（无财政赤字）则为弱预算平衡。
+\end{enumerate}
+
+\begin{theorem}{显示原理（Revelation Principle）}\label{thm:gt-revelation}
+若社会选择函数 $f$ 可被某个任意复杂的机制 $M$ 在占优策略均衡（或贝叶斯纳什均衡）下实现，则必存在一个满足 DSIC（或 BIC）的直接显示机制，在诚实报告均衡下实现完全相同的社会选择结果 $f(\boldsymbol{\theta})$。
+\end{theorem}
+
+显示原理大幅简化了机制搜索空间：设计者只需在激励相容的直接机制类中求解即可。在准线性环境中，若追求社会总福利最大化，维克里--克拉克--格罗夫斯机制（VCG）给出了通用的 DSIC 构造。
+
+\begin{theorem}{VCG 机制与克拉克枢轴规则}\label{thm:gt-vcg}
+在准线性环境中，设社会福利最大化分配规则为
+\begin{equation}\label{eq:gt-vcg-alloc}
+  x^*(\mathbf{v}) \in \arg\max_{x \in X} \sum_{j=1}^{n} v_j(x),
+\end{equation}
+并令参与者 $i$ 的克拉克枢轴支付（Clarke Pivot Payment）为
+\begin{equation}\label{eq:gt-vcg-pay}
+  p_i(\mathbf{v}) \coloneqq \max_{x \in X} \sum_{j \neq i} v_j(x) - \sum_{j \neq i} v_j\left(x^*(\mathbf{v})\right).
+\end{equation}
+则 VCG 机制满足占优策略激励相容（DSIC）与配置效率；当估值非负且满足无外部性标准条件时，亦满足事后个体理性与弱预算平衡（$p_i \geq 0$），但一般无法实现严格预算平衡。
+\end{theorem}
+
+\begin{proof}
+设参与者 $i$ 的真实估值为 $v_i$，报告为 $\hat{v}_i$，其他人报告为 $\mathbf{v}_{-i}$。记 $x^* = x^*(v_i, \mathbf{v}_{-i})$ 与 $\hat{x} = x^*(\hat{v}_i, \mathbf{v}_{-i})$。注意到枢轴项 $h_i(\mathbf{v}_{-i}) \coloneqq \max_{x \in X} \sum_{j \neq i} v_j(x)$ 与 $\hat{v}_i$ 无关，参与者 $i$ 的净效用为
+\begin{equation*}
+  v_i(\hat{x}) - p_i(\hat{v}_i, \mathbf{v}_{-i}) = \left[ v_i(\hat{x}) + \sum_{j \neq i} v_j(\hat{x}) \right] - h_i(\mathbf{v}_{-i}).
+\end{equation*}
+由式~\eqref{eq:gt-vcg-alloc}的定义，括号内总福利在 $x^*$ 处取全局最大值，故诚实报告 $\hat{v}_i = v_i$ 对任意 $\mathbf{v}_{-i}$ 均为弱占优策略。
+\end{proof}
+
+在双边契约理论中，委托代理模型（Principal--Agent Model）将机制设计用于解决道德风险：代理人付出不可观测努力 $e$，产生随机产出 $y = f(e) + \varepsilon$，委托人设计薪酬合约 $w(y)$ 以最大化 $\mathbb{E}[y - w(y)]$，同时受制于代理人的参与约束（IR）与努力最优选择约束（IC）。
+
+与此同时，机制设计中存在三大奠基性不可能性定理，刻画了不同制度目标之间不可逾越的数学权衡：
+\begin{itemize}
+  \item 阿罗不可能性定理（Arrow）：当候选项不少于 $3$ 个且偏好域无限制时，不存在同时满足帕累托一致性与无关选项独立性的非独裁社会排序规则。
+  \item 吉巴德--萨特思韦特定理（Gibbard--Satterthwaite）：值域至少包含 $3$ 个结果的确定性社会选择函数若满足无货币转移下的策略防操纵（DSIC），则必为独裁规则。
+  \item 迈尔森--萨特思韦特定理（Myerson--Satterthwaite）：在买卖双方估值独立私有且分布支撑存在重叠的双边交易中，不存在同时满足配置效率、BIC、事中 IR 与弱预算平衡的交易机制。
+\end{itemize}
+
+\section{拍卖理论与迈尔森最优拍卖}\label{sec:gt-auctions}
+
+拍卖是机制设计最成功的应用领域。按估值信息结构区分，若竞标者 $i$ 的真实价值 $v_i$ 仅取决于自身信息，称为私人价值模型（Private Value）；若标的具有共同未知价值 $V$ 而各竞标者只持有含噪信号 $s_i = V + \varepsilon_i$，则称为共同价值模型（Common Value）。四种经典单物品拍卖为：英式升价拍卖、荷式降价拍卖、第一价格密封拍卖（最高出价者胜出并支付自身出价）以及第二价格密封拍卖（维克里拍卖，最高出价者胜出并支付次高出价）。
+
+\begin{proposition}{第二价格占优性与第一价格均衡压价}\label{prop:gt-first-second-auction}
+在独立私人价值（IPV）拍卖中：
+\begin{enumerate}
+  \item 在第二价格密封拍卖（VCG 的单物品特例）中，诚实报价 $b_i^* = v_i$ 是弱占优策略。
+  \item 在 $n$ 位风险中性竞标者估值独立同分布于 $U(0, 1)$ 的第一价格密封拍卖中，唯一的对称递增贝叶斯纳什均衡策略为策略性压价（Bid Shading）：
+  \begin{equation}\label{eq:gt-first-price-bne}
+    b^*(v) = \frac{n - 1}{n} v.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+对第二价格拍卖，套用定理~\ref{thm:gt-vcg}立得。对第一价格拍卖，设其他 $n-1$ 人均采用严格递增可微策略 $b(\cdot)$，则估值为 $v$ 的竞标者报出 $b(\hat{v})$ 时的胜出概率为 $\mathbb{P}(\max_{j\neq i} v_j \leq \hat{v}) = \hat{v}^{n-1}$，期望效用为 $\Pi(\hat{v}; v) = (v - b(\hat{v}))\hat{v}^{n-1}$。对 $\hat{v}$ 求导并在对称均衡 $\hat{v} = v$ 处令其为零，得微分方程
+\begin{equation*}
+  \frac{\dif}{\dif v}\left(v^{n-1} b(v)\right) = (n - 1) v^{n-1}.
+\end{equation*}
+结合边界条件 $b(0) = 0$ 两端积分，得 $v^{n-1} b(v) = \frac{n-1}{n} v^n$，即 $b^*(v) = \frac{n-1}{n} v$。
+\end{proof}
+
+上述两类拍卖在 $v_i \stackrel{\mathrm{i.i.d.}}{\sim} U(0, 1)$ 下的卖方期望收入均为 $\frac{n-1}{n+1}$，这并非巧合，而是以下一般定理的特例。
+
+\begin{theorem}{收入等价定理（Revenue Equivalence Theorem）}\label{thm:gt-ret}
+设 $n$ 位风险中性竞标者的私人估值独立同分布于区间 $[\underline{v}, \bar{v}]$ 上具有连续正密度的分布 $F$。任意两个在对称贝叶斯纳什均衡下具有相同物品分配概率规则 $Q(v)$、且使最低估值类型 $\underline{v}$ 获得相同期望效用的拍卖机制，必为卖方带来完全相同的期望收入。
+\end{theorem}
+
+若卖方目标不是社会福利最大化，而是最大化自身期望收入，迈尔森（Myerson, 1981）引入了虚拟价值（Virtual Value）概念：
+\begin{equation}\label{eq:gt-virtual-value}
+  \phi_i(v_i) \coloneqq v_i - \frac{1 - F_i(v_i)}{f_i(v_i)}.
+\end{equation}
+
+\begin{theorem}{迈尔森最优拍卖定理（Myerson, 1981）}\label{thm:gt-myerson}
+在独立私人价值且分布满足正则性条件（$\phi_i(v_i)$ 严格递增）的环境中，任何 BIC 机制的期望卖方收入等于期望虚拟福利 $\mathbb{E}\left[\sum_{i=1}^{n} \phi_i(v_i) Q_i(\mathbf{v})\right]$（相差常数项）。因此，最大化卖方收入的最优拍卖将物品分配给虚拟价值最高且非负的竞标者；在对称分布情形下，这等价于设置最优保留价格 $r^*$ 满足 $\phi(r^*) = 0$ 的第二价格拍卖。
+\end{theorem}
+
+例如对 $v \sim U(0, 1)$，有 $\phi(v) = 2v - 1$，最优保留价格为 $r^* = 1/2$。在共同价值拍卖中，还必须防范赢家诅咒（Winner's Curse）：胜出这一事件本身意味着自己的信号高于所有竞争者，因此理性竞标者必须依据条件期望 $\mathbb{E}[V \mid s_i, \text{获胜}]$ 而非 $\mathbb{E}[V \mid s_i]$ 报价。现代拍卖理论进一步涵盖了组合拍卖、双向拍卖、全支付拍卖以及搜索广告中广泛采用的广义第二价格拍卖（GSP）。
+
+\section{双边稳定匹配与市场设计}\label{sec:gt-matching}
+
+市场设计（Market Design）研究无货币价格出清或受制度约束的资源配置问题，其中双边匹配是最具代表性的数学模型。设两不相交参与者集合 $M = \{m_1, \dots, m_n\}$ 与 $W = \{w_1, \dots, w_n\}$，每个主体对异性及保持单身均具有严格全序偏好 $\succ$。匹配是一个对合映射 $\mu \colon M \cup W \to M \cup W$，满足 $\mu(m) = w \iff \mu(w) = m$。
+
+\begin{definition}{稳定匹配与阻挡对}\label{def:gt-stable-matching}
+称匹配 $\mu$ 是个体理性的，若无人更偏好单身胜过当前伴侣。若存在未配对的一对 $(m, w)$ 满足 $w \succ_m \mu(m)$ 且 $m \succ_w \mu(w)$，则称 $(m, w)$ 为阻挡对（Blocking Pair）。个体理性且不存在任何阻挡对的匹配称为稳定匹配（Stable Matching）。
+\end{definition}
+
+\begin{theorem}{盖尔--沙普利定理（Gale--Shapley, 1962）}\label{thm:gt-gale-shapley}
+任意有限严格偏好双边匹配市场均至少存在一个稳定匹配，且可由延迟接受算法（Deferred Acceptance Algorithm）在至多 $n^2$ 步内求得：每轮未被暂留的提议方向尚未拒绝过自己的最偏好对象发出申请，接收方在当前收到的申请与暂留对象中仅保留最偏好者并拒绝其余。进一步地，该算法输出的稳定匹配是提议方最优的（每个提议方均获得其在所有稳定匹配中可能得到的最好对象），同时是接收方最差的。
+\end{theorem}
+
+\begin{proof}
+由于每位提议方至多向同一接收方提议一次，算法必在至多 $n^2$ 轮内终止。终止时若存在 $(m, w)$ 满足 $w \succ_m \mu(m)$，则 $m$ 在算法过程中必然早于 $\mu(m)$ 向 $w$ 提议过并被 $w$ 拒绝；又因接收方暂留对象的偏好单调不减，故最终必有 $\mu(w) \succ_w m$，不存在阻挡对，匹配稳定。用数学归纳法对轮次归纳可证：没有任何提议方会被其“可实现稳定伴侣”拒绝，从而证得提议方最优性。
+\end{proof}
+
+市场设计还将上述思想推广至多对一的学校招生与住院医师匹配、用于房屋分配与肾脏交换的顶端交易循环算法（Top Trading Cycles，TTC），以及带货币转移的指派博弈（Assignment Game，其核心与线性规划对偶竞争均衡重合）。

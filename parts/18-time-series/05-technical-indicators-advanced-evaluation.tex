@@ -1,0 +1,58 @@
+\chapter{金融技术指标数学、高级时序理论与样本外评估}\label{ch:ts:indicators-eval}
+
+在金融市场与现代数据科学实践中，大量技术指标本质上是数字滤波、滑动标准化与非参数统计变换的组合；而面对长记忆、结构突变与复杂非线性结构，还需引入分数阶差分、信息论度量、动态时间规整及严格的样本外验证框架以杜绝过拟合与前视偏差~\cite{hamilton-ts,hastie-esl}。
+
+\section{金融技术指标与数字滤波器统一视角}\label{sec:ts:indicators}
+
+记第 $t$ 期 K 线的开、高、低、收、成交量为 $\left(O_t, H_t, L_t, C_t, V_t\right)$，典型价格 $TP_t = \left(H_t + L_t + C_t\right) / 3$，窗口极值 $HH_t\left(n\right) = \max_{0 \leq i < n} H_{t-i}$、$LL_t\left(n\right) = \min_{0 \leq i < n} L_{t-i}$。常见技术指标的精确数学结构汇总于~\tabref{tab:ts:indicators}。
+
+\begin{table}[H]
+  \centering\small
+  \caption{核心金融技术指标的数学定义与本质特征}\label{tab:ts:indicators}
+  \begin{tabular}{lp{6.8cm}p{4.0cm}}
+    \toprule
+    \textbf{指标名称} & \textbf{核心数学表达式} & \textbf{数学本质} \\
+    \midrule
+    MACD & $\mathrm{DIF}_t = \mathrm{EMA}_{12} - \mathrm{EMA}_{26}$，$\mathrm{DEA}_t = \mathrm{EMA}_9\left(\mathrm{DIF}\right)$ & 双低通 IIR 滤波器之差（带通） \\
+    RSI & $\mathrm{RSI}_t = 100 - \frac{100}{1 + AU_t / AD_t} = 100\frac{AU_t}{AU_t + AD_t}$ & Wilder 平滑涨跌比值映射 \\
+    KDJ / \%R & $\mathrm{RSV}_t = 100\frac{C_t - LL_t}{HH_t - LL_t}$，$K_t, D_t$ 递归平滑，$J_t = 3K_t - 2D_t$ & 区间极值归一化（$\%R = \%K - 100$） \\
+    布林带 & $\mathrm{MB}_t = \mathrm{SMA}_n$，$\mathrm{UB}/\mathrm{LB}_t = \mathrm{MB}_t \pm k\sigma_t$，$\%B_t = \frac{1}{2} + \frac{Z_t}{2k}$ & 滚动均值与标准差通道 \\
+    ATR & $\mathrm{TR}_t = \max\left\{H_t - L_t, \abs{H_t - C_{t-1}}, \abs{L_t - C_{t-1}}\right\}$，Wilder 平滑 & 含跳空修正的波幅平滑 \\
+    VWAP / OBV & $\mathrm{VWAP}_t = \frac{\sum P_i V_i}{\sum V_i}$；$\mathrm{OBV}_t = \mathrm{OBV}_{t-1} + V_t \sgn\left(C_t - C_{t-1}\right)$ & 成交量加权均值与定向累积和 \\
+    动量 / ROC & $\mathrm{MOM}_t = C_t - C_{t-n}$；$\mathrm{ROC}_t = 100\left(C_t - C_{t-n}\right) / C_{t-n}$ & 有限差分与跨期简单收益率 \\
+    CCI / ADX & $\mathrm{CCI}_t = \frac{TP_t - \mathrm{SMA}\left(TP\right)}{0.015\,\mathrm{MD}_t}$；$\mathrm{ADX}_t = \mathrm{RMA}\left(100\frac{\abs{+\mathrm{DI} - (-\mathrm{DI})}}{+\mathrm{DI} + (-\mathrm{DI})}\right)$ & MAD 标准化与方向趋势强度 \\
+    通道与资金流 & 唐奇安 $\left[LL_n, HH_n\right]$、肯特纳 $\mathrm{EMA} \pm k\,\mathrm{ATR}$、MFI、CMF、一目均衡表 & 极值/ATR 边界与量价加权 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+从数字信号处理（DSP）视角审视，均线类指标均是离散线性时不变滤波器：$\mathrm{SMA}\left(N\right)$ 为线性相位 FIR 低通滤波器，传递函数与群延迟为
+\[
+  H_{\mathrm{SMA}}\left(z\right) = \frac{1}{N} \frac{1 - z^{-N}}{1 - z^{-1}}, \qquad
+  H_{\mathrm{SMA}}\left(\mathrm{e}^{\mathrm{i}\omega}\right) = \mathrm{e}^{-\mathrm{i}\omega\left(N - 1\right)/2} \frac{\sin\left(N\omega / 2\right)}{N\sin\left(\omega / 2\right)}, \qquad
+  \tau_{\mathrm{g}} = \frac{N - 1}{2};
+\]
+$\mathrm{EMA}$ 是一阶 IIR 低通滤波器，$H_{\mathrm{EMA}}\left(z\right) = \frac{\alpha}{1 - \left(1 - \alpha\right) z^{-1}}$，幅频响应单调衰减而无零点；$\mathrm{MACD}$ 的传递函数 $H_{\mathrm{EMA,fast}}\left(z\right) - H_{\mathrm{EMA,slow}}\left(z\right)$ 直流增益为零，等效于带通滤波器。同样，斐波那契回撤比例 $23.6\% = \varphi^{-3}$、$38.2\% = \varphi^{-2}$、$61.8\% = \varphi^{-1}$ 与 $78.6\% = \sqrt{\varphi^{-1}}$ 源于黄金比例 $\varphi = \left(1 + \sqrt{5}\right) / 2$，但市场价格是否在回撤位反转属于经验统计问题而非数学必然。
+
+\section{长记忆、结构突变、非线性与深度学习模型}\label{sec:ts:advanced}
+
+\begin{enumerate}
+  \item 长记忆与 $\mathrm{ARFIMA}\left(p, d, q\right)$：平稳 ARMA 自相关呈指数衰减，而长记忆过程的自相关按幂律 $\rho\left(k\right) \sim C k^{2H - 2}$ 缓慢衰减（$H \in \left(0.5, 1\right)$ 为赫斯特指数，重标极差满足 $\expect{R\left(n\right) / S\left(n\right)} \propto n^H$）。$\mathrm{ARFIMA}$ 利用广义二项式展开引入分数阶差分算子 $\left(1 - B\right)^d = \sum_{k = 0}^{\infty} \left(-1\right)^k \binom{d}{k} B^k$，在 $0 < d < 0.5$ 时兼顾平稳性与历史记忆。
+  \item 结构突变与变点检测：当数据生成机制在未知时刻 $\tau$ 发生参数跳变（如均值从 $\mu_1$ 跃迁至 $\mu_2$）时，可用 Chow 检验（已知断点）、累积和 CUSUM（$S_t = \sum_{i = 1}^{t}\left(X_i - \mu_0\right)$）、Bai--Perron 多断点检验、PELT 与贝叶斯变点推断加以识别。
+  \item 非线性度量与形态匹配：熵率 $h\left(X\right) = \lim_{n \to \infty} \frac{1}{n} H\left(X_1, \dots, X_n\right)$（及样本熵、排列熵）与滞后互信息 $I\left(X_t; X_{t-k}\right)$ 可捕获 ACF 无法识别的非线性依赖；动态时间规整（DTW）通过动态规划 $D(i, j) = d(i, j) + \min\bigl\{D(i-1, j),\, D(i, j-1),\, D(i-1, j-1)\bigr\}$ 对齐速率失真的形态序列；高频已实现方差 $\mathrm{RV}_t = \sum_{i = 1}^{M} r_{t, i}^2$ 在无微观结构噪声极限下收敛于连续过程的二次变差 $\left[X\right]_t$。
+  \item 非线性与深度学习时序模型：阈值自回归（TAR/SETAR/STAR）、高斯过程、梯度提升树（XGBoost/LightGBM）、循环网络（RNN/LSTM/GRU）、因果空洞卷积（TCN）及 Transformer / N-BEATS / N-HiTS / TFT 均极大拓展了非线性表达力，但依然受制于非平稳性、样本有限性与分布漂移。
+\end{enumerate}
+
+\section{预测评价指标、信息准则与防泄漏验证}\label{sec:ts:evaluation}
+
+记预测误差 $e_t = X_t - \hat{X}_t$。常用点预测指标包括平均绝对误差 $\mathrm{MAE} = \frac{1}{n}\sum \abs{e_t}$、均方根误差 $\mathrm{RMSE} = \sqrt{\frac{1}{n}\sum e_t^2}$、对称百分比误差 sMAPE、尺度无关误差 $\mathrm{MASE} = \bigl(\frac{1}{h}\sum_{t=1}^h \abs{e_t}\bigr) / \bigl(\frac{1}{n-1}\sum_{t=2}^n \abs{X_t - X_{t-1}}\bigr)$ 以及方向准确率 $\mathrm{DA} = \frac{1}{n}\sum \ind{\left\{\sgn\left(r_t\right) = \sgn\left(\hat{r}_t\right)\right\}}$（注意 MAPE 在真实值接近零时失效）。在相同数据与似然定义下，模型复杂度与拟合度通过信息准则权衡：
+\[
+  \mathrm{AIC} = 2k - 2\ln\hat{L}, \qquad
+  \mathrm{AICc} = \mathrm{AIC} + \frac{2k\left(k + 1\right)}{n - k - 1}, \qquad
+  \mathrm{BIC} = k\ln n - 2\ln\hat{L}.
+\]
+点预测之外，在近似正态误差下 $h$ 步预测区间为 $\hat{X}_{t+h \mid t} \pm z_{1 - \alpha/2}\sqrt{\variance{e_{t+h \mid t}}}$（例如随机游走为 $X_t \pm 1.96\sigma\sqrt{h}$，区间宽度随 $\sqrt{h}$ 扩张）。
+
+\begin{remark}
+  严谨的样本外评估必须采用保持时间先后顺序的扩展窗口（Expanding Window）或滚动向前验证（Walk-forward Validation），严禁随机打乱划分，并始终与朴素预测（$\hat{X}_{t+h} = X_t$）、季节朴素或零收益率等基准模型对照。任何时刻 $t$ 的特征 $\mathbf{F}_t$ 均须满足 $\mathcal{F}_t$-可测性：全样本标准化、中心移动平均、事后协整估计、用卡尔曼平滑或一目均衡表迟行线生成实时信号以及幸存者偏差均会造成严重的前视偏差（Look-ahead Bias）与虚假回测绩效。
+\end{remark}

@@ -1,0 +1,74 @@
+\chapter{债券与固定收益数学}\label{ch:fin-fixed-income}
+
+固定收益证券（Fixed Income）是全球资本市场体量最大的资产类别，其现金流在无违约情形下具有高度确定性，因此估值核心集中在利率期限结构、久期凸性免疫以及信用违约与互换定价~\cite{luenberger-investment,hull-derivatives}。
+
+\section{债券定价、到期收益率与利率期限结构}\label{sec:fin-bond-yield}
+
+考虑面值为 $F$、每期票息为 $C$、剩余付息期数为 $n$、单期到期收益率为 $y$ 的附息债券，其理论价格为全部未来现金流的贴现和：
+\begin{equation}\label{eq:fin-bond-price}
+  P(y) = \sum_{t=1}^{n} \frac{C}{(1 + y)^t} + \frac{F}{(1 + y)^n}
+       = C\,\frac{1 - (1 + y)^{-n}}{y} + \frac{F}{(1 + y)^n}.
+\end{equation}
+当 $C = 0$ 时退化为零息债券 $P = F/(1 + y)^n$。使式~\eqref{eq:fin-bond-price}等于市场成交价的 $y$ 称为到期收益率（Yield to Maturity，YTM），本质上即债券现金流的内部收益率。票面利率高于、等于或低于 YTM 分别对应债券的溢价、平价与折价交易；当期收益率（Current Yield）则定义为年票息除以现价 $C/P$。
+
+更精确的无套利定价不应采用单一平直利率 $y$，而应使用与各期限 $t$ 对应的零息即期利率（Spot Rate）$s_t$（对应贴现因子 $D_t = (1 + s_t)^{-t}$）：
+\begin{equation}\label{eq:fin-spot-pricing}
+  P = \sum_{t=1}^{n} D_t\,\mathrm{CF}_t = \sum_{t=1}^{n} \frac{\mathrm{CF}_t}{(1 + s_t)^t}.
+\end{equation}
+从短期到长期依次求解市场国债报价方程~\eqref{eq:fin-spot-pricing}提取 $\{s_t\}$ 的方法称为息票剥离法（Bootstrapping）。由跨期无套利原则，从时刻 $t$ 延续至时刻 $T$ 的隐含远期利率（Forward Rate）$f_{t,T}$ 满足
+\begin{equation}\label{eq:fin-forward-rate}
+  \left(1 + s_T\right)^T = \left(1 + s_t\right)^t \left(1 + f_{t,T}\right)^{T-t}
+  \implies f_{t,T} = \left[\frac{(1 + s_T)^T}{(1 + s_t)^t}\right]^{\frac{1}{T-t}} - 1.
+\end{equation}
+
+\section{久期、凸性与利率风险免疫}\label{sec:fin-duration-convexity}
+
+对债券价格函数 $P(y)$ 关于收益率 $y$ 作二阶泰勒展开，直接引出衡量利率风险的一阶与二阶灵敏度指标。
+
+\begin{definition}{麦考利久期、修正久期、DV01 与凸性}\label{def:fin-duration}
+设每年付息一次且市场收益率为 $y$，记第 $t$ 期现金流现值权重 $w_t \coloneqq \frac{\mathrm{CF}_t / (1 + y)^t}{P}$：
+\begin{enumerate}
+  \item 麦考利久期（Macaulay Duration）为现金流的现值加权平均回收期：
+  \begin{equation}\label{eq:fin-mac-dur}
+    D_M \coloneqq \sum_{t=1}^{n} t\, w_t = \frac{1}{P}\sum_{t=1}^{n} \frac{t\,\mathrm{CF}_t}{(1 + y)^t}.
+  \end{equation}
+  \item 修正久期（Modified Duration）与基点价值（$\mathrm{DV01}$）：
+  \begin{equation}\label{eq:fin-mod-dur}
+    D_{\mathrm{mod}} \coloneqq -\frac{1}{P}\frac{\dif P}{\dif y} = \frac{D_M}{1 + y}, \qquad
+    \mathrm{DV01} \coloneqq -\frac{\dif P}{\dif y}\cdot 10^{-4} = P\, D_{\mathrm{mod}} \cdot 10^{-4}.
+  \end{equation}
+  \item 凸性（Convexity）：
+  \begin{equation}\label{eq:fin-convexity}
+    \mathcal{C} \coloneqq \frac{1}{P}\frac{\dif^2 P}{\dif y^2}
+    = \frac{1}{P(1 + y)^2}\sum_{t=1}^{n} \frac{t(t + 1)\,\mathrm{CF}_t}{(1 + y)^t}.
+  \end{equation}
+\end{enumerate}
+\end{definition}
+
+综合一阶久期与二阶凸性，收益率平行变动 $\Delta y$ 引起的债券价格相对变化近似为
+\begin{equation}\label{eq:fin-taylor-bond}
+  \frac{\Delta P}{P} \approx -D_{\mathrm{mod}}\,\Delta y + \frac{1}{2}\mathcal{C}\,(\Delta y)^2.
+\end{equation}
+对不含嵌入式期权的普通固定利率债券，恒有 $\mathcal{C} > 0$，即价格--收益率曲线向下凸：利率下跌时涨幅大于久期线性估计，利率上升时跌幅小于久期线性估计，正凸性对持债人有利。
+
+在资产负债管理（ALM）中，瑞丁顿久期免疫（Immunization）通过配置资产组合使其满足现值匹配（$V_A = V_L$）、久期匹配（$D_A = D_L$）及凸性占优（$\mathcal{C}_A \geq \mathcal{C}_L$），从而在小幅平行利率移动下保障净值非负。
+
+\section{信用风险、利率互换与随机短期利率模型}\label{sec:fin-credit-swap-rates}
+
+信用债券与银行贷款除利率风险外还面临违约风险。单期预期信用损失（Expected Loss）分解为违约风险敞口（$\mathrm{EAD}$）、违约概率（$\mathrm{PD}$）与违约损失率（$\mathrm{LGD}$）三者之积：
+\begin{equation}\label{eq:fin-credit-loss}
+  \mathrm{EL} = \mathrm{EAD} \times \mathrm{PD} \times \mathrm{LGD}.
+\end{equation}
+信用债收益率高于同期限无风险利率的部分称为信用利差（Credit Spread），它不仅补偿预期违约损失 $\mathrm{PD}\cdot\mathrm{LGD}$，还包含违约风险溢价、流动性溢价与税收差异。
+
+在利率衍生品中，普通香草利率互换（Interest Rate Swap，IRS）约定一方支付固定利率 $K$、另一方支付浮动参考利率。在单曲线重置时刻，浮动腿现值等于面值 $1$ 减去到期本金现值 $D_n$（即 $1 - D_n$），固定腿现值为 $K \sum_{i=1}^{n} \tau_i D_i$。令初始价值为零，解得平价互换利率（Par Swap Rate）：
+\begin{equation}\label{eq:fin-swap-rate}
+  K_{\mathrm{par}} = \frac{1 - D_n}{\sum_{i=1}^{n} \tau_i D_i}.
+\end{equation}
+
+当刻画动态随机利率曲线演化时，经典单因子均衡短期利率模型包括均值回复高斯的瓦西切克（Vasicek）模型与保证非负的考克斯--英格索尔--罗斯（CIR）平方根扩散模型：
+\begin{align}
+  \text{Vasicek：} \quad &\dif r_t = \kappa(\theta - r_t)\dif t + \sigma \dif W_t, \label{eq:fin-vasicek} \\
+  \text{CIR：} \quad &\dif r_t = \kappa(\theta - r_t)\dif t + \sigma\sqrt{r_t}\,\dif W_t, \label{eq:fin-cir}
+\end{align}
+其中 $\kappa > 0$ 为均值回复速率，$\theta$ 为长期均值；CIR 模型在满足费勒条件（Feller Condition）$2\kappa\theta \geq \sigma^2$ 时严格保持 $r_t > 0$。赫尔--怀特（Hull--White）模型则令漂移项 $\theta(t)$ 随时间变化以精确拟合当前市场零息利率曲线。

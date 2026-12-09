@@ -1,0 +1,354 @@
+\chapter{数值优化算法与收敛理论}\label{ch:opt:numerical}
+
+除线性最小二乘和少数具有解析结构的简单问题外，绝大多数连续优化问题无法写出闭式最优解，必须借助数值迭代算法从初始点 $\mathbf{x}_0$ 出发逐步逼近最优解~\cite{nocedal-wright}。一般迭代法遵循统一更新模板：
+\begin{equation}\label{eq:opt:general-iter}
+  \mathbf{x}_{k+1} = \mathbf{x}_k + \alpha_k \mathbf{d}_k,
+\end{equation}
+其中 $\mathbf{d}_k \in \RR^n$ 称为搜索方向（Search Direction），标量 $\alpha_k > 0$ 称为步长（Step Size，在机器学习中亦称学习率 $\eta_k$）。不同数值优化算法的本质区别，在于如何利用函数值、一阶梯度或二阶曲率信息构造搜索方向 $\mathbf{d}_k$ 与确定步长 $\alpha_k$。本章系统阐述一阶优化与自适应方法、二阶与拟牛顿法、步长控制策略，以及收敛理论、条件数与工程选型指南。
+
+\section{一阶迭代优化与自适应方法}\label{sec:opt:first-order}
+
+\subsection{梯度下降与随机梯度下降}
+
+对可微函数 $f \colon \RR^n \to \RR$，梯度 $\nabla f\left(\mathbf{x}\right)$ 指向函数局部增长最快的方向，因此负梯度 $-\nabla f\left(\mathbf{x}\right)$ 构成欧氏度量下的最速下降方向。梯度下降法（Gradient Descent, GD）直接沿负梯度方向迭代更新：
+\begin{keyeq}
+  \begin{equation}\label{eq:opt:gd}
+    \mathbf{x}_{k+1} = \mathbf{x}_k - \eta \nabla f\left(\mathbf{x}_k\right),
+  \end{equation}
+\end{keyeq}
+其中 $\eta > 0$ 为学习率（Learning Rate）。学习率的选取对迭代动力学起决定性作用：以最简单的一维二次函数 $f\left(x\right) = x^2$ 为例，其梯度为 $f'\left(x\right) = 2x$，迭代公式化为 $x_{k+1} = \left(1 - 2\eta\right)x_k = \left(1 - 2\eta\right)^{k+1} x_0$。当 $0 < \eta < \frac{1}{2}$ 时，迭代序列单调趋近于 $0$；当 $\eta = \frac{1}{2}$ 时一步直达最优点；当 $\frac{1}{2} < \eta < 1$ 时序列交替变号并振荡收敛；而当 $\eta \geq 1$ 时迭代持续振荡或发散。一般地，对对称正定二次目标 $f\left(\mathbf{x}\right) = \frac{1}{2}\mathbf{x}^{\mathsf{T}}\mathbf{Q}\mathbf{x}$（$\mathbf{Q}$ 的最小与最大特征值分别为 $\mu > 0$ 与 $L$），固定学习率收敛的充要条件为 $0 < \eta < 2 / L$，最坏方向下的最优固定学习率为 $\eta^* = \frac{2}{L + \mu}$，对应单步误差收缩因子为 $\frac{L - \mu}{L + \mu} = \frac{\kappa - 1}{\kappa + 1}$。
+
+在现代机器学习中，目标函数往往呈现大规模有限和（Finite-Sum）结构：
+\begin{equation}\label{eq:opt:finite-sum}
+  F\left(\boldsymbol{\theta}\right) = \frac{1}{N}\sum_{i=1}^N L_i\left(\boldsymbol{\theta}\right),
+\end{equation}
+其中 $N$ 为训练样本总数，$L_i\left(\boldsymbol{\theta}\right)$ 为第 $i$ 个样本的损失。当 $N$ 达到数百万甚至数十亿规模时，全量梯度下降（Batch GD）每步均需遍历全部样本，计算代价难以承受。随机梯度下降（Stochastic Gradient Descent, SGD）每次随机抽取单个样本 $i_k \in \left\{1, \dots, N\right\}$ 构造无偏随机梯度估计：
+\[
+  \boldsymbol{\theta}_{k+1} = \boldsymbol{\theta}_k - \eta_k \nabla L_{i_k}\left(\boldsymbol{\theta}_k\right).
+\]
+为在计算效率与梯度方差之间取得折中，工程实践普遍采用小批量随机梯度下降（Mini-batch SGD），每次随机抽取大小为 $\abs{B_k}$ 的样本子集 $B_k$：
+\begin{equation}\label{eq:opt:minibatch-sgd}
+  \boldsymbol{\theta}_{k+1} = \boldsymbol{\theta}_k - \frac{\eta_k}{\abs{B_k}}\sum_{i \in B_k} \nabla L_i\left(\boldsymbol{\theta}_k\right).
+\end{equation}
+若独立有放回地均匀抽取样本，小批量梯度保持无偏性 $\expect{\mathbf{g}_{B_k}} = \nabla F\left(\boldsymbol{\theta}_k\right)$，且其协方差矩阵缩减为单样本随机梯度协方差的 $1 / \abs{B_k}$。三种梯度方法的核心特征对比见~\tabref{tab:opt:gd-sgd-compare}。
+
+\begin{table}[H]
+  \centering
+  \caption{批量梯度下降、随机梯度下降与小批量随机梯度下降的对比}\label{tab:opt:gd-sgd-compare}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{算法名称} & \textbf{单步使用样本数} & \textbf{梯度性质与轨迹特征} \\
+    \midrule
+    Batch GD & 全部 $N$ 个样本 & 精确经验目标梯度，路径平稳但单步开销大 \\
+    SGD & $1$ & 无偏估计但随机噪声方差大，轨迹曲折但利于逃离鞍点 \\
+    Mini-batch SGD & 小批量 $\abs{B_k}$ & 计算并行度与梯度方差之间的平衡折中，深度学习主流范式 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{动量加速与自适应学习率方法}
+
+当目标函数具有狭长弯曲的峡谷几何（高条件数）时，标准梯度下降易在峡谷横截面方向剧烈来回振荡，而在谷底主轴方向推进缓慢。动量法（Momentum）借鉴经典力学中的惯性思想，引入指数衰减的历史速度向量 $\mathbf{v}_k$ 累积梯度信息：
+\begin{equation}\label{eq:opt:momentum}
+  \mathbf{v}_{k+1} = \beta \mathbf{v}_k + \nabla f\left(\mathbf{x}_k\right),
+  \qquad
+  \mathbf{x}_{k+1} = \mathbf{x}_k - \eta \mathbf{v}_{k+1},
+\end{equation}
+其中动量系数通常取 $\beta \in \left[0.8, 0.99\right)$。动量项在梯度方向一致的维度上形成累积加速，而在符号频繁反转的振荡维度上相互抵消。
+
+涅斯捷罗夫加速梯度法（Nesterov Accelerated Gradient, NAG）在此基础上引入“前瞻（Lookahead）”修正，先按当前动量外推至预估位置 $\mathbf{x}_k + \beta \mathbf{v}_k$，再在该前瞻点计算梯度：
+\begin{equation}\label{eq:opt:nag}
+  \mathbf{v}_{k+1} = \beta \mathbf{v}_k - \eta \nabla f\left(\mathbf{x}_k + \beta \mathbf{v}_k\right),
+  \qquad
+  \mathbf{x}_{k+1} = \mathbf{x}_k + \mathbf{v}_{k+1}.
+\end{equation}
+前瞻梯度能够提前感知斜率变化并施加阻尼，抑制过冲（Overshooting）。在光滑凸优化中，配以恰当递增动量权重的 Nesterov 加速法可将理论收敛率由普通梯度下降的 $O\left(1/k\right)$ 提升至最优一阶速率 $O\left(1/k^2\right)$。
+
+在深度神经网络训练中，不同层或不同特征对应的梯度量级往往相差数个数量级，统一标量学习率难以兼顾全部参数。自适应学习率方法通过累积历史梯度二阶矩为每个坐标独立缩放步长，代表性算法梳理于~\tabref{tab:opt:adaptive-methods}。
+
+\begin{table}[H]
+  \centering
+  \caption{主流自适应一阶优化算法核心机制对照}\label{tab:opt:adaptive-methods}
+  \small
+  \begin{tabular}{lp{10.5cm}}
+    \toprule
+    \textbf{算法名称} & \textbf{核心思想与改进动机} \\
+    \midrule
+    AdaGrad & 累加全部历史梯度平方以衰减各分量学习率，适合稀疏特征，但后期有效步长易单调趋零 \\
+    RMSProp & 用梯度平方的指数移动平均替代全历史累加，克服学习率过早衰减 \\
+    Adam & 同时维护梯度一阶矩与二阶矩的指数移动平均，并引入零初始化偏差修正 \\
+    AdamW & 将权重衰减（Weight Decay）与自适应梯度缩放解耦，显著改善深度模型泛化 \\
+    AMSGrad & 取历史二阶矩估计的逐分量最大值，修补 Adam 在特定凸问题中不收敛的理论缺陷 \\
+    AdaDelta & 结合历史梯度平方与参数更新量平方的移动平均，消除对全局初始学习率的显式依赖 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+作为深度学习应用最广泛的自适应优化器，Adam（Adaptive Moment Estimation）在第 $t$ 步（$t \geq 1$）的完整更新规则为
+\begin{align}
+  \mathbf{g}_t &= \nabla_{\boldsymbol{\theta}} L_t\left(\boldsymbol{\theta}_{t-1}\right), \nonumber \\
+  \mathbf{m}_t &= \beta_1 \mathbf{m}_{t-1} + \left(1 - \beta_1\right) \mathbf{g}_t, \qquad
+  \mathbf{v}_t = \beta_2 \mathbf{v}_{t-1} + \left(1 - \beta_2\right) \mathbf{g}_t \odot \mathbf{g}_t, \label{eq:opt:adam-moments} \\
+  \hat{\mathbf{m}}_t &= \frac{\mathbf{m}_t}{1 - \beta_1^t}, \qquad
+  \hat{\mathbf{v}}_t = \frac{\mathbf{v}_t}{1 - \beta_2^t}, \label{eq:opt:adam-bias} \\
+  \boldsymbol{\theta}_t &= \boldsymbol{\theta}_{t-1} - \eta \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon}, \label{eq:opt:adam-update}
+\end{align}
+其中平方、开方与除法均按分量执行，超参数典型默认值为 $\beta_1 = 0.9$、$\beta_2 = 0.999$、$\epsilon = 10^{-8}$。在 AdamW 中，式~\eqref{eq:opt:adam-update}~进一步改写为解耦权重衰减形式：
+\[
+  \boldsymbol{\theta}_t = \left(1 - \eta \lambda\right)\boldsymbol{\theta}_{t-1} - \eta \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon},
+\]
+从而避免普通 $L_2$ 正则项梯度被 $\sqrt{\hat{\mathbf{v}}_t}$ 扭曲缩放。
+
+\subsection{复合非光滑与结构化一阶算法}
+
+对于形如 $\min_{\mathbf{x}} f\left(\mathbf{x}\right) + g\left(\mathbf{x}\right)$ 的复合凸优化问题（$f$ 光滑而 $g$ 非光滑），近端梯度法（Proximal Gradient Method）将光滑项的梯度下降步与非光滑项的近端算子~\eqref{eq:opt:prox}~交替结合：
+\begin{equation}\label{eq:opt:prox-grad}
+  \mathbf{x}_{k+1} = \prox_{\eta g}\left(\mathbf{x}_k - \eta \nabla f\left(\mathbf{x}_k\right)\right).
+\end{equation}
+当 $g\left(\mathbf{x}\right) = \lambda \norm{\mathbf{x}}_1$ 时，式~\eqref{eq:opt:prox-grad}~即著名的迭代软阈值算法（ISTA），配合 Nesterov 动量外推则得到快速迭代软阈值算法（FISTA），收敛速度由 $O\left(1/k\right)$ 提升至 $O\left(1/k^2\right)$；当 $g = I_C$ 为闭凸集指示函数时，式~\eqref{eq:opt:prox-grad}~退化为投影梯度法（Projected Gradient Method）$\mathbf{x}_{k+1} = \Pi_C\left(\mathbf{x}_k - \eta \nabla f\left(\mathbf{x}_k\right)\right)$。除上述方法外，优化工具箱中还有多种面向特定几何或可分结构的数值方法，总结于~\tabref{tab:opt:other-numerical}。
+
+\begin{table}[H]
+  \centering
+  \caption{其他重要数值优化算法及其核心思想}\label{tab:opt:other-numerical}
+  \small
+  \begin{tabular}{llp{7.6cm}}
+    \toprule
+    \textbf{英文名称} & \textbf{中文名称} & \textbf{核心思想与适用场景} \\
+    \midrule
+    Coordinate Descent & 坐标下降法 & 每次仅沿单个坐标轴精确或近似最小化，适合可分稀疏问题 \\
+    BCD & 块坐标下降法 & 将变量划分为若干子块交替优化，常见于矩阵分解与张量拟合 \\
+    Conjugate Gradient & 共轭梯度法 & 构造关于正定矩阵共轭的搜索方向，经典形式 $n$ 步精确求解线性系统 \\
+    Subgradient Method & 次梯度法 & 用次梯度替代梯度，配合衰减步长求解一般不可微凸优化 \\
+    Proximal Gradient & 近端梯度法 & 光滑梯度步与非光滑近端映射复合，是 ISTA/FISTA 的基础 \\
+    Projected Gradient & 投影梯度法 & 梯度更新后向简单可行域作欧氏投影，保证迭代始终可行 \\
+    Mirror Descent & 镜像下降法 & 借助布雷格曼散度在非欧氏几何（如概率单纯形）下执行梯度更新 \\
+    Frank--Wolfe & 条件梯度法 & 每步在可行域上求解线性化子问题，避免昂贵投影并产生稀疏组合 \\
+    ADMM & 交替方向乘子法 & 结合对偶分解与增广拉格朗日，擅长大规模分布式与可分结构优化 \\
+    Nelder--Mead & 单纯形搜索法 & 通过反射、扩张与收缩单纯形直接搜索，无需目标函数导数 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{二阶方法、拟牛顿法与步长控制}\label{sec:opt:second-order}
+
+一阶方法仅利用局部切平面（线性近似）信息，在病态曲率问题上步履维艰；二阶方法与拟牛顿法进一步引入海森矩阵或其近似来刻画局部二次曲率，从而实现超线性乃至二次收敛~\cite{nocedal-wright}。
+
+\subsection{牛顿法与拟牛顿法}
+
+在当前迭代点 $\mathbf{x}_k$ 处对二阶可微目标函数作二阶泰勒展开：
+\[
+  f\left(\mathbf{x}_k + \mathbf{p}\right) \approx m_k\left(\mathbf{p}\right)
+  \coloneqq f\left(\mathbf{x}_k\right) + \nabla f\left(\mathbf{x}_k\right)^{\mathsf{T}} \mathbf{p}
+  + \frac{1}{2}\mathbf{p}^{\mathsf{T}} \mathbf{H}\left(\mathbf{x}_k\right) \mathbf{p},
+\]
+其中 $\mathbf{H}\left(\mathbf{x}_k\right) = \nabla^2 f\left(\mathbf{x}_k\right)$。令二次模型梯度为零，得牛顿线性方程组 $\mathbf{H}\left(\mathbf{x}_k\right)\mathbf{p}_k = -\nabla f\left(\mathbf{x}_k\right)$，从而导出经典牛顿法（Newton's Method）迭代公式：
+\begin{keyeq}
+  \begin{equation}\label{eq:opt:newton}
+    \mathbf{x}_{k+1} = \mathbf{x}_k - \left[\nabla^2 f\left(\mathbf{x}_k\right)\right]^{-1} \nabla f\left(\mathbf{x}_k\right).
+  \end{equation}
+\end{keyeq}
+数值实现中应通过 Cholesky 分解或共轭梯度法求解线性方程组 $\mathbf{H}\left(\mathbf{x}_k\right)\mathbf{p}_k = -\nabla f\left(\mathbf{x}_k\right)$，而非显式矩阵求逆。对正定二次函数，二阶泰勒展开精确无误差，纯牛顿法从任意初值出发仅需一步即可精确抵达全局最优解。对一般光滑函数，若初始点充分靠近最优点 $\mathbf{x}^*$、$\nabla^2 f\left(\mathbf{x}^*\right)$ 非奇异且海森矩阵局部利普希茨连续，牛顿法具有局部二次收敛性（有效数字每步约翻倍）。然而，牛顿法面临两项显著局限：其一，构造与求解 $n \times n$ 海森矩阵需 $O\left(n^2\right)$ 存储与 $O\left(n^3\right)$ 计算量，难以直接扩展至高维；其二，在非凸区域 $\mathbf{H}\left(\mathbf{x}_k\right)$ 可能不定或负定，此时纯牛顿方向未必是下降方向，甚至可能被吸引至局部极大点或鞍点，必须结合海森修正、线搜索或信赖域加以保护。
+
+拟牛顿法（Quasi-Newton Method）巧妙规避了显式计算与分解海森矩阵的开销：仅利用连续迭代步的位移向量 $\mathbf{s}_k \coloneqq \mathbf{x}_{k+1} - \mathbf{x}_k$ 与梯度差分向量 $\mathbf{y}_k \coloneqq \nabla f\left(\mathbf{x}_{k+1}\right) - \nabla f\left(\mathbf{x}_k\right)$，逐步构造海森近似矩阵 $\mathbf{B}_k$（或其逆近似 $\mathbf{H}_k = \mathbf{B}_k^{-1}$），并要求更新后的矩阵满足割线条件（Secant Condition）：
+\begin{equation}\label{eq:opt:secant}
+  \mathbf{B}_{k+1} \mathbf{s}_k = \mathbf{y}_k \qquad \left(\text{或}\;\; \mathbf{H}_{k+1} \mathbf{y}_k = \mathbf{s}_k\right),
+\end{equation}
+迭代方向则取 $\mathbf{p}_k = -\mathbf{B}_k^{-1}\nabla f\left(\mathbf{x}_k\right)$ 并配合步长 $\alpha_k$ 更新 $\mathbf{x}_{k+1} = \mathbf{x}_k + \alpha_k \mathbf{p}_k$。最著名的 BFGS（Broyden--Fletcher--Goldfarb--Shanno）秩二更新公式为
+\begin{equation}\label{eq:opt:bfgs}
+  \mathbf{B}_{k+1} = \mathbf{B}_k - \frac{\mathbf{B}_k \mathbf{s}_k \mathbf{s}_k^{\mathsf{T}} \mathbf{B}_k}{\mathbf{s}_k^{\mathsf{T}} \mathbf{B}_k \mathbf{s}_k}
+  + \frac{\mathbf{y}_k \mathbf{y}_k^{\mathsf{T}}}{\mathbf{y}_k^{\mathsf{T}} \mathbf{s}_k}.
+\end{equation}
+只要曲率条件 $\mathbf{y}_k^{\mathsf{T}} \mathbf{s}_k > 0$ 成立（由 Wolfe 线搜索保证）且 $\mathbf{B}_k \succ \mathbf{0}$，BFGS 更新自动保持 $\mathbf{B}_{k+1}$ 对称正定，确保搜索方向始终为下降方向。常见拟牛顿族成员归纳于~\tabref{tab:opt:quasi-newton}。在大规模光滑优化（例如参数量 $n = 10^5$ 以上）中，有限内存 BFGS（L-BFGS）仅保存最近 $m$ 组（通常 $m \in \left[5, 20\right]$）历史向量对 $\left(\mathbf{s}_j, \mathbf{y}_j\right)$，通过双循环递推在 $O\left(mn\right)$ 空间与时间复杂度内直接计算矩阵--向量积 $-\mathbf{H}_k \nabla f\left(\mathbf{x}_k\right)$，极具工程实用价值。
+
+\begin{table}[H]
+  \centering
+  \caption{常见拟牛顿算法家族及其特点}\label{tab:opt:quasi-newton}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{算法} & \textbf{核心特征与适用范围} \\
+    \midrule
+    BFGS & 最稳健经典的对称正定秩二更新，具有超线性收敛与优良自校正性质 \\
+    DFP & 早期秩二拟牛顿更新（BFGS 的对偶形式），数值稳定性略逊于 BFGS \\
+    SR1 & 对称秩一更新，不强制保持正定，可捕捉非凸负曲率并常与信赖域配合 \\
+    L-BFGS & 有限内存 BFGS，存储复杂度 $O\left(mn\right)$，适合高维光滑优化与几何拟合 \\
+    L-BFGS-B & 支持变量盒式上下界约束（$l_i \leq x_i \leq u_i$）的有限内存拟牛顿算法 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{非线性最小二乘：高斯--牛顿与 Levenberg--Marquardt 法}
+
+在相机标定、光束法平差（Bundle Adjustment）、同时定位与建图（SLAM）、逆向运动学与曲线拟合中，目标函数具有非线性最小二乘（Nonlinear Least Squares）的特殊和式结构：
+\begin{equation}\label{eq:opt:nls}
+  \min_{\mathbf{x} \in \RR^n} \; f\left(\mathbf{x}\right) \coloneqq \frac{1}{2}\sum_{i=1}^m r_i\left(\mathbf{x}\right)^2 = \frac{1}{2}\norm{\mathbf{r}\left(\mathbf{x}\right)}_2^2,
+\end{equation}
+其中 $\mathbf{r} \colon \RR^n \to \RR^m$ 为残差向量函数，其雅可比矩阵记为 $\mathbf{J}\left(\mathbf{x}\right) \in \RR^{m \times n}$（$J_{ij} = \pdv{r_i}{x_j}$）。直接求导可得目标函数的精确梯度与精确海森矩阵：
+\begin{equation}\label{eq:opt:nls-grad-hess}
+  \nabla f\left(\mathbf{x}\right) = \mathbf{J}\left(\mathbf{x}\right)^{\mathsf{T}} \mathbf{r}\left(\mathbf{x}\right),
+  \qquad
+  \nabla^2 f\left(\mathbf{x}\right) = \mathbf{J}\left(\mathbf{x}\right)^{\mathsf{T}} \mathbf{J}\left(\mathbf{x}\right) + \sum_{i=1}^m r_i\left(\mathbf{x}\right) \nabla^2 r_i\left(\mathbf{x}\right).
+\end{equation}
+当最优点附近残差较小或残差函数近乎线性时，二阶导数和项 $\sum_i r_i \nabla^2 r_i$ 相对次要。高斯--牛顿法（Gauss--Newton Method）舍弃该二阶项，以半正定矩阵 $\mathbf{J}^{\mathsf{T}}\mathbf{J}$ 近似海森矩阵，求解线性正规方程组：
+\begin{equation}\label{eq:opt:gauss-newton}
+  \mathbf{J}^{\mathsf{T}} \mathbf{J} \mathbf{p} = -\mathbf{J}^{\mathsf{T}} \mathbf{r}.
+\end{equation}
+此法无需计算任何二阶偏导，且当 $\mathbf{J}$ 满列秩时 $\mathbf{J}^{\mathsf{T}}\mathbf{J}$ 必然正定，保证 $\mathbf{p}$ 为下降方向。但当 $\mathbf{J}$ 病态或亏秩，或者初始点远离最优解导致残差较大时，高斯--牛顿步长可能过大甚至发散。
+
+Levenberg--Marquardt（LM）算法在式~\eqref{eq:opt:gauss-newton}~中引入非负阻尼参数 $\lambda > 0$，求解正则化阻尼方程组：
+\begin{keyeq}
+  \begin{equation}\label{eq:opt:lm}
+    \left(\mathbf{J}^{\mathsf{T}}\mathbf{J} + \lambda \mathbf{I}\right)\mathbf{p} = -\mathbf{J}^{\mathsf{T}}\mathbf{r}.
+  \end{equation}
+\end{keyeq}
+由于 $\mathbf{J}^{\mathsf{T}}\mathbf{J} + \lambda \mathbf{I} \succ \mathbf{0}$ 恒成立，LM 方程组始终良态可解。LM 算法平滑插值于两种经典算法之间：当模型预测良好时减小 $\lambda$，式~\eqref{eq:opt:lm}~趋近高斯--牛顿法以享受快速局部收敛；当迭代步使目标函数未充分下降时增大 $\lambda$，式~\eqref{eq:opt:lm}~趋近缩放后的负梯度方向 $\mathbf{p} \approx -\frac{1}{\lambda}\mathbf{J}^{\mathsf{T}}\mathbf{r} = -\frac{1}{\lambda}\nabla f\left(\mathbf{x}\right)$，确保稳健下降。从信赖域视角看，LM 算法等价于在球形信赖域约束下求解高斯--牛顿二次模型。
+
+\subsection{全局化策略：线搜索与信赖域}
+
+为保证迭代算法从远离最优解的任意初值出发都能稳定收敛，需要借助两类全局化机制控制单步更新幅度：线搜索与信赖域~\cite{nocedal-wright}。
+
+线搜索（Line Search）遵循“先定方向、再定步长”的两阶段策略：给定下降方向 $\mathbf{d}_k$（满足 $\nabla f\left(\mathbf{x}_k\right)^{\mathsf{T}} \mathbf{d}_k < 0$），沿射线近似最小化一维函数 $\phi\left(\alpha\right) = f\left(\mathbf{x}_k + \alpha \mathbf{d}_k\right)$。由于精确一维极小化代价高昂，实际算法普遍采用非精确线搜索准则。最基本的阿米霍（Armijo）充分下降条件要求步长 $\alpha > 0$ 满足
+\begin{equation}\label{eq:opt:armijo}
+  f\left(\mathbf{x}_k + \alpha \mathbf{d}_k\right) \leq f\left(\mathbf{x}_k\right) + c_1 \alpha \nabla f\left(\mathbf{x}_k\right)^{\mathsf{T}} \mathbf{d}_k,
+  \qquad c_1 \in \left(0, 1\right).
+\end{equation}
+回溯线搜索（Backtracking Line Search）从初始试探步长 $\alpha_0$（如 $1$）开始，若不满足式~\eqref{eq:opt:armijo}~则按比例 $\alpha \leftarrow \rho \alpha$（$\rho \in \left(0, 1\right)$）反复缩减直至条件成立。对拟牛顿法而言，还需补充曲率条件 $\nabla f\left(\mathbf{x}_k + \alpha \mathbf{d}_k\right)^{\mathsf{T}} \mathbf{d}_k \geq c_2 \nabla f\left(\mathbf{x}_k\right)^{\mathsf{T}} \mathbf{d}_k$（$0 < c_1 < c_2 < 1$），二者合称沃尔夫（Wolfe）条件，可同时防止步长过短并确保曲率条件 $\mathbf{y}_k^{\mathsf{T}}\mathbf{s}_k > 0$。
+
+信赖域（Trust Region）则遵循“先定范围、再联合求解方向与步长”的思路：在当前点附近构建局部二次模型 $m_k\left(\mathbf{p}\right)$，仅在半径为 $\Delta_k > 0$ 的可信区域内求解子问题：
+\begin{equation}\label{eq:opt:trust-region}
+  \min_{\mathbf{p} \in \RR^n} \; m_k\left(\mathbf{p}\right)
+  \qquad \text{s.t.} \quad \norm{\mathbf{p}}_2 \leq \Delta_k.
+\end{equation}
+随后通过比较实际函数下降量与模型预测下降量的比值 $\rho_k = \frac{f\left(\mathbf{x}_k\right) - f\left(\mathbf{x}_k + \mathbf{p}_k\right)}{m_k\left(\mathbf{0}\right) - m_k\left(\mathbf{p}_k\right)}$ 动态调整信赖域半径：若模型吻合度高则接受步长并扩大 $\Delta_k$，若偏差过大则拒绝该步并缩小 $\Delta_k$。信赖域方法天然兼容非正定海森矩阵，在非凸优化中具有极佳的理论与数值稳健性。
+
+\section{收敛性分析、条件数与算法选型}\label{sec:opt:convergence}
+
+\subsection{收敛概念、收敛速率与梯度下降收敛定理}
+
+研究优化算法的收敛性（Convergence）时，存在三种常见的数学指标：参数收敛 $\mathbf{x}_k \to \mathbf{x}^*$、目标值收敛 $f\left(\mathbf{x}_k\right) \to f^*$ 以及梯度范数收敛 $\norm{\nabla f\left(\mathbf{x}_k\right)}_2 \to 0$。这三者并不等价：对一般非凸函数，梯度范数趋零仅意味着序列逼近驻点（可能为鞍点或次优局部极小点），无法保证目标值收敛至全局最优值；对非严格凸函数，目标值收敛亦未必推出参数点列唯一收敛。
+
+衡量误差序列 $e_k$（如 $f\left(\mathbf{x}_k\right) - f^*$ 或 $\norm{\mathbf{x}_k - \mathbf{x}^*}_2$）衰减快慢的标准分类包括次线性收敛（Sublinear，如 $O\left(1/k\right)$、$O\left(1/k^2\right)$）、线性收敛（Linear，$e_k = O\left(\rho^k\right)$，其中 $0 < \rho < 1$）、超线性收敛（Superlinear，$\lim_{k \to \infty} e_{k+1} / e_k = 0$）以及二次收敛（Quadratic，$e_{k+1} \leq C e_k^2$）。利用第二章建立的下降引理~\ref{lem:opt:descent}，可以直接证明梯度下降在光滑凸与强凸两类基本情形下的核心收敛率。
+
+\begin{theorem}{梯度下降在光滑凸与强凸情形下的收敛率}\label{thm:opt:gd-convergence}
+  设 $f \colon \RR^n \to \RR$ 为 $L$-光滑凸函数且存在全局最优解 $\mathbf{x}^*$（$f^* = f\left(\mathbf{x}^*\right)$）。采用固定步长 $\eta = 1 / L$ 执行梯度下降~\eqref{eq:opt:gd}，则：
+  \begin{enumerate}
+    \item （光滑凸情形，次线性收敛）对任意 $k \geq 1$ 均有
+    \begin{equation}\label{eq:opt:gd-convex-rate}
+      f\left(\mathbf{x}_k\right) - f^* \leq \frac{L\norm{\mathbf{x}_0 - \mathbf{x}^*}_2^2}{2k}.
+    \end{equation}
+    \item （光滑强凸情形，线性收敛）若 $f$ 进一步满足 $\mu$-强凸性，记条件数 $\kappa = L / \mu$，则对任意 $k \geq 0$ 均有
+    \begin{equation}\label{eq:opt:gd-strong-rate}
+      f\left(\mathbf{x}_k\right) - f^* \leq \left(1 - \frac{1}{\kappa}\right)^k \left[f\left(\mathbf{x}_0\right) - f^*\right].
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  将 $\mathbf{y} = \mathbf{x}_{k+1} = \mathbf{x}_k - \frac{1}{L}\nabla f\left(\mathbf{x}_k\right)$ 代入下降引理~\eqref{eq:opt:descent-lemma}，立即得到单步充分下降不等式：
+  \begin{equation}\label{eq:opt:gd-one-step}
+    f\left(\mathbf{x}_{k+1}\right) \leq f\left(\mathbf{x}_k\right) - \frac{1}{2L}\norm{\nabla f\left(\mathbf{x}_k\right)}_2^2.
+  \end{equation}
+  对（1），结合凸性一阶下界 $f\left(\mathbf{x}_k\right) \leq f\left(\mathbf{x}^*\right) + \nabla f\left(\mathbf{x}_k\right)^{\mathsf{T}}\left(\mathbf{x}_k - \mathbf{x}^*\right)$ 与式~\eqref{eq:opt:gd-one-step}，凑完全平方得
+  \begin{align*}
+    f\left(\mathbf{x}_{k+1}\right) - f^*
+    &\leq \nabla f\left(\mathbf{x}_k\right)^{\mathsf{T}} \left(\mathbf{x}_k - \mathbf{x}^*\right) - \frac{1}{2L}\norm{\nabla f\left(\mathbf{x}_k\right)}_2^2 \\
+    &= \frac{L}{2}\left(\norm{\mathbf{x}_k - \mathbf{x}^*}_2^2 - \norm{\mathbf{x}_k - \frac{1}{L}\nabla f\left(\mathbf{x}_k\right) - \mathbf{x}^*}_2^2\right)
+    = \frac{L}{2}\left(\norm{\mathbf{x}_k - \mathbf{x}^*}_2^2 - \norm{\mathbf{x}_{k+1} - \mathbf{x}^*}_2^2\right).
+  \end{align*}
+  将上式从 $t = 0$ 至 $k - 1$ 作望远镜求和，并利用式~\eqref{eq:opt:gd-one-step}~所蕴含的序列单调非增性 $f\left(\mathbf{x}_k\right) \leq f\left(\mathbf{x}_{t+1}\right)$，得
+  \[
+    k\left[f\left(\mathbf{x}_k\right) - f^*\right] \leq \sum_{t=0}^{k-1}\left[f\left(\mathbf{x}_{t+1}\right) - f^*\right]
+    \leq \frac{L}{2}\left(\norm{\mathbf{x}_0 - \mathbf{x}^*}_2^2 - \norm{\mathbf{x}_k - \mathbf{x}^*}_2^2\right)
+    \leq \frac{L}{2}\norm{\mathbf{x}_0 - \mathbf{x}^*}_2^2,
+  \]
+  两边同除以 $k$ 即证式~\eqref{eq:opt:gd-convex-rate}。
+
+  对（2），对强凸下界~\eqref{eq:opt:strong-convex}~两端关于 $\mathbf{y} \in \RR^n$ 取最小值：左端最小值为 $f^*$，右端为 $\mathbf{y}$ 的正定二次函数，在 $\mathbf{y} = \mathbf{x} - \frac{1}{\mu}\nabla f\left(\mathbf{x}\right)$ 处取最小，由此导出波利亚克--洛亚谢维奇（Polyak--{\L}ojasiewicz, PL）不等式：
+  \[
+    \norm{\nabla f\left(\mathbf{x}\right)}_2^2 \geq 2\mu\left[f\left(\mathbf{x}\right) - f^*\right].
+  \]
+  将其代入式~\eqref{eq:opt:gd-one-step}~并两边同减 $f^*$，得 $f\left(\mathbf{x}_{k+1}\right) - f^* \leq \left(1 - \frac{\mu}{L}\right)\left[f\left(\mathbf{x}_k\right) - f^*\right]$，递推 $k$ 次即证式~\eqref{eq:opt:gd-strong-rate}。
+\end{proof}
+
+在相应理论假设成立时，主流连续优化算法的典型收敛速率归纳于~\tabref{tab:opt:conv-rates}。需谨记，这些渐近速率依赖于函数凸性、光滑性、步长策略与误差定义，不可直接照搬至任意非凸问题，也不等同于具体硬件上的实际挂钟运行时间。
+
+\begin{table}[H]
+  \centering
+  \caption{主要优化算法在典型理论假设下的收敛速率}\label{tab:opt:conv-rates}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{算法与问题假设} & \textbf{收敛速率类型} & \textbf{典型误差上界 / 行为} \\
+    \midrule
+    Gradient Descent（光滑凸） & 次线性收敛 & $f\left(\mathbf{x}_k\right) - f^* = O\left(1/k\right)$ \\
+    Nesterov 加速梯度（光滑凸） & 次线性收敛（最优一阶） & $f\left(\mathbf{x}_k\right) - f^* = O\left(1/k^2\right)$ \\
+    Gradient Descent（光滑强凸） & 线性收敛 & $O\left(\left(1 - \mu/L\right)^k\right)$ \\
+    SGD（一般凸、梯度二阶矩有界） & 次线性收敛（期望意义） & $\expect{f\left(\bar{\mathbf{x}}_k\right) - f^*} = O\left(1/\sqrt{k}\right)$ \\
+    BFGS（适当局部光滑正定条件） & 超线性收敛 & $e_{k+1} / e_k \to 0$ \\
+    Newton 法（局部正定且海森利普希茨） & 二次收敛 & $e_{k+1} \leq C e_k^2$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{条件数、预条件与终止准则}
+
+对于光滑强凸问题，式~\eqref{eq:opt:gd-strong-rate}~表明使目标误差降至 $\epsilon$ 以内所需迭代次数为 $O\bigl(\kappa \log\frac{1}{\epsilon}\bigr)$；对对称正定二次目标函数 $\frac{1}{2}\mathbf{x}^{\mathsf{T}}\mathbf{H}\mathbf{x} + \mathbf{c}^{\mathsf{T}}\mathbf{x}$，条件数恰等于海森矩阵极值特征值之比：
+\[
+  \kappa\left(\mathbf{H}\right) = \frac{\lambda_{\max}\left(\mathbf{H}\right)}{\lambda_{\min}\left(\mathbf{H}\right)}.
+\]
+当 $\kappa$ 接近 $1$ 时，等值面近乎球形，问题良态（Well-conditioned），负梯度几乎直指最优点；当 $\kappa \gg 1$ 时，等值面呈极度扁平的狭长椭球，问题病态（Ill-conditioned），一阶梯度法极易产生锯齿形振荡。工程中改善条件数的常用手段包括预条件（Preconditioning，即引入变量替换 $\mathbf{x} = \mathbf{P}\mathbf{z}$ 使变换后海森矩阵 $\mathbf{P}^{\mathsf{T}}\mathbf{H}\mathbf{P}$ 接近单位阵）、输入特征标准化（归一化）、变量重参数化以及适度 $L_2$ 正则化。
+
+数值算法在有限步内停止必须依靠合理的终止准则（Stopping Criteria），常见形式汇总于~\tabref{tab:opt:stopping}。实践中应组合使用多种判据，避免因单一判据误判收敛（例如参数变化 $\norm{\mathbf{x}_{k+1} - \mathbf{x}_k}_2$ 极小可能仅仅源于学习率过小，而非真正逼近驻点）。
+
+\begin{table}[H]
+  \centering
+  \caption{数值优化算法的常用终止条件}\label{tab:opt:stopping}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{终止准则} & \textbf{数学判别式} \\
+    \midrule
+    一阶梯度范数足够小 & $\norm{\nabla f\left(\mathbf{x}_k\right)}_2 \leq \epsilon_g$ \\
+    相邻迭代参数变化足够小 & $\norm{\mathbf{x}_{k+1} - \mathbf{x}_k}_2 \leq \epsilon_x$ \\
+    目标函数值变化足够小 & $\abs{f\left(\mathbf{x}_{k+1}\right) - f\left(\mathbf{x}_k\right)} \leq \epsilon_f$ \\
+    原始--对偶间隙足够小 & $p_k - d_k \leq \epsilon_{\mathrm{gap}}$ \\
+    约束优化 KKT 残差足够小 & 驻点、可行性与互补松弛残差同时小于阈值 \\
+    最大迭代次数或评估预算限制 & $k \geq k_{\max}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{优化算法分类、问题选型与主流求解器}
+
+依据迭代过程中对目标函数导数阶数的依赖，优化算法可划分为零阶（仅用函数值，如随机搜索、GA、PSO、贝叶斯优化）、一阶（使用梯度，如 GD、SGD、Momentum、Adam）、拟牛顿（用一阶梯度构造曲率近似，如 BFGS、L-BFGS）、特定结构近似二阶（如 Gauss--Newton、LM）以及完全二阶方法（使用精确海森矩阵，如 Newton 法）。正如“没有免费的午餐”原则所揭示的，不存在在所有问题上均最优的单一算法；合理选型取决于凸性、光滑性、变量维度、约束形态、评估成本以及是否需要全局最优性证明，常见场景的优先算法策略总结于~\tabref{tab:opt:algo-selection}。
+
+\begin{table}[H]
+  \centering
+  \caption{不同类型优化问题的优先算法选择指南}\label{tab:opt:algo-selection}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{优化问题特征} & \textbf{优先考虑的算法家族} \\
+    \midrule
+    线性规划（LP） & 单纯形法（Simplex）、内点法（Interior Point） \\
+    凸二次规划（Convex QP） & 活跃集法（Active Set）、内点法、ADMM \\
+    整数线性规划（ILP / MILP） & 分支定界、割平面、分支割（Branch and Cut） \\
+    光滑无约束凸优化 & 梯度下降、Nesterov 加速梯度、L-BFGS \\
+    中小规模光滑非线性优化 & 牛顿法、BFGS、信赖域法 \\
+    高维光滑优化 & L-BFGS、共轭梯度法、一阶加速法 \\
+    大规模深度神经网络训练 & Mini-batch SGD（带 Momentum）、AdamW \\
+    非线性最小二乘 & Gauss--Newton、Levenberg--Marquardt \\
+    非光滑稀疏复合优化 & 近端梯度法（ISTA / FISTA）、坐标下降、ADMM \\
+    一般光滑非线性约束优化 & 序列二次规划（SQP）、内点法、增广拉格朗日法 \\
+    离散多阶段决策问题 & 动态规划（Dynamic Programming） \\
+    高评估代价黑盒优化 & 贝叶斯优化（Bayesian Optimization） \\
+    连续黑盒非凸优化 & CMA-ES、差分进化（DE）、粒子群优化（PSO） \\
+    多目标非凸优化 & NSGA-II、MOEA/D \\
+    不确定性下的最坏情况 / 期望优化 & 鲁棒优化（RO）/ 随机优化（SAA、随机逼近） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在工程与科研落地层面，现代科学计算生态提供了大量高度优化的建模语言与底层求解器：通用数值优化与科学计算常用 SciPy（\texttt{scipy.optimize}）与 NLopt；凸优化与数学规划声明式建模常用 CVXPY 与 Pyomo；工业级 LP/QP/MIP 求解器涵盖开源的 HiGHS、OR-Tools、OSQP 以及商业标杆 Gurobi；大规模非线性规划与非线性最小二乘分别有 IPOPT 与 Ceres Solver；贝叶斯优化、超参数调优与多目标进化计算常用 Optuna、BoTorch、pymoo 与 DEAP；而大规模可微编程与深度学习优化则广泛依托 PyTorch 等自动微分框架。\figref{fig:opt:trajectories}在病态二次型与罗森布罗克（Rosenbrock）峡谷上直观对比了梯度下降、动量法、Nesterov 加速与拟牛顿（BFGS）的迭代轨迹与收敛速率。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{opt_algorithms_trajectories.pdf}
+  \caption{梯度下降、动量加速与 BFGS 在病态等高线与非凸峡谷上的收敛轨迹对比}\label{fig:opt:trajectories}
+\end{figure}

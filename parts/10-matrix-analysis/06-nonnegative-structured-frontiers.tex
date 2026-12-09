@@ -1,0 +1,163 @@
+\chapter{非负矩阵、结构化矩阵、随机矩阵与现代应用}\label{ch:ma:nonnegative-frontiers}
+
+本章聚焦矩阵分析面向现代应用数学与前沿交叉学科的四大拓展方向：支配马尔可夫链与经济网络模型的非负矩阵 Perron--Frobenius 理论、充分利用稀疏与对称先验的结构化矩阵及谱图理论、刻画高维随机系统普适极限谱规律的随机矩阵理论，以及融合微分几何与李群对称性的矩阵流形理论，最后系统串联矩阵分析在统计、金融、微分方程、量子物理、深度学习与控制滤波中的核心应用~\cite{horn-johnson-matrix,golub-vanloan}。
+
+\section{非负矩阵、结构化矩阵与谱图理论}\label{sec:ma:nonnegative-structured}
+
+\subsection{Perron--Frobenius 定理、随机矩阵与 $M$-矩阵}
+
+若实矩阵 $\mathbf{A} = \left(a_{ij}\right) \in \RR^{n \times n}$ 的所有元素均非负（$a_{ij} \geq 0$），称 $\mathbf{A}$ 为非负矩阵，记作 $\mathbf{A} \geq \mathbf{0}$；若所有元素严格为正，记作 $\mathbf{A} > \mathbf{0}$。需严格区分逐元素非负记号 $\mathbf{A} \geq \mathbf{0}$ 与 Loewner 半正定记号 $\mathbf{A} \succeq \mathbf{0}$，二者在数学上毫无蕴涵关系。若不存在置换矩阵 $\mathbf{P}$ 使 $\mathbf{P}\mathbf{A}\mathbf{P}^{\mathsf{T}}$ 化为非平凡分块上三角矩阵（等价于 $\mathbf{A}$ 对应的有向图强连通），称 $\mathbf{A}$ 不可约（Irreducible）；若存在正整数 $k$ 使 $\mathbf{A}^k > \mathbf{0}$，称 $\mathbf{A}$ 本原（Primitive）。
+
+\begin{theorem}{Perron--Frobenius 定理}\label{thm:ma:pf}
+  设 $\mathbf{A} \in \RR^{n \times n}$ 为非负矩阵（$\mathbf{A} \geq \mathbf{0}$），则：
+  \begin{enumerate}
+    \item 谱半径 $\rho\left(\mathbf{A}\right)$ 本身必是 $\mathbf{A}$ 的一个非负实特征值，且存在非零非负特征向量 $\mathbf{v} \geq \mathbf{0}$ 满足 $\mathbf{A}\mathbf{v} = \rho\left(\mathbf{A}\right)\mathbf{v}$。
+    \item 若 $\mathbf{A}$ 不可约，则 $\rho\left(\mathbf{A}\right) > 0$ 是单重（代数重数为 $1$）特征值，对应唯一的（差正标量倍）严格正右特征向量 $\mathbf{v} > \mathbf{0}$（称为 Perron 向量）；其他任何非负特征向量必是 $\mathbf{v}$ 的正标量倍。
+    \item 若 $\mathbf{A}$ 进一步本原，则对所有其余特征值 $\lambda \neq \rho\left(\mathbf{A}\right)$ 严格成立 $\abs{\lambda} < \rho\left(\mathbf{A}\right)$。
+    \item 谱半径行和估计与 Collatz--Wielandt 界：对任意严格正向量 $\mathbf{x} > \mathbf{0}$，恒有
+    \begin{keyeq}
+      \begin{equation}\label{eq:ma:pf-bounds}
+        \min_{1 \leq i \leq n} \sum_{j=1}^{n} a_{ij} \leq \rho\left(\mathbf{A}\right) \leq \max_{1 \leq i \leq n} \sum_{j=1}^{n} a_{ij}, \qquad
+        \min_{1 \leq i \leq n} \frac{\left(\mathbf{A}\mathbf{x}\right)_i}{x_i} \leq \rho\left(\mathbf{A}\right) \leq \max_{1 \leq i \leq n} \frac{\left(\mathbf{A}\mathbf{x}\right)_i}{x_i}.
+      \end{equation}
+    \end{keyeq}
+  \end{enumerate}
+\end{theorem}
+
+行随机矩阵（Row Stochastic Matrix）$\mathbf{P}$ 满足 $p_{ij} \geq 0$ 且每行之和为 $1$，即 $\mathbf{P}\mathbf{1} = \mathbf{1}$。由式~\eqref{eq:ma:pf-bounds}~立得 $\rho\left(\mathbf{P}\right) = 1$ 且 $1$ 为特征值。在有限状态马尔可夫链中，行概率分布按 $\mathbf{p}_{t+1} = \mathbf{p}_t\mathbf{P}$ 演化，平稳分布即满足 $\boldsymbol{\pi}\mathbf{P} = \boldsymbol{\pi}$、$\boldsymbol{\pi}\mathbf{1} = 1$ 的非负左特征向量。若链不可约且非周期（等价于 $\mathbf{P}$ 本原），则由 Perron--Frobenius 定理，其余特征值模长严格小于 $1$，从而 $\lim_{k \to \infty}\mathbf{P}^k = \mathbf{1}\boldsymbol{\pi}$，且收敛速率由第二大特征值模长 $\abs{\lambda_2}$ 与谱间隔 $1 - \abs{\lambda_2}$ 决定。网页排序 PageRank 算法正是通过引入阻尼系数 $\alpha \in \left(0, 1\right)$ 构造严格正的 Google 矩阵 $\mathbf{G} = \alpha\mathbf{P} + \frac{1 - \alpha}{n}\mathbf{1}\mathbf{1}^{\mathsf{T}}$，人为保证本原性与唯一平稳排名。
+
+与非负矩阵密切相关的另一重要类是非奇异 $M$-矩阵，形如 $\mathbf{A} = s\mathbf{I} - \mathbf{B}$，其中 $\mathbf{B} \geq \mathbf{0}$ 且 $s > \rho\left(\mathbf{B}\right)$。由于 $\rho\left(\mathbf{B} / s\right) < 1$，由 Neumann 级数立即推出
+\[
+  \mathbf{A}^{-1} = \frac{1}{s}\sum_{k=0}^{\infty} \left(\frac{\mathbf{B}}{s}\right)^k \geq \mathbf{0},
+\]
+即 $M$-矩阵的逆矩阵必逐元素非负。这一逆单调性是偏微分方程有限差分格式离散极值原理以及经济学 Leontief 投入产出模型 $\mathbf{x} = \left(\mathbf{I} - \mathbf{A}\right)^{-1}\mathbf{d} \geq \mathbf{0}$ 的数学基础。
+
+\subsection{结构化矩阵与谱图理论}
+
+当矩阵拥有稀疏性或对称平移结构时，存储与运算复杂度可由稠密矩阵的 $O\left(n^2\right)$ 与 $O\left(n^3\right)$ 大幅降至近线性量级。稀疏矩阵在工程计算中通常采用坐标格式（COO）、压缩稀疏行（CSR）或压缩稀疏列（CSC）存储，例如一维二阶差分三对角矩阵 $\mathbf{T}_n$（主对角全为 $2$、次对角全为 $-1$）仅需 $O\left(n\right)$ 存储，且其精确特征值为 $\lambda_k = 2 - 2\cos\frac{k\pi}{n+1}$（$k = 1, \dots, n$），谱条件数满足 $\kappa_2\left(\mathbf{T}_n\right) = O\left(n^2\right)$。
+
+每条平行于主对角线的元素均相等的矩阵称为 Toeplitz 矩阵（$t_{ij} = t_{i-j}$），它是弱平稳随机过程协方差矩阵（$\covariance{X_t}{X_s} = \gamma\left(t - s\right)$）与线性时不变卷积算子的标准表示。具有周期移位对称性的特殊 Toeplitz 矩阵称为循环矩阵（Circulant Matrix），每一行由前一行向右循环移动一位生成。所有 $n$ 阶循环矩阵都可被同一个单位化离散傅里叶变换（DFT）矩阵 $\mathbf{F}$ 酉对角化：
+\begin{keyeq}
+  \begin{equation}\label{eq:ma:circulant-fft}
+    \mathbf{C} = \mathbf{F}^{\mathrm{H}}\boldsymbol{\Lambda}\mathbf{F}, \qquad
+    F_{jk} = \frac{1}{\sqrt{n}}\exp\left(-\frac{2\pi\mathrm{i}\left(j - 1\right)\left(k - 1\right)}{n}\right).
+  \end{equation}
+\end{keyeq}
+由此立知任意两个同阶循环矩阵均彼此交换，且循环矩阵–向量乘法（循环卷积）可借助快速傅里叶变换（FFT）在 $O\left(n\log n\right)$ 时间内精确完成。另一类经典结构矩阵是多项式插值导出的 Vandermonde 矩阵 $V_{ij} = x_i^{j-1}$，其行列式满足封闭公式 $\det\left(\mathbf{V}\right) = \prod_{1 \leq i < j \leq n}\left(x_j - x_i\right)$；但高阶实节点 Vandermonde 矩阵条件数呈指数爆炸，因此高次多项式逼近常改用 Chebyshev 等正交多项式基。
+
+在网络科学与图机器学习中，谱图理论通过图拉普拉斯矩阵将离散图拓扑转化为线性代数谱问题~\cite{horn-johnson-matrix}。
+
+\begin{definition}{图拉普拉斯矩阵与代数连通度}\label{def:ma:graph-lap}
+  设无向非负权图的加权邻接矩阵为对称矩阵 $\mathbf{W} = \left(w_{ij}\right)$（$w_{ij} = w_{ji} \geq 0$，$w_{ii} = 0$），度矩阵为对角矩阵 $\mathbf{D} = \diag\left(d_1, \dots, d_n\right)$（$d_i = \sum_{j=1}^{n} w_{ij}$），定义图拉普拉斯矩阵（Graph Laplacian）为
+  \begin{keyeq}
+    \begin{equation}\label{eq:ma:graph-lap}
+      \mathbf{L} \coloneqq \mathbf{D} - \mathbf{W}.
+    \end{equation}
+  \end{keyeq}
+\end{definition}
+
+图拉普拉斯矩阵 $\mathbf{L}$ 对称且满足 $\mathbf{L}\mathbf{1} = \mathbf{0}$；对任意节点信号向量 $\mathbf{x} \in \RR^n$，其二次型衡量信号沿图边的总变差能量：
+\[
+  \mathbf{x}^{\mathsf{T}}\mathbf{L}\mathbf{x} = \frac{1}{2}\sum_{i,j=1}^{n} w_{ij}\left(x_i - x_j\right)^2 \geq 0.
+\]
+由此立得 $\mathbf{L} \succeq \mathbf{0}$，且 $\mathbf{x} \in \ker\left(\mathbf{L}\right)$ 当且仅当 $\mathbf{x}$ 在图的每个连通分量上均取常数；因而零特征值的重数精确等于图的连通分量个数。按升序排列特征值 $0 = \lambda_1 \leq \lambda_2 \leq \dots \leq \lambda_n$，第二小特征值 $\lambda_2$ 称为图的代数连通度（Algebraic Connectivity，当且仅当图连通时 $\lambda_2 > 0$），其对应特征向量称为 Fiedler 向量。谱聚类（Spectral Clustering）正是提取 $\mathbf{L}$（或其归一化版本）的低频特征向量，将松散耦合的网络群体在低维欧氏空间中清晰分离。
+
+\section{随机矩阵理论与矩阵流形几何}\label{sec:ma:rmt-geometry}
+
+\subsection{随机矩阵模型、Wigner 半圆律与 Marchenko--Pastur 定律}
+
+随机矩阵理论（Random Matrix Theory，RMT）结合概率论与矩阵谱理论，研究当矩阵元素为随机变量时，高维矩阵的经验谱分布 $\mu_n \coloneqq \frac{1}{n}\sum_{i=1}^{n}\delta_{\lambda_i}$ 与极端特征值的确定性极限规律。核心随机矩阵系综包括：对称或埃尔米特独立元素 Wigner 矩阵（经典高斯特例为正交系综 GOE、酉系综 GUE 与辛系综 GSE）、一般非埃尔米特高斯 Ginibre 系综、多元高斯样本 Gram 构成的 Wishart 矩阵、Haar 均匀随机正交矩阵、随机图矩阵以及低秩信号叠加高维噪声的尖峰协方差模型（Spiked Covariance Model）。
+
+\begin{theorem}{Wigner 半圆定律与 Marchenko--Pastur 定律}\label{thm:ma:rmt-laws}
+  \begin{enumerate}
+    \item （Wigner 半圆定律）设 $n$ 阶实对称随机矩阵 $\mathbf{W}_n$ 的上三角元素相互独立、均值为零，非对角元方差为 $1/n$ 且满足标准矩条件（例如 GOE 中非对角元服从 $\mathcal{N}\left(0, 1/n\right)$、对角元服从 $\mathcal{N}\left(0, 2/n\right)$）。当 $n \to \infty$ 时，$\mathbf{W}_n$ 的经验谱分布几乎必然弱收敛于 Wigner 半圆分布，其密度函数为
+    \begin{equation}\label{eq:ma:wigner}
+      \rho_{\mathrm{sc}}\left(x\right) = \frac{1}{2\pi}\sqrt{4 - x^2}, \qquad \abs{x} \leq 2
+    \end{equation}
+    （区间外为零）。
+    \item （Marchenko--Pastur 定律）设数据矩阵 $\mathbf{X} \in \RR^{p \times n}$ 的元素独立同分布、均值为零、方差为 $1$，构造样本协方差矩阵 $\mathbf{S} = \frac{1}{n}\mathbf{X}\mathbf{X}^{\mathsf{T}}$。当维数与样本量同步趋于无穷且长宽比 $p / n \to c > 0$ 时，$\mathbf{S}$ 的经验谱分布几乎必然弱收敛于 Marchenko--Pastur 分布，其连续部分支撑区间为
+    \begin{keyeq}
+      \begin{equation}\label{eq:ma:mp-bounds}
+        \lambda_{\pm} = \left(1 \pm \sqrt{c}\right)^2,
+      \end{equation}
+    \end{keyeq}
+    区间 $\left[\lambda_-, \lambda_+\right]$ 上的连续谱密度为
+    \[
+      f_{\mathrm{MP}}\left(\lambda\right) = \frac{\sqrt{\left(\lambda_+ - \lambda\right)\left(\lambda - \lambda_-\right)}}{2\pi c\lambda};
+    \]
+    此外，当 $c > 1$（维数超过样本数）时，在原点 $\lambda = 0$ 处还存在质量为 $1 - 1/c$ 的概率原子（对应秩亏引起的大量零特征值）。
+  \end{enumerate}
+\end{theorem}
+
+Marchenko--Pastur 定律对高维统计与金融风险管理具有震撼性的启示：即便总体真实协方差矩阵是纯粹的单位矩阵 $\mathbf{I}_p$（变量完全独立同方差），只要维数 $p$ 与样本量 $n$ 同阶，样本协方差矩阵的特征值也会从 $1$ 剧烈扩散至整个区间 $\left[\left(1 - \sqrt{c}\right)^2, \left(1 + \sqrt{c}\right)^2\right]$。因此在金融资产组合建模中，绝不能把样本协方差的较大特征值盲目解读为真实经济因子，必须借助收缩估计或随机矩阵谱去噪加以校正。围绕这两大支柱，现代 RMT 还发展出非埃尔米特圆律（Circular Law）、刻画极端特征值涨落的 Tracy--Widom 分布、独立随机矩阵和的矩阵 Bernstein 集中不等式、刻画尖峰信号何时脱离噪声海的 BBP 相变（Baik--Ben Arous--Péché Phase Transition）、自由概率论以及不依赖元素具体分布形态的普适性理论（Universality）。
+
+\subsection{矩阵流形与矩阵李群}
+
+众多矩阵优化与统计问题并非定义在平坦欧氏空间，而是约束在光滑弯曲的矩阵流形（Matrix Manifold）上。全体 $n$ 阶实对称正定矩阵构成的开凸锥 $\mathbb{S}_{++}^n \coloneqq \setof{\mathbf{A} \in \RR^{n \times n}}{\mathbf{A}^{\mathsf{T}} = \mathbf{A},\; \mathbf{A} \succ \mathbf{0}}$ 可赋予仿射不变黎曼度量（Affine-Invariant Riemannian Metric），两点间的测地距离、唯一连接测地线与 $t = \frac{1}{2}$ 处的矩阵几何平均分别为
+\begin{keyeq}
+  \begin{equation}\label{eq:ma:spd-geom}
+    d_{\mathrm{R}}\left(\mathbf{A}, \mathbf{B}\right) = \norm{\log\left(\mathbf{A}^{-1/2}\mathbf{B}\mathbf{A}^{-1/2}\right)}_{\mathrm{F}}, \qquad
+    \gamma\left(t\right) = \mathbf{A}^{1/2}\left(\mathbf{A}^{-1/2}\mathbf{B}\mathbf{A}^{-1/2}\right)^t \mathbf{A}^{1/2},
+  \end{equation}
+\end{keyeq}
+其中 $\mathbf{A} \# \mathbf{B} \coloneqq \gamma\left(1/2\right)$ 满足著名的调和–几何–算术均值 Loewner 不等式 $2\left(\mathbf{A}^{-1} + \mathbf{B}^{-1}\right)^{-1} \preceq \mathbf{A} \# \mathbf{B} \preceq \frac{1}{2}\left(\mathbf{A} + \mathbf{B}\right)$。相比欧氏线性插值，测地线插值保持行列式对数线性变化并避免“膨胀效应”，广泛应用于脑电协方差分析与扩散张量磁共振成像。
+
+另两类核心正交约束流形是 Stiefel 流形与 Grassmann 流形。Stiefel 流形 $\operatorname{St}\left(n, k\right) \coloneqq \setof{\mathbf{X} \in \RR^{n \times k}}{\mathbf{X}^{\mathsf{T}}\mathbf{X} = \mathbf{I}_k}$ 参数化 $\RR^n$ 中所有由 $k$ 个标准正交向量组成的有序标架，维数为 $nk - \frac{1}{2}k\left(k + 1\right)$，其点 $\mathbf{X}$ 处切空间为 $T_{\mathbf{X}}\operatorname{St}\left(n, k\right) = \setof{\mathbf{Z}}{\mathbf{X}^{\mathsf{T}}\mathbf{Z} + \mathbf{Z}^{\mathsf{T}}\mathbf{X} = \mathbf{0}}$；例如主成分分析正是 $\operatorname{St}\left(n, k\right)$ 上的最大化问题 $\max_{\mathbf{X}^{\mathsf{T}}\mathbf{X} = \mathbf{I}_k}\tr\left(\mathbf{X}^{\mathsf{T}}\mathbf{S}\mathbf{X}\right)$，可用黎曼梯度下降与回缩映射（Retraction）求解。若忽略正交基的旋转选择而只关心其张成的 $k$ 维子空间本身，便得到商流形——Grassmann 流形 $\operatorname{Gr}\left(n, k\right)$；两个子空间的标准正交基矩阵 $\mathbf{X}, \mathbf{Y}$ 之间的主角 $\theta_1, \dots, \theta_k \in \left[0, \pi/2\right]$ 由 $\mathbf{X}^{\mathsf{T}}\mathbf{Y}$ 的奇异值 $\sigma_i\left(\mathbf{X}^{\mathsf{T}}\mathbf{Y}\right) = \cos\theta_i$ 唯一确定。
+
+同时具有群乘法结构与光滑流形结构的矩阵集合称为矩阵李群（Matrix Lie Group），代表包括一般线性群 $\mathrm{GL}\left(n\right)$、特殊线性群 $\mathrm{SL}\left(n\right)$、正交群 $\mathrm{O}\left(n\right)$、旋转群 $\mathrm{SO}\left(n\right)$、酉群 $\mathrm{U}\left(n\right)$、特殊酉群 $\mathrm{SU}\left(n\right)$ 与刚体运动群 $\mathrm{SE}\left(n\right)$。李群在单位元 $\mathbf{I}$ 处的切空间构成相应的李代数（Lie Algebra），配备交换子（李括号）$\left[\mathbf{A}, \mathbf{B}\right] \coloneqq \mathbf{A}\mathbf{B} - \mathbf{B}\mathbf{A}$（满足反对称性与 Jacobi 恒等式）。例如旋转群 $\mathrm{SO}\left(n\right)$ 的李代数是反对称矩阵空间 $\mathfrak{so}\left(n\right) = \setof{\mathbf{A} \in \RR^{n \times n}}{\mathbf{A}^{\mathsf{T}} = -\mathbf{A}}$，矩阵指数给出从李代数映入李群的指数映射 $\exp \colon \mathfrak{so}\left(n\right) \to \mathrm{SO}\left(n\right)$。当 $\mathbf{A}, \mathbf{B}$ 足够小且不交换时，指数乘积的合成由 Baker--Campbell--Hausdorff（BCH）公式刻画：
+\begin{equation}\label{eq:ma:bch}
+  \log\left(\mathrm{e}^{\mathbf{A}}\mathrm{e}^{\mathbf{B}}\right)
+  = \mathbf{A} + \mathbf{B} + \frac{1}{2}\left[\mathbf{A}, \mathbf{B}\right]
+    + \frac{1}{12}\left[\mathbf{A}, \left[\mathbf{A}, \mathbf{B}\right]\right]
+    + \frac{1}{12}\left[\mathbf{B}, \left[\mathbf{B}, \mathbf{A}\right]\right] + \cdots,
+\end{equation}
+在量子力学、刚体姿态控制与机器人运动学中具有核心地位。
+
+\section{跨学科应用、常见误区与知识体系总结}\label{sec:ma:applications}
+
+\subsection{统计、金融、物理、深度学习与滤波中的矩阵分析}
+
+矩阵分析的强大之处在于能用统一语言刻画表面截然不同的科学与工程问题。
+
+在多元统计与降维中，设中心化数据矩阵 $\mathbf{X} \in \RR^{n \times p}$ 的样本协方差为 $\mathbf{S} = \frac{1}{n - 1}\mathbf{X}^{\mathsf{T}}\mathbf{X}$。主成分分析（PCA）通过最大化瑞利商 $\max_{\norm{\mathbf{v}}_2 = 1} \mathbf{v}^{\mathsf{T}}\mathbf{S}\mathbf{v}$ 逐次寻找最大方差正交方向；若直接作奇异值分解 $\mathbf{X} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^{\mathsf{T}}$，则 $\mathbf{S} = \mathbf{V}\frac{\boldsymbol{\Sigma}^{\mathsf{T}}\boldsymbol{\Sigma}}{n - 1}\mathbf{V}^{\mathsf{T}}$，主成分方向恰为右奇异向量，特征值满足 $\lambda_i\left(\mathbf{S}\right) = \sigma_i\left(\mathbf{X}\right)^2 / \left(n - 1\right)$，解释方差比为 $\lambda_i / \sum_{j}\lambda_j$。对多元高斯分布 $\mathbf{X} \sim \mathcal{N}\left(\boldsymbol{\mu}, \boldsymbol{\Sigma}\right)$（$\boldsymbol{\Sigma} \succ \mathbf{0}$），密度函数中的马氏距离 $d_{\mathrm{M}}\left(\mathbf{x}, \boldsymbol{\mu}\right) = \sqrt{\left(\mathbf{x} - \boldsymbol{\mu}\right)^{\mathsf{T}}\boldsymbol{\Sigma}^{-1}\left(\mathbf{x} - \boldsymbol{\mu}\right)}$ 刻画等概率椭球，而协方差极大似然估计归结为最小化 $\log\det\boldsymbol{\Sigma} + \tr\left(\mathbf{S}\boldsymbol{\Sigma}^{-1}\right)$，由~\tabref{tab:ma:mat-grads}~的矩阵梯度立得驻点 $\hat{\boldsymbol{\Sigma}} = \mathbf{S}$。
+
+在金融数学与风险管理中，资产收益向量 $\mathbf{r}$ 的协方差矩阵 $\boldsymbol{\Sigma}$ 决定权重 $\mathbf{w}$ 下的组合方差二次型 $\sigma_p^2 = \mathbf{w}^{\mathsf{T}}\boldsymbol{\Sigma}\mathbf{w}$。在权重和约束 $\mathbf{1}^{\mathsf{T}}\mathbf{w} = 1$（允许卖空且 $\boldsymbol{\Sigma} \succ \mathbf{0}$）下，马科维茨全局最小方差组合具有封闭解
+\[
+  \mathbf{w}_{\mathrm{GMV}} = \frac{\boldsymbol{\Sigma}^{-1}\mathbf{1}}{\mathbf{1}^{\mathsf{T}}\boldsymbol{\Sigma}^{-1}\mathbf{1}}.
+\]
+面对高维样本协方差矩阵的病态性，金融工程普遍采用线性收缩估计 $\widehat{\boldsymbol{\Sigma}}_{\mathrm{shrink}} = \left(1 - \alpha\right)\mathbf{S} + \alpha\mathbf{T}$（$\mathbf{T} \succ \mathbf{0}$）与低秩加对角因子协方差模型 $\boldsymbol{\Sigma} = \mathbf{B}\mathbf{F}\mathbf{B}^{\mathsf{T}} + \mathbf{D}$，并借助 Woodbury 恒等式高效求逆。
+
+在微分方程与物理建模中，连续线性系统 $\dot{\mathbf{x}} = \mathbf{A}\mathbf{x}$ 渐近稳定当且仅当所有特征值实部严格为负，离散系统 $\mathbf{x}_{k+1} = \mathbf{A}\mathbf{x}_k$ 渐近稳定当且仅当 $\rho\left(\mathbf{A}\right) < 1$；临界情形必须检验若尔当块（虚轴上的非平凡若尔当块会导致多项式增长）。一维 Poisson 方程 $-u''\left(x\right) = f\left(x\right)$ 经中心有限差分离散化为三对角系统 $\mathbf{A}_x\mathbf{u} = \mathbf{f}$，二维离散拉普拉斯算子则优雅地表示为 Kronecker 和 $\mathbf{A}_{2\mathrm{D}} = \mathbf{I} \otimes \mathbf{A}_x + \mathbf{A}_y \otimes \mathbf{I}$。在有限维量子力学中，量子态 $\ket{\psi} \in \CC^n$ 的时间演化由薛定谔方程 $\mathrm{i}\hbar\dv{}{t}\ket{\psi} = \mathbf{H}\ket{\psi}$ 支配；由于哈密顿量 $\mathbf{H} = \mathbf{H}^{\mathrm{H}}$ 为埃尔米特矩阵，演化算子 $\mathbf{U}\left(t\right) = \mathrm{e}^{-\mathrm{i}\mathbf{H}t/\hbar}$ 必为酉矩阵从而守恒总概率；混态由迹为 $1$ 的半正定密度矩阵 $\boldsymbol{\rho} \succeq \mathbf{0}$ 描述，其信息不确定性由冯·诺依曼熵 $S\left(\boldsymbol{\rho}\right) = -\tr\left(\boldsymbol{\rho}\log\boldsymbol{\rho}\right)$ 刻画。
+
+在深度学习与状态估计中，深度网络 $\mathbf{h}_{l+1} = \phi\left(\mathbf{W}_l\mathbf{h}_l + \mathbf{b}_l\right)$ 的跨层总雅可比矩阵 $\mathbf{J} = \mathbf{J}_{L-1}\cdots\mathbf{J}_1\mathbf{J}_0$（$\mathbf{J}_l = \mathbf{D}_l\mathbf{W}_l$）受范数次乘性约束 $\norm{\mathbf{J}}_2 \leq \prod_{l}\norm{\mathbf{J}_l}_2$，这直接解释了梯度消失与梯度爆炸机制，并催生了正交初始化、谱归一化以及大语言模型微调中的低秩适配技术（LoRA：$\mathbf{W}' = \mathbf{W} + \mathbf{B}\mathbf{A}$，$\rank\left(\mathbf{B}\mathbf{A}\right) \leq r$）。在动态系统滤波中，线性高斯状态空间模型 $\mathbf{x}_k = \mathbf{A}\mathbf{x}_{k-1} + \mathbf{w}_k$、$\mathbf{y}_k = \mathbf{H}\mathbf{x}_k + \mathbf{v}_k$（噪声协方差 $\mathbf{Q}, \mathbf{R}$）由卡尔曼滤波递归估计：预测步 $\hat{\mathbf{x}}_k^- = \mathbf{A}\hat{\mathbf{x}}_{k-1}$、$\mathbf{P}_k^- = \mathbf{A}\mathbf{P}_{k-1}\mathbf{A}^{\mathsf{T}} + \mathbf{Q}$；增益 $\mathbf{K}_k = \mathbf{P}_k^-\mathbf{H}^{\mathsf{T}}\left(\mathbf{H}\mathbf{P}_k^-\mathbf{H}^{\mathsf{T}} + \mathbf{R}\right)^{-1}$；状态更新 $\hat{\mathbf{x}}_k = \hat{\mathbf{x}}_k^- + \mathbf{K}_k\left(\mathbf{y}_k - \mathbf{H}\hat{\mathbf{x}}_k^-\right)$；协方差更新采用数值上严格保对称与半正定性的 Joseph 形式：
+\[
+  \mathbf{P}_k = \left(\mathbf{I} - \mathbf{K}_k\mathbf{H}\right)\mathbf{P}_k^-\left(\mathbf{I} - \mathbf{K}_k\mathbf{H}\right)^{\mathsf{T}} + \mathbf{K}_k\mathbf{R}\mathbf{K}_k^{\mathsf{T}}.
+\]
+
+\subsection{常见非交换误区与核心思想总览}
+
+学习矩阵分析最容易犯的错误，是将实数标量算术的习惯直觉不加条件地套用到矩阵空间。\tabref{tab:ma:pitfalls}~集中辨析了最常见的十六类误区。
+
+\begin{table}[H]
+  \centering
+  \caption{矩阵分析中的常见概念与运算误区辨析}\label{tab:ma:pitfalls}
+  \small
+  \begin{tabular}{p{5.5cm}p{8.2cm}}
+    \toprule
+    \textbf{常见误区或错误推广} & \textbf{严格数学事实与修正理解} \\
+    \midrule
+    $\mathbf{A}\mathbf{B} = \mathbf{B}\mathbf{A}$ 与 $\left(\mathbf{A} + \mathbf{B}\right)^2 = \mathbf{A}^2 + 2\mathbf{A}\mathbf{B} + \mathbf{B}^2$ & 矩阵乘法一般不交换；展开式为 $\mathbf{A}^2 + \mathbf{A}\mathbf{B} + \mathbf{B}\mathbf{A} + \mathbf{B}^2$ \\
+    $\mathrm{e}^{\mathbf{A} + \mathbf{B}} = \mathrm{e}^{\mathbf{A}}\mathrm{e}^{\mathbf{B}}$ & 一般不成立；仅当 $\mathbf{A}\mathbf{B} = \mathbf{B}\mathbf{A}$ 时恒成立 \\
+    $\det\left(\mathbf{A} + \mathbf{B}\right) = \det\left(\mathbf{A}\right) + \det\left(\mathbf{B}\right)$；$\left(\mathbf{A} + \mathbf{B}\right)^{-1} = \mathbf{A}^{-1} + \mathbf{B}^{-1}$ & 行列式与求逆均非线性，上述两式一般完全不成立 \\
+    所有方阵均可对角化；所有矩阵均有逆 & 对角化要求每个特征值 $m_g = m_a$；仅非奇异方阵有经典逆 \\
+    特征值全正即正定；元素全正即正定 & 正定首先要求埃尔米特对称；逐元素正与 Loewner 正定无关 \\
+    奇异值等于特征值 & 一般不同；仅正规矩阵满足 $\sigma_i\left(\mathbf{A}\right) = \abs{\lambda_i\left(\mathbf{A}\right)}$ \\
+    行列式极小即病态；残差极小即解准确 & 病态由条件数 $\kappa\left(\mathbf{A}\right)$ 衡量；病态系统残差小但前向误差可极大 \\
+    $\mathbf{A} \succeq \mathbf{B} \succeq \mathbf{0} \implies \mathbf{A}^2 \succeq \mathbf{B}^2$ & 一般不成立；$x^2$ 不是算子单调函数，需 $0 < p \leq 1$ 方成立 \\
+    矩阵指数等于逐元素取指数 & 矩阵函数基于幂级数或谱演算，与逐元素运算截然不同 \\
+    特征值实部全负则轨迹单调衰减 & 非正规矩阵在渐近衰减前仍可产生剧烈瞬态增长 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+纵观本部分全部六章，矩阵分析的庞大理论大厦实则由十个相互支撑的核心思想统领：以分解拆解复杂变换，以谱揭示内在模态，以几何（内积、正交与投影）赋予直观结构，以范数衡量距离与误差，以正定性刻画能量与凸性，以低秩逼近提炼主干信息，以微分与 Fréchet 导数分析灵敏度，以扰动理论界定误差放大，以数值稳定算法落地大规模计算，并以随机矩阵揭示高维集体规律。真正掌握矩阵分析的标志，是在面对任意具体矩阵时，能同时洞察其线性变换结构、谱与奇异值分布、正定性、条件数、扰动敏感性及其背后的真实物理或数据系统含义。

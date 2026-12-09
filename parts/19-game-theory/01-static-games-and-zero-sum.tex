@@ -1,0 +1,215 @@
+\chapter{策略式博弈、纳什均衡与零和博弈}\label{ch:gt-static}
+
+博弈论（Game Theory）是研究多个具有独立决策能力的理性主体在目标相互依赖的环境中如何选择策略、展开竞争或达成合作并形成均衡的数学理论~\cite{osborne-rubinstein,fudenberg-tirole}。与单决策者的优化理论和决策理论不同，博弈论的核心困难在于战略耦合：每个参与者的最优决策依赖于其他人的决策，反之亦然。本章从策略式博弈的形式化定义出发，系统阐述支配关系、纳什均衡及其存在性、双人零和博弈与线性规划对偶，以及相关均衡、均衡精炼与经典博弈模型。
+
+\section{策略式博弈与基本分类}\label{sec:gt-foundations}
+
+\begin{definition}{策略式博弈}\label{def:gt-strategic-game}
+一个策略式博弈（Strategic-form Game，又称正规式博弈）由三元组
+\begin{equation}\label{eq:gt-strategic-form}
+  G = \left(N, \left(S_i\right)_{i\in N}, \left(u_i\right)_{i\in N}\right)
+\end{equation}
+构成，其中：
+\begin{enumerate}
+  \item $N = \left\{1, 2, \dots, n\right\}$ 为参与者（Player）集合；
+  \item $S_i$ 为参与者 $i$ 的纯策略集合，记策略组合空间为 $S \coloneqq \prod_{i=1}^{n} S_i$，策略组合（Strategy Profile）为 $s = \left(s_1, \dots, s_n\right) \in S$，记 $s_{-i} \coloneqq \left(s_1, \dots, s_{i-1}, s_{i+1}, \dots, s_n\right) \in S_{-i} \coloneqq \prod_{j\neq i} S_j$，从而常将 $s$ 记为 $\left(s_i, s_{-i}\right)$；
+  \item $u_i \colon S \to \mathbb{R}$ 为参与者 $i$ 的收益函数（Payoff Function）或效用函数。
+\end{enumerate}
+若 $N$ 与每个 $S_i$ 均为有限集，则称 $G$ 为有限博弈。
+\end{definition}
+
+需严格区分行动（Action）与策略（Strategy）：行动是在单个决策节点上采取的具体举措，而策略是规定参与者在所有可能面临的决策情形下如何行动的完整应急计划。在静态同时博弈中二者常可等同，但在动态博弈中一个策略往往包含多重条件行动。在涉及随机结果的博弈中，理性参与者遵循冯·诺依曼--摩根斯坦期望效用准则，最大化 $\mathbb{E}\left[u_i(X)\right]$；风险厌恶对应严格凹效用函数（$u_i' > 0$ 且 $u_i'' < 0$），一般有 $\mathbb{E}\left[u_i(X)\right] \neq u_i\left(\mathbb{E}[X]\right)$。经典理论还假定理性与博弈结构为共同知识（Common Knowledge），即所有人知道、所有人知道所有人知道，如此递归至无穷阶。
+
+\begin{table}[htbp]
+  \centering
+  \caption{博弈模型的主要分类维度}\label{tab:gt-classification}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{分类维度} & \textbf{基本类型} & \textbf{核心数学特征} \\
+    \midrule
+    约束性协议 & 合作博弈 / 非合作博弈 & 联盟特征函数 / 个体策略博弈 \\
+    行动顺序 & 同时博弈 / 序贯博弈 & 策略式矩阵 / 扩展式博弈树 \\
+    结构知晓度 & 完全信息 / 不完全信息 & 收益结构公开 / 私有类型分布 \\
+    历史可见度 & 完美信息 / 不完美信息 & 单节点信息集 / 非平凡信息集 \\
+    收益总和 & 零和、常和 / 一般和 & $\sum_i u_i = C$ / 收益非严格对立 \\
+    重复与状态 & 单次、重复 / 随机、微分 & 静态、折现重复 / 状态马尔可夫或连续演化 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{remark}
+务必区分完全信息（Complete Information）与完美信息（Perfect Information）：前者指参与者知晓所有人的策略集与收益函数，后者指在每次行动时均知晓此前发生的全部历史行动。例如，国际象棋是完全且完美信息博弈；同时出招的囚徒困境是完全但不完美信息博弈；德州扑克则是不完全且不完美信息博弈。
+\end{remark}
+
+\section{收益矩阵、支配策略与纳什均衡}\label{sec:gt-nash}
+
+对于有限双人博弈，若参与者 $1$ 有 $m$ 个纯策略、参与者 $2$ 有 $n$ 个纯策略，则可用双矩阵 $\mathbf{A}, \mathbf{B} \in \mathbb{R}^{m\times n}$ 完整刻画（称为双矩阵博弈，Bimatrix Game），其中 $A_{ij}$ 与 $B_{ij}$ 分别表示策略组合 $(i, j)$ 下双方所得收益。
+
+\begin{definition}{最优反应与占优策略}\label{def:gt-br-dominant}
+在策略式博弈 $G$ 中，给定其他参与者的策略组合 $s_{-i} \in S_{-i}$，参与者 $i$ 的最优反应（Best Response）定义为集合值映射
+\begin{equation}\label{eq:gt-br}
+  \operatorname{BR}_i\left(s_{-i}\right) \coloneqq \arg\max_{s_i \in S_i} u_i\left(s_i, s_{-i}\right).
+\end{equation}
+称策略 $s_i^* \in S_i$ 为严格占优策略，若对任意 $s_i \in S_i \setminus \{s_i^*\}$ 及任意 $s_{-i} \in S_{-i}$，均有 $u_i(s_i^*, s_{-i}) > u_i(s_i, s_{-i})$；称 $s_i^*$ 为弱占优策略，若对所有 $s_i, s_{-i}$ 均有 $u_i(s_i^*, s_{-i}) \geq u_i(s_i, s_{-i})$ 且对每个 $s_i \neq s_i^*$ 至少存在某个 $s_{-i}$ 使严格不等号成立。相反，若存在 $s_i'$ 对一切 $s_{-i}$ 严格优于 $s_i$，则称 $s_i$ 被 $s_i'$ 严格支配。
+\end{definition}
+
+通过不断删除严格被支配策略来化简博弈的过程称为迭代剔除严格被支配策略（IEDS）。在有限博弈中，严格支配的迭代剔除结果与删除顺序无关，且绝不会删除任何纳什均衡；但迭代剔除弱被支配策略的结果可能依赖删除顺序，甚至可能丢失部分纳什均衡。
+
+\begin{definition}{纳什均衡}\label{def:gt-nash}
+策略组合 $s^* = \left(s_1^*, \dots, s_n^*\right) \in S$ 称为博弈 $G$ 的纯策略纳什均衡（Nash Equilibrium，NE），若任何参与者都无法通过单方面偏离来严格提高自身收益，即对所有 $i \in N$ 与所有 $s_i \in S_i$ 均有
+\begin{equation}\label{eq:gt-nash}
+  u_i\left(s_i^*, s_{-i}^*\right) \geq u_i\left(s_i, s_{-i}^*\right),
+\end{equation}
+等价地，
+\begin{equation}\label{eq:gt-nash-br}
+  s_i^* \in \operatorname{BR}_i\left(s_{-i}^*\right), \qquad \forall i \in N.
+\end{equation}
+\end{definition}
+
+\begin{keyeq}
+\begin{equation*}
+  s^* \in \operatorname{NE}(G) \iff \forall i \in N,\; s_i^* \in \operatorname{BR}_i\left(s_{-i}^*\right).
+\end{equation*}
+\end{keyeq}
+
+纳什均衡刻画的是单方面偏离下的战略稳定性，与整体效率有着本质区别。若不存在另一可行结果 $s'$ 使所有 $i \in N$ 满足 $u_i(s') \geq u_i(s)$ 且至少一个不等号严格成立，则称 $s$ 为帕累托最优（Pareto Optimal）。衡量集体绩效的常用指标是社会福利（Social Welfare），包括功利主义社会福利 $W(s) = \sum_{i=1}^{n} u_i(s)$、加权社会福利 $\sum_{i=1}^{n} w_i u_i(s)$ 以及罗尔斯最大最小公平指标 $\min_{i \in N} u_i(s)$。
+
+\begin{example}[囚徒困境与个体理性--集体理性冲突]\label{exa:gt-pd}
+考虑经典的囚徒困境（Prisoner's Dilemma），两位参与者均可选择合作（$C$）或背叛（$D$），收益双矩阵为
+\begin{center}
+  \begin{tabular}{ccc}
+    \toprule
+    \textbf{参与者 1 \textbackslash{} 参与者 2} & \textbf{合作 $C$} & \textbf{背叛 $D$} \\
+    \midrule
+    合作 $C$ & $(3, 3)$ & $(0, 5)$ \\
+    背叛 $D$ & $(5, 0)$ & $(1, 1)$ \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+无论对方选择 $C$ 还是 $D$，均有 $5 > 3$ 且 $1 > 0$，故背叛 $D$ 是双方的严格占优策略，$(D, D)$ 是唯一的纯策略纳什均衡，对应社会总福利 $1 + 1 = 2$。然而 $(C, C)$ 帕累托支配 $(D, D)$，其社会总福利为 $3 + 3 = 6$。这深刻揭示了纳什均衡既不一定帕累托最优，也不一定最大化社会福利。
+\end{example}
+
+\section{混合策略、无差异原理与存在性定理}\label{sec:gt-mixed}
+
+许多有限博弈（如硬币匹配、石头剪刀布）不存在纯策略纳什均衡。通过允许参与者在纯策略集上独立随机化，可将策略空间扩充为紧凸的概率单纯形。
+
+\begin{definition}{混合策略与混合策略纳什均衡}\label{def:gt-mixed}
+对有限纯策略集 $S_i = \{s_{i1}, \dots, s_{im_i}\}$，参与者 $i$ 的混合策略是其上的概率分布 $\sigma_i \in \Delta(S_i) \coloneqq \setof{\mathbf{p} \in \mathbb{R}_{\geq 0}^{m_i}}{\sum_{k=1}^{m_i} p_k = 1}$。当各参与者独立采用混合策略组合 $\sigma = (\sigma_1, \dots, \sigma_n)$ 时，参与者 $i$ 的期望收益为
+\begin{equation}\label{eq:gt-expected-payoff}
+  U_i(\sigma) \coloneqq \sum_{s \in S} u_i(s) \prod_{j=1}^{n} \sigma_j(s_j).
+\end{equation}
+在双矩阵博弈 $(\mathbf{A}, \mathbf{B})$ 中，若双方分别使用概率列向量 $\mathbf{p} \in \Delta_m$ 与 $\mathbf{q} \in \Delta_n$，则期望收益简洁地写为双线性型 $U_1(\mathbf{p}, \mathbf{q}) = \mathbf{p}^{\mathsf{T}} \mathbf{A} \mathbf{q}$ 与 $U_2(\mathbf{p}, \mathbf{q}) = \mathbf{p}^{\mathsf{T}} \mathbf{B} \mathbf{q}$。若对所有 $i \in N$ 与所有 $\sigma_i \in \Delta(S_i)$ 均有 $U_i(\sigma_i^*, \sigma_{-i}^*) \geq U_i(\sigma_i, \sigma_{-i}^*)$，则称 $\sigma^*$ 为混合策略纳什均衡。
+\end{definition}
+
+\begin{proposition}{混合策略均衡的无差异原理}\label{prop:gt-indifference}
+策略组合 $\sigma^*$ 是混合策略纳什均衡，当且仅当对任意参与者 $i \in N$ 及任意纯策略 $s_i \in S_i$：
+\begin{enumerate}
+  \item 若 $s_i \in \supp(\sigma_i^*) \coloneqq \setof{a \in S_i}{\sigma_i^*(a) > 0}$，则 $U_i(s_i, \sigma_{-i}^*) = U_i(\sigma^*)$；
+  \item 若 $s_i \notin \supp(\sigma_i^*)$，则 $U_i(s_i, \sigma_{-i}^*) \leq U_i(\sigma^*)$。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+由于 $U_i(\sigma_i, \sigma_{-i}^*) = \sum_{s_i \in S_i} \sigma_i(s_i) U_i(s_i, \sigma_{-i}^*)$ 是各纯策略期望收益的凸组合，故 $\sigma_i^*$ 使其最大化当且仅当 $\sigma_i^*$ 只在达到最大值 $\max_{a \in S_i} U_i(a, \sigma_{-i}^*)$ 的纯策略上赋予正概率，结论立得。
+\end{proof}
+
+\begin{example}[硬币匹配与性别之战的混合均衡]\label{exa:gt-matching-pennies}
+在硬币匹配博弈（Matching Pennies）中，双方同时出示正面（$H$）或反面（$T$），收益矩阵为 $\mathbf{A} = \begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$、$\mathbf{B} = -\mathbf{A}$。设参与者 $1$ 与 $2$ 选正面的概率分别为 $p, q \in [0, 1]$，则参与者 $1$ 选 $H$ 与 $T$ 的期望收益为 $U_1(H, q) = 2q - 1$ 与 $U_1(T, q) = 1 - 2q$。由无差异条件 $2q - 1 = 1 - 2q$ 得 $q^* = 1/2$；对称地得 $p^* = 1/2$。另一方面，在性别之战（Battle of the Sexes，收益为 $(3,2),(0,0),(0,0),(2,3)$）中，除两个纯策略均衡外，还存在混合均衡 $(p^*, q^*) = (3/5, 2/5)$；对 $(2,1),(0,0),(0,0),(1,2)$ 参数则对应混合均衡 $(2/3, 1/3)$。\figref{fig:gt-mixed-br}以性别之战为例，通过双方最优反应对应曲线的交点直观刻画了纯策略与混合策略纳什均衡的几何结构。
+\end{example}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{gt_mixed_best_response.pdf}
+  \caption{性别之战的最优反应对应曲线与纯策略、混合策略纳什均衡交点}\label{fig:gt-mixed-br}
+\end{figure}
+
+\begin{theorem}{纳什存在性定理（Nash, 1950）}\label{thm:gt-nash-existence}
+任意有限策略式博弈 $G = \left(N, (S_i)_{i\in N}, (u_i)_{i\in N}\right)$ 至少存在一个混合策略纳什均衡。
+\end{theorem}
+
+\begin{proof}
+记混合策略组合空间 $\Sigma \coloneqq \prod_{i=1}^{n} \Delta(S_i)$，显然 $\Sigma$ 是有限维欧氏空间中的非空紧凸集。定义集合值最优反应映射 $\operatorname{BR} \colon \Sigma \rightrightarrows \Sigma$ 为 $\operatorname{BR}(\sigma) \coloneqq \prod_{i=1}^{n} \operatorname{BR}_i(\sigma_{-i})$。对每个 $\sigma \in \Sigma$，由 $U_i(\sigma_i, \sigma_{-i})$ 关于 $\sigma_i$ 的连续性与线性性，最大化集合 $\operatorname{BR}_i(\sigma_{-i})$ 非空且为凸集。再由 $U_i$ 在 $\Sigma$ 上的联合连续性，若序列 $\sigma^{(k)} \to \sigma$ 且 $\tilde{\sigma}^{(k)} \in \operatorname{BR}(\sigma^{(k)})$ 满足 $\tilde{\sigma}^{(k)} \to \tilde{\sigma}$，则对一切 $\tau_i \in \Delta(S_i)$ 有 $U_i(\tilde{\sigma}_i^{(k)}, \sigma_{-i}^{(k)}) \geq U_i(\tau_i, \sigma_{-i}^{(k)})$，取极限即得 $\tilde{\sigma} \in \operatorname{BR}(\sigma)$，故 $\operatorname{BR}$ 具有闭图（上半连续）。由角谷不动点定理（Kakutani Fixed Point Theorem），存在 $\sigma^* \in \Sigma$ 使 $\sigma^* \in \operatorname{BR}(\sigma^*)$，即混合策略纳什均衡。
+\end{proof}
+
+对于无限连续策略博弈，若每个 $S_i$ 为非空紧凸集，且 $u_i$ 在 $S$ 上连续并关于自身策略 $s_i$ 拟凹（Glicksberg--Debreu--Fan 定理），则同样存在纯策略纳什均衡。在大规模计算博弈中，还常引入近似概念：若对任意 $i \in N$ 有 $U_i(\sigma_i^*, \sigma_{-i}^*) \geq \max_{\sigma_i} U_i(\sigma_i, \sigma_{-i}^*) - \varepsilon$（$\varepsilon \geq 0$），则称 $\sigma^*$ 为 $\varepsilon$-纳什均衡。
+
+\section{双人零和博弈与线性规划对偶}\label{sec:gt-zero-sum}
+
+若对所有策略组合 $s \in S$ 均有 $\sum_{i=1}^{n} u_i(s) = 0$，则称该博弈为零和博弈（Zero-sum Game）；若总和恒为常数 $C$，则称为常和博弈，通过平移收益函数可转化为策略等价的零和博弈。在有限双人零和博弈中，$u_2 = -u_1$，只需用单一矩阵 $\mathbf{A} \in \mathbb{R}^{m\times n}$ 描述：参与者 $1$ 试图最大化 $\mathbf{p}^{\mathsf{T}}\mathbf{A}\mathbf{q}$，参与者 $2$ 试图最小化 $\mathbf{p}^{\mathsf{T}}\mathbf{A}\mathbf{q}$。
+
+对一般二元函数 $f(x, y)$，弱极小极大不等式恒成立：
+\begin{equation}\label{eq:gt-weak-minimax}
+  \max_{x} \min_{y} f(x, y) \leq \min_{y} \max_{x} f(x, y).
+\end{equation}
+若存在 $(x^*, y^*)$ 满足 $f(x, y^*) \leq f(x^*, y^*) \leq f(x^*, y)$ 对所有可行 $x, y$ 成立，则称 $(x^*, y^*)$ 为鞍点（Saddle Point），此时式~\eqref{eq:gt-weak-minimax}取等号。
+
+\begin{theorem}{冯·诺依曼极小极大定理（von Neumann, 1928）}\label{thm:gt-minimax}
+对任意有限双人零和博弈矩阵 $\mathbf{A} \in \mathbb{R}^{m\times n}$，在混合策略空间 $\Delta_m \times \Delta_n$ 上存在唯一的博弈值（Game Value）$v^* \in \mathbb{R}$，使得
+\begin{equation}\label{eq:gt-minimax}
+  v^* = \max_{\mathbf{p} \in \Delta_m} \min_{\mathbf{q} \in \Delta_n} \mathbf{p}^{\mathsf{T}} \mathbf{A} \mathbf{q}
+      = \min_{\mathbf{q} \in \Delta_n} \max_{\mathbf{p} \in \Delta_m} \mathbf{p}^{\mathsf{T}} \mathbf{A} \mathbf{q}.
+\end{equation}
+进一步地，$(\mathbf{p}^*, \mathbf{q}^*)$ 是混合策略纳什均衡当且仅当 $\mathbf{p}^*$ 实现极大极小且 $\mathbf{q}^*$ 实现极小极大。
+\end{theorem}
+
+\begin{proof}
+对固定 $\mathbf{p} \in \Delta_m$，线性函数 $\mathbf{q} \mapsto \mathbf{p}^{\mathsf{T}}\mathbf{A}\mathbf{q}$ 在单纯形 $\Delta_n$ 上的最小值必在顶点处取得，即 $\min_{\mathbf{q}\in\Delta_n} \mathbf{p}^{\mathsf{T}}\mathbf{A}\mathbf{q} = \min_{1\leq j\leq n} (\mathbf{A}^{\mathsf{T}}\mathbf{p})_j$。因此参与者 $1$ 的极大极小问题等价于线性规划
+\begin{equation}\label{eq:gt-lp-primal}
+  \begin{aligned}
+    \max_{\mathbf{p} \in \mathbb{R}^m,\, v \in \mathbb{R}} \quad & v \\
+    \text{s.t.} \quad & \mathbf{A}^{\mathsf{T}}\mathbf{p} \geq v\mathbf{1}_n, \quad \mathbf{1}_m^{\mathsf{T}}\mathbf{p} = 1, \quad \mathbf{p} \geq \mathbf{0}.
+  \end{aligned}
+\end{equation}
+其线性规划对偶问题恰好是参与者 $2$ 的极小极大问题：
+\begin{equation}\label{eq:gt-lp-dual}
+  \begin{aligned}
+    \min_{\mathbf{q} \in \mathbb{R}^n,\, w \in \mathbb{R}} \quad & w \\
+    \text{s.t.} \quad & \mathbf{A}\mathbf{q} \leq w\mathbf{1}_m, \quad \mathbf{1}_n^{\mathsf{T}}\mathbf{q} = 1, \quad \mathbf{q} \geq \mathbf{0}.
+  \end{aligned}
+\end{equation}
+原问题与对偶问题均可行（例如取均匀分布及足够小/大的 $v, w$）且有界，由线性规划强对偶定理即得最优值相等 $v^* = w^*$，从而式~\eqref{eq:gt-minimax}成立。
+\end{proof}
+
+该证明同时给出了多项式时间内精确求解有限双人零和博弈的线性规划算法。当 $v^* > 0$ 时博弈有利于参与者 $1$，$v^* < 0$ 时有利于参与者 $2$，$v^* = 0$ 时为公平博弈。
+
+\section{相关均衡、均衡精炼与经典静态模型}\label{sec:gt-ce-classics}
+
+纳什均衡要求各参与者独立随机化，但现实中人们常借助公共信号（如交通信号灯）来协调行动。奥曼（Aumann）据此提出了相关均衡。
+
+\begin{definition}{相关均衡与粗相关均衡}\label{def:gt-ce-cce}
+设 $\mu \in \Delta(S)$ 是有限策略式博弈的联合策略概率分布。
+\begin{enumerate}
+  \item 称 $\mu$ 为相关均衡（Correlated Equilibrium，CE），若对任意参与者 $i \in N$ 及任意纯策略 $a_i, a_i' \in S_i$ 均有
+  \begin{equation}\label{eq:gt-ce}
+    \sum_{s_{-i} \in S_{-i}} \mu\left(a_i, s_{-i}\right) \left[u_i\left(a_i, s_{-i}\right) - u_i\left(a_i', s_{-i}\right)\right] \geq 0.
+  \end{equation}
+  \item 称 $\mu$ 为粗相关均衡（Coarse Correlated Equilibrium，CCE），若对任意 $i \in N$ 及任意固定的事前偏离策略 $a_i' \in S_i$ 均有
+  \begin{equation}\label{eq:gt-cce}
+    \mathbb{E}_{s \sim \mu}\left[u_i(s)\right] \geq \mathbb{E}_{s \sim \mu}\left[u_i\left(a_i', s_{-i}\right)\right].
+  \end{equation}
+\end{enumerate}
+\end{definition}
+
+将任意混合策略纳什均衡 $\sigma^*$ 视作乘积分布 $\mu(s) = \prod_{i=1}^{n} \sigma_i^*(s_i)$，则有严格的包含层级
+\begin{equation}\label{eq:gt-eq-hierarchy}
+  \mathrm{NE} \subseteq \mathrm{CE} \subseteq \mathrm{CCE}.
+\end{equation}
+与一般非凸且难求的纳什均衡集不同，式~\eqref{eq:gt-ce}与式~\eqref{eq:gt-cce}均为关于 $\mu$ 的有限个线性不等式，因此 $\mathrm{CE}$ 与 $\mathrm{CCE}$ 均为非空紧凸多面体，可直接用线性规划求解，且往往能实现高于任何纳什均衡的社会福利。
+
+在均衡概念的另一端，可理性化（Rationalizability）不要求参与者信念与对手实际策略精确一致，仅要求策略是对“与共同理性相容之信念”的最优反应。相反，当博弈存在多个纳什均衡时，需引入均衡精炼（Equilibrium Refinement）剔除脆弱解。典型概念为泽尔腾的颤抖手完美均衡（Trembling-Hand Perfect Equilibrium）：若 $\sigma^*$ 是一列完全混合扰动博弈（每个纯策略至少以极小概率 $\varepsilon_k > 0$ 被误选）的均衡极限，则 $\sigma^*$ 为颤抖手完美均衡，它不会使用任何弱被支配策略。
+
+\begin{table}[htbp]
+  \centering
+  \caption{若干经典静态博弈模型及其均衡结构}\label{tab:gt-classical-games}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{博弈名称} & \textbf{收益特征与核心冲突} & \textbf{典型均衡结构} \\
+    \midrule
+    协调博弈 & $(4,4),(0,0),(0,0),(2,2)$ & 两纯均衡 $(L,L),(R,R)$；前者收益占优 \\
+    猎鹿博弈 & $(5,5),(0,3),(3,0),(3,3)$ & 收益占优（猎鹿）与风险占优（猎兔）冲突 \\
+    胆小鬼博弈 & $(2,2),(0,4),(4,0),(-5,-5)$ & 两不对称纯均衡与一混合均衡 \\
+    石头剪刀布 & 零和循环支配矩阵 & 无纯均衡，唯一混合均衡 $(1/3,1/3,1/3)$ \\
+    公共品博弈 & $u_i = w_i - c_i + \frac{r}{n}\sum_j c_j$（$1<r<n$） & $\partial u_i/\partial c_i = -1 + r/n < 0$，引发搭便车问题 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

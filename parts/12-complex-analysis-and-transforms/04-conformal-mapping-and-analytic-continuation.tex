@@ -1,0 +1,158 @@
+\chapter{共形映射、解析延拓与特殊函数}\label{ch:ca:conformal}
+
+前两章侧重解析函数的积分与级数结构，本章转而探讨解析函数的几何视角与全局延拓理论~\cite{ahlfors-complex,stein-shakarchi-complex}。一方面，导数非零的解析映射在局部保持曲线间的夹角与定向，构成共形映射，从而可将复杂几何区域上的二维拉普拉斯边值问题化归到单位圆盘或上半平面等标准区域上求解；另一方面，解析延拓与黎曼曲面揭示了解析函数的全局最大定义域结构，并由此系统引出伽马函数、贝塔函数与黎曼 $\zeta$ 函数等经典特殊函数。
+
+\section{共形映射、莫比乌斯变换与调和函数应用}\label{sec:ca:conformal-maps}
+
+\subsection{解析映射的局部保角性}
+
+设 $w = f\left(z\right)$ 在区域 $D$ 内解析，且在点 $z_0 \in D$ 处满足 $f'\left(z_0\right) \neq 0$。由复导数定义，在 $z_0$ 附近有一阶线性近似
+\begin{equation}\label{eq:ca:local-linear}
+  f\left(z_0 + \Delta z\right) - f\left(z_0\right) = f'\left(z_0\right) \Delta z + o\left(\abs{\Delta z}\right).
+\end{equation}
+记 $f'\left(z_0\right) = r_0 \mathrm{e}^{\mathrm{i}\alpha_0}$（$r_0 = \abs{f'\left(z_0\right)} > 0$）。式~\eqref{eq:ca:local-linear}~表明，任何经过 $z_0$ 的光滑曲线，经 $f$ 映射后其切向量在 $w_0 = f\left(z_0\right)$ 处均被统一逆时针旋转角度 $\alpha_0 = \arg f'\left(z_0\right)$ 并按各向同性比例 $r_0 = \abs{f'\left(z_0\right)}$ 缩放。因此，过 $z_0$ 的任意两条相交光滑曲线之间的夹角大小与定向均保持不变，这种映射称为在 $z_0$ 处共形（Conformal，又称保角映射）。
+
+从二维实映射的视角看，将 $f\left(z\right) = u\left(x, y\right) + \mathrm{i}v\left(x, y\right)$ 的雅可比矩阵结合 C--R 方程~\eqref{eq:ca:cr}~写为
+\begin{equation}\label{eq:ca:jacobian}
+  \mathbf{J}_f = \begin{bmatrix} u_x & u_y \\ v_x & v_y \end{bmatrix} = \begin{bmatrix} u_x & -v_x \\ v_x & u_x \end{bmatrix},
+\end{equation}
+直接验证得 $\mathbf{J}_f^{\mathsf{T}} \mathbf{J}_f = \left(u_x^2 + v_x^2\right)\mathbf{I} = \abs{f'\left(z\right)}^2 \mathbf{I}$ 且 $\det \mathbf{J}_f = \abs{f'\left(z\right)}^2 > 0$，即 $\mathbf{J}_f$ 为正比例伸缩与二维正交旋转矩阵的乘积，从线性代数层面印证了局部保角与保定向性。而在临界点 $f'\left(z_0\right) = 0$ 处共形性失效：例如平方映射 $w = z^2$ 在 $z \neq 0$ 处将直角坐标网格映为正交抛物线族，但在原点 $z = 0$ 处夹角被加倍。
+
+若映射 $f \colon D_1 \to D_2$ 是双射且 $f$ 与 $f^{-1}$ 均解析，则称 $f$ 为双全纯映射（Biholomorphism）或共形等价映射（此时自动有 $f'\left(z\right) \neq 0$）。例如，指数映射 $w = \mathrm{e}^z$ 将水平带形区域 $0 < \operatorname{Im} z < \pi$ 双全纯地映为上半平面 $\mathbb{H} = \setof{w \in \CC}{\operatorname{Im} w > 0}$。
+
+\subsection{莫比乌斯变换、黎曼映射定理与 Schwarz--Christoffel 变换}
+
+扩充复平面 $\widehat{\CC}$ 上的全体双全纯自同构恰好由莫比乌斯变换构成。
+
+\begin{definition}{莫比乌斯变换（分式线性变换）}\label{def:ca:mobius}
+  形如
+  \begin{equation}\label{eq:ca:mobius}
+    w = T\left(z\right) = \frac{az + b}{cz + d}, \qquad a, b, c, d \in \CC,\quad ad - bc \neq 0
+  \end{equation}
+  的映射称为莫比乌斯变换（M\"obius Transformation）或分式线性变换（Linear Fractional Transformation），约定当 $c \neq 0$ 时 $T\left(-d / c\right) = \infty$、$T\left(\infty\right) = a / c$，当 $c = 0$ 时 $T\left(\infty\right) = \infty$。
+\end{definition}
+
+莫比乌斯变换的导数为 $T'\left(z\right) = \frac{ad - bc}{\left(cz + d\right)^2} \neq 0$，它总可分解为平移（$z + \beta$）、旋转缩放（$\alpha z$）与反演（$1 / z$）三类初等映射的有限复合，并在映射复合下构成同构于射影一般线性群 $\mathrm{PGL}\left(2, \CC\right)$ 的群。其最核心的几何不变性包括：
+\begin{enumerate}
+  \item 保圆性：将扩充复平面上的广义圆（圆周或直线，直线视为过 $\infty$ 的圆）映为广义圆。
+  \item 保交比性与三点唯一确定性：对扩充复平面上任意两三元组互异点 $\left(z_1, z_2, z_3\right)$ 与 $\left(w_1, w_2, w_3\right)$，存在唯一的莫比乌斯变换将 $z_k \mapsto w_k$（$k = 1, 2, 3$），它由交比（Cross Ratio）不变方程直接给出：
+  \begin{equation}\label{eq:ca:cross-ratio}
+    \frac{\left(w - w_1\right)\left(w_2 - w_3\right)}{\left(w - w_3\right)\left(w_2 - w_1\right)} = \frac{\left(z - z_1\right)\left(z_2 - z_3\right)}{\left(z - z_3\right)\left(z_2 - z_1\right)}.
+  \end{equation}
+  \item 保对称性：关于广义圆对称的点对经莫比乌斯变换后仍关于像广义圆对称。
+\end{enumerate}
+
+莫比乌斯变换中最经典的实例是凯莱变换（Cayley Transform）
+\begin{equation}\label{eq:ca:cayley}
+  w = \frac{z - \mathrm{i}}{z + \mathrm{i}}, \qquad z = \mathrm{i}\frac{1 + w}{1 - w},
+\end{equation}
+因 $\operatorname{Im} z > 0$ 等价于 $z$ 到 $\mathrm{i}$ 的距离严格小于到 $-\mathrm{i}$ 的距离（即 $\abs{w} < 1$），故它将上半平面 $\mathbb{H}$ 共形等价地映为单位圆盘 $\mathbb{D}$ 内部，且将实轴映为单位圆周。而单位圆盘自身的全部双全纯自同构则具有标准形式
+\begin{equation}\label{eq:ca:disk-aut}
+  \varphi\left(z\right) = \mathrm{e}^{\mathrm{i}\theta} \frac{z - a}{1 - \bar{a}z}, \qquad \theta \in \RR,\quad \abs{a} < 1.
+\end{equation}
+
+在一般单连通区域上，共形等价的普遍存在性由黎曼映射定理保证~\cite{ahlfors-complex,stein-shakarchi-complex}。
+
+\begin{theorem}{黎曼映射定理（Riemann Mapping Theorem）}\label{thm:ca:riemann-mapping}
+  设 $D \subsetneq \CC$ 为任意非空且不等于整个复平面的单连通区域，固定点 $z_0 \in D$。则存在唯一的双全纯映射 $f \colon D \to \mathbb{D}$ 将 $D$ 共形映为单位圆盘 $\mathbb{D} = \setof{w \in \CC}{\abs{w} < 1}$，且满足规范化条件 $f\left(z_0\right) = 0$ 与 $f'\left(z_0\right) > 0$。
+\end{theorem}
+
+黎曼映射定理虽然是非构造性的，但在处理多边形区域时，可以通过显式积分构造共形映射。若多边形内部各顶点的内角依次为 $\alpha_1\pi, \dots, \alpha_n\pi$（$0 < \alpha_k < 2$），则将上半平面 $\operatorname{Im} z > 0$ 映为该多边形内部的 Schwarz--Christoffel 变换具有显式积分形式：
+\begin{equation}\label{eq:ca:schwarz-christoffel}
+  f\left(z\right) = A + C \int^z \prod_{k=1}^{n} \left(\zeta - x_k\right)^{\alpha_k - 1} \dif\zeta,
+\end{equation}
+其中实轴上的原像点 $x_1 < x_2 < \dots < x_n$ 对应多边形顶点，复常数 $A, C$ 控制平移、旋转与整体尺度。
+
+\subsection{共形映射在调和函数边值问题中的应用}
+
+共形映射之所以在二维静电学、稳态热传导与理想流体力学中极具实用价值，根源在于拉普拉斯方程的共形不变性。
+
+\begin{proposition}{调和函数的共形不变性}\label{prop:ca:harmonic-invariance}
+  设 $w = f\left(z\right)$ 是从区域 $D_1$ 到 $D_2$ 的解析映射，$U\left(u, v\right)$ 是 $D_2$ 上的调和函数，则复合函数 $u\left(x, y\right) \coloneqq U\left(\operatorname{Re} f\left(z\right), \operatorname{Im} f\left(z\right)\right)$ 必为 $D_1$ 上的调和函数。
+\end{proposition}
+
+\begin{proof}
+  在 $D_2$ 的任意局部小圆盘内，调和函数 $U$ 均可表示为某个解析函数 $G\left(w\right)$ 的实部（$U = \operatorname{Re} G$）。于是复合函数 $u\left(x, y\right) = \operatorname{Re}\left(G\left(f\left(z\right)\right)\right)$ 是解析函数 $G \circ f$ 的实部，从而在 $D_1$ 上满足拉普拉斯方程 $\Delta u = 0$。
+\end{proof}
+
+借助命题~\ref{prop:ca:harmonic-invariance}，求解复杂区域 $D$ 上的二维狄利克雷问题（已知边界 $\partial D$ 上的电势或温度分布求内部调和函数）可按“映射--求解--回拉”三步完成：首先构造共形映射 $w = f\left(z\right)$ 将 $D$ 映为上半平面 $\mathbb{H}$ 或单位圆盘 $\mathbb{D}$，将边界条件同步转移至新边界；随后在标准区域上利用泊松积分公式写出解析解——例如对于上半平面 $y > 0$ 上满足边界条件 $U\left(x, 0\right) = g\left(x\right)$ 的有界调和函数，泊松积分公式给出
+\begin{equation}\label{eq:ca:poisson-uhp}
+  U\left(x, y\right) = \left(P_y * g\right)\left(x\right) = \frac{1}{\pi} \int_{-\infty}^{\infty} \frac{y\, g\left(\xi\right)}{\left(x - \xi\right)^2 + y^2} \dif\xi, \qquad P_y\left(x\right) \coloneqq \frac{1}{\pi}\frac{y}{x^2 + y^2};
+\end{equation}
+最后将 $w = f\left(z\right)$ 回代，即得原区域 $D$ 上的精确调和解。
+
+\section{解析延拓、黎曼曲面与特殊函数}\label{sec:ca:continuation}
+
+\subsection{解析延拓与黎曼曲面}
+
+解析函数往往最初仅由某个收敛范围有限的幂级数或积分表达给出，但通过改变展开中心或代数变形，可将其解析地延伸到更大的区域。
+
+\begin{definition}{解析延拓（Analytic Continuation）}\label{def:ca:analytic-continuation}
+  设函数 $f_1$ 在区域 $D_1$ 内解析，区域 $D_2$ 与 $D_1$ 有非空交集 $D_1 \cap D_2 \neq \emptyset$。若存在 $D_2$ 上的解析函数 $f_2$ 使得在交集 $D_1 \cap D_2$ 的某个非空开子集上恒有 $f_2\left(z\right) = f_1\left(z\right)$，则称 $f_2$ 是 $f_1$ 到区域 $D_2$ 的直接解析延拓。
+\end{definition}
+
+例如，几何级数 $f_1\left(z\right) = \sum_{n=0}^{\infty} z^n$ 仅在单位圆盘 $\abs{z} < 1$ 内收敛，而有理函数 $f_2\left(z\right) = \frac{1}{1 - z}$ 在整个割点平面 $\CC \setminus \left\{1\right\}$ 上解析且在单位圆盘内与 $f_1$ 重合，故 $1 / \left(1 - z\right)$ 是该幂级数到 $\CC \setminus \left\{1\right\}$ 的解析延拓。由表~\ref{tab:ca:rigidity-theorems}~中的恒等定理可知，在给定的连通延拓区域上，若解析延拓存在则必然唯一；然而若沿复平面上的不同路径绕过分支点持续解析延拓，则可能抵达不同的函数分支（单值性定理保证在单连通区域内沿任意路径延拓的结果与路径无关）。
+
+为了彻底消除多值函数的不便，黎曼提出将复平面替换为多层粘合而成的几何曲面——黎曼曲面（Riemann Surface），即局部同胚于复平面开集的一维复流形~\cite{ahlfors-complex}。以 $w = \sqrt{z}$ 为例，取两张沿负实轴（或正实轴）剪开的复平面（分别对应 $\operatorname{Arg} z \in \left(-\pi, \pi\right)$ 的正支与负支），将第一叶割线的上岸与第二叶割线的下岸交叉粘合，同时将第一叶的下岸与第二叶的上岸粘合，便得到一个连通的两叶曲面；在此黎曼曲面上，$w = \sqrt{z}$ 成为严格的单值解析函数。类似地，$\log z$ 的黎曼曲面是无穷多叶螺旋上升的螺旋面。黎曼曲面理论是现代复几何、代数几何、弦理论与解析数论的基础舞台。
+
+\subsection{伽马函数、贝塔函数与黎曼 $\zeta$ 函数}
+
+解析延拓与围道积分共同孕育了数学物理与概率论中一系列核心特殊函数，表~\ref{tab:ca:special-functions}~汇总了最常见成员及其应用领域。
+
+\begin{table}[H]
+  \centering
+  \caption{复分析与数学物理中的主要特殊函数}\label{tab:ca:special-functions}
+  \small
+  \begin{tabular}{llp{6.6cm}}
+    \toprule
+    \textbf{特殊函数} & \textbf{英文名称} & \textbf{核心特征与应用领域} \\
+    \midrule
+    伽马函数 $\Gamma\left(z\right)$ & Gamma Function & 阶乘的亚纯延拓；概率分布、拉普拉斯与梅林变换 \\
+    贝塔函数 $B\left(x, y\right)$ & Beta Function & 欧拉第一类积分；贝塔分布与三角幂积分 \\
+    黎曼 $\zeta$ 函数 $\zeta\left(s\right)$ & Riemann Zeta Function & 狄利克雷级数的亚纯延拓；素数分布与解析数论 \\
+    贝塞尔函数 $J_\nu\left(z\right)$ & Bessel Functions & 柱坐标拉普拉斯与波动方程的特征解；汉克尔变换核 \\
+    艾里函数 $\operatorname{Ai}\left(z\right)$ & Airy Functions & 微分方程 $y'' - zy = 0$ 的解；光学衍射与量子转折点 \\
+    误差函数 $\operatorname{erf}\left(z\right)$ & Error Function & 高斯积分的整函数延拓；正态分布与热传导 \\
+    超几何函数 ${}_2F_1$ & Hypergeometric Functions & 统一绝大多数初等与特殊函数的幂级数框架 \\
+    椭圆函数 & Elliptic Functions & 复平面上的双周期亚纯函数；椭圆积分反演 \\
+    朗伯 $W$ 函数 & Lambert $W$ Function & 方程 $w\mathrm{e}^w = z$ 的多值反函数；组合计数与时滞方程 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+以下重点给出伽马函数、贝塔函数与黎曼 $\zeta$ 函数的核心解析性质~\cite{stein-shakarchi-complex}。
+
+\begin{definition}{伽马函数与贝塔函数}\label{def:ca:gamma-beta}
+  对右半平面 $\operatorname{Re} z > 0$，定义欧拉伽马函数（Gamma Function）为收敛反常积分：
+  \begin{equation}\label{eq:ca:gamma}
+    \Gamma\left(z\right) \coloneqq \int_0^\infty t^{z - 1} \mathrm{e}^{-t} \dif t, \qquad \operatorname{Re} z > 0.
+  \end{equation}
+  对 $\operatorname{Re} x > 0$ 与 $\operatorname{Re} y > 0$，定义贝塔函数（Beta Function）为
+  \begin{equation}\label{eq:ca:beta}
+    B\left(x, y\right) \coloneqq \int_0^1 t^{x - 1} \left(1 - t\right)^{y - 1} \dif t.
+  \end{equation}
+\end{definition}
+
+对式~\eqref{eq:ca:gamma}~施行一次分部积分，立刻得到基本函数方程 $\Gamma\left(z + 1\right) = z\Gamma\left(z\right)$；结合 $\Gamma\left(1\right) = 1$ 与 $\Gamma\left(1 / 2\right) = \sqrt{\pi}$，对正整数 $n$ 有 $\Gamma\left(n\right) = \left(n - 1\right)!$。将函数方程反复改写为
+\begin{equation}\label{eq:ca:gamma-continuation}
+  \Gamma\left(z\right) = \frac{\Gamma\left(z + n + 1\right)}{z\left(z + 1\right)\cdots\left(z + n\right)},
+\end{equation}
+可将 $\Gamma\left(z\right)$ 亚纯延拓到整个复平面 $\CC$：其全部奇点为非正整数点 $z = -n$（$n = 0, 1, 2, \dots$）处的一阶极点，对应留数为
+\begin{equation}\label{eq:ca:gamma-residue}
+  \Res\left(\Gamma, -n\right) = \frac{\left(-1\right)^n}{n!}, \qquad n = 0, 1, 2, \dots.
+\end{equation}
+伽马函数与贝塔函数由恒等式 $B\left(x, y\right) = \frac{\Gamma\left(x\right)\Gamma\left(y\right)}{\Gamma\left(x + y\right)}$ 紧密相连；令 $x = z, y = 1 - z$（$0 < \operatorname{Re} z < 1$）并结合钥匙孔围道求得的积分 $\int_0^\infty \frac{u^{z-1}}{1 + u} \dif u = \frac{\pi}{\sin\left(\pi z\right)}$，再经解析延拓即得欧拉反射公式（Euler's Reflection Formula）：
+\begin{equation}\label{eq:ca:euler-reflection}
+  \Gamma\left(z\right)\Gamma\left(1 - z\right) = \frac{\pi}{\sin\left(\pi z\right)}, \qquad z \in \CC \setminus \ZZ,
+\end{equation}
+由此亦立即推出 $\Gamma\left(z\right)$ 在全平面永不取零，故 $1 / \Gamma\left(z\right)$ 为整函数。
+
+另一类具有深远影响的特殊函数是黎曼 $\zeta$ 函数，最初在半平面 $\operatorname{Re} s > 1$ 上由狄利克雷级数定义：
+\begin{equation}\label{eq:ca:zeta}
+  \zeta\left(s\right) \coloneqq \sum_{n=1}^{\infty} \frac{1}{n^s} = \frac{1}{\Gamma\left(s\right)} \int_0^\infty \frac{x^{s - 1}}{\mathrm{e}^x - 1} \dif x, \qquad \operatorname{Re} s > 1.
+\end{equation}
+借助交错的狄利克雷 $\eta$ 函数 $\eta\left(s\right) = \sum_{n=1}^{\infty} \left(-1\right)^{n - 1} n^{-s}$（在 $\operatorname{Re} s > 0$ 上收敛）及恒等式 $\zeta\left(s\right) = \frac{\eta\left(s\right)}{1 - 2^{1 - s}}$，可先将 $\zeta\left(s\right)$ 亚纯延拓至 $\operatorname{Re} s > 0$；进一步通过积分变换与函数方程，可将其亚纯延拓到整个复平面 $\CC$，且仅在 $s = 1$ 处有一个留数为 $1$ 的一阶极点~\cite{stein-shakarchi-complex}。
+
+\begin{remark}
+  经典单复变函数理论之外，现代复分析还延伸出诸多重要分支：刻画全纯函数族紧性的正规族（Normal Families）与蒙特尔定理（Montel's Theorem）；按指定主部构造亚纯函数的米塔--列夫勒定理（Mittag--Leffler Theorem）与按指定零点用无穷乘积构造整函数的魏尔斯特拉斯因子分解定理（Weierstrass Factorization Theorem）；研究解析函数边界行为与算子理论的哈代空间（Hardy Spaces）与伯格曼空间（Bergman Spaces）；以及揭示高维全纯延拓现象（如哈托格斯定理）的多复变函数理论与复几何。至此，经典单复变函数的完整主线业已确立，为下一章系统展开积分变换理论奠定了坚实的复分析基础。
+\end{remark}

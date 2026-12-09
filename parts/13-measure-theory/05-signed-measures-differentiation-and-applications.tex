@@ -1,0 +1,334 @@
+\chapter{符号测度、微分理论与现代应用}\label{ch:mt:signed-diff-apps}
+
+前四章围绕单一非负测度建立了集合测度、积分与函数空间的完整大厦。本章迈向测度论更深层次的结构性理论与跨学科桥梁：首先解除非负限制，建立符号测度的 Hahn--Jordan 分解以及刻画两个测度之间相对密度的 Radon--Nikodym 定理与 Lebesgue 分解定理~\cite{folland-real,stein-shakarchi-real}；随后探讨从积分还原局部密度的测度微分理论、拓扑空间上的正则测度与测度弱收敛理论~\cite{billingsley-pm}；最后系统揭示测度论如何彻底重塑现代概率论、随机过程、随机微积分，并简要纵览分形几何、遍历理论与最优传输等前沿方向~\cite{durrett-probability}。
+
+\section{符号测度分解与 Radon--Nikodym 定理}\label{sec:mt:signed-rn}
+
+\subsection{符号测度、Hahn 分解与 Jordan 分解}
+
+在静电分布、净收益流、有符号积分以及两个测度之差等问题中，集合函数需要允许取负值。
+
+\begin{definition}{符号测度与复测度}\label{def:mt:signed-measure}
+  设 $\left(X, \mathcal{F}\right)$ 为可测空间。
+  \begin{enumerate}
+    \item 映射 $\nu \colon \mathcal{F} \to \left[-\infty, +\infty\right]$ 称为符号测度（Signed Measure），若满足：(i) $\nu\left(\varnothing\right) = 0$；(ii) $\nu$ 至多取 $+\infty$ 与 $-\infty$ 之一（不同时取两个无穷值）；(iii) 对任意两两不交的序列 $\left\{A_n\right\}_{n=1}^{\infty} \subseteq \mathcal{F}$，有 $\nu\bigl(\bigsqcup_{n=1}^{\infty} A_n\bigr) = \sum_{n=1}^{\infty} \nu\left(A_n\right)$（当左侧有限时，右侧级数必绝对收敛）。
+    \item 满足 $\nu\left(\varnothing\right) = 0$ 及可数可加性的有限复值映射 $\nu \colon \mathcal{F} \to \CC$ 称为复测度（Complex Measure），可唯一写作 $\nu = \nu_1 + \mathrm{i}\nu_2$，其中 $\nu_1, \nu_2$ 均为有限符号测度。
+  \end{enumerate}
+\end{definition}
+
+例如，若 $f \in L^1\left(\mu\right)$ 为实值函数，则不定积分 $\nu\left(A\right) \coloneqq \int_A f \dif\mu$ 便构成一个有限符号测度。为将任意符号测度还原为正负两部分，需要引入正集、负集与相互奇异的概念：称 $P \in \mathcal{F}$ 为 $\nu$-正集，若对一切可测子集 $A \subseteq P$ 均有 $\nu\left(A\right) \geq 0$；类似定义 $\nu$-负集 $N$（对一切可测 $B \subseteq N$ 有 $\nu\left(B\right) \leq 0$）。称两个非负测度 $\mu_1, \mu_2$ 相互奇异（Mutually Singular，记作 $\mu_1 \perp \mu_2$），若存在可测集 $A \in \mathcal{F}$ 使得 $\mu_1\left(A\right) = 0$ 且 $\mu_2\left(X \setminus A\right) = 0$（例如狄拉克测度与勒贝格测度满足 $\delta_0 \perp \lambda$）。
+
+\begin{theorem}{Hahn 分解定理与 Jordan 分解定理}\label{thm:mt:hahn-jordan}
+  设 $\nu$ 是 $\left(X, \mathcal{F}\right)$ 上的符号测度。
+  \begin{enumerate}
+    \item （Hahn 分解定理）存在互不相交的 $\nu$-正集 $P$ 与 $\nu$-负集 $N$ 使得 $X = P \sqcup N$；该分解在相差 $\nu$-零测集（即一切子集测度皆为零的集合）的意义下唯一。
+    \item （Jordan 分解定理）存在唯一的一对相互奇异的非负测度 $\nu^+, \nu^-$（至少其一有限），使得
+    \begin{equation}\label{eq:mt:jordan}
+      \nu = \nu^+ - \nu^-, \qquad \nu^+ \perp \nu^-.
+    \end{equation}
+    实际上，借助 Hahn 分解 $X = P \sqcup N$ 显式给出 $\nu^+\left(A\right) \coloneqq \nu\left(A \cap P\right)$ 与 $\nu^-\left(A\right) \coloneqq -\nu\left(A \cap N\right)$。
+  \end{enumerate}
+\end{theorem}
+
+基于 Jordan 分解，定义 $\nu$ 的全变差测度（Total Variation Measure）为非负测度 $\abs{\nu} \coloneqq \nu^+ + \nu^-$，它等价地满足变分刻画
+\begin{equation}\label{eq:mt:total-variation}
+  \abs{\nu}\left(A\right) = \sup\setof{\sum_{i=1}^{m} \abs{\nu\left(A_i\right)}}{\left\{A_i\right\}_{i=1}^{m}\text{ 为 }A\text{ 的有限可测分割}}.
+\end{equation}
+对于有限符号测度，其全变差范数定义为 $\norm{\nu}_{\mathrm{TV}} \coloneqq \abs{\nu}\left(X\right)$。特别地，对同一可测空间上的两个概率测度 $P, Q$，常定义全变差距离（Total Variation Distance）为
+\begin{equation}\label{eq:mt:tv-distance}
+  d_{\mathrm{TV}}\left(P, Q\right) \coloneqq \sup_{A \in \mathcal{F}} \abs{P\left(A\right) - Q\left(A\right)} = \frac{1}{2}\abs{P - Q}\left(X\right),
+\end{equation}
+其中最大值恰在符号测度 $P - Q$ 的 Hahn 正集 $P_+$（或其补集）上取到。
+
+\subsection{绝对连续性、Radon--Nikodym 定理与 Lebesgue 分解}
+
+\begin{definition}{绝对连续与测度等价}\label{def:mt:ac-equiv}
+  设 $\mu$ 为非负测度，$\nu$ 为同一可测空间 $\left(X, \mathcal{F}\right)$ 上的非负测度或符号测度。
+  \begin{enumerate}
+    \item 若对一切 $A \in \mathcal{F}$ 均有 $\mu\left(A\right) = 0 \implies \nu\left(A\right) = 0$，则称 $\nu$ 关于 $\mu$ 绝对连续（Absolutely Continuous），记为 $\nu \ll \mu$。
+    \item 若两个非负测度同时满足 $\nu \ll \mu$ 与 $\mu \ll \nu$，则称 $\mu$ 与 $\nu$ 相互绝对连续（或等价测度，Equivalent Measures），记为 $\nu \sim \mu$。等价测度共享完全相同的零测集族。
+  \end{enumerate}
+\end{definition}
+
+当 $\nu\left(A\right) = \int_A f \dif\mu$（$f \geq 0$ 可测）时，显然有 $\nu \ll \mu$。测度论中最深刻的结果之一——Radon--Nikodym 定理——指出在 $\sigma$-有限条件下其逆命题完全成立~\cite{folland-real,billingsley-pm}。
+
+\begin{theorem}{Radon--Nikodym 定理与 Lebesgue 分解定理}\label{thm:mt:rn-lebesgue}
+  设 $\mu, \nu$ 是可测空间 $\left(X, \mathcal{F}\right)$ 上的两个 $\sigma$-有限非负测度。
+  \begin{enumerate}
+    \item （Lebesgue 分解定理）存在唯一一对 $\sigma$-有限非负测度 $\nu_{\mathrm{ac}}$ 与 $\nu_{\mathrm{s}}$，使得
+    \begin{equation}\label{eq:mt:lebesgue-decomp}
+      \nu = \nu_{\mathrm{ac}} + \nu_{\mathrm{s}}, \qquad \nu_{\mathrm{ac}} \ll \mu, \qquad \nu_{\mathrm{s}} \perp \mu.
+    \end{equation}
+    \item （Radon--Nikodym 定理）若 $\nu \ll \mu$，则存在 $\mu$-a.e. 唯一的非负可测函数 $f \colon X \to \left[0, +\infty\right)$，称为 $\nu$ 关于 $\mu$ 的 Radon--Nikodym 导数（记为 $f = \dv{\nu}{\mu}$），使得对一切 $A \in \mathcal{F}$ 均有
+    \begin{equation}\label{eq:mt:rn-derivative}
+      \nu\left(A\right) = \int_A \dv{\nu}{\mu} \dif\mu.
+    \end{equation}
+    （该结论借助 Jordan 分解亦可直接推广至 $\sigma$-有限符号测度 $\nu$。）
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  下面用 von Neumann 极为优美的希尔伯特空间方法证明有限测度情形（$\mu\left(X\right), \nu\left(X\right) < \infty$）；$\sigma$-有限情形可通过将 $X$ 剖分为可数个不交有限测度块逐块拼接完成。
+
+  令有限测度 $\rho \coloneqq \mu + \nu$，在希尔伯特空间 $L^2\left(\rho\right)$ 上定义线性泛函 $T\left(g\right) \coloneqq \int_X g \dif\nu$。由 Cauchy--Schwarz 不等式与 $\nu \leq \rho$ 得
+  \[
+    \abs{T\left(g\right)} \leq \int_X \abs{g} \dif\nu \leq \sqrt{\nu\left(X\right)} \left(\int_X \abs{g}^2 \dif\nu\right)^{1 / 2} \leq \sqrt{\nu\left(X\right)} \norm{g}_{L^2\left(\rho\right)},
+  \]
+  故 $T$ 有界。由希尔伯特空间 Riesz 表示定理，存在 $h \in L^2\left(\rho\right)$ 使得对一切 $g \in L^2\left(\rho\right)$ 有 $\int_X g \dif\nu = \int_X g h \dif\rho$。取 $g = \ind{A}$ 即得 $\nu\left(A\right) = \int_A h \dif\rho$，进而 $\mu\left(A\right) = \int_A \left(1 - h\right) \dif\rho$。考察 $A = \left\{h < 0\right\}$ 与 $A = \left\{h > 1\right\}$ 立推 $0 \leq h \leq 1$ $\rho$-a.e.。令 $S \coloneqq \left\{h = 1\right\}$ 与 $R \coloneqq \left\{0 \leq h < 1\right\}$，则 $\mu\left(S\right) = \int_S \left(1 - h\right) \dif\rho = 0$。定义 $\nu_{\mathrm{s}}\left(A\right) \coloneqq \nu\left(A \cap S\right)$ 与 $\nu_{\mathrm{ac}}\left(A\right) \coloneqq \nu\left(A \cap R\right)$，即得 $\nu_{\mathrm{s}} \perp \mu$。对一切非负可测函数 $\varphi$，由 $\int \varphi \left(1 - h\right) \dif\rho = \int \varphi \dif\mu$ 及 $\int \varphi h \dif\rho = \int \varphi \dif\nu$，在 $R$ 上令 $\varphi = \ind{A \cap R} \sum_{k=0}^{N} h^k$（或直接取 $f \coloneqq \frac{h}{1 - h} \ind{R}$），借助单调收敛定理即得
+  \[
+    \nu_{\mathrm{ac}}\left(A\right) = \int_{A \cap R} h \dif\rho = \int_{A \cap R} \frac{h}{1 - h} \left(1 - h\right) \dif\rho = \int_A f \dif\mu.
+  \]
+  由此同时证得 Lebesgue 分解存在性；当 $\nu \ll \mu$ 时，$\mu\left(S\right) = 0$ 蕴含 $\nu\left(S\right) = 0$，故 $\nu_{\mathrm{s}} = 0$，即得 Radon--Nikodym 导数 $\dv{\nu}{\mu} = f$。唯一性直接源于命题~\ref{prop:mt:integral-basic}~(5)。
+\end{proof}
+
+Radon--Nikodym 导数天然满足链式法则与逆公式：若 $\sigma$-有限测度满足 $\nu \ll \mu \ll \lambda$，则 $\dv{\nu}{\lambda} = \dv{\nu}{\mu} \dv{\mu}{\lambda}$ $\lambda$-a.e.；特别当 $\nu \sim \mu$ 时，$\dv{\mu}{\nu} = \bigl(\dv{\nu}{\mu}\bigr)^{-1}$ 几乎处处成立。在实数轴 $\RR$ 上以勒贝格测度 $\lambda$ 为基准时，任意概率分布 $\nu$ 均可进一步细分为三类互异成分：
+\begin{equation}\label{eq:mt:prob-three-decomp}
+  \nu = \nu_{\mathrm{ac}} + \nu_{\mathrm{atomic}} + \nu_{\mathrm{sc}},
+\end{equation}
+分别对应绝对连续部分（具有概率密度函数，如正态分布）、离散原子部分（质量集中于至多可数个单点，如伯努利分布）以及奇异连续部分（无单点原子却全部集中于勒贝格零测集上，典型代表是康托尔分布）。式~\eqref{eq:mt:prob-three-decomp}~清楚地揭示了一个常见误区：累积分布函数处处连续仅仅排除离散原子部分，并不足以保证分布绝对连续或存在概率密度函数。
+
+\section{测度微分、拓扑测度与弱收敛}\label{sec:mt:diff-topo-weak}
+
+\subsection{勒贝格微分定理、密度定理与微积分基本定理}
+
+普通导数衡量函数关于自变量的变化率，而 Radon--Nikodym 导数衡量测度间的相对密度；在欧氏空间 $\RR^n$ 上，勒贝格微分定理将两者紧密统一：通过缩小以 $x$ 为中心的球体 $B\left(x, r\right)$ 计算局部积分平均，几乎处处可以精确复原被积函数~\cite{stein-shakarchi-real,folland-real}。
+
+定义局部可积函数空间 $L_{\mathrm{loc}}^1\left(\RR^n\right)$ 为在 $\RR^n$ 中任意紧集上都勒贝格可积的函数类。证明微分定理的关键工具是 Hardy--Littlewood 极大函数（Maximal Function）：
+\begin{equation}\label{eq:mt:maximal-fn}
+  Mf\left(x\right) \coloneqq \sup_{r > 0} \frac{1}{\lambda^n\left(B\left(x, r\right)\right)} \int_{B\left(x, r\right)} \abs{f\left(y\right)} \dif y.
+\end{equation}
+借助 Vitali 覆盖引理，可证极大算子满足弱型 $\left(1, 1\right)$ 不等式：存在仅依赖于维数 $n$ 的常数 $C_n > 0$，使得对一切 $f \in L^1\left(\RR^n\right)$ 与 $t > 0$ 有
+\begin{equation}\label{eq:mt:weak-11}
+  \lambda^n\bigl(\setof{x \in \RR^n}{Mf\left(x\right) > t}\bigr) \leq \frac{C_n}{t} \norm{f}_1.
+\end{equation}
+（注意极大算子对 $p = 1$ 不具强型有界性，例如 $f = \ind{\left[0, 1\right]}$ 的极大函数尾部衰减如 $1 / \left(2\abs{x}\right) \notin L^1\left(\RR\right)$，但对一切 $p > 1$ 满足强型 $\left(p, p\right)$ 不等式 $\norm{Mf}_p \leq A_{n, p} \norm{f}_p$。）由弱型不等式~\eqref{eq:mt:weak-11}~结合紧支撑连续函数在 $L^1$ 中的稠密性，即可推得如下核心定理。
+
+\begin{theorem}{勒贝格微分定理与勒贝格密度定理}\label{thm:mt:lebesgue-diff}
+  设 $f \in L_{\mathrm{loc}}^1\left(\RR^n\right)$。
+  \begin{enumerate}
+    \item （勒贝格微分定理）对 $\lambda^n$-a.e. 的 $x \in \RR^n$（称为 $f$ 的勒贝格点），均有
+    \begin{equation}\label{eq:mt:lebesgue-diff}
+      \lim_{r \downarrow 0} \frac{1}{\lambda^n\left(B\left(x, r\right)\right)} \int_{B\left(x, r\right)} \abs{f\left(y\right) - f\left(x\right)} \dif y = 0,
+    \end{equation}
+    从而特别有 $\lim_{r \downarrow 0} \frac{1}{\lambda^n\left(B\left(x, r\right)\right)} \int_{B\left(x, r\right)} f\left(y\right) \dif y = f\left(x\right)$ $\lambda^n$-a.e.。
+    \item （勒贝格密度定理）取 $f = \ind{A}$（$A \in \mathcal{L}\left(\RR^n\right)$），得对 $\lambda^n$-a.e. 的 $x \in \RR^n$ 有
+    \begin{equation}\label{eq:mt:lebesgue-density}
+      \lim_{r \downarrow 0} \frac{\lambda^n\left(A \cap B\left(x, r\right)\right)}{\lambda^n\left(B\left(x, r\right)\right)} = \ind{A}\left(x\right).
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+在一维闭区间 $\left[a, b\right]$ 上，勒贝格微分定理引出了微积分基本定理的终极形态，它要求精确区分有界变差函数与绝对连续函数。
+
+\begin{definition}{有界变差函数与绝对连续函数}\label{def:mt:bv-ac}
+  设函数 $F \colon \left[a, b\right] \to \RR$。
+  \begin{enumerate}
+    \item 定义 $F$ 在 $\left[a, b\right]$ 上的总变差为 $V_a^b\left(F\right) \coloneqq \sup_{\mathcal{P}} \sum_{i=1}^{m} \abs{F\left(x_i\right) - F\left(x_{i-1}\right)}$，其中 $\mathcal{P}$ 遍历 $\left[a, b\right]$ 的一切有限分划 $a = x_0 < x_1 < \dots < x_m = b$。若 $V_a^b\left(F\right) < \infty$，则称 $F$ 为有界变差函数（Bounded Variation，简记 BV）。
+    \item 若对任意 $\varepsilon > 0$，存在 $\delta > 0$，使得对 $\left[a, b\right]$ 中任意有限个互不重叠的开区间 $\left(a_i, b_i\right)$，只要 $\sum_i \left(b_i - a_i\right) < \delta$ 便有 $\sum_i \abs{F\left(b_i\right) - F\left(a_i\right)} < \varepsilon$，则称 $F$ 为绝对连续函数（Absolutely Continuous，简记 AC）。
+  \end{enumerate}
+\end{definition}
+
+在闭有界区间 $\left[a, b\right]$ 上，各类正则性构成严格蕴含链：
+\[
+  \text{Lipschitz 连续} \implies \text{绝对连续（AC）} \implies \text{一致连续且有界变差（BV）} \implies \text{连续}.
+\]
+任意有界变差函数均可分解为两个单调递增函数之差，因而由勒贝格单调函数可微定理知其几乎处处可微。然而仅有连续与有界变差并不足以使牛顿--莱布尼茨公式成立：标准康托尔函数（魔鬼阶梯）在 $\left[0, 1\right]$ 上连续、单调递增（故有界变差），在康托尔集的补集上局部为常数从而 $F'\left(x\right) = 0$ $\lambda$-a.e.，但 $F\left(1\right) - F\left(0\right) = 1 \neq 0 = \int_0^1 F'\left(x\right) \dif x$。绝对连续性恰好是使牛顿--莱布尼茨公式成立的充要条件。
+
+\begin{theorem}{勒贝格版微积分基本定理}\label{thm:mt:lebesgue-ftc}
+  函数 $F \colon \left[a, b\right] \to \RR$ 是绝对连续函数，当且仅当 $F'$ 在 $\left[a, b\right]$ 上几乎处处存在、$F' \in L^1\left(\left[a, b\right]\right)$，且对一切 $x \in \left[a, b\right]$ 满足
+  \begin{equation}\label{eq:mt:lebesgue-ftc}
+    F\left(x\right) - F\left(a\right) = \int_a^x F'\left(t\right) \dif t.
+  \end{equation}
+  此外，对任意 $f \in L^1\left(\left[a, b\right]\right)$，不定积分 $F\left(x\right) = \int_a^x f\left(t\right) \dif t$ 绝对连续、几乎处处满足 $F'\left(x\right) = f\left(x\right)$，且总变差 $V_a^b\left(F\right) = \int_a^b \abs{f\left(t\right)} \dif t$。
+\end{theorem}
+
+\subsection{拓扑空间上的正则测度、Lusin 定理与 Riesz 表示定理}
+
+当基础空间 $X$ 兼具拓扑结构时，定义在 Borel $\sigma$-代数 $\mathcal{B}\left(X\right)$ 上的测度 $\mu$ 称为 Borel 测度。若对可测集 $A$ 分别满足
+\begin{equation}\label{eq:mt:regularity}
+  \mu\left(A\right) = \inf\setof{\mu\left(U\right)}{A \subseteq U,\ U\text{ 开集}}, \qquad
+  \mu\left(A\right) = \sup\setof{\mu\left(K\right)}{K \subseteq A,\ K\text{ 紧集}},
+\end{equation}
+则分别称 $\mu$ 具有外正则性（Outer Regularity）与紧集内正则性（Inner Regularity）。在局部紧 Hausdorff 空间上，局部有限且具有适当内外正则性的 Borel 测度称为 Radon 测度（欧氏空间上的勒贝格测度即为典范 Radon 测度）。正则性使一般可测函数在去掉任意小测度集后得以展现出完全的连续性，并把连续函数空间上的正线性泛函同测度积分一一对应起来~\cite{folland-real,rudin-pma}。
+
+\begin{theorem}{Lusin 定理与 Riesz--Markov--Kakutani 表示定理}\label{thm:mt:lusin-riesz}
+  \begin{enumerate}
+    \item （Lusin 定理）设 $E \subseteq \RR^n$ 满足 $\lambda^n\left(E\right) < \infty$，$f \colon E \to \RR$ 为有限实值可测函数。则对任意 $\varepsilon > 0$，存在紧集 $K \subseteq E$ 使得 $\lambda^n\left(E \setminus K\right) < \varepsilon$，且限制函数 $f\big|_K$ 在 $K$ 上连续。
+    \item （Riesz--Markov--Kakutani 表示定理）设 $X$ 为紧 Hausdorff 空间，$L \colon C\left(X\right) \to \RR$ 为连续函数空间上的正线性泛函（即 $f \geq 0 \implies L\left(f\right) \geq 0$）。则存在唯一的有限正则 Borel 测度 $\mu$，使得对一切 $f \in C\left(X\right)$ 均有
+    \begin{equation}\label{eq:mt:riesz-rep}
+      L\left(f\right) = \int_X f \dif\mu, \qquad \norm{L} = L\left(1\right) = \mu\left(X\right).
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+\subsection{测度的弱收敛、紧性与测度距离}
+
+在极限定理与统计推断中，常需研究测度列 $\left\{\mu_n\right\}$ 本身的收敛性。设 $X$ 为度量空间，$C_b\left(X\right)$ 表示 $X$ 上全体有界连续实函数，$C_c\left(X\right)$ 表示紧支撑连续函数。
+
+\begin{definition}{弱收敛、模糊收敛与一致紧性}\label{def:mt:weak-conv}
+  设 $\mu_n, \mu$ 为度量空间 $X$ 上的 Borel 概率测度。
+  \begin{enumerate}
+    \item 若对任意 $f \in C_b\left(X\right)$ 均有 $\lim_{n \to \infty} \int_X f \dif\mu_n = \int_X f \dif\mu$，则称 $\mu_n$ 弱收敛（Weakly Converges）于 $\mu$，记作 $\mu_n \Rightarrow \mu$（概率论中对应依分布收敛 $X_n \xrightarrow{\mathrm{d}} X$）。
+    \item 在局部紧空间上，若上述收敛仅对任意 $f \in C_c\left(X\right)$ 成立，则称 $\mu_n$ 模糊收敛（Vaguely Converges）于 $\mu$（允许质量逃向无穷远，例如 $\delta_n$ 模糊收敛于零测度但不弱收敛于任何概率测度）。
+    \item 一族概率测度 $\mathcal{M}$ 称为一致紧（Tight）的，如果对任意 $\varepsilon > 0$，存在紧集 $K \subseteq X$ 使得 $\inf_{\mu \in \mathcal{M}} \mu\left(K\right) \geq 1 - \varepsilon$。
+  \end{enumerate}
+\end{definition}
+
+需要留意，弱收敛并不保证每个集合的测度逐个收敛：例如 $\delta_{1 / n} \Rightarrow \delta_0$，但对单点集 $A = \left\{0\right\}$ 有 $\delta_{1 / n}\left(\left\{0\right\}\right) = 0 \not\to 1 = \delta_0\left(\left\{0\right\}\right)$。下述两大定理分别刻画了弱收敛的等价几何条件与弱收敛子列的存在性~\cite{billingsley-pm}。
+
+\begin{theorem}{Portmanteau 定理与 Prokhorov 定理}\label{thm:mt:portmanteau-prokhorov}
+  \begin{enumerate}
+    \item （Portmanteau 定理）对度量空间 $X$ 上的概率测度列 $\left\{\mu_n\right\}$ 与 $\mu$，以下四个条件等价：
+    \begin{enumerate}
+      \item $\mu_n \Rightarrow \mu$（即对一切 $f \in C_b\left(X\right)$ 有 $\int_X f \dif\mu_n \to \int_X f \dif\mu$）；
+      \item 对一切闭集 $F \subseteq X$，有 $\limsup_{n \to \infty} \mu_n\left(F\right) \leq \mu\left(F\right)$；
+      \item 对一切开集 $G \subseteq X$，有 $\liminf_{n \to \infty} \mu_n\left(G\right) \geq \mu\left(G\right)$；
+      \item 对一切满足 $\mu\left(\partial A\right) = 0$ 的 Borel 连续集 $A$，有 $\lim_{n \to \infty} \mu_n\left(A\right) = \mu\left(A\right)$。
+    \end{enumerate}
+    \item （Prokhorov 定理）若 $X$ 为 Polish 空间（完备可分度量空间），则概率测度族 $\mathcal{M}$ 一致紧当且仅当 $\mathcal{M}$ 在弱收敛拓扑下相对紧（即 $\mathcal{M}$ 中任意序列均包含弱收敛子列）。
+  \end{enumerate}
+\end{theorem}
+
+为定量衡量两个概率测度 $P, Q$ 之间的差异，现代概率论、统计学与机器学习发展出多种测度距离与散度，表~\ref{tab:mt:measure-distances}~进行了系统汇总。其中 $p$-阶 Wasserstein 距离定义为
+\begin{equation}\label{eq:mt:wasserstein}
+  W_p\left(P, Q\right) \coloneqq \left(\inf_{\gamma \in \Pi\left(P, Q\right)} \int_{X \times X} d\left(x, y\right)^p \dif\gamma\left(x, y\right)\right)^{1 / p},
+\end{equation}
+其中 $\Pi\left(P, Q\right)$ 为以 $P, Q$ 为边缘分布的一切耦合测度族；Kullback--Leibler 散度（相对熵）在 $P \ll Q$ 时定义为 $D_{\mathrm{KL}}\left(P \,\|\, Q\right) \coloneqq \int_X \ln\bigl(\dv{P}{Q}\bigr) \dif P$（当 $P \not\ll Q$ 时置为 $+\infty$，注意其不满足对称性与三角不等式，非严格度量）；平方 Hellinger 距离在公共支配测度 $\mu$ 下定义为 $H^2\left(P, Q\right) \coloneqq \frac{1}{2} \int_X \bigl(\sqrt{p} - \sqrt{q}\bigr)^2 \dif\mu$。
+
+\begin{table}[H]
+  \centering
+  \caption{常见概率测度距离与散度汇总}\label{tab:mt:measure-distances}
+  \small
+  \begin{tabular}{lp{9.8cm}}
+    \toprule
+    \textbf{距离或散度} & \textbf{核心思想与刻画方式} \\
+    \midrule
+    全变差距离 $d_{\mathrm{TV}}\left(P, Q\right)$ & 比较所有可测事件的最大概率差 $\sup_A \abs{P\left(A\right) - Q\left(A\right)}$ \\
+    Wasserstein 距离 $W_p\left(P, Q\right)$ & 最优传输意义下将质量从 $P$ 搬运至 $Q$ 的最小代价 \\
+    Prokhorov 度量 & 通过集合 $\varepsilon$-邻域膨胀比较测度，直接度量化弱收敛 \\
+    有界 Lipschitz 度量 & 限制在有界 Lipschitz 测试函数类上的期望最大偏差 \\
+    Hellinger 距离 $H\left(P, Q\right)$ & 比较密度平方根之间的 $L^2$ 距离，与全变差双向控制 \\
+    KL 散度 $D_{\mathrm{KL}}\left(P \,\|\, Q\right)$ & 信息论相对熵，刻画以 $Q$ 近似 $P$ 的对数似然平均损失 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+作为奇异连续测度的经典范例，\figref{fig:mt:cantor-staircase}绘制了康托尔函数（魔鬼阶梯）及其逐级迭代逼近过程：它处处连续、几乎处处导数为零，却将测度质量全部集中在勒贝格零测的康托尔三分集上。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{mt_cantor_devil_staircase.pdf}
+  \caption{康托尔函数（魔鬼阶梯）的奇异连续分布构造与几乎处处零导数特征}\label{fig:mt:cantor-staircase}
+\end{figure}
+
+\section{现代概率论、随机过程与前沿延伸}\label{sec:mt:prob-frontiers}
+
+\subsection{测度论公理化概率论与条件期望}
+
+Kolmogorov 概率公理体系将概率论严格建立在总质量为 $1$ 的测度空间 $\left(\Omega, \mathcal{F}, \PP\right)$ 之上（与第~\ref{part:prob}~部分相呼应）~\cite{billingsley-pm,durrett-probability}。表~\ref{tab:mt:mt-vs-prob}~给出了测度论与现代概率论核心概念的精确词典。
+
+\begin{table}[H]
+  \centering
+  \caption{测度论与现代概率论核心术语对应表}\label{tab:mt:mt-vs-prob}
+  \small
+  \begin{tabular}{ll|ll}
+    \toprule
+    \textbf{测度论术语} & \textbf{概率论术语} & \textbf{测度论术语} & \textbf{概率论术语} \\
+    \midrule
+    基础空间 $X$ & 样本空间 $\Omega$ & 几乎处处（a.e.） & 几乎必然（a.s.） \\
+    可测集合 $A \in \mathcal{F}$ & 随机事件 & 依测度收敛 & 依概率收敛 \\
+    测度 $\mu\left(A\right)$ & 概率 $\PP\left(A\right)$ & 推前测度 $X_*\PP$ & 概率分布（Law） \\
+    可测函数 $f$ & 随机变量 $X$ & Radon--Nikodym 导数 & 概率密度、似然比 \\
+    勒贝格积分 $\int f \dif\mu$ & 数学期望 $\EE\left[X\right]$ & 乘积测度 $\mu_X \otimes \mu_Y$ & 独立随机变量联合分布 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+借助 Lebesgue--Stieltjes 测度（对任意右连续单调不减函数 $F$ 唯一构造满足 $\mu_F\bigl(\left(a, b\right]\bigr) = F\left(b\right) - F\left(a\right)$ 的 Borel 测度 $\mu_F$），无论随机变量 $X$ 是离散型、绝对连续型、奇异连续型还是混合型，其期望均可统一写成
+\[
+  \EE\left[g\left(X\right)\right] = \int_\Omega g\left(X\left(\omega\right)\right) \dif\PP\left(\omega\right) = \int_{\RR} g\left(x\right) \dif F_X\left(x\right).
+\]
+两个子 $\sigma$-代数 $\mathcal{G}, \mathcal{H} \subseteq \mathcal{F}$ 独立，指对一切 $A \in \mathcal{G}, B \in \mathcal{H}$ 有 $\PP\left(A \cap B\right) = \PP\left(A\right)\PP\left(B\right)$；随机变量 $X, Y$ 独立等价于 $\sigma\left(X\right)$ 与 $\sigma\left(Y\right)$ 独立，亦等价于联合分布分解为乘积测度 $\mu_{\left(X, Y\right)} = \mu_X \otimes \mu_Y$。
+
+在现代概率论中，最具代表性的测度论构造莫过于一般条件期望（Conditional Expectation），它彻底克服了连续情形下条件事件 $\left\{Y = y\right\}$ 概率为零导致初等比值公式失效的困境。
+
+\begin{definition}{条件期望（Radon--Nikodym 定义）}\label{def:mt:cond-exp}
+  设 $X \in L^1\left(\Omega, \mathcal{F}, \PP\right)$，$\mathcal{G} \subseteq \mathcal{F}$ 为子 $\sigma$-代数。称随机变量 $Y = \EE\left[X \mid \mathcal{G}\right]$ 为 $X$ 给定 $\mathcal{G}$ 的条件期望，若它满足：
+  \begin{enumerate}
+    \item $Y$ 是 $\mathcal{G}$-可测且 $Y \in L^1\left(\PP\right)$；
+    \item 对一切事件 $A \in \mathcal{G}$，均有积分局部一致条件
+    \begin{equation}\label{eq:mt:cond-exp}
+      \int_A Y \dif\PP = \int_A X \dif\PP, \qquad \forall A \in \mathcal{G}.
+    \end{equation}
+  \end{enumerate}
+\end{definition}
+
+存在性与 $\PP$-a.s. 唯一性直接由 Radon--Nikodym 定理~\ref{thm:mt:rn-lebesgue}~保证：在 $\mathcal{G}$ 上定义有限符号测度 $\nu\left(A\right) \coloneqq \int_A X \dif\PP$，显然 $\nu \ll \PP\big|_{\mathcal{G}}$，于是 $\EE\left[X \mid \mathcal{G}\right] = \dv{\nu}{\left(\PP\big|_{\mathcal{G}}\right)}$。由此立得重期望公式 $\EE\bigl[\EE\left[X \mid \mathcal{G}\right]\bigr] = \EE\left[X\right]$、线性性、以及嵌套 $\sigma$-代数 $\mathcal{H} \subseteq \mathcal{G}$ 下的塔式法则（Tower Property）：
+\[
+  \EE\bigl[\EE\left[X \mid \mathcal{G}\right] \mid \mathcal{H}\bigr] = \EE\left[X \mid \mathcal{H}\right] \quad \PP\text{-a.s.}
+\]
+当 $X \in L^2\left(\PP\right)$ 时，条件期望具有鲜明的希尔伯特空间几何意义：$\EE\left[X \mid \mathcal{G}\right]$ 正是 $X$ 在闭子空间 $L^2\left(\Omega, \mathcal{G}, \PP\right)$ 上的正交投影，即已知信息 $\mathcal{G}$ 下的最优均方预测器 $\argmin_{Y \in L^2\left(\mathcal{G}\right)} \EE\left[\left(X - Y\right)^2\right]$。更进一步，在标准 Borel 空间上，可将条件概率整体组装为概率核（Probability Kernel）$K\left(x, A\right)$（关于 $x$ 可测、关于 $A$ 为概率测度），即正则条件概率，使 $\PP\left(Y \in A, X \in B\right) = \int_B K\left(x, A\right) \dif\PP_X\left(x\right)$ 严格成立。
+
+\subsection{随机过程、随机微积分与经典概率极限定理}
+
+将时间演化信息纳入可测结构，便得到带滤过概率空间 $\left(\Omega, \mathcal{F}, \left(\mathcal{F}_t\right)_{t \geq 0}, \PP\right)$，其中滤过（Filtration）是一族单调递增的子 $\sigma$-代数 $\mathcal{F}_s \subseteq \mathcal{F}_t$（$s \leq t$），代表截至时刻 $t$ 的全部可观测信息。随机过程 $\left\{X_t\right\}$ 若对每个 $t$ 均 $\mathcal{F}_t$-可测则称适应过程（Adapted Process）；更强的渐进可测性（在 $\left[0, t\right] \times \Omega$ 上关于 $\mathcal{B}\left(\left[0, t\right]\right) \otimes \mathcal{F}_t$ 联合可测）与可预测可测性（由左连续适应过程生成）则是严格定义随机积分所必需的可测条件。随机时刻 $\tau \colon \Omega \to \left[0, +\infty\right]$ 称为停时（Stopping Time），若对一切 $t \geq 0$ 有 $\left\{\tau \leq t\right\} \in \mathcal{F}_t$。适应且可积的过程 $\left\{M_t\right\}$ 若满足公平博弈条件
+\begin{equation}\label{eq:mt:martingale}
+  \EE\left[M_t \mid \mathcal{F}_s\right] = M_s \quad \PP\text{-a.s.}, \qquad \forall 0 \leq s \leq t,
+\end{equation}
+则称为鞅（Martingale）。
+
+在测度变换与随机微积分中，若概率测度 $Q \ll P$ 且记 Radon--Nikodym 似然比 $Z = \dv{Q}{P}$（满足 $Z \geq 0$ 与 $\EE_P\left[Z\right] = 1$），则期望变换公式 $\EE_Q\left[X\right] = \EE_P\left[ZX\right]$ 成立。在有限区间 $\left[0, T\right]$ 上，对标准布朗运动 $W_t$ 与满足 Novikov 条件的被积过程 $\theta_s$，Girsanov 定理通过指数鞅
+\begin{equation}\label{eq:mt:girsanov}
+  Z_t \coloneqq \exp\left(-\int_0^t \theta_s \dif W_s - \frac{1}{2} \int_0^t \theta_s^2 \dif s\right), \qquad \left.\dv{Q}{P}\right|_{\mathcal{F}_T} = Z_T
+\end{equation}
+构造等价概率测度 $Q \sim P$，使漂移调整后的过程 $W_t^Q = W_t + \int_0^t \theta_s \dif s$ 在 $Q$ 下成为标准布朗运动，这构成了金融数学中风险中性定价的核心支柱。与此同时，针对布朗运动无界变差路径构造的 It\^o 积分 $\int_0^t H_s \dif W_s$ 亦仿照勒贝格积分的“简单过程 $\to L^2$ 完备化扩张”路线建立，其基石为伊藤等距（It\^o Isometry）：
+\begin{equation}\label{eq:mt:ito-isometry}
+  \EE\left[\left(\int_0^t H_s \dif W_s\right)^2\right] = \EE\left[\int_0^t H_s^2 \dif s\right].
+\end{equation}
+
+除上述随机分析工具外，测度论还直接催生了概率论中的四大经典基础定理：
+\begin{enumerate}
+  \item Borel--Cantelli 引理：对事件列 $\left\{A_n\right\}$，第一引理断言若 $\sum_{n=1}^{\infty} \PP\left(A_n\right) < \infty$，则 $\PP\left(\limsup_n A_n\right) = 0$（直接由可数次可加性证明）；第二引理断言若 $\left\{A_n\right\}$ 相互独立且 $\sum_{n=1}^{\infty} \PP\left(A_n\right) = \infty$，则 $\PP\left(\limsup_n A_n\right) = 1$；
+  \item Markov 与 Chebyshev 不等式：对非负随机变量 $X$ 与 $a > 0$ 有 $\PP\left(X \geq a\right) \leq \EE\left[X\right] / a$；对二阶矩有限变量则有 $\PP\bigl(\abs{X - \EE\left[X\right]} \geq a\bigr) \leq \variance{X} / a^2$；
+  \item Kolmogorov 扩张定理：Polish 空间上任意满足相容性条件的有限维分布族，必对应唯一随机过程（这是构造无限维乘积概率空间与布朗运动的基础，但路径连续性需另由 Kolmogorov 连续性定理保证）；
+  \item Kolmogorov 0--1 律：对独立随机变量列 $\left\{X_n\right\}_{n=1}^{\infty}$，其尾 $\sigma$-代数 $\mathcal{T} \coloneqq \bigcap_{n=1}^{\infty} \sigma\left(X_n, X_{n+1}, \dots\right)$ 中任意尾事件 $A \in \mathcal{T}$ 的概率只能取 $0$ 或 $1$。
+\end{enumerate}
+
+\subsection{进阶延伸与易混淆概念辨析}
+
+超越本科与研究生基础课程，测度论在当代数学的诸多前沿分支中持续焕发生机：
+\begin{enumerate}
+  \item Hausdorff 测度与分形维数：对任意 $s > 0$，利用直径小于 $\delta$ 的覆盖定义 $s$-维 Hausdorff 测度 $\mathcal{H}^s\left(A\right) \coloneqq \lim_{\delta \downarrow 0} \inf\setof{\sum_i \left(\operatorname{diam} U_i\right)^s}{A \subseteq \bigcup_i U_i,\ \operatorname{diam} U_i < \delta}$，并定义集合的 Hausdorff 维数为临界跳变指数 $\dim_H\left(A\right) \coloneqq \inf\setof{s \geq 0}{\mathcal{H}^s\left(A\right) = 0}$。由此测得标准康托尔集维数为 $\ln 2 / \ln 3 \approx 0.631$，Sierpi\'nski 三角形维数为 $\ln 3 / \ln 2 \approx 1.585$，突破了勒贝格零测度无法区分分形精细几何的局限；
+  \item Haar 测度：任意局部紧 Hausdorff 拓扑群 $G$ 上存在相差正常数倍唯一的非零左平移不变 Radon 测度（满足 $\mu\left(gA\right) = \mu\left(A\right)$），实数加法群上的勒贝格测度与单位圆群 $\mathbb{T}$ 上的归一化角测度 $\dif\theta / \left(2\pi\right)$ 均为其特例，是抽象调和分析与群表示论的基石；
+  \item 测度解体与遍历理论：测度解体（Disintegration）将联合测度表示为边缘测度与条件概率核的积分 $\int f \dif\mu = \int_X \bigl(\int_Y f\left(x, y\right) K\left(x, \dif y\right)\bigr) \dif\mu_X\left(x\right)$；在测度保持动力系统 $\left(X, \mathcal{F}, \mu, T\right)$（概率测度）中，Birkhoff 遍历定理断言对一切 $f \in L^1\left(\mu\right)$ 有时间平均 $\frac{1}{n} \sum_{k=0}^{n-1} f\left(T^k x\right) \to \EE\left[f \mid \mathcal{I}\right]$ $\mu$-a.e.（$\mathcal{I}$ 为不变 $\sigma$-代数），若系统遍历则几乎处处收敛于空间平均 $\int_X f \dif\mu$；
+  \item 随机测度与前沿交叉方向：以泊松随机测度（对有限强度集 $A$ 有 $N\left(A\right) \sim \operatorname{Poisson}\left(\nu\left(A\right)\right)$ 且不交集独立）为代表的随机测度奠定了 L\'evy 跳跃过程的基础；此外，向量测度与 Bochner/Pettis 积分（Banach 空间值函数积分）、弱导数与 Sobolev 空间及广义函数分布理论（偏微分方程弱解）、最优传输、几何测度论（面积与余面积公式、流）、高维测度集中现象、无限维高斯测度与 Wiener 路径空间测度，共同构筑了当代分析学的壮阔版图。
+\end{enumerate}
+
+为帮助读者巩固概念边界、避免在推理中误用定理前提，表~\ref{tab:mt:confusions}~系统辨析了测度论中最容易混淆的十五组核心概念。
+
+\begin{table}[H]
+  \centering
+  \caption{测度论中容易混淆的核心概念辨析}\label{tab:mt:confusions}
+  \small
+  \begin{tabular}{llp{7.8cm}}
+    \toprule
+    \textbf{概念 A} & \textbf{概念 B} & \textbf{本质区别与警示} \\
+    \midrule
+    可数集合 & 零测集 & 可数集必为勒贝格零测集，但零测集可以不可数（如康托尔集） \\
+    零概率事件 & 不可能事件 & 零概率事件可以非空（如连续分布取到单点） \\
+    测度 & 外测度 & 测度在 $\sigma$-代数上可数可加；外测度定义于幂集但仅次可加 \\
+    Borel 可测 & Lebesgue 可测 & 后者定义域 $\mathcal{L}\left(\RR\right)$ 严格包含 $\mathcal{B}\left(\RR\right)$ 且完备 \\
+    有限测度 & $\sigma$-有限测度 & 后者允许全空间测度无穷，只需可被可数个有限测度集覆盖 \\
+    连续函数 & 可测函数 & 连续性严格强于实值 Borel 可测性（如 $\ind{\QQ}$ 处处不连续但可测） \\
+    逐点收敛 & 一致收敛 & 一致收敛要求全局上确界误差趋零，逐点收敛允许各点速率不同 \\
+    a.e. 收敛 & 依测度收敛 & 有限空间前者推后者但反之不成立（打字机序列）；无限空间互不蕴含 \\
+    可积性 & 有界性 & 有界函数未必可积（如 $\RR$ 上常数 $1$）；可积函数未必有界（如 $x^{-1/2}$） \\
+    $L^1$ 有界 & 一致可积 & 一致可积还要求大值尾部积分被统一压制（排除尖峰函数） \\
+    绝对连续测度 & 绝对连续函数 & 前者是两测度零测集蕴含关系，后者是实函数的区间增量控制性质 \\
+    普通导数 & RN 导数 & 前者刻画函数局部变化率，后者刻画两测度间的相对质量密度 \\
+    弱收敛 & $L^p$ 收敛 & 弱收敛是测度借连续测试函数收敛；$L^p$ 收敛是函数范数收敛 \\
+    CDF 连续 & 存在 PDF & CDF 连续仅无离散原子，仍可能含奇异连续部分（如康托尔分布） \\
+    Tonelli 定理 & Fubini 定理 & 前者要求非负可测（允许 $+\infty$），后者要求绝对可积（有限值） \\
+    \bottomrule
+  \end{tabular}
+\end{table}

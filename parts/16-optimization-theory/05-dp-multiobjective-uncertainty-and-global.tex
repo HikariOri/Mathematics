@@ -1,0 +1,341 @@
+\chapter{动态规划、多目标优化、不确定性与前沿方法}\label{ch:opt:advanced}
+
+前四章围绕确定性、单目标、静态有限维优化建立了完整的理论与算法框架。然而在工程控制、离散运筹、量化金融与人工智能等复杂场景中，优化问题常常呈现出多阶段序贯演化、离散组合爆炸、多目标相互冲突、环境参数不确定乃至目标函数黑盒无梯度等棘手特征。本章将视野拓展至这些现代优化分支，依次探讨动态规划、组合优化与最优控制，多目标帕累托优化与不确定性优化，以及贝叶斯优化与全局智能优化算法。
+
+\section{动态规划、组合优化与最优控制}\label{sec:opt:dp-control}
+
+\subsection{动态规划与贝尔曼方程}
+
+动态规划（Dynamic Programming, DP）是求解多阶段序贯决策问题的核心方法论。其核心思想是将复杂的全局决策问题按时间或阶段分解为一系列相互关联的子问题，并通过存储已求得的子问题最优值避免指数级重复计算。能够高效应用动态规划的问题通常同时具备两项结构性质：其一为最优子结构（Optimal Substructure），即全局最优解所包含的任意后续子决策序列必然也是对应子问题的最优解；其二为重叠子问题（Overlapping Subproblems），即不同决策路径会反复进入相同的状态子问题。
+
+贝尔曼最优性原理（Bellman's Principle of Optimality）构成了动态规划的理论基石：无论初始状态与此前采取了何种决策，余下的决策对于当前状态所构成的子问题而言必须构成最优策略。对有限时域确定性多阶段决策问题，记第 $t$ 阶段的状态为 $s$、可行行动集为 $A\left(s\right)$、单步代价为 $c_t\left(s, a\right)$、状态转移函数为 $T_t\left(s, a\right)$，则最优价值函数 $V_t\left(s\right)$ 满足反向递推方程：
+\begin{equation}\label{eq:opt:dp-det}
+  V_t\left(s\right) = \min_{a \in A\left(s\right)} \left[c_t\left(s, a\right) + V_{t+1}\left(T_t\left(s, a\right)\right)\right].
+\end{equation}
+例如在多阶段有向无环图的最短路径规划中，从终点 $T$ 开始逐层逆向计算各节点到终点的最短距离，即可在多项式时间内锁定全局最优路径（如某四阶段网络中依次回溯得到最优路径 $S \to A \to D \to T$，总成本为 $5$）。动态规划广泛应用于背包问题、最长公共子序列、编辑距离、路径规划与资源分配等领域。
+
+当系统状态转移存在随机性时，决策过程抽象为马尔可夫决策过程（Markov Decision Process, MDP），由状态空间、行动空间、即时奖励 $R\left(s, a\right)$、状态转移概率 $P\left(s' \mid s, a\right)$ 以及折扣因子 $\gamma \in \left[0, 1\right)$ 共同刻画。无限时域折扣期望总回报的最大最优价值函数 $V^*\left(s\right)$ 满足著名的贝尔曼最优方程（Bellman Optimality Equation）：
+\begin{keyeq}
+  \begin{equation}\label{eq:opt:bellman}
+    V^*\left(s\right) = \max_{a \in A\left(s\right)} \left[R\left(s, a\right) + \gamma \sum_{s'} P\left(s' \mid s, a\right) V^*\left(s'\right)\right].
+  \end{equation}
+\end{keyeq}
+式~\eqref{eq:opt:bellman}~不仅是随机动态规划的核心方程，也是价值迭代、策略迭代以及现代强化学习（Reinforcement Learning, RL）算法（如 Q-Learning 与深度强化学习）的数学根源。
+
+\subsection{组合优化、贪心策略、分支定界与松弛}
+
+组合优化（Combinatorial Optimization）致力于在有限但规模往往呈指数增长的离散候选集合中寻找最优结构。代表性经典问题归纳于~\tabref{tab:opt:combinatorial}。不同组合问题的计算复杂度迥异：最短路径、最小生成树、最大流与指派问题均存在高效多项式时间精确算法，而一般旅行商问题（TSP）、$0\text{--}1$ 背包、集合覆盖与图着色则属于 NP-hard 问题。
+
+\begin{table}[H]
+  \centering
+  \caption{经典组合优化问题及其典型求解特性}\label{tab:opt:combinatorial}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{英文名称} & \textbf{中文名称} & \textbf{典型模型与复杂度特征} \\
+    \midrule
+    TSP & 旅行商问题 & 寻找访问全部城市一次并返回起点的最短回路（NP-hard） \\
+    Knapsack Problem & 背包问题 & 容量约束下最大化所选物品总价值（伪多项式 DP 可解） \\
+    Assignment Problem & 指派问题 & 任务与执行者的一对一最小成本匹配（匈牙利算法多项式可解） \\
+    Shortest Path Problem & 最短路径问题 & 寻找带权图中两节点间最小权路（非负权 Dijkstra 多项式可解） \\
+    Maximum Flow & 最大流问题 & 容量网络中从源点到汇点的最大流量（与最小割对偶，多项式可解） \\
+    Minimum Spanning Tree & 最小生成树问题 & 连通加权无向图的最小边权生成树（Kruskal / Prim 多项式可解） \\
+    Set Cover & 集合覆盖问题 & 选取最少子集覆盖全集（NP-hard，具对数因子贪心近似） \\
+    Graph Coloring & 图着色问题 & 以最少颜色对顶点染色使相邻点异色（NP-hard） \\
+    Job Scheduling & 作业调度问题 & 机器与时序约束下的完工时间或延迟优化（视变体分属 P 或 NP-hard） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+针对离散组合问题，除动态规划外，有三类最具代表性的核心思想：
+\begin{enumerate}
+  \item 贪心算法（Greedy Algorithm）：在每一步仅依据局部最优指标做出不可回溯的选择。贪心法时间开销极低，但仅当问题同时具备最优子结构与贪心选择性质（Greedy Choice Property）时才能保证全局最优，典型成功范例包括 Kruskal 算法、Prim 算法、哈夫曼编码以及非负边权下的 Dijkstra 算法；而在一般 $0\text{--}1$ 背包等问题中，贪心选择可能显著劣于全局最优解。
+  \item 松弛技术（Relaxation）：通过放宽难处理的非凸或离散约束将原问题转化为易解问题。例如将 $0\text{--}1$ 整数约束 $x_i \in \left\{0, 1\right\}$ 放宽为连续区间 $0 \leq x_i \leq 1$，当其余结构均为线性时即得线性规划松弛（LP Relaxation）。对最小化问题而言，松弛问题的最优值永远给出原问题最优值的有效下界（对最大化问题则给出有效上界）。更广义的松弛还包括凸松弛（Convex Relaxation）、拉格朗日松弛（Lagrangian Relaxation）与半定规划松弛（SDP Relaxation，如 Max-Cut 的 Goemans--Williamson 松弛）。
+  \item 分支定界法（Branch and Bound）：将原始离散问题递归分割为若干子问题（分支），在每个搜索树节点处通过求解松弛问题获取目标最优值的界（定界）；若某子问题的界已经劣于当前已发现的最优可行整数解，则直接将该整棵子树剪枝（Pruning），从而避免穷举全部组合状态。结合有效割平面不等式的分支割算法（Branch and Cut）正是现代整数规划求解器的核心架构。
+\end{enumerate}
+
+\subsection{变分法与最优控制}
+
+当决策对象从有限维向量 $\mathbf{x} \in \RR^n$ 推广为连续时间函数 $y\left(\cdot\right)$ 或控制律 $\mathbf{u}\left(\cdot\right)$ 时，有限维优化自然延伸至无限维函数空间上的变分法与最优控制理论。
+
+变分法（Calculus of Variations）研究如何选取光滑函数 $y\left(x\right)$ 使给定积分泛函达到极值：
+\begin{equation}\label{eq:opt:variational}
+  \min_{y\left(\cdot\right)} \; J\left[y\right] = \int_a^b F\left(x, y\left(x\right), y'\left(x\right)\right) \dif x.
+\end{equation}
+在适当的光滑性与固定端点边界条件下，令泛函的一阶变分为零并应用分部积分，即可导出极值函数必须满足的欧拉--拉格朗日方程（Euler--Lagrange Equation）：
+\begin{equation}\label{eq:opt:euler-lagrange}
+  \pdv{F}{y} - \dv{}{x}\left(\pdv{F}{y'}\right) = 0.
+\end{equation}
+式~\eqref{eq:opt:euler-lagrange}~是经典分析力学中哈密顿最小作用量原理、连续介质力学以及几何测地线（如平面两点间直线最短）的数学核心。
+
+最优控制（Optimal Control）进一步在状态演化受常微分方程动力学约束的前提下，寻找最优控制输入轨迹 $\mathbf{u}\left(\cdot\right)$ 以最小化终端代价与过程积分代价之和：
+\begin{equation}\label{eq:opt:optimal-control}
+  \begin{aligned}
+    \min_{\mathbf{u}\left(\cdot\right)} \quad & \Phi\left(\mathbf{x}\left(T\right)\right) + \int_0^T L\left(\mathbf{x}\left(t\right), \mathbf{u}\left(t\right), t\right) \dif t \\
+    \text{s.t.} \quad & \dot{\mathbf{x}}\left(t\right) = \mathbf{f}\left(\mathbf{x}\left(t\right), \mathbf{u}\left(t\right), t\right).
+  \end{aligned}
+\end{equation}
+围绕式~\eqref{eq:opt:optimal-control}~发展出的核心理论与工程方法汇总于~\tabref{tab:opt:optimal-control}。其中线性二次型调节器（LQR）、模型预测控制（MPC）与轨迹优化已成为机器人运动规划、自动驾驶、无人机控制与物理角色动画的标配工具。
+
+\begin{table}[H]
+  \centering
+  \caption{最优控制的核心数学理论与主流工程方法}\label{tab:opt:optimal-control}
+  \small
+  \begin{tabular}{llp{7.6cm}}
+    \toprule
+    \textbf{英文名称} & \textbf{中文名称} & \textbf{核心思想与定位} \\
+    \midrule
+    Pontryagin's Maximum Principle & 庞特里亚金极大值原理 & 将欧拉--拉格朗日方程推广至带控制约束的哈密顿必要条件 \\
+    HJB Equation & 哈密顿--雅可比--贝尔曼方程 & 连续时间动态规划偏微分方程，刻画全局最优值函数 \\
+    LQR & 线性二次型调节器 & 线性动力学与二次代价下的闭式线性反馈控制，由黎卡提方程求解 \\
+    MPC & 模型预测控制 & 滚动有限时域在线求解带约束优化问题并仅执行首步控制量 \\
+    Trajectory Optimization & 轨迹优化 & 将连续运动规划离散化为大规模非线性规划或二次规划求解 \\
+    Direct Collocation & 直接配点法 & 以样条多项式在配点处离散化状态与控制轨迹的直接轨迹优化方法 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{多目标帕累托优化与不确定性优化}\label{sec:opt:mo-uncertainty}
+
+\subsection{多目标优化与帕累托前沿}
+
+现实工程与经济决策很少只关注单一指标：投资组合管理同时追求收益最大化与风险最小化；实时渲染系统需要在画面保真度、帧耗时与显存占用之间权衡。同时优化 $m \geq 2$ 个目标函数的多目标优化（Multi-objective Optimization）问题记作
+\begin{equation}\label{eq:opt:multi-obj}
+  \min_{\mathbf{x} \in \mathcal{F}} \; \mathbf{F}\left(\mathbf{x}\right) \coloneqq \left(f_1\left(\mathbf{x}\right), f_2\left(\mathbf{x}\right), \dots, f_m\left(\mathbf{x}\right)\right)^{\mathsf{T}}.
+\end{equation}
+由于各个目标往往相互冲突，通常不存在能同时使所有 $f_i$ 达到各自最小值的“乌托邦解”，因此需要引入帕累托支配（Pareto Dominance）偏序关系界定最优性。
+
+\begin{definition}{帕累托支配、帕累托最优解与帕累托前沿}\label{def:opt:pareto}
+  在最小化问题~\eqref{eq:opt:multi-obj}~中，设 $\mathbf{x}, \mathbf{y} \in \mathcal{F}$：
+  \begin{enumerate}
+    \item 若对一切 $i \in \left\{1, \dots, m\right\}$ 均有 $f_i\left(\mathbf{x}\right) \leq f_i\left(\mathbf{y}\right)$，且至少存在一个指标 $j$ 满足严格不等式 $f_j\left(\mathbf{x}\right) < f_j\left(\mathbf{y}\right)$，则称 $\mathbf{x}$ 帕累托支配（Dominate）$\mathbf{y}$。
+    \item 若不存在任何其他可行解 $\mathbf{z} \in \mathcal{F}$ 支配 $\mathbf{x}^*$，则称 $\mathbf{x}^*$ 为帕累托最优解（Pareto Optimal Solution，亦称非支配解）。
+    \item 全体帕累托最优解在决策空间中构成帕累托最优解集（Pareto Optimal Set），它们在目标空间中的像集 $\setof{\mathbf{F}\left(\mathbf{x}^*\right)}{\mathbf{x}^* \text{ 为帕累托最优解}}$ 称为帕累托前沿（Pareto Front）。
+  \end{enumerate}
+\end{definition}
+
+图~\ref{fig:opt:pareto-front}~展示了双目标最小化问题中目标空间内的可行点分布、被支配解与帕累托前沿的几何权衡关系。
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[scale=1.0]
+    \draw[->, >=stealth, thick] (0,0) -- (6.2,0) node[right] {$f_1\left(\mathbf{x}\right)$};
+    \draw[->, >=stealth, thick] (0,0) -- (0,4.3) node[above] {$f_2\left(\mathbf{x}\right)$};
+
+    % 可行目标区域示意
+    \fill[structurecolor!8]
+      (0.9,3.6) .. controls (1.2,2.1) and (2.3,1.2) .. (4.9,0.75)
+      -- (5.6,1.2) -- (5.4,3.7) -- (1.4,3.9) -- cycle;
+
+    % 帕累托前沿曲线
+    \draw[very thick, structurecolor]
+      (0.9,3.6) .. controls (1.2,2.1) and (2.3,1.2) .. (4.9,0.75);
+
+    % 非支配点（前沿上）
+    \foreach \x/\y in {0.9/3.6, 1.38/2.45, 2.15/1.62, 3.35/1.07, 4.9/0.75} {
+      \fill[structurecolor] (\x,\y) circle (2.4pt);
+    }
+
+    % 被支配点（内部）
+    \foreach \x/\y in {2.4/2.9, 3.1/2.3, 3.8/3.1, 4.3/1.9, 2.0/3.4, 4.8/2.5, 3.6/1.65} {
+      \fill[black!45] (\x,\y) circle (2.1pt);
+    }
+
+    % 支配锥示意
+    \draw[dashed, second, thin] (2.15,1.62) -- (5.5,1.62);
+    \draw[dashed, second, thin] (2.15,1.62) -- (2.15,3.9);
+    \node[font=\scriptsize, second] at (3.95,3.55) {被 $\mathbf{x}^*$ 支配的区域};
+
+    % 图例说明
+    \node[structurecolor, font=\small, align=left] at (1.55,1.05) {帕累托前沿\\（非支配解）};
+    \draw[->, >=stealth, structurecolor] (1.65,1.42) -- (2.05,1.58);
+    \node[black!60, font=\small] at (5.05,3.15) {被支配可行解};
+  \end{tikzpicture}
+  \caption{双目标最小化问题的帕累托前沿、非支配解与被支配可行解示意}\label{fig:opt:pareto-front}
+\end{figure}
+
+求解多目标优化最直接的标量化技术是加权求和法（Weighted Sum Method）：给定非负权重 $w_i \geq 0$（$\sum_{i=1}^m w_i = 1$），转化为单目标问题 $\min_{\mathbf{x} \in \mathcal{F}} \sum_{i=1}^m w_i f_i\left(\mathbf{x}\right)$。当所有权重严格为正时，标量问题的最优解必然是帕累托最优解。但加权求和法有一项根本局限：当帕累托前沿存在非凸凹陷区域时，无论如何调节非负权重，支撑超平面都无法触及凹陷内部的非支撑帕累托最优解。为此，人们发展出 $\epsilon$-约束法、目标规划以及多目标进化算法等替代方案，详见~\tabref{tab:opt:mo-methods}。
+
+\begin{table}[H]
+  \centering
+  \caption{常见多目标优化标量化与进化算法}\label{tab:opt:mo-methods}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{方法名称} & \textbf{核心思想与优势} \\
+    \midrule
+    加权求和法（Weighted Sum） & 线性加权合并为单目标，简单但无法发现非凸前沿内部解 \\
+    $\epsilon$-约束法（$\epsilon$-Constraint） & 仅优化一个主目标，将其余目标转为 $f_j\left(\mathbf{x}\right) \leq \epsilon_j$，可捕获非凸前沿 \\
+    目标规划（Goal Programming） & 最小化各目标值与决策者预设期望目标之间的加权偏差 \\
+    字典序优化（Lexicographic） & 严格按目标优先级次序逐级求解，高优先级目标不容妥协 \\
+    NSGA-II & 基于快速非支配排序与拥挤度距离的经典多目标进化算法 \\
+    NSGA-III & 引入参考点机制替代拥挤度，专为高维多目标（Many-objective）设计 \\
+    MOEA/D & 将多目标问题分解为一组带邻域协同进化的标量子问题 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{不确定性下的优化建模}
+
+在真实应用中，市场收益率、商品需求、传感器噪声与结构载荷等参数往往无法精确预知。依据对不确定参数 $\boldsymbol{\xi}$ 先验信息的刻画方式与决策者的风险偏好，不确定性优化演化出五大核心范式~\cite{boyd-vandenberghe-convex}：
+
+\begin{enumerate}
+  \item 鲁棒优化（Robust Optimization, RO）：不依赖精确概率分布，仅假设不确定参数落于已知不确定性集合 $\mathcal{U}$ 内，寻求最坏情况下的最优决策：
+  \begin{equation}\label{eq:opt:robust}
+    \min_{\mathbf{x} \in \mathcal{X}} \max_{\boldsymbol{\xi} \in \mathcal{U}} f\left(\mathbf{x}, \boldsymbol{\xi}\right).
+  \end{equation}
+  \item 随机优化（Stochastic Optimization）：假设 $\boldsymbol{\xi}$ 服从已知概率分布，最小化目标函数的数学期望：
+  \begin{equation}\label{eq:opt:stochastic}
+    \min_{\mathbf{x} \in \mathcal{X}} \; \mathbb{E}_{\boldsymbol{\xi}}\left[f\left(\mathbf{x}, \boldsymbol{\xi}\right)\right].
+  \end{equation}
+  当期望积分难以解析求得时，常通过蒙特卡洛独立采样 $\boldsymbol{\xi}_1, \dots, \boldsymbol{\xi}_N$ 构造样本平均近似（Sample Average Approximation, SAA）：$\mathbb{E}_{\boldsymbol{\xi}}\left[f\left(\mathbf{x}, \boldsymbol{\xi}\right)\right] \approx \frac{1}{N}\sum_{i=1}^N f\left(\mathbf{x}, \boldsymbol{\xi}_i\right)$。需要区分的是，随机优化是一类问题模型，而 SGD 仅是求解特定随机或有限和优化问题的一类数值算法。
+  \item 机会约束优化（Chance-constrained Optimization）：允许随机约束以不超过 $\epsilon \in \left(0, 1\right)$ 的小概率被违反，即要求
+  \[
+    \prob{g\left(\mathbf{x}, \boldsymbol{\xi}\right) \leq 0} \geq 1 - \epsilon,
+  \]
+  例如要求投资组合损失不超过阈值 $L_{\max}$ 的概率至少达到 $99\%$。
+  \item 分布鲁棒优化（Distributionally Robust Optimization, DRO）：当真实概率分布本身亦存在估计误差时，假设真实分布 $P$ 属于某个分布模糊集（Ambiguity Set）$\mathcal{P}$（如矩约束集或 Wasserstein 球），最小化最坏分布下的期望目标：
+  \begin{equation}\label{eq:opt:dro}
+    \min_{\mathbf{x} \in \mathcal{X}} \sup_{P \in \mathcal{P}} \mathbb{E}_{\boldsymbol{\xi} \sim P}\left[f\left(\mathbf{x}, \boldsymbol{\xi}\right)\right].
+  \end{equation}
+  DRO 在随机优化（单分布）与经典鲁棒优化（点支撑集）之间搭建了连续桥梁。
+  \item 风险敏感优化（Risk-sensitive Optimization）：除期望收益或期望损失外，显式度量收益波动与极端尾部风险，例如均值--方差目标 $\min_{\mathbf{x}} \bigl[\expect{L\left(\mathbf{x}, \boldsymbol{\xi}\right)} + \lambda \variance{L\left(\mathbf{x}, \boldsymbol{\xi}\right)}\bigr]$，以及基于在险价值（$\VaR$）与条件在险价值（$\CVaR$）的尾部控制。对损失随机变量 $L$，置信水平 $\alpha \in \left(0, 1\right)$ 下的 $\CVaR$ 具有著名的 Rockafellar--Uryasev 凸优化变分表示：
+  \begin{equation}\label{eq:opt:cvar}
+    \CVaR_\alpha\left(L\right) = \min_{t \in \RR} \left[t + \frac{1}{1 - \alpha}\expect{\left(L - t\right)_+}\right],
+  \end{equation}
+  其中 $\left(u\right)_+ \coloneqq \max\left(u, 0\right)$。式~\eqref{eq:opt:cvar}~保持凸性且易于转化为线性规划求解。
+\end{enumerate}
+
+不同建模范式会导致截然不同的决策结果。假设三个备选方案在三种等概率情景下的期望收益与最坏收益分别为：方案 A 期望收益 $40$、最坏收益 $-40$；方案 B 期望收益 $20$、最坏收益 $5$；方案 C 期望收益 $28.33$、最坏收益 $-5$。纯期望最大化的随机优化将选择方案 A，严格控制最坏底线的鲁棒优化将选择方案 B，而兼顾期望与尾部风险的折中模型则可能倾向方案 C。六类确定性与不确定性建模范式的系统对照见~\tabref{tab:opt:uncertainty-compare}。
+
+\begin{table}[H]
+  \centering
+  \caption{确定性优化与五类不确定性优化建模范式对比}\label{tab:opt:uncertainty-compare}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{优化范式} & \textbf{不确定性刻画方式} & \textbf{核心优化目标} \\
+    \midrule
+    Deterministic Optimization & 确定已知参数 & 确定条件下的最优目标值 \\
+    Stochastic Optimization & 单一已知概率分布 & 优化期望表现（可借助 SAA 近似） \\
+    Robust Optimization & 有界不确定性集合 $\mathcal{U}$ & 控制允许范围内的最坏情况表现 \\
+    DRO & 分布模糊集 $\mathcal{P}$ & 控制最坏候选分布下的期望表现 \\
+    Chance-constrained & 概率分布与置信水平 $1 - \epsilon$ & 控制随机约束的违反概率上限 \\
+    Risk-sensitive & 概率分布与风险度量 & 权衡期望收益、方差波动与尾部风险（$\VaR / \CVaR$） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{贝叶斯优化与全局智能优化算法}\label{sec:opt:bo-global}
+
+\subsection{黑盒优化与贝叶斯优化}
+
+在深度神经网络超参数调优、实验材料配方设计或复杂渲染管线基准调参中，目标函数 $y = f\left(\mathbf{x}\right)$ 往往缺乏解析表达式与可用梯度，且单次评估极其昂贵（可能耗时数小时乃至数天），此类问题称为黑盒优化（Black-box Optimization）。
+
+贝叶斯优化（Bayesian Optimization, BO）是解决低至中等维度、高评估代价黑盒问题的样本高效框架。它迭代协同运行两个核心组件：
+\begin{enumerate}
+  \item 代理模型（Surrogate Model）：利用已有观测数据集 $\mathcal{D} = \setof{\left(\mathbf{x}_i, y_i\right)}{i = 1, \dots, t}$ 拟合未知目标函数的概率后验分布，最经典的选择是高斯过程（Gaussian Process, GP）：
+  \begin{equation}\label{eq:opt:gp}
+    f\left(\mathbf{x}\right) \sim \mathcal{GP}\left(m\left(\mathbf{x}\right), k\left(\mathbf{x}, \mathbf{x}'\right)\right),
+  \end{equation}
+  其中 $m\left(\mathbf{x}\right)$ 为均值函数，$k\left(\mathbf{x}, \mathbf{x}'\right)$ 为刻画函数光滑度与相关性的核函数。给定观测数据 $\mathcal{D}$ 后，高斯过程在任意新测试点 $\mathbf{x}$ 处同时给出后验预测均值 $\mu\left(\mathbf{x}\right)$ 与预测方差 $\sigma^2\left(\mathbf{x}\right)$：
+  \[
+    f\left(\mathbf{x}\right) \mid \mathcal{D} \sim \mathcal{N}\left(\mu\left(\mathbf{x}\right), \sigma^2\left(\mathbf{x}\right)\right).
+  \]
+  \item 采集函数（Acquisition Function）：基于代理模型的预测均值与不确定性量化下一采样点的信息价值，在利用（Exploitation，偏向当前预测最优区域）与探索（Exploration，偏向高不确定性未知区域）之间自动权衡。例如在最小化问题中，置信下界（Lower Confidence Bound, LCB）定义为
+  \begin{equation}\label{eq:opt:lcb}
+    \operatorname{LCB}\left(\mathbf{x}\right) = \mu\left(\mathbf{x}\right) - \kappa \sigma\left(\mathbf{x}\right),
+  \end{equation}
+  其中权衡系数 $\kappa > 0$ 越大越鼓励探索。每轮迭代最小化（或最大化）解析易求的采集函数以选定新评估点 $\mathbf{x}_{t+1}$，评估真实黑盒函数 $y_{t+1} = f\left(\mathbf{x}_{t+1}\right)$，并更新代理模型后验直至耗尽评估预算。主流采集函数汇总于~\tabref{tab:opt:acquisition}。
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \caption{贝叶斯优化中的常用采集函数}\label{tab:opt:acquisition}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{简称} & \textbf{全称与中文名称} & \textbf{权衡机制} \\
+    \midrule
+    EI & Expected Improvement（期望改进） & 计算超越当前最优观测值的期望改进量，具闭式表达式 \\
+    PI & Probability of Improvement（改进概率） & 最大化优于当前最优值的概率，往往偏向局部利用 \\
+    UCB / LCB & Upper / Lower Confidence Bound（置信上下界） & 通过调节 $\kappa$ 显式控制均值与标准差权重，理论遗憾界清晰 \\
+    TS & Thompson Sampling（汤普森采样） & 从后验函数分布随机抽取一条样本路径并取其极值点 \\
+    KG & Knowledge Gradient（知识梯度） & 一步前瞻评估新采样对全局后验最优均值带来的期望增益 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{全局优化与主流智能优化算法}
+
+对于包含大量局部极小点的高度非凸函数，仅依赖局部梯度信息的算法极易陷入次优局部盆地。全局优化（Global Optimization）旨在整个可行域内搜寻全局最优解，可分为两大阵营：确定性全局优化（如分支定界与区间分析，在满足光滑或结构假设时可给出严格的全局最优性证明与误差界）与随机元启发式智能优化算法（Metaheuristics，不依赖梯度，适合复杂黑盒与离散空间，但通常仅提供高质量近似解而非有限时间全局证明）。
+
+遗传算法（Genetic Algorithm, GA）模拟生物进化的自然选择与遗传重组机制，其基本术语与算子定义见~\tabref{tab:opt:ga-terms}。算法维护一个候选解种群，每代依据适应度通过选择（如轮盘赌或锦标赛选择）挑选父代染色体，经交叉（Crossover）重组优良基因片段，经变异（Mutation）注入随机扰动以维持种群多样性，并常配合精英保留策略（Elitism）确保历代最优解不退化。GA 适应离散、组合与无梯度非凸问题，但通常需要大量目标函数评估。
+
+\begin{table}[H]
+  \centering
+  \caption{遗传算法核心概念与演化算子}\label{tab:opt:ga-terms}
+  \begin{tabular}{llp{7.8cm}}
+    \toprule
+    \textbf{英文术语} & \textbf{中文名称} & \textbf{算法含义} \\
+    \midrule
+    Individual / Population & 个体 / 种群 & 单个候选解以及同一代全部候选解构成的集合 \\
+    Chromosome / Gene & 染色体 / 基因 & 候选解的编码表示（如二进制串或实数向量）及其组成单元 \\
+    Fitness Function & 适应度函数 & 衡量个体优劣的非负评价指标，直接决定繁殖机会 \\
+    Selection & 选择 & 按适应度高低筛选父代个体（如轮盘赌选择、锦标赛选择） \\
+    Crossover & 交叉 & 交换组合父代染色体片段以生成新子代候选解 \\
+    Mutation & 变异 & 以小概率随机翻转或扰动基因，防止种群过早丧失多样性 \\
+    Elitism & 精英保留策略 & 将当前代最优秀个体直接复制到下一代，保证单调不退化 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+粒子群优化（Particle Swarm Optimization, PSO）模拟鸟群与鱼群的群体协作觅食行为。种群中第 $i$ 个粒子维护当前位置 $\mathbf{x}_i^t$、速度 $\mathbf{v}_i^t$ 与个体历史最优位置 $\mathbf{p}_i$，并共享全局群体历史最优位置 $\mathbf{g}$，迭代更新公式为
+\begin{equation}\label{eq:opt:pso}
+  \mathbf{v}_i^{t+1} = \omega \mathbf{v}_i^t + c_1 r_1 \left(\mathbf{p}_i - \mathbf{x}_i^t\right) + c_2 r_2 \left(\mathbf{g} - \mathbf{x}_i^t\right),
+  \qquad
+  \mathbf{x}_i^{t+1} = \mathbf{x}_i^t + \mathbf{v}_i^{t+1},
+\end{equation}
+其中 $\omega$ 为惯性权重，$c_1, c_2$ 分别为个体学习因子与社会学习因子，$r_1, r_2 \sim U\left(0, 1\right)$ 为独立随机因子。PSO 实现简洁且无需梯度，但在高维多峰问题中易出现早熟收敛（Premature Convergence）。
+
+模拟退火（Simulated Annealing, SA）受金属高温退火缓慢冷却至最低能量晶态的物理过程启发。不同于严格拒绝劣化解的纯贪心局部搜索，对最小化问题，当随机邻域扰动产生能量变化 $\Delta E = f\left(\mathbf{x}_{\mathrm{new}}\right) - f\left(\mathbf{x}_{\mathrm{old}}\right)$ 时，模拟退火以梅特罗波利斯（Metropolis）概率接受新解：
+\begin{equation}\label{eq:opt:sa}
+  P\left(\text{accept}\right) = \min\left(1, \mathrm{e}^{-\Delta E / T}\right),
+\end{equation}
+其中 $T > 0$ 为控制探索强度的温度参数。高温阶段算法以较高概率接受劣解从而跳出局部极小盆地；随着几何降温策略 $T_{k+1} = \alpha T_k$（$0 < \alpha < 1$）逐步降低温度，算法平滑过渡为局部精细贪心搜索。尽管理论上在极缓慢的对数降温条件下模拟退火具有渐近全局收敛性，实际工程中的有限迭代与快速降温仅作高质量启发式搜索使用。
+
+除 GA、PSO 与 SA 外，全局与无导数优化还包括蚁群优化（ACO，信息素路径寻优）、差分进化（DE，利用种群向量差构造变异）、进化策略（ES）与协方差矩阵自适应进化策略（CMA-ES，自适应更新多元高斯搜索协方差，是连续黑盒非凸优化的强力基线）、禁忌搜索（Tabu Search，记忆禁忌表避免循环）、和声搜索（Harmony Search）、人工蜂群算法（ABC）、随机搜索（Random Search）、网格搜索（Grid Search）以及交叉熵方法（Cross-Entropy Method）。需要强调的是，若目标函数可微且具备清晰数学结构，梯度法、拟牛顿法或专用数学规划求解器在精度与效率上几乎总是显著优于黑盒智能启发式方法。
+
+\subsection{优化理论的跨学科应用图景}
+
+总结全篇，优化理论已渗透至现代科学与工程的几乎每一个定量前沿领域。表~\ref{tab:opt:applications}~系统梳理了深度学习、计算机图形学、机器人控制、量化金融与工程设计等典型应用场景与其底层核心优化理论之间的对应关系，以期帮助读者在具体科研与工程实践中迅速完成从现实问题到恰当数学模型与求解算法的映射。
+
+\begin{table}[H]
+  \centering
+  \caption{优化理论在现代科学、人工智能与工程中的典型应用映射}\label{tab:opt:applications}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{应用领域} & \textbf{典型核心问题} & \textbf{主要依托的优化理论与算法} \\
+    \midrule
+    深度学习 & 大规模神经网络参数训练 & Mini-batch SGD、AdamW、非凸优化 \\
+    三维高斯泼溅（3DGS） & 辐射场高斯基元参数拟合 & 可微渲染梯度优化、Adam \\
+    逆向渲染（Inverse Rendering） & 由观测图像反演几何、材质与光照 & 非线性优化、自动微分与可微渲染 \\
+    视觉 SLAM & 光束法平差（Bundle Adjustment） & 非线性最小二乘、Gauss--Newton、LM \\
+    网格处理（Mesh Processing） & 几何网格平滑、去噪与参数化 & 稀疏最小二乘、正则化、凸优化 \\
+    物理仿真（Physics Simulation） & 弹性势能极小化与刚体接触约束 & 凸 QP、牛顿法、ADMM、KKT 互补条件 \\
+    角色动画（Animation） & 骨骼逆向运动学（IK）求解 & 非线性最小二乘、阻尼最小二乘、约束优化 \\
+    强化学习（RL） & 价值函数与控制策略优化 & 动态规划、贝尔曼方程、随机梯度、最优控制 \\
+    量化金融 & 资产配置与均值--方差投资组合 & 凸二次规划、鲁棒优化、DRO \\
+    算法交易 & 最优执行切片与策略参数调优 & 随机优化、动态规划 \\
+    金融风险管理 & 极端尾部风险度量与限额控制 & $\CVaR$ 凸优化、随机规划、机会约束 \\
+    去中心化金融（DeFi） & 自动做市商交易路径与流动性路由 & 凸优化、非线性规划、组合优化 \\
+    机器人与自动驾驶 & 实时轨迹规划与反馈跟踪控制 & 最优控制、LQR、模型预测控制（MPC） \\
+    复杂工程设计 & 气动外形与多物理场参数协同设计 & 多目标优化（NSGA-II）、贝叶斯优化、GA \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\figref{fig:opt:bayesian-gp}展示了贝叶斯优化中利用高斯过程代理模型构造后验均值与置信区间，并依托下置信界（LCB）采集函数在探索与利用之间自动平衡寻优的过程。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{opt_bayesian_gp_lcb.pdf}
+  \caption{高斯过程代理模型与 LCB 采集函数驱动的贝叶斯黑箱优化示意}\label{fig:opt:bayesian-gp}
+\end{figure}

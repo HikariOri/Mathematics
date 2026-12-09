@@ -1,0 +1,253 @@
+\chapter{子群、群同态、商群与群作用}\label{ch:alg:group-structure}
+
+确立了群的公理体系之后，深入理解一个群的内部构造需要借助两类核心工具：其一是考察群内部的局部结构——子群、陪集与正规子群，借此通过商群将复杂群分解为较小的商结构；其二是考察不同群之间的保持运算的映射——群同态与同构，并通过群作用将抽象群具体实现为集合上的对称变换~\cite{dummit-foote,artin-algebra}。本章系统证明拉格朗日定理、第一同构定理、轨道－稳定子定理，并介绍对称群、二面体群与西罗定理。
+
+\section{子群、陪集与拉格朗日定理}\label{sec:alg:subgroups-lagrange}
+
+\subsection{子群及其判定准则}
+
+\begin{definition}{子群}\label{def:alg:subgroup}
+  设 $\left(G, *\right)$ 为群，$H \subseteq G$ 为非空子集。若 $H$ 在 $G$ 原有的二元运算 $*$ 限制下本身也构成群，则称 $H$ 是 $G$ 的子群（Subgroup），记作 $H \leq G$。若 $H \leq G$ 且 $H \neq G$，称 $H$ 为真子群，记作 $H < G$。
+\end{definition}
+
+任一群 $G$ 至少拥有两个（当 $\abs{G} = 1$ 时重合的）子群：仅含单位元的平凡子群 $\left\{e\right\} \leq G$ 与群自身 $G \leq G$。例如在整数加法群 $\left(\ZZ, +\right)$ 中，全体偶数集合 $2\ZZ = \left\{\dots, -4, -2, 0, 2, 4, \dots\right\}$ 满足 $2\ZZ \leq \ZZ$。检验一个子集是否为子群无需逐条重验结合律，下述一步判定法在证明中极为便捷。
+
+\begin{proposition}{子群的一步判定法}\label{prop:alg:subgroup-test}
+  设 $G$ 为群，$H$ 为 $G$ 的非空子集。则 $H \leq G$ 当且仅当对任意 $a, b \in H$，均有
+  \begin{equation}\label{eq:alg:subgroup-test}
+    ab^{-1} \in H.
+  \end{equation}
+\end{proposition}
+\begin{proof}
+  必要性显然。为证充分性，因 $H$ 非空，任取 $x \in H$，令 $a = b = x$ 得 $e = xx^{-1} \in H$；再对任意 $b \in H$ 取 $a = e$ 得 $b^{-1} = eb^{-1} \in H$；最后对任意 $a, b \in H$，已知 $b^{-1} \in H$，故 $ab = a\left(b^{-1}\right)^{-1} \in H$，即 $H$ 对乘法封闭。结合律直接由 $G$ 继承，故 $H \leq G$。
+\end{proof}
+
+利用整数带余除法与子群判定法，可以立即刻画循环群的全部子群结构。
+
+\begin{proposition}{循环群的子群仍为循环群}\label{prop:alg:cyclic-subgroup}
+  设 $G = \langle g \rangle$ 为循环群，$H \leq G$ 为其任意子群，则 $H$ 亦为循环群。进一步地，若 $\abs{G} = n$ 为有限循环群，则对 $n$ 的每一个正因子 $d \mid n$，$G$ 恰存在唯一一个阶为 $d$ 的子群，即 $\langle g^{n/d} \rangle$。
+\end{proposition}
+\begin{proof}
+  若 $H = \left\{e\right\}$，则 $H = \langle e \rangle$ 为循环群。若 $H \neq \left\{e\right\}$，则存在非零整数 $k$ 使 $g^k \in H$；由逆元封闭性亦有 $g^{-k} \in H$，故集合 $\setof{m \in \NN^+}{g^m \in H}$ 非空。取其最小正整数 $m_0$。对任意 $g^k \in H$，作带余除法 $k = q m_0 + r$（$0 \leq r < m_0$），则 $g^r = g^k \left(g^{m_0}\right)^{-q} \in H$。由 $m_0$ 的最小性必有 $r = 0$，故 $g^k = \left(g^{m_0}\right)^q \in \langle g^{m_0} \rangle$，证得 $H = \langle g^{m_0} \rangle$。当 $\abs{G} = n$ 时，$g^n = e \in H$ 推出 $m_0 \mid n$，且 $\abs{H} = n / m_0$，于是 $d \mid n$ 与 $m_0 = n / d$ 唯一对应。
+\end{proof}
+
+\subsection{陪集划分与拉格朗日定理}
+
+\begin{definition}{左陪集、右陪集与指数}\label{def:alg:coset}
+  设 $H \leq G$。对任意 $g \in G$，称集合
+  \begin{equation}\label{eq:alg:coset}
+    gH \coloneqq \setof{gh}{h \in H}, \qquad Hg \coloneqq \setof{hg}{h \in H}
+  \end{equation}
+  分别为 $H$ 关于元素 $g$ 的左陪集（Left Coset）与右陪集（Right Coset）；在加法群中写作 $g + H$ 与 $H + g$。$G$ 中 $H$ 的所有不同左陪集之个数称为 $H$ 在 $G$ 中的指数（Index），记作 $\left[G : H\right]$。
+\end{definition}
+
+例如在 $G = \left(\ZZ, +\right)$ 中取子群 $H = 3\ZZ$，则整数集按除以 $3$ 的余数划分为三个互不相交的陪集：$0 + H = 3\ZZ$、$1 + H = 3\ZZ + 1$ 与 $2 + H = 3\ZZ + 2$。虽然每个陪集包含无穷多个整数，但陪集总数仅有 $\left[\ZZ : 3\ZZ\right] = 3$ 个。一般而言，定义 $a \sim_L b \iff a^{-1} b \in H$ 易证是 $G$ 上的等价关系，其等价类恰好是左陪集 $aH$；因此任意两个左陪集要么完全重合，要么互不相交，从而所有左陪集构成 $G$ 的一个集合划分。而且映射 $h \mapsto gh$ 给出了 $H \to gH$ 的双射（其逆为 $x \mapsto g^{-1}x$），故每个陪集与 $H$ 等势。由此立得有限群论中最基本的计数定理。
+
+\begin{theorem}{拉格朗日定理（Lagrange's Theorem）}\label{thm:alg:lagrange}
+  设 $G$ 为有限群，$H \leq G$ 为其任意子群，则
+  \begin{equation}\label{eq:alg:lagrange}
+    \abs{G} = \left[G : H\right] \cdot \abs{H}.
+  \end{equation}
+  特别地，子群的阶 $\abs{H}$ 必然整除原群的阶 $\abs{G}$。
+\end{theorem}
+\begin{proof}
+  因 $G$ 为有限群，$H$ 的不同左陪集仅有有限个，记为 $g_1 H, g_2 H, \dots, g_m H$，其中 $m = \left[G : H\right]$。这些左陪集两两不相交且并集等于 $G$，同时每个左陪集均满足 $\abs{g_i H} = \abs{H}$。对基数求和即得 $\abs{G} = \sum_{i=1}^m \abs{g_i H} = m \abs{H} = \left[G : H\right] \cdot \abs{H}$。
+\end{proof}
+
+\begin{corollary}{元素阶的整除性与素数阶群}\label{cor:alg:lagrange-cor}
+  设 $G$ 为有限群，则：
+  \begin{enumerate}
+    \item 对任意 $g \in G$，有 $\ord\left(g\right) \mid \abs{G}$，从而 $g^{\abs{G}} = e$；
+    \item 若 $\abs{G} = p$ 为素数，则 $G$ 必为循环群，且任意非单位元均为 $G$ 的生成元。
+  \end{enumerate}
+\end{corollary}
+\begin{proof}
+  令 $H = \langle g \rangle \leq G$，则 $\abs{H} = \ord\left(g\right)$，由拉格朗日定理即得 $\ord\left(g\right) \mid \abs{G}$ 及 $g^{\abs{G}} = e$。当 $\abs{G} = p$ 为素数时，任取 $g \neq e$，则 $\ord\left(g\right) > 1$ 且整除 $p$，故必有 $\ord\left(g\right) = p$，从而 $G = \langle g \rangle$。
+\end{proof}
+
+需要警惕的是，拉格朗日定理的逆命题一般不成立：若正整数 $d \mid \abs{G}$，并不保证 $G$ 一定存在 $d$ 阶子群。例如下文将介绍的 $12$ 阶交错群 $A_4$，尽管 $6 \mid 12$，却不存在任何 $6$ 阶子群。
+
+\section{群同态、正规子群与商群}\label{sec:alg:homomorphisms-quotients}
+
+\subsection{群同态、核与像}
+
+\begin{definition}{群同态}\label{def:alg:homomorphism}
+  设 $\left(G, *\right)$ 与 $\left(H, \circ\right)$ 为两个群。若映射 $f \colon G \to H$ 对任意 $a, b \in G$ 满足
+  \begin{equation}\label{eq:alg:hom}
+    f\left(a * b\right) = f\left(a\right) \circ f\left(b\right),
+  \end{equation}
+  则称 $f$ 为从 $G$ 到 $H$ 的群同态（Group Homomorphism）。
+\end{definition}
+
+群同态的本质在于“先运算再映射”与“先映射再运算”完全一致，且允许两个群的运算形式截然不同。例如，映射 $f \colon \left(\ZZ, +\right) \to \left(\ZZ_5, +\right),\, f\left(x\right) = x \bmod 5$ 是群同态；而指数映射 $\exp \colon \left(\RR, +\right) \to \left(\RR_{>0}, \times\right),\, x \mapsto \mathrm{e}^x$ 满足 $\mathrm{e}^{a + b} = \mathrm{e}^a \mathrm{e}^b$，不仅将加法运算转化为乘法运算，而且还是双射，因而建立了两个群之间的同构。表~\ref{tab:alg:hom-types}~总结了群同态的相关术语。
+
+\begin{table}[H]
+  \centering
+  \caption{群同态的类型与核心概念}\label{tab:alg:hom-types}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{英文术语} & \textbf{中文名称} & \textbf{定义说明} \\
+    \midrule
+    Homomorphism & 同态 & 保持群运算的映射 $f \colon G \to H$ \\
+    Monomorphism & 单同态 & 作为映射为单射的群同态 \\
+    Epimorphism & 满同态 & 在群论中为满射的群同态 \\
+    Isomorphism & 同构 & 双射同态，记作 $G \cong H$ \\
+    Endomorphism & 自同态 & 群到自身的同态 $G \to G$ \\
+    Automorphism & 自同构 & 群到自身的同构，全体构成群 $\Aut\left(G\right)$ \\
+    Kernel & 核 & 被映射到目标群单位元的原像集合 $\ker f$ \\
+    Image & 像 & 映射的值域子集 $\im f$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+若两个群同构（$G \cong H$），则尽管它们的元素外观与运算记号可能迥异，其代数结构却完全一致，所有群论性质（如阶、阿贝尔性、循环性、各阶元素的数量分布等）在同构下均保持不变。
+
+\begin{definition}{核与像}\label{def:alg:ker-im}
+  设 $f \colon G \to H$ 为群同态，定义其核（Kernel）与像（Image）分别为
+  \begin{equation}\label{eq:alg:ker-im}
+    \ker f \coloneqq \setof{g \in G}{f\left(g\right) = e_H}, \qquad \im f \coloneqq \setof{f\left(g\right)}{g \in G}.
+  \end{equation}
+\end{definition}
+
+\begin{proposition}{群同态的基本性质}\label{prop:alg:hom-basic}
+  设 $f \colon G \to H$ 为群同态，则：
+  \begin{enumerate}
+    \item $f\left(e_G\right) = e_H$，且对任意 $a \in G$ 与 $n \in \ZZ$ 有 $f\left(a^{-1}\right) = f\left(a\right)^{-1}$、$f\left(a^n\right) = f\left(a\right)^n$；若 $\ord\left(a\right) = m < \infty$，则 $\ord\left(f\left(a\right)\right) \mid m$；
+    \item $\ker f \leq G$，且 $\im f \leq H$；
+    \item $f$ 是单同态当且仅当 $\ker f = \left\{e_G\right\}$。
+  \end{enumerate}
+\end{proposition}
+\begin{proof}
+  由 $f\left(e_G\right) = f\left(e_G e_G\right) = f\left(e_G\right) f\left(e_G\right)$ 及 $H$ 中的消去律得 $f\left(e_G\right) = e_H$。进而 $f\left(a\right) f\left(a^{-1}\right) = f\left(a a^{-1}\right) = f\left(e_G\right) = e_H$，证得 $f\left(a^{-1}\right) = f\left(a\right)^{-1}$；对正负整数施归纳法得 $f\left(a^n\right) = f\left(a\right)^n$，若 $a^m = e_G$ 则 $f\left(a\right)^m = e_H$，故 $\ord\left(f\left(a\right)\right) \mid m$。对 $\ker f$，由 $e_G \in \ker f$ 且若 $a, b \in \ker f$ 则 $f\left(ab^{-1}\right) = f\left(a\right)f\left(b\right)^{-1} = e_H$，据命题~\ref{prop:alg:subgroup-test}~知 $\ker f \leq G$；同理可证 $\im f \leq H$。最后，若 $f$ 为单射，显然 $\ker f = \left\{e_G\right\}$；反之若 $\ker f = \left\{e_G\right\}$ 且 $f\left(a\right) = f\left(b\right)$，则 $f\left(ab^{-1}\right) = e_H \Rightarrow ab^{-1} \in \ker f \Rightarrow a = b$，故 $f$ 为单射。
+\end{proof}
+
+\subsection{正规子群、商群与第一同构定理}
+
+为了在子群 $N \leq G$ 的左陪集集合上诱导出良定义的群运算 $\left(aN\right)\left(bN\right) = \left(ab\right)N$，运算结果不能因代表元 $a, b$ 的更换而改变。满足这一要求的子群恰为正规子群。
+
+\begin{definition}{正规子群}\label{def:alg:normal}
+  设 $N \leq G$。若对任意 $g \in G$ 均有
+  \begin{equation}\label{eq:alg:normal}
+    gN = Ng \qquad \left(\text{等价地，} gNg^{-1} = N\right),
+  \end{equation}
+  则称 $N$ 是 $G$ 的正规子群（Normal Subgroup），记作 $N \trianglelefteq G$。
+\end{definition}
+
+三类最常见的正规子群值得牢记：其一，阿贝尔群的任意子群均为正规子群（因 $ghg^{-1} = h$）；其二，任意群同态 $f \colon G \to H$ 的核 $\ker f$ 必为 $G$ 的正规子群（因对任意 $k \in \ker f$ 与 $g \in G$ 有 $f\left(gkg^{-1}\right) = f\left(g\right) e_H f\left(g\right)^{-1} = e_H$）；其三，任意指数为 $2$ 的子群 $H \leq G$ 必为正规子群（因 $H$ 仅有自身与补集 $G \setminus H$ 两个左陪集和两个右陪集，左右陪集必然重合）。
+
+\begin{definition}{商群}\label{def:alg:quotient-group}
+  设 $N \trianglelefteq G$。令 $G / N \coloneqq \setof{gN}{g \in G}$ 为 $N$ 在 $G$ 中的全部陪集构成的集合，在其上定义二元运算
+  \begin{equation}\label{eq:alg:quotient-op}
+    \left(aN\right)\left(bN\right) \coloneqq \left(ab\right)N.
+  \end{equation}
+  易验证该运算不依赖于代表元选取，且使 $G / N$ 构成以 $eN = N$ 为单位元、$\left(aN\right)^{-1} = a^{-1}N$ 为逆元的群，称为 $G$ 对 $N$ 的商群（Quotient Group）。映射 $\pi \colon G \to G / N,\, \pi\left(g\right) = gN$ 称为自然满同态（Canonical Projection）。
+\end{definition}
+
+作为典型例证，整数群 $\ZZ$ 对正规子群 $3\ZZ$ 的商群 $\ZZ / 3\ZZ = \left\{\left[0\right], \left[1\right], \left[2\right]\right\}$ 将无限群压缩为 $3$ 阶有限群，且 $\ZZ / 3\ZZ \cong \ZZ_3$；模运算正是整数群取商的具体体现。群同态、核、像与商群四者之间的深层联系由第一同构定理一举揭示。
+
+\begin{theorem}{群的第一同构定理（First Isomorphism Theorem）}\label{thm:alg:first-iso}
+  设 $f \colon G \to H$ 为群同态，则 $\ker f \trianglelefteq G$，且商群与同态像自然同构：
+  \begin{keyeq}
+    \begin{equation}\label{eq:alg:first-iso}
+      G / \ker f \cong \im f.
+    \end{equation}
+  \end{keyeq}
+  具体而言，映射 $\bar{f} \colon G / \ker f \to \im f,\, \bar{f}\left(g \ker f\right) \coloneqq f\left(g\right)$ 是群同构，且满足 $f = \iota \circ \bar{f} \circ \pi$（其中 $\pi$ 为自然投射，$\iota \colon \im f \hookrightarrow H$ 为包含单射）。
+\end{theorem}
+\begin{proof}
+  记 $K = \ker f \trianglelefteq G$。先验 $\bar{f}$ 良定义且为单射：对任意 $g_1, g_2 \in G$，
+  \[
+    g_1 K = g_2 K \iff g_2^{-1} g_1 \in K \iff f\left(g_2^{-1} g_1\right) = e_H \iff f\left(g_1\right) = f\left(g_2\right).
+  \]
+  向右的蕴含表明 $\bar{f}$ 不依赖于陪集代表元的选取（良定义），向左的蕴含表明 $\bar{f}$ 为单射。对任意 $y \in \im f$，存在 $g \in G$ 使 $y = f\left(g\right) = \bar{f}\left(gK\right)$，故 $\bar{f}$ 为满射。最后，由
+  \[
+    \bar{f}\left(\left(g_1 K\right)\left(g_2 K\right)\right) = \bar{f}\left(\left(g_1 g_2\right)K\right) = f\left(g_1 g_2\right) = f\left(g_1\right) f\left(g_2\right) = \bar{f}\left(g_1 K\right) \bar{f}\left(g_2 K\right)
+  \]
+  知 $\bar{f}$ 为群同态，因此 $\bar{f}$ 是群同构。
+\end{proof}
+
+第一同构定理所刻画的交换分解关系如图~\ref{fig:alg:first-iso}~所示。
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    >=stealth,
+    grp/.style={draw=structurecolor!75, fill=structurecolor!5, rounded corners=3pt, thick, minimum width=2.2cm, minimum height=0.85cm, font=\normalsize},
+    arr/.style={->, thick, structurecolor!90}
+  ]
+    \node[grp] (G) at (0, 2.2) {$G$};
+    \node[grp] (H) at (5.6, 2.2) {$H$};
+    \node[grp, draw=main!80, fill=main!5] (Q) at (0, 0) {$G / \ker f$};
+    \node[grp, draw=main!80, fill=main!5] (I) at (5.6, 0) {$\im f$};
+
+    \draw[arr] (G) -- node[above, font=\small] {$f$（群同态）} (H);
+    \draw[arr] (G) -- node[left, font=\small] {$\pi$（自然满同态）} (Q);
+    \draw[arr, main!90] (Q) -- node[below, font=\small] {$\bar{f} \colon g \ker f \mapsto f\left(g\right)$（同构 $\cong$）} (I);
+    \draw[arr, dashed] (I) -- node[right, font=\small] {$\iota$（包含单射）} (H);
+  \end{tikzpicture}
+  \caption{群的第一同构定理交换图}\label{fig:alg:first-iso}
+\end{figure}
+
+\section{置换群、群作用与西罗定理}\label{sec:alg:permutations-actions}
+
+\subsection{直积、置换群与二面体群}
+
+由两个群 $G, H$ 可在笛卡尔积 $G \times H$ 上按分量定义乘法 $\left(g_1, h_1\right)\left(g_2, h_2\right) \coloneqq \left(g_1 g_2, h_1 h_2\right)$，所得新群称为外直积（Direct Product）。依据中国剩余定理（定理~\ref{thm:alg:crt}），当 $\gcd\left(m, n\right) = 1$ 时，映射 $\left[x\right]_{mn} \mapsto \left(\left[x\right]_m, \left[x\right]_n\right)$ 给出群同构 $\ZZ_{mn} \cong \ZZ_m \times \ZZ_n$；反之若 $\gcd\left(m, n\right) > 1$，则 $\ZZ_m \times \ZZ_n$ 中不存在 $mn$ 阶元素，因而不与 $\ZZ_{mn}$ 同构。
+
+在非阿贝尔有限群的研究中，两类基本模型是置换群与二面体群。
+
+\begin{definition}{对称群、交错群与二面体群}\label{def:alg:sym-dihedral}
+  \begin{enumerate}
+    \item 有限集 $\left\{1, 2, \dots, n\right\}$ 上的全体双射在映射复合（本篇统一约定从右向左复合）下构成的 $n!$ 阶群称为 $n$ 次对称群（Symmetric Group），记作 $S_n$，其子群统称为置换群（Permutation Group）。任一置换可唯一（不计顺序）分解为若干不相交轮换（Disjoint Cycles）之积，其阶等于各不相交轮换长度的最小公倍数。
+    \item 将置换分解为对换（$2$-轮换）之积时，对换个数的奇偶性是置换的不变量；据此定义符号同态 $\sgn \colon S_n \to \left\{1, -1\right\}$（偶置换映为 $1$，奇置换映为 $-1$）。当 $n \geq 2$ 时，其核 $A_n \coloneqq \ker\left(\sgn\right) \trianglelefteq S_n$ 称为 $n$ 次交错群（Alternating Group），阶为 $n! / 2$。
+    \item 正 $n$ 边形（$n \geq 3$）的全部平面刚体对称变换（旋转与反射）构成的 $2n$ 阶群称为二面体群（Dihedral Group），记作 $D_n$。令 $r$ 表示绕中心旋转 $2\pi / n$，$s$ 表示关于一条对称轴反射，则 $D_n$ 由 $r, s$ 生成并满足关系
+    \begin{equation}\label{eq:alg:dihedral}
+      D_n = \setof{r^i s^j}{0 \leq i < n,\, j \in \left\{0, 1\right\}}, \qquad r^n = s^2 = e, \qquad srs = r^{-1}.
+    \end{equation}
+  \end{enumerate}
+\end{definition}
+
+例如，$S_3 = \left\{e, \left(1\ 2\right), \left(1\ 3\right), \left(2\ 3\right), \left(1\ 2\ 3\right), \left(1\ 3\ 2\right)\right\}$ 是最小阶的非阿贝尔群（阶为 $6$），且同构于正三角形的对称群 $D_3$；正方形的对称群 $D_4$ 阶为 $8$，其中心 $Z\left(D_4\right) = \left\{e, r^2\right\}$。
+
+\subsection{群作用、轨道－稳定子定理与西罗定理}
+
+\begin{definition}{群作用、轨道与稳定子群}\label{def:alg:group-action}
+  设 $G$ 为群，$X$ 为非空集合。映射 $\cdot \colon G \times X \to X$ 若满足对所有 $x \in X$ 有 $e \cdot x = x$，且对所有 $g, h \in G$ 有 $\left(gh\right) \cdot x = g \cdot \left(h \cdot x\right)$，则称其为 $G$ 在 $X$ 上的左群作用（Group Action）。对任意 $x \in X$，定义其轨道（Orbit）与稳定子群（Stabilizer）分别为
+  \begin{equation}\label{eq:alg:orb-stab}
+    \operatorname{Orb}\left(x\right) \coloneqq \setof{g \cdot x}{g \in G} \subseteq X, \qquad \operatorname{Stab}\left(x\right) \coloneqq \setof{g \in G}{g \cdot x = x} \leq G.
+  \end{equation}
+\end{definition}
+
+当群 $G$ 通过共轭作用 $g \cdot a \coloneqq gag^{-1}$ 作用于自身时，元素 $a$ 的稳定子群恰为其中心化子（Centralizer）$C_G\left(a\right) \coloneqq \setof{g \in G}{ga = ag}$，而所有轨道为单点集的元素汇成群的中心（Center）$Z\left(G\right) \coloneqq \setof{a \in G}{\forall g \in G,\, ag = ga} \trianglelefteq G$。
+
+\begin{theorem}{轨道－稳定子定理（Orbit-Stabilizer Theorem）}\label{thm:alg:orbit-stabilizer}
+  设有限群 $G$ 作用于集合 $X$，则对任意 $x \in X$，轨道大小等于稳定子群的指数，即
+  \begin{equation}\label{eq:alg:orbit-stabilizer}
+    \abs{\operatorname{Orb}\left(x\right)} = \left[G : \operatorname{Stab}\left(x\right)\right], \qquad \abs{G} = \abs{\operatorname{Orb}\left(x\right)} \cdot \abs{\operatorname{Stab}\left(x\right)}.
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  记 $H = \operatorname{Stab}\left(x\right)$，构造从左陪集集合 $G / H$ 到 $\operatorname{Orb}\left(x\right)$ 的映射 $\Phi\left(gH\right) \coloneqq g \cdot x$。对任意 $g_1, g_2 \in G$，
+  \[
+    g_1 H = g_2 H \iff g_2^{-1} g_1 \in H \iff \left(g_2^{-1} g_1\right) \cdot x = x \iff g_1 \cdot x = g_2 \cdot x,
+  \]
+  故 $\Phi$ 既良定义又为单射；又按轨道定义 $\Phi$ 显然满射，因此 $\Phi$ 为双射，得 $\abs{\operatorname{Orb}\left(x\right)} = \left[G : H\right]$。再结合拉格朗日定理即得式~\eqref{eq:alg:orbit-stabilizer}。
+\end{proof}
+
+尽管拉格朗日定理的逆命题一般不成立，但对于整除群阶的素数幂因子，西罗定理给出了最精确的存在性与数量刻画，成为有限群结构分类的利器~\cite{dummit-foote}。
+
+\begin{theorem}{西罗定理（Sylow Theorems）}\label{thm:alg:sylow}
+  设有限群 $G$ 的阶分解为 $\abs{G} = p^a m$，其中 $p$ 为素数，$a \geq 1$ 且 $p \nmid m$。称 $G$ 的 $p^a$ 阶子群为西罗 $p$-子群（Sylow $p$-Subgroup），并记其个数为 $n_p$。则：
+  \begin{enumerate}
+    \item 存在性：$G$ 至少存在一个西罗 $p$-子群（即 $n_p \geq 1$）；
+    \item 共轭性：$G$ 的任意两个西罗 $p$-子群彼此共轭，且任意 $p$-子群均包含于某个西罗 $p$-子群之中；特别地，$n_p = 1$ 当且仅当唯一的西罗 $p$-子群是正规子群；
+    \item 计数约束：西罗 $p$-子群的个数同时满足
+    \begin{equation}\label{eq:alg:sylow-count}
+      n_p \equiv 1 \pmod{p} \quad\text{且}\quad n_p \mid m.
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+\begin{example}[利用西罗定理判定 $15$ 阶群的结构]\label{exa:alg:order-15}
+  设 $\abs{G} = 15 = 3 \times 5$。由西罗定理，$n_3 \mid 5$ 且 $n_3 \equiv 1 \pmod{3}$，迫使 $n_3 = 1$；同理 $n_5 \mid 3$ 且 $n_5 \equiv 1 \pmod{5}$，迫使 $n_5 = 1$。因此 $G$ 存在唯一的正规 $3$ 阶子群 $P \cong \ZZ_3$ 与唯一的正规 $5$ 阶子群 $Q \cong \ZZ_5$。由拉格朗日定理知 $P \cap Q = \left\{e\right\}$；对任意 $x \in P, y \in Q$，交换子 $xyx^{-1}y^{-1} \in P \cap Q = \left\{e\right\}$ 表明 $xy = yx$。由此易证 $\left(x, y\right) \mapsto xy$ 给出同构 $G \cong P \times Q \cong \ZZ_3 \times \ZZ_5 \cong \ZZ_{15}$，即任意 $15$ 阶群必为循环群。
+\end{example}
