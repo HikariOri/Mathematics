@@ -1,0 +1,224 @@
+\chapter{贝叶斯统计与多重假设检验}\label{ch:stat:bayesian}
+
+本章聚焦现代数理统计的两大核心支柱。前半部分进入贝叶斯推断（Bayesian Inference）范式，将未知参数本身纳入概率论框架，阐述共轭更新、后验预测、马尔可夫链蒙特卡洛（MCMC）抽样以及变分推断的证据下界（ELBO）原理~\cite{gelman-bda}；后半部分回归大规模数据驱动发现中的关键难题——多重假设检验（Multiple Hypothesis Testing），系统对比族错误率（FWER）与错误发现率（FDR）控制理论，并给出 Benjamini–Hochberg 过程的核心分析~\cite{wasserman-aos}。
+
+\section{贝叶斯统计推断}\label{sec:stat:bayesian}
+
+\subsection{贝叶斯定理、共轭先验与后验预测}
+
+在频率学派眼中，未知参数 $\theta$ 是确定常数，概率只用于刻画数据在重复抽样下的长期频率；而在贝叶斯学派看来，概率是量化一切不确定性的统一数学语言，因此未知参数 $\theta$ 同样可以赋予反映观测前认知的先验分布（Prior Distribution）$p(\theta)$。将第四部分的贝叶斯公式（定理~\ref{thm:prob:bayes}）应用于参数与样本的联合分布，即可在观测数据 $X$ 后得到完整的后验分布（Posterior Distribution）~\cite{gelman-bda}。
+
+\begin{theorem}{贝叶斯推断基本定理}\label{thm:stat:bayes}
+  设参数 $\theta$ 的先验密度（或质量函数）为 $p(\theta)$，给定 $\theta$ 下观测数据的似然函数为 $p(X \mid \theta)$，且边缘似然（Marginal Likelihood / Evidence）$p(X) = \int_\Theta p(X \mid \theta) p(\theta)\dif\theta \in (0, \infty)$。则给定数据 $X$ 时 $\theta$ 的后验分布为
+  \begin{keyeq}
+    \begin{equation}\label{eq:stat:bayes}
+      p(\theta \mid X) = \frac{p(X \mid \theta) p(\theta)}{p(X)} \propto p(X \mid \theta) p(\theta).
+    \end{equation}
+  \end{keyeq}
+\end{theorem}
+
+贝叶斯推断的优雅之处在于序贯更新的一致性：当一批新独立数据 $X_{\mathrm{new}}$ 到达时，上一阶段的后验分布直接充当新阶段的先验分布，分步更新与一次性合并全部数据更新所得后验完全相同。进一步地，对未来新观测 $x_{\mathrm{new}}$ 的不确定性可通过对参数后验积分得到后验预测分布（Posterior Predictive Distribution）：
+\begin{equation}\label{eq:stat:post-pred}
+  p(x_{\mathrm{new}} \mid X) = \int_\Theta p(x_{\mathrm{new}} \mid \theta)\, p(\theta \mid X)\dif\theta.
+\end{equation}
+与直接将点估计 $\hat{\theta}$ 代入 $p(x_{\mathrm{new}} \mid \hat{\theta})$ 的频率代入法不同，式~\eqref{eq:stat:post-pred}~自动对参数不确定性作了全概率边缘化，从而避免低估预测方差。
+
+若对某个似然族，先验分布与后验分布隶属同一参数分布族，则称该先验为共轭先验（Conjugate Prior）。共轭结构使后验分布拥有显式闭式解析解，常见指数族似然与共轭先验汇总于~\tabref{tab:stat:conjugate-priors}。
+
+\begin{table}[H]
+  \centering
+  \caption{常见指数族似然与共轭先验对照}\label{tab:stat:conjugate-priors}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{似然分布} & \textbf{共轭先验} & \textbf{后验超参数更新直觉} \\
+    \midrule
+    伯努利 / 二项分布 & $\operatorname{Beta}(\alpha, \beta)$ & 成功数与失败数直接叠加为伪计数 \\
+    分类 / 多项分布 & $\operatorname{Dirichlet}(\vb{\alpha})$ & 各类别观测频数叠加至先验向量 \\
+    泊松分布 & $\operatorname{Gamma}(\alpha, \beta)$（速率） & 形状加总计数、速率加样本量 \\
+    指数分布 & $\operatorname{Gamma}(\alpha, \beta)$（速率） & 形状加样本量、速率加观测总和 \\
+    正态分布（方差已知） & $\mathcal{N}(\mu_0, \tau_0^2)$ & 后验精度为先验精度与数据精度之和 \\
+    正态分布（均值方差均未知） & Normal–Inverse–Gamma & 同步更新均值中心与逆方差自由度 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{example}[Beta–Bernoulli 与 Normal–Normal 共轭更新]\label{ex:stat:conjugate}
+  (1)~设先验 $p \sim \operatorname{Beta}(\alpha, \beta)$（密度 $\propto p^{\alpha - 1}(1 - p)^{\beta - 1}$）。在 $n$ 次独立伯努利试验中观测到 $s$ 次成功与 $f = n - s$ 次失败，则似然 $p(X \mid p) \propto p^s (1 - p)^f$，乘积立得后验密度正比于 $p^{\alpha + s - 1}(1 - p)^{\beta + f - 1}$，即
+  \[
+    p \mid X \sim \operatorname{Beta}(\alpha + s,\, \beta + f).
+  \]
+  后验均值 $\expect{p \mid X} = \frac{\alpha + s}{\alpha + \beta + n}$ 恰好是先验均值 $\frac{\alpha}{\alpha + \beta}$ 与样本频率 $\frac{s}{n}$ 的加权平均；随样本量 $n \to \infty$，先验权重趋于零，后验均值收敛于最大似然估计。
+
+  (2)~设 $X_1, \dots, X_n \mid \mu \iid \mathcal{N}(\mu, \sigma^2)$（$\sigma^2$ 已知），先验 $\mu \sim \mathcal{N}(\mu_0, \tau_0^2)$。记先验精度 $\lambda_0 = \tau_0^{-2}$、数据精度 $\lambda_{\mathrm{data}} = n/\sigma^2$。对后验对数密度配平方可得 $\mu \mid X \sim \mathcal{N}(\mu_n, \tau_n^2)$，其中
+  \[
+    \tau_n^{-2} = \tau_0^{-2} + \frac{n}{\sigma^2}, \qquad
+    \mu_n = \frac{\tau_0^{-2}\mu_0 + (n/\sigma^2)\overline{X}}{\tau_0^{-2} + n/\sigma^2}.
+  \]
+  可见后验均值是先验均值与样本均值按各自精度（方差倒数）加权的收缩估计。
+\end{example}
+
+在后验分布的基础上，贝叶斯统计提供了直观的区间估计与模型比较工具：若区间 $C$ 满足 $\PP(\theta \in C \mid X) = 1 - \alpha$，则称为 $1 - \alpha$ 可信区间（Credible Interval）——它直接允许陈述“给定观测数据，参数落入 $C$ 的后验概率为 $1 - \alpha$”；其中长度最短（包含后验密度最高区域）的可信区域称为最高后验密度区域（Highest Posterior Density，HPD）。比较两个竞争模型 $M_1, M_0$ 时，采用边缘似然之比——贝叶斯因子（Bayes Factor）：
+\[
+  \operatorname{BF}_{10} = \frac{p(X \mid M_1)}{p(X \mid M_0)} = \frac{\int p(X \mid \theta_1, M_1) p(\theta_1 \mid M_1)\dif\theta_1}{\int p(X \mid \theta_0, M_0) p(\theta_0 \mid M_0)\dif\theta_0}.
+\]
+由于边缘似然在参数空间上取积分平均，过度复杂的模型会将先验质量分散到与数据不符的区域，因此贝叶斯因子天然内置奥卡姆剃刀惩罚。在分组或面板数据中，还可为先验超参数继续设定超先验构建层次贝叶斯模型（Hierarchical Bayesian Model），借由各组间的信息共享实现部分合并（Partial Pooling），对小样本组产生更强的统计收缩；若直接用样本边缘似然估计超参数，则称为经验贝叶斯（Empirical Bayes）。
+
+\subsection{计算贝叶斯：MCMC 与变分推断}
+
+在非共轭、高维复杂模型中，边缘似然积分 $p(X) = \int p(X \mid \theta) p(\theta)\dif\theta$ 往往无法解析计算。现代贝叶斯计算主要依托两条互补技术路线：随机抽样（MCMC）与确定性优化（变分推断）。
+
+马尔可夫链蒙特卡洛（Markov Chain Monte Carlo，MCMC）通过构造以目标后验 $\pi(\theta) = p(\theta \mid X)$ 为平稳分布的遍历马尔可夫链，仅利用未归一化密度 $\tilde{\pi}(\theta) = p(X \mid \theta)p(\theta)$ 即可采集近似后验样本。最通用的框架是 Metropolis–Hastings（MH）算法：在当前状态 $\theta$ 处按提议分布 $q(\theta' \mid \theta)$ 提出候选状态 $\theta'$，并以接受概率
+\begin{equation}\label{eq:stat:mh-accept}
+  \alpha(\theta, \theta') = \min\!\left(1,\; \frac{\tilde{\pi}(\theta')\, q(\theta \mid \theta')}{\tilde{\pi}(\theta)\, q(\theta' \mid \theta)}\right)
+\end{equation}
+决定是否转移至 $\theta'$（否则停留在 $\theta$）。容易直接验证转移核满足细致平衡条件 $\pi(\theta) q(\theta' \mid \theta)\alpha(\theta, \theta') = \pi(\theta') q(\theta \mid \theta')\alpha(\theta', \theta)$，从而确保 $\pi(\theta)$ 为平稳分布。若各维参数的满条件分布已知，可交替按满条件分布抽样（Gibbs 采样，接受率恒为 $1$）；面对高维连续后验，哈密顿蒙特卡洛（Hamiltonian Monte Carlo，HMC）引入辅助动量变量并利用后验对数梯度模拟哈密顿动力学，显著抑制随机游走行为，大幅提升有效样本量（ESS）。
+
+当数据规模庞大、MCMC 计算开销过高时，变分推断（Variational Inference，VI）将后验积分转化为显式优化问题：选定一族易于处理的变分分布 $q_\phi(\theta)$，寻找使 $q_\phi(\theta)$ 在 KL 散度意义下最逼近真实后验 $p(\theta \mid X)$ 的变分参数 $\phi$~\cite{gelman-bda}。
+
+\begin{proposition}{变分推断的证据下界（ELBO）恒等式}\label{prop:stat:elbo}
+  对任意支撑集包含于联合密度支撑集内的变分分布 $q_\phi(\theta)$，观测对数边缘似然恒满足分解
+  \begin{keyeq}
+    \begin{equation}\label{eq:stat:elbo}
+      \ln p(X) = \underbrace{\EE_{q_\phi}\!\left[\ln p(X, \theta) - \ln q_\phi(\theta)\right]}_{\operatorname{ELBO}(\phi)} + D_{\mathrm{KL}}\!\bigl(q_\phi(\theta) \,\|\, p(\theta \mid X)\bigr).
+    \end{equation}
+  \end{keyeq}
+  因为 $D_{\mathrm{KL}}\bigl(q_\phi(\theta) \,\|\, p(\theta \mid X)\bigr) \ge 0$，故 $\operatorname{ELBO}(\phi) \le \ln p(X)$ 恒成立，且最大化 $\operatorname{ELBO}(\phi)$ 严格等价于最小化变分分布与真实后验之间的反向 KL 散度。
+\end{proposition}
+\begin{proof}
+  利用条件概率关系 $p(X, \theta) = p(\theta \mid X)p(X)$ 及 $\int q_\phi(\theta)\dif\theta = 1$，将 $\ln p(X)$ 写成关于 $q_\phi$ 的期望并插入项 $\ln q_\phi(\theta)$：
+  \begin{align*}
+    \ln p(X)
+    &= \int q_\phi(\theta)\ln p(X)\dif\theta
+     = \int q_\phi(\theta)\ln\frac{p(X, \theta)}{p(\theta \mid X)}\dif\theta \\
+    &= \int q_\phi(\theta)\ln\frac{p(X, \theta)}{q_\phi(\theta)}\dif\theta
+      + \int q_\phi(\theta)\ln\frac{q_\phi(\theta)}{p(\theta \mid X)}\dif\theta \\
+    &= \EE_{q_\phi}\!\left[\ln p(X, \theta) - \ln q_\phi(\theta)\right]
+      + D_{\mathrm{KL}}\!\bigl(q_\phi(\theta) \,\|\, p(\theta \mid X)\bigr).
+  \end{align*}
+  由于左端 $\ln p(X)$ 与变分参数 $\phi$ 无关，最大化第一项 $\operatorname{ELBO}(\phi)$ 与最小化第二项反向 KL 散度完全等价；由吉布斯不等式（命题~\ref{prop:stat:ce-kl}）知 $D_{\mathrm{KL}} \ge 0$，故 $\operatorname{ELBO}(\phi)$ 恒为对数证据 $\ln p(X)$ 的下界。
+\end{proof}
+
+频率学派与贝叶斯学派两大统计范式的哲学立场与方法对照归纳于~\tabref{tab:stat:freq-vs-bayes}。在现代数据科学实践中，两派并非水火不容：例如在大样本正则条件下，Bernstein–von Mises 定理保证了贝叶斯后验分布渐近趋于以 MLE 为中心、以 Fisher 信息逆矩阵为协方差的正态分布，从而与频率学派置信区间殊途同归。
+
+\begin{table}[H]
+  \centering
+  \caption{频率学派与贝叶斯学派的核心对比}\label{tab:stat:freq-vs-bayes}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{维度} & \textbf{频率学派（Frequentist）} & \textbf{贝叶斯学派（Bayesian）} \\
+    \midrule
+    参数性质 & 固定但未知的常数 & 服从概率分布的随机变量 \\
+    概率解释 & 无限重复随机试验的极限频率 & 对不确定性的严谨定量度量 \\
+    点估计 & MLE、MoM、UMVUE & 后验均值、后验中位数、MAP \\
+    区间估计 & 置信区间（长期覆盖率） & 可信区间 / HPD（后验概率） \\
+    模型比较 & LRT、AIC、BIC、交叉验证 & 贝叶斯因子、后验预测检验 \\
+    先验知识 & 通常不通过参数分布引入 & 显式编码于先验分布 $p(\theta)$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{多重假设检验}\label{sec:stat:multiple-testing}
+
+在基因组学筛选数万个差异表达基因、脑影像体素分析或量化金融回测数百条交易策略时，研究者需要同时执行 $m$ 次假设检验 $H_{0,1}, \dots, H_{0,m}$。若仍沿用单次检验的显著性水平 $\alpha = 0.05$，即使所有原假设全部为真且各检验相互独立，至少出现一次假阳性的概率也将迅速膨胀为
+\begin{equation}\label{eq:stat:fwer-indep}
+  \prob{\text{至少一次假阳性}} = 1 - (1 - \alpha)^m.
+\end{equation}
+例如当 $m = 100$、$\alpha = 0.05$ 时，该概率高达 $1 - 0.95^{100} \approx 99.41\%$，预期将盲目筛出 $5$ 个纯属随机噪声的“伪显著”发现。多重检验理论正是为了遏制这一假阳性爆炸而建立的。
+
+\subsection{FWER、FDP 与 FDR 的定义及基本关系}
+
+设同时检验 $m$ 个原假设，其中有 $m_0$ 个原假设为真（$m_0 \le m$ 未知）。记 $R$ 为检验过程最终拒绝的原假设总数，$V$ 为其中被错误拒绝的真实原假设数（假阳性数），显然 $0 \le V \le R$ 且 $V \le m_0$。
+
+\begin{definition}{族错误率、错误发现比例与错误发现率}\label{def:stat:fwer-fdr}
+  \begin{enumerate}
+    \item 族错误率（Family-wise Error Rate，FWER）定义为至少发生一次第一类错误的概率：
+    \begin{equation}\label{eq:stat:fwer}
+      \operatorname{FWER} = \prob{V \ge 1}.
+    \end{equation}
+    \item 错误发现比例（False Discovery Proportion，FDP）定义为所有拒绝中假阳性所占的随机比例（无拒绝时定义为 $0$）：
+    \[
+      \operatorname{FDP} = \frac{V}{\max(R, 1)}.
+    \]
+    \item 错误发现率（False Discovery Rate，FDR）定义为错误发现比例的数学期望：
+    \begin{equation}\label{eq:stat:fdr}
+      \operatorname{FDR} = \expect{\frac{V}{\max(R, 1)}}.
+    \end{equation}
+  \end{enumerate}
+\end{definition}
+
+控制 FWER 的最经典方法是 Bonferroni 校正：将单次检验的拒绝阈值收紧至 $\alpha/m$（即当 $p_i \le \alpha/m$ 时拒绝 $H_{0,i}$）。下面的命题建立了 Bonferroni 校正的无条件有效性与 FDR、FWER 之间的基本不等式。
+
+\begin{proposition}{Bonferroni 控制与 FDR–FWER 关系}\label{prop:stat:bonf-fdr}
+  设各真实原假设对应的 $p$ 值满足超均匀性 $\prob{p_i \le t} \le t$（$t \in [0, 1]$）。
+  \begin{enumerate}
+    \item 无论 $m$ 个检验统计量之间存在何种依赖结构，Bonferroni 校正均严格控制 $\operatorname{FWER} \le \frac{m_0}{m}\alpha \le \alpha$。
+    \item 对任意多重检验规则，恒有 $\operatorname{FDR} \le \operatorname{FWER}$；且当全部原假设均为真（$m_0 = m$）时，精确成立 $\operatorname{FDR} = \operatorname{FWER}$。
+  \end{enumerate}
+\end{proposition}
+\begin{proof}
+  (1)~记真实原假设指标集为 $\mathcal{H}_0$（$|\mathcal{H}_0| = m_0$）。由概率的布尔并集上界（次可加性）得
+  \[
+    \operatorname{FWER} = \prob{\bigcup_{i \in \mathcal{H}_0} \left\{p_i \le \frac{\alpha}{m}\right\}}
+    \le \sum_{i \in \mathcal{H}_0} \prob{p_i \le \frac{\alpha}{m}}
+    \le \sum_{i \in \mathcal{H}_0} \frac{\alpha}{m}
+    = \frac{m_0}{m}\alpha \le \alpha.
+  \]
+  注意并集上界不要求事件独立。
+
+  (2)~由于 $V \le R$，当 $V = 0$ 时 $\frac{V}{\max(R, 1)} = 0 = \ind{\{V \ge 1\}}$；当 $V \ge 1$ 时 $R \ge V \ge 1$，故 $\frac{V}{\max(R, 1)} = \frac{V}{R} \le 1 = \ind{\{V \ge 1\}}$。因此恒有逐点不等式 $\frac{V}{\max(R, 1)} \le \ind{\{V \ge 1\}}$，两端取期望即得 $\operatorname{FDR} \le \expect{\ind{\{V \ge 1\}}} = \operatorname{FWER}$。当 $m_0 = m$ 时，所有拒绝均为假阳性（$V = R$），故 $\frac{V}{\max(R, 1)} = \ind{\{V \ge 1\}}$ 处处成立，取期望即得 $\operatorname{FDR} = \operatorname{FWER}$。
+\end{proof}
+
+若各检验相互独立，Šidák 校正将阈值放宽至 $\alpha' = 1 - (1 - \alpha)^{1/m}$；若要不依赖独立性又一致优于普通 Bonferroni，可采用 Holm–Bonferroni 降序步进法（Step-down Procedure）：将 $p$ 值升序排列为 $p_{(1)} \le \dots \le p_{(m)}$，依次检验 $p_{(k)} \le \frac{\alpha}{m - k + 1}$，遇到首个不满足处即停止，并拒绝之前的所有假设。
+
+\subsection{Benjamini–Hochberg 过程与 FDR 控制}
+
+当检验总数 $m$ 高达数千乃至数百万时，强行控制 FWER（要求连一个假阳性都不发生）会使拒绝门槛过于苛刻，导致检验功效严重丧失。Benjamini 与 Hochberg（1995）提出的 FDR 控制范式允许极小比例的假阳性以换取高得多的真实信号检出率~\cite{wasserman-aos}。
+
+\begin{theorem}{Benjamini–Hochberg（BH）过程}\label{thm:stat:bh-fdr}
+  给定目标 FDR 水平 $q \in (0, 1)$，将 $m$ 个检验的 $p$ 值从小到大排序为 $p_{(1)} \le p_{(2)} \le \dots \le p_{(m)}$（对应假设记为 $H_{0,(1)}, \dots, H_{0,(m)}$）。寻找满足
+  \begin{equation}\label{eq:stat:bh-rule}
+    p_{(k)} \le \frac{k}{m}\, q
+  \end{equation}
+  的最大指标 $k^*$；若存在这样的 $k^*$，则拒绝前 $k^*$ 个假设 $H_{0,(1)}, \dots, H_{0,(k^*)}$；否则不拒绝任何假设。当所有真实原假设的 $p$ 值相互独立且均匀分布于 $[0, 1]$（并独立于备择 $p$ 值，更一般地满足正回归依赖 PRDS）时，BH 过程严格控制
+  \begin{equation}\label{eq:stat:bh-bound}
+    \operatorname{FDR} \le \frac{m_0}{m}\, q \le q.
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  下面给出独立情形下由留一构造（Leave-one-out Argument）呈现的核心证明，直觉与严谨兼备。记最终总拒绝数 $R = k^*$。对每个真实原假设 $i \in \mathcal{H}_0$，按定义有
+  \[
+    \operatorname{FDR} = \expect{\frac{V}{\max(R, 1)}} = \sum_{i \in \mathcal{H}_0} \expect{\frac{\ind{\{H_{0,i} \text{ 被拒绝}\}}}{\max(R, 1)}}.
+  \]
+  将单个真实原假设 $i \in \mathcal{H}_0$ 单独考虑：令 $R_{-i}(p_i)$ 为固定其余 $m - 1$ 个 $p$ 值 $\vb{p}_{-i}$、仅变动 $p_i$ 时的 BH 拒绝总数，进一步记 $R_{-i}^+$ 为把 $p_i$ 人为置为 $0$（其余 $\vb{p}_{-i}$ 不变）时的 BH 总拒绝数。显然 $R_{-i}^+ \ge 1$ 且仅依赖于 $\vb{p}_{-i}$，故与 $p_i$ 相互独立。
+
+  关键观察在于：一旦 $H_{0,i}$ 被 BH 过程拒绝（设总拒绝数为 $R = k$），则必有 $p_i \le \frac{k}{m}q$，此时把 $p_i$ 进一步压低至 $0$ 不会改变排在 $p_{(k)}$ 之后的任何 $p$ 值之秩，也不会使 $p_{(k)}$ 变大，故总拒绝数不变，即在事件 $\{H_{0,i} \text{ 被拒绝}\}$ 上恒有 $R = R_{-i}^+$ 且 $p_i \le \frac{R_{-i}^+}{m} q$。由此可得
+  \[
+    \expect{\frac{\ind{\{H_{0,i} \text{ 被拒绝}\}}}{\max(R, 1)} \,\middle|\, \vb{p}_{-i}}
+    \le \expect{\frac{\ind{\{p_i \le R_{-i}^+ q / m\}}}{R_{-i}^+} \,\middle|\, \vb{p}_{-i}}
+    = \frac{1}{R_{-i}^+}\cdot \frac{R_{-i}^+ q}{m}
+    = \frac{q}{m},
+  \]
+  其中倒数第二步利用了 $p_i \sim U(0, 1)$ 与 $R_{-i}^+$ 相互独立且 $R_{-i}^+ q/m \le q < 1$。对上式取全期望并对全部 $m_0$ 个 $i \in \mathcal{H}_0$ 求和，立得
+  \[
+    \operatorname{FDR} \le \sum_{i \in \mathcal{H}_0} \frac{q}{m} = \frac{m_0}{m}\, q \le q.
+  \]
+\end{proof}
+
+从几何直观上看，BH 过程将有序 $p$ 值散点 $(k, p_{(k)})$ 与过原点的斜线 $y = \frac{q}{m} x$ 对比，找到最后一个落在该斜线下方的点作为截断点：当信号丰富时，大量小 $p$ 值抬高了 $k^*$，使后续检验的门槛自动放宽，从而具备自适应高功效。若各检验之间存在未知的任意负相关或复杂相依结构，可将 BH 阈值收紧因子 $c(m) = \sum_{j=1}^m \frac{1}{j} \approx \ln m + \gamma$，即采用 Benjamini–Yekutieli（BY）过程 $p_{(k)} \le \frac{k}{m c(m)} q$，它以适度保守为代价在任意相依结构下无条件保证 $\operatorname{FDR} \le q$。主要多重检验校正方法汇总于~\tabref{tab:stat:multiple-testing}。
+
+\begin{table}[H]
+  \centering
+  \caption{常见多重假设检验校正方法对比}\label{tab:stat:multiple-testing}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{方法} & \textbf{控制目标} & \textbf{相依假设与特点} \\
+    \midrule
+    Bonferroni 校正 & FWER & 任意相依有效；单次阈值 $\alpha/m$，简单但保守 \\
+    Šidák 校正 & FWER & 独立或特定正相依；阈值 $1 - (1 - \alpha)^{1/m}$ \\
+    Holm–Bonferroni & FWER & 任意相依有效；降序步进法，一致优于 Bonferroni \\
+    Hochberg 过程 & FWER & 独立或 PRDS；升序步进法，功效高于 Holm \\
+    Benjamini–Hochberg（BH） & FDR & 独立或 PRDS；升序步进，高维检验首选 \\
+    Benjamini–Yekutieli（BY） & FDR & 任意相依有效；附加调和数惩罚因子 $c(m)$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}

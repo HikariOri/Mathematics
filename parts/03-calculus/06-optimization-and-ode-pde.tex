@@ -1,0 +1,224 @@
+\chapter{数学优化、常微分方程与偏微分方程}\label{ch:calc:opt-de}
+
+微积分不仅用于描述静态几何与函数逼近，更在两大动态问题中发挥不可替代的威力：其一是数学优化——借助梯度与海森矩阵在可行域内搜寻最优决策变量~\cite{boyd-vandenberghe-convex,deisenroth-mml}；其二是微分方程——由物理定律给出的局部变化率关系（ODE 与 PDE）反演系统随时间与空间的全局演化规律~\cite{evans-pde}。
+
+\section{数学优化与约束极值理论}\label{sec:calc:opt}
+
+\subsection{无约束优化、梯度下降与牛顿法}
+
+一般数学优化问题写作 $\min_{\vb{x} \in \mathcal{F}} f(\vb{x})$，其中 $\vb{x} \in \RR^n$ 为决策变量，$f$ 为目标函数（在统计学习中常称损失函数或代价函数），$\mathcal{F} \subseteq \RR^n$ 为满足全部约束条件的可行域。若 $\mathcal{F}$ 为凸集且 $f$ 为凸函数（对二次可微函数等价于海森矩阵处处半正定 $H_f(\vb{x}) \succeq 0$），则称该问题为凸优化问题；凸优化的根本优势在于任意局部极小值必为全局最小值~\cite{boyd-vandenberghe-convex}。
+
+对无约束光滑最小化问题 $\min_{\vb{x} \in \RR^n} f(\vb{x})$，两种最基本的迭代优化算法分别利用了一阶与二阶泰勒近似~\eqref{eq:calc:taylor-multi}：
+\begin{itemize}
+  \item 梯度下降法（Gradient Descent）：沿最速下降方向 $-\nabla f(\vb{x}_k)$ 按学习率（步长）$\eta > 0$ 更新：
+  \begin{equation}\label{eq:calc:gd}
+    \vb{x}_{k+1} = \vb{x}_k - \eta \nabla f(\vb{x}_k).
+  \end{equation}
+  考察强凸二次函数 $f(\vb{x}) = \frac{1}{2}\vb{x}^T A \vb{x} - \vb{b}^T \vb{x}$（$A \succ 0$，最小与最大特征值分别为 $\lambda_{\min}, \lambda_{\max} > 0$，最优解 $\vb{x}^* = A^{-1}\vb{b}$），迭代误差 $\vb{e}_k = \vb{x}_k - \vb{x}^*$ 满足 $\vb{e}_{k+1} = (I - \eta A)\vb{e}_k$。由实谱定理（定理~\ref{thm:la:spectral}），收敛当且仅当 $\max_i \abs{1 - \eta\lambda_i} < 1$，即 $0 < \eta < \frac{2}{\lambda_{\max}}$；取最优固定步长 $\eta^* = \frac{2}{\lambda_{\min} + \lambda_{\max}}$ 时，收缩因子为 $\frac{\kappa - 1}{\kappa + 1}$，其中条件数 $\kappa = \frac{\lambda_{\max}}{\lambda_{\min}}$ 越大，锯齿震荡越显著、收敛越慢。
+  \item 牛顿优化法（Newton's Method）：在当前点极小化二阶泰勒模型，直接利用海森矩阵逆对曲率进行预处理：
+  \begin{equation}\label{eq:calc:newton-opt}
+    \vb{x}_{k+1} = \vb{x}_k - H_f(\vb{x}_k)^{-1} \nabla f(\vb{x}_k).
+  \end{equation}
+  对正定二次型，牛顿法一步即可精确抵达最优解；在一般强凸最优点附近具有局部二次收敛率，但每次迭代需计算并求解 $n \times n$ 海森线性方程组。
+\end{itemize}
+
+在实际大规模计算与深度学习中，围绕降低计算代价、逃离病态曲率与处理随机噪声，衍生出多种高效算法，归纳于~\tabref{tab:calc:opt-algs}。
+
+\begin{table}[H]
+  \centering
+  \caption{现代数值优化与机器学习中的常用迭代算法}\label{tab:calc:opt-algs}
+  \begin{tabular}{p{0.24\linewidth}p{0.22\linewidth}p{0.44\linewidth}}
+    \toprule
+    \textbf{算法名称} & \textbf{中文名称} & \textbf{核心机制与适用场景} \\
+    \midrule
+    SGD / Momentum & 随机梯度下降与动量法 & 用小批量样本估计梯度，借助指数加权动量抑制病态方向震荡 \\
+    Adam & 自适应矩估计 & 同时维护梯度一阶与二阶矩估计，自动缩放各坐标有效学习率 \\
+    BFGS / L-BFGS & 拟牛顿法 & 仅用历史梯度差低秩更新海森逆近似，兼顾超线性收敛与低内存开销 \\
+    Gauss--Newton / LM & 高斯–牛顿与阻尼最小二乘 & 针对非线性最小二乘用 $J^T J$ 近似海森，LM 加入阻尼提升稳健性 \\
+    Conjugate Gradient & 共轭梯度法 & 沿 $A$-共轭方向搜索，至多 $n$ 步精确求解大型稀疏正定二次型 \\
+    Line Search / Trust Region & 线搜索与信赖域法 & 动态确定步长（如 Armijo 准则）或在局部球域内约束二次近似模型 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{拉格朗日乘数法与 KKT 条件}
+
+当决策变量受到等式或不等式约束时，最优解往往落在可行域边界上，此时目标函数梯度通常不再为零。
+
+\begin{theorem}{拉格朗日乘数法（Lagrange Multipliers）}\label{thm:calc:lagrange}
+  设 $f : U \subseteq \RR^n \to \RR$ 与约束映射 $\vb{h} = (h_1, \dots, h_m)^T : U \to \RR^m$（$m < n$）均属 $C^1$ 类。若 $\vb{x}^*$ 是等式约束问题 $\min f(\vb{x})$ 满足 $\vb{h}(\vb{x}) = \vb{0}$ 的局部极值点，且雅可比矩阵 $J_{\vb{h}}(\vb{x}^*)$ 行满秩（即梯度 $\nabla h_1(\vb{x}^*), \dots, \nabla h_m(\vb{x}^*)$ 线性无关，称线性无关约束规范 LICQ），则存在唯一乘数向量 $\vb{\mu}^* = (\mu_1^*, \dots, \mu_m^*)^T \in \RR^m$，使得拉格朗日函数 $\mathcal{L}(\vb{x}, \vb{\mu}) = f(\vb{x}) + \sum_{j=1}^m \mu_j h_j(\vb{x})$ 在 $(\vb{x}^*, \vb{\mu}^*)$ 处满足驻点方程：
+  \begin{equation}\label{eq:calc:lagrange}
+    \nabla f(\vb{x}^*) + \sum_{j=1}^m \mu_j^* \nabla h_j(\vb{x}^*) = \vb{0}, \qquad \vb{h}(\vb{x}^*) = \vb{0}.
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  由 $J_{\vb{h}}(\vb{x}^*)$ 行满秩及隐函数定理，可行流形 $M = \setof{\vb{x} \in U}{\vb{h}(\vb{x}) = \vb{0}}$ 在 $\vb{x}^*$ 处的切空间恰好等于雅可比矩阵的零空间 $T_{\vb{x}^*} M = \ker J_{\vb{h}}(\vb{x}^*)$，亦即所有约束梯度张成空间的正交补 $\bigl(\Span\{\nabla h_1(\vb{x}^*), \dots, \nabla h_m(\vb{x}^*)\}\bigr)^\perp$。对任意切向量 $\vb{v} \in T_{\vb{x}^*} M$，存在落在 $M$ 上的光滑曲线 $\gamma(t)$ 满足 $\gamma(0) = \vb{x}^*$ 与 $\gamma'(0) = \vb{v}$。因 $t = 0$ 是 $t \mapsto f(\gamma(t))$ 的无约束局部极值点，由费马引理~\ref{lem:calc:fermat}~与链式法则得 $\inner{\nabla f(\vb{x}^*)}{\vb{v}} = \left.\dv{}{t}f(\gamma(t))\right|_{t=0} = 0$。这表明 $\nabla f(\vb{x}^*)$ 垂直于整个切空间 $T_{\vb{x}^*} M$，由有限维内积空间的正交补分解定理，必有 $\nabla f(\vb{x}^*) \in \Span\{\nabla h_1(\vb{x}^*), \dots, \nabla h_m(\vb{x}^*)\}$，写成线性组合即得式~\eqref{eq:calc:lagrange}。
+\end{proof}
+
+\begin{example}[等式约束极小值]\label{ex:calc:lagrange}
+  求 $\min (x^2 + y^2)$ 满足 $x + y = 1$。构造 $\mathcal{L}(x, y, \mu) = x^2 + y^2 + \mu(x + y - 1)$，由式~\eqref{eq:calc:lagrange}~得 $2x + \mu = 0$、$2y + \mu = 0$ 与 $x + y = 1$，联立解得 $x = y = 1 / 2$、$\mu = -1$，最小值为 $1 / 2$。几何上即原点到直线 $x + y = 1$ 的最短距离平方，垂足处圆的法线与直线法线共线。
+\end{example}
+
+进一步引入不等式约束后，拉格朗日乘数法推广为现代非线性规划与凸优化的基石——KKT 条件~\cite{boyd-vandenberghe-convex}。
+
+\begin{theorem}{KKT 条件（Karush--Kuhn--Tucker Conditions）}\label{thm:calc:kkt}
+  考虑一般光滑约束优化问题：
+  \[
+    \min_{\vb{x} \in \RR^n} f(\vb{x}) \qquad \text{满足} \quad g_i(\vb{x}) \le 0\;(i = 1, \dots, p), \quad h_j(\vb{x}) = 0\;(j = 1, \dots, m).
+  \]
+  构造拉格朗日函数 $\mathcal{L}(\vb{x}, \vb{\lambda}, \vb{\mu}) = f(\vb{x}) + \sum_{i=1}^p \lambda_i g_i(\vb{x}) + \sum_{j=1}^m \mu_j h_j(\vb{x})$。在满足约束资格条件（如 LICQ 或凸问题下的 Slater 条件）时，局部最优解 $\vb{x}^*$ 必存在乘数 $\vb{\lambda}^* \in \RR^p, \vb{\mu}^* \in \RR^m$ 满足四条 KKT 条件：
+  \begin{enumerate}
+    \item 驻点条件（Stationarity）：$\nabla_{\vb{x}} \mathcal{L}(\vb{x}^*, \vb{\lambda}^*, \vb{\mu}^*) = \nabla f(\vb{x}^*) + \sum_{i=1}^p \lambda_i^* \nabla g_i(\vb{x}^*) + \sum_{j=1}^m \mu_j^* \nabla h_j(\vb{x}^*) = \vb{0}$；
+    \item 原始可行性（Primal Feasibility）：$g_i(\vb{x}^*) \le 0$，$h_j(\vb{x}^*) = 0$；
+    \item 对偶可行性（Dual Feasibility）：$\lambda_i^* \ge 0$（对所有 $i = 1, \dots, p$）；
+    \item 互补松弛性（Complementary Slackness）：$\lambda_i^* g_i(\vb{x}^*) = 0$（对所有 $i = 1, \dots, p$）。
+  \end{enumerate}
+  此外，若 $f$ 与所有 $g_i$ 均为可微凸函数且所有 $h_j$ 均为仿射函数，则任意满足上述四条 KKT 条件的点 $\vb{x}^*$ 必为原问题的全局最优解。
+\end{theorem}
+\begin{proof}
+  以下证明凸情形下的全局充分性（必要性的几何直观在于：负目标梯度 $-\nabla f(\vb{x}^*)$ 必须落于活跃不等式约束梯度生成的非负凸锥与等式约束梯度子空间之和内，否则必存在可行下降方向）。设 $(\vb{x}^*, \vb{\lambda}^*, \vb{\mu}^*)$ 满足全部 KKT 条件，任取可行点 $\vb{x}$。因 $\lambda_i^* \ge 0$、$f$ 与 $g_i$ 凸、$h_j$ 仿射，函数 $\vb{y} \mapsto \mathcal{L}(\vb{y}, \vb{\lambda}^*, \vb{\mu}^*)$ 仍为可微凸函数。由一阶凸性不等式与驻点条件 $\nabla_{\vb{x}}\mathcal{L}(\vb{x}^*, \vb{\lambda}^*, \vb{\mu}^*) = \vb{0}$，有
+  \[
+    \mathcal{L}(\vb{x}, \vb{\lambda}^*, \vb{\mu}^*) \ge \mathcal{L}(\vb{x}^*, \vb{\lambda}^*, \vb{\mu}^*) + \inner{\nabla_{\vb{x}}\mathcal{L}(\vb{x}^*, \vb{\lambda}^*, \vb{\mu}^*)}{\vb{x} - \vb{x}^*} = \mathcal{L}(\vb{x}^*, \vb{\lambda}^*, \vb{\mu}^*).
+  \]
+  再利用互补松弛性 $\lambda_i^* g_i(\vb{x}^*) = 0$、等式约束 $h_j(\vb{x}) = h_j(\vb{x}^*) = 0$ 以及 $\lambda_i^* g_i(\vb{x}) \le 0$，展开得
+  \[
+    f(\vb{x}) \ge f(\vb{x}) + \sum_{i=1}^p \lambda_i^* g_i(\vb{x}) = \mathcal{L}(\vb{x}, \vb{\lambda}^*, \vb{\mu}^*) \ge \mathcal{L}(\vb{x}^*, \vb{\lambda}^*, \vb{\mu}^*) = f(\vb{x}^*),
+  \]
+  从而 $\vb{x}^*$ 为全局最优解。
+\end{proof}
+
+\section{常微分方程与动力系统}\label{sec:calc:ode}
+
+\subsection{经典可解常微分方程与弹簧阻尼系统}
+
+常微分方程（Ordinary Differential Equation, ODE）联系着未知一元函数及其各阶导数：$F(t, y, y', \dots, y^{(n)}) = 0$，其中最高导数阶数 $n$ 称为方程的阶。结合初始时刻状态构成的称为初值问题（IVP），结合区间两端约束构成的称为边值问题（BVP）。基础可解析求解的常微分方程类型及标准解法汇总于~\tabref{tab:calc:ode-types}。
+
+\begin{table}[H]
+  \centering
+  \caption{常见常微分方程类型及其解析求解方法}\label{tab:calc:ode-types}
+  \begin{tabular}{llp{0.46\linewidth}}
+    \toprule
+    \textbf{方程类型} & \textbf{标准形式} & \textbf{核心求解方法} \\
+    \midrule
+    可分离变量方程 & $y' = g(x) h(y)$ & 分离变量两端直接积分 $\int \frac{\dif y}{h(y)} = \int g(x)\dif x$ \\
+    一阶线性方程 & $y' + P(x) y = Q(x)$ & 乘以积分因子 $\mu(x) = \exp\!\left(\int P(x)\dif x\right)$ 凑全微分 \\
+    恰当微分方程 & $M(x, y)\dif x + N(x, y)\dif y = 0$ & 检验 $M_y = N_x$，直接求势函数 $\phi(x, y) = C$ \\
+    伯努利方程 & $y' + P(x) y = Q(x) y^n$ & 代换 $u = y^{1-n}$ 化为一阶线性方程 \\
+    二阶常系数齐次线性 & $a y'' + b y' + c y = 0$ & 解特征方程 $a r^2 + b r + c = 0$（实根、重根、复根） \\
+    二阶常系数非齐次 & $a y'' + b y' + c y = f(x)$ & 待定系数法、常数变易法或拉普拉斯变换法 \\
+    常系数线性方程组 & $\vb{y}' = A\vb{y}$ & 矩阵特征值分解或矩阵指数 $\vb{y}(t) = e^{t A}\vb{y}(0)$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在物理学与工程仿真中，最具代表性的二阶常系数线性 ODE 是弹簧阻尼系统（Spring--Damper System）：
+\begin{equation}\label{eq:calc:spring-damper}
+  m x'' + c x' + k x = F(t),
+\end{equation}
+其中 $m > 0$ 为质量，$c \ge 0$ 为阻尼系数，$k > 0$ 为弹性刚度。记无阻尼自然角频率 $\omega_0 = \sqrt{k / m}$ 与无量纲阻尼比 $\zeta = \frac{c}{2\sqrt{m k}}$，自由振动方程化为 $x'' + 2\zeta\omega_0 x' + \omega_0^2 x = 0$，其特征根 $r = \omega_0\bigl(-\zeta \pm \sqrt{\zeta^2 - 1}\bigr)$ 完整刻画了四种动力学响应：$\zeta = 0$ 为等幅简谐振荡；$0 < \zeta < 1$ 为欠阻尼衰减振荡；$\zeta = 1$ 为无过冲最快回稳的临界阻尼；$\zeta > 1$ 为缓慢指数回稳的过阻尼。
+
+\subsection{皮卡–林德勒夫存在唯一性定理与动力系统稳定性}
+
+绝大多数非线性常微分方程无法用初等函数写出闭式解，因此首要问题是确定初值问题解的存在性与唯一性。
+
+\begin{theorem}{皮卡–林德勒夫定理（Picard--Lindelöf Existence and Uniqueness Theorem）}\label{thm:calc:picard}
+  考虑一阶常微分方程组初值问题 $\vb{y}'(t) = \vb{f}(t, \vb{y}(t))$，$\vb{y}(t_0) = \vb{y}_0$。设 $\vb{f}(t, \vb{y})$ 在闭矩形域 $R = [t_0 - a, t_0 + a] \times \overline{B}(\vb{y}_0, b)$ 上连续（设 $\sup_R \norm{\vb{f}} \le M$），且关于 $\vb{y}$ 满足一致利普希茨条件：存在常数 $L > 0$ 使对一切 $(t, \vb{y}_1), (t, \vb{y}_2) \in R$ 均有
+  \[
+    \norm{\vb{f}(t, \vb{y}_1) - \vb{f}(t, \vb{y}_2)} \le L \norm{\vb{y}_1 - \vb{y}_2}.
+  \]
+  则存在 $\delta > 0$（可取任意满足 $\delta < \min(a, b / M, 1 / L)$ 的正数），使得初值问题在区间 $I = [t_0 - \delta, t_0 + \delta]$ 上存在唯一连续可微解 $\vb{y}(t)$。
+\end{theorem}
+\begin{proof}
+  核心论证基于等价积分方程与巴拿赫压缩映射原理。由微积分基本定理~\ref{thm:calc:ftc}，初值问题等价于寻找连续函数 $\vb{y} \in C(I; \RR^n)$ 满足皮卡积分算子不动点方程 $\vb{y} = T\vb{y}$，其中
+  \[
+    (T\vb{y})(t) := \vb{y}_0 + \int_{t_0}^t \vb{f}\bigl(s, \vb{y}(s)\bigr)\dif s.
+  \]
+  定义闭子集 $X = \setof{\vb{y} \in C(I; \RR^n)}{\norm{\vb{y} - \vb{y}_0}_\infty \le b}$，配以一致范数 $\norm{\vb{u}}_\infty = \sup_{t \in I}\norm{\vb{u}(t)}$ 构成完备度量空间。首先验证自映射性：对任意 $\vb{y} \in X$ 与 $t \in I$，有
+  \[
+    \norm{(T\vb{y})(t) - \vb{y}_0} \le \abs{\int_{t_0}^t \norm{\vb{f}(s, \vb{y}(s))}\dif s} \le M\delta \le b,
+  \]
+  故 $T(X) \subseteq X$。再验证压缩性：对任意 $\vb{y}_1, \vb{y}_2 \in X$，利用利普希茨条件得
+  \[
+    \norm{(T\vb{y}_1)(t) - (T\vb{y}_2)(t)} \le \abs{\int_{t_0}^t L\norm{\vb{y}_1(s) - \vb{y}_2(s)}\dif s} \le (L\delta)\norm{\vb{y}_1 - \vb{y}_2}_\infty.
+  \]
+  因 $q := L\delta < 1$，$T$ 为完备空间 $X$ 上的严格压缩映射。从 $\vb{y}^{(0)}(t) \equiv \vb{y}_0$ 出发构造皮卡迭代列 $\vb{y}^{(k+1)} = T\vb{y}^{(k)}$，由几何级数估计 $\norm{\vb{y}^{(k+1)} - \vb{y}^{(k)}}_\infty \le q^k \norm{\vb{y}^{(1)} - \vb{y}^{(0)}}_\infty$ 与魏尔斯特拉斯判别法~\ref{thm:calc:weierstrass-m}~知 $\{\vb{y}^{(k)}\}$ 一致收敛于 $T$ 在 $X$ 中的唯一不动点 $\vb{y}^*$，它即为初值问题的唯一局部解。
+\end{proof}
+
+对于自治动力系统 $\vb{y}' = \vb{F}(\vb{y})$，满足 $\vb{F}(\vb{y}^*) = \vb{0}$ 的点称为平衡点（Equilibrium Point）。在平衡点附近利用雅可比矩阵 $J_{\vb{F}}(\vb{y}^*)$ 作线性化：若所有特征值的实部严格为负，则 $\vb{y}^*$ 局部渐近稳定；若至少存在一个正实部特征值，则不稳定。对全局或非双曲平衡点，则常借助能量型李雅普诺夫函数（Lyapunov Function）判别稳定性，并结合相空间相图、极限环、分岔与混沌理论分析长期演化行为。
+
+\section{偏微分方程基础}\label{sec:calc:pde}
+
+\subsection{二阶线性 PDE 分类与经典数学物理方程}
+
+偏微分方程（Partial Differential Equation, PDE）研究含多个自变量（如空间与时间坐标）的未知场函数 $u(x, y, z, t)$ 及其偏导数之间的关系~\cite{evans-pde}。与常微分方程仅涉及一维轨道不同，PDE 的解往往构成无穷维函数空间中的演化场，其定解条件除了初始条件外，还必须配以区域边界条件——最常见的是狄利克雷条件（指定边界值 $u = g$）、诺伊曼条件（指定边界法向导数 $\pdv{u}{n} = g$）、罗宾混合条件（$a u + b\pdv{u}{n} = g$）以及周期边界条件。
+
+对于二维二阶线性偏微分方程
+\[
+  A u_{xx} + 2 B u_{xy} + C u_{yy} + D u_x + E u_y + F u = G,
+\]
+主部特征判别式 $\Delta = B^2 - A C$ 的符号将其划分为性质迥异的三大经典类型，总结于~\tabref{tab:calc:pde-classification}。
+
+\begin{table}[H]
+  \centering
+  \caption{二阶线性偏微分方程的三大经典类型与物理特征}\label{tab:calc:pde-classification}
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{方程类型} & \textbf{判别条件} & \textbf{代表方程} & \textbf{物理与分析特征} \\
+    \midrule
+    椭圆型（Elliptic） & $B^2 - A C < 0$ & 拉普拉斯、泊松方程 & 稳态平衡、极值原理、解高度光滑 \\
+    抛物型（Parabolic） & $B^2 - A C = 0$ & 热传导、扩散方程 & 不可逆扩散、无限传播速度、高频瞬间平滑 \\
+    双曲型（Hyperbolic） & $B^2 - A C > 0$ & 波动方程 & 有限波速传播、能量守恒、奇性沿特征线保持 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+自然科学与工程仿真中最核心的六组典型偏微分方程如下：
+\begin{align}
+  \text{拉普拉斯与泊松方程：} &\quad \nabla^2 u = 0, \qquad \nabla^2 u = f; \label{eq:calc:poisson-pde} \\
+  \text{热传导（扩散）方程：} &\quad \pdv{u}{t} = \alpha \nabla^2 u \qquad (\alpha > 0); \label{eq:calc:heat-pde} \\
+  \text{波动方程：} &\quad \pdv[2]{u}{t} = c^2 \nabla^2 u \qquad (c > 0); \label{eq:calc:wave-pde} \\
+  \text{平流（输运）方程：} &\quad \pdv{u}{t} + \vb{v} \cdot \nabla u = 0; \label{eq:calc:advection-pde} \\
+  \text{不可压缩纳维–斯托克斯方程：} &\quad \pdv{\vb{v}}{t} + (\vb{v} \cdot \nabla)\vb{v} = -\frac{1}{\rho}\nabla p + \nu \nabla^2 \vb{v} + \vb{f}, \quad \nabla \cdot \vb{v} = 0. \label{eq:calc:ns-pde}
+\end{align}
+此外，在现代物理、图形学与金融数学中，还广泛出现连续性方程、亥姆霍兹方程、量子力学薛定谔方程、麦克斯韦方程组、非线性伯格斯方程、刻画距离场与波前传播的程函方程（$\norm{\nabla u} = 1$）、哈密顿–雅可比方程、布莱克–斯科尔斯期权定价方程（属抛物型 PDE，经变量代换可化归为标准热传导方程）以及描述随机过程密度演化的福克–普朗克方程。
+
+\subsection{分离变量法求解一维热传导方程}
+
+分离变量法与特征函数展开是解析求解线性定常区域 PDE 的经典范式。下面完整推导有限长细杆的热传导初边值问题。
+
+\begin{example}[一维热传导方程的分离变量求解与高频衰减]\label{ex:calc:heat-sep}
+  考虑长度为 $L$ 的细杆上的一维热传导初边值问题：
+  \[
+    \pdv{u}{t} = \alpha \pdv[2]{u}{x}\quad (0 < x < L,\; t > 0), \qquad
+    u(0, t) = u(L, t) = 0, \qquad
+    u(x, 0) = \varphi(x).
+  \]
+  寻找非平凡分离变量解 $u(x, t) = X(x) T(t)$，代入方程并除以 $\alpha X(x) T(t)$ 得
+  \[
+    \frac{T'(t)}{\alpha T(t)} = \frac{X''(x)}{X(x)} = -\lambda,
+  \]
+  其中两侧分别仅依赖 $t$ 与 $x$，故必同等于分离常数 $-\lambda$。由此拆分为两个常微分方程：
+  \[
+    X''(x) + \lambda X(x) = 0 \quad \bigl(X(0) = X(L) = 0\bigr), \qquad T'(t) + \alpha \lambda T(t) = 0.
+  \]
+  逐一检验 $\lambda \le 0$ 可知均仅得零解；仅当 $\lambda > 0$ 时，空间通解为 $X(x) = A\cos(\sqrt{\lambda} x) + B\sin(\sqrt{\lambda} x)$。代入 $X(0) = 0$ 得 $A = 0$；再由 $X(L) = B\sin(\sqrt{\lambda} L) = 0$ 且 $B \neq 0$，得特征值与正交特征函数族：
+  \[
+    \lambda_n = \left(\frac{n\pi}{L}\right)^2, \qquad X_n(x) = \sin\!\left(\frac{n\pi x}{L}\right) \qquad (n = 1, 2, 3, \dots).
+  \]
+  对应时间模态为 $T_n(t) = \exp\!\left(-\alpha\frac{n^2\pi^2}{L^2} t\right)$。由线性叠加原理并借助傅里叶正弦级数匹配初始条件 $\varphi(x)$，求得最终级数解：
+  \begin{equation}\label{eq:calc:heat-sol}
+    u(x, t) = \sum_{n=1}^\infty c_n \exp\!\left(-\alpha\frac{n^2\pi^2}{L^2} t\right) \sin\!\left(\frac{n\pi x}{L}\right), \qquad
+    c_n = \frac{2}{L}\int_0^L \varphi(x)\sin\!\left(\frac{n\pi x}{L}\right)\dif x.
+  \end{equation}
+  式~\eqref{eq:calc:heat-sol}~清晰揭示了抛物型方程的本质平滑效应：波数为 $n$ 的高频空间模态以 $e^{-\alpha (n\pi / L)^2 t}$ 的速率呈平方指数级衰减（例如 $n = 3$ 模态衰减速度是基模的 $9$ 倍），因此即便初始温度分布存在尖锐跳变，在任意 $t > 0$ 时刻解都会瞬间变得无穷光滑（见~\figref{fig:calc:heat-pde}）。
+\end{example}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\linewidth]{calc_heat_pde.pdf}
+  \caption{一维热传导方程 $u_t = u_{xx}$ 中高频模态随时间的指数衰减与平滑演化}\label{fig:calc:heat-pde}
+\end{figure}
+
+\begin{remark}
+  除分离变量法外，解析求解 PDE 的方法还包括特征线法（适用于一阶双曲输运方程）、傅里叶与拉普拉斯变换法及格林函数法；而面对复杂几何边界与非线性项时，则依赖有限差分法（FDM）、有限元法（FEM）、有限体积法（FVM）与谱方法等数值离散手段。在现代 PDE 理论中，由于冲击波等物理现象往往不具备逐点二阶导数，还必须突破经典解（Classical Solution）的限制，在索伯列夫空间（Sobolev Space）中引入分部积分意义下的弱解（Weak Solution）与分布解，并以阿达马适定性（存在性、唯一性与对初边值数据的连续依赖性）作为核心评价标准~\cite{evans-pde}。
+\end{remark}

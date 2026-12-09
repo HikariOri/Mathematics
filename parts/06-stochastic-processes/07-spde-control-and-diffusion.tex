@@ -1,0 +1,281 @@
+\chapter{SPDE、随机控制与现代扩散前沿}\label{ch:sp:spde-control}
+
+前六章建立的经典 Itô 随机微分方程主要刻画有限维状态向量 $\vb{X}_t \in \RR^n$ 随时间的演化。然而在统计物理、流体湍流、无限维金融利率曲线、动态最优决策、状态估计以及当代人工智能扩散生成模型中，随机系统往往延展到无限维空间函数（随机场），或与控制策略、不完全观测及逆向生成深度耦合。本章简要而系统地勾勒随机偏微分方程（SPDE）、随机最优控制（HJB 方程与 LQG 理论）、随机滤波、Langevin 采样与扩散生成模型，以及含跳跃 Itô 微积分的核心理论框架~\cite{oksendal-sde,cont-tankov,evans-pde}，并在章末汇总本部分的完整公式与理论脉络。
+
+\section{随机偏微分方程（SPDE）}\label{sec:sp:spde}
+
+\subsection{随机场、白噪声与经典 SPDE 模型}
+
+有限维随机微分方程描述随时间演化的随机向量 $\vb{X}_t(\omega)$，而随机偏微分方程（Stochastic Partial Differential Equation, SPDE）研究同时依赖时间 $t$ 与空间坐标 $\vb{x} \in D \subseteq \RR^d$ 的随机场（Random Field）$u(t, \vb{x}, \omega)$ 的演化规律，一般抽象形式可写作
+\[
+  \dif u = \bigl(\mathcal{L} u + F(u)\bigr)\dif t + G(u)\dif W_t,
+\]
+其中 $\mathcal{L}$ 为空间微分算子（如拉普拉斯算子 $\Delta$），$W_t$ 通常为取值于无限维希尔伯特空间的广义噪声过程。四类核心微分方程的对照如~\tabref{tab:sp:de-comparison}~所示。
+
+\begin{table}[H]
+  \centering
+  \caption{常微分方程、偏微分方程、SDE 与 SPDE 的结构对比}\label{tab:sp:de-comparison}
+  \begin{tabular}{lllp{0.38\linewidth}}
+    \toprule
+    \textbf{方程类型} & \textbf{未知对象} & \textbf{随机驱动} & \textbf{典型示例} \\
+    \midrule
+    ODE & 确定性曲线 $x(t)$ & 无 & 指数衰减 $\dot{x} = -k x$ \\
+    PDE & 确定性场 $u(t, \vb{x})$ & 无 & 热传导方程、Fokker--Planck 方程 \\
+    SDE & 有限维过程 $\vb{X}_t(\omega)$ & 有（有限维噪声） & 几何布朗运动、OU 与 Heston 模型 \\
+    SPDE & 随机场 $u(t, \vb{x}, \omega)$ & 有（时空白噪声/无限维噪声） & 随机热方程、随机 Navier--Stokes 方程 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+白噪声（White Noise）在形式上可理解为标准布朗运动的广义时间导数 $\xi(t) = \dv{W_t}{t}$，其广义协方差核满足 $\expect{\xi(t)\xi(s)} = \delta(t - s)$（狄拉克 $\delta$ 函数）。推广到时空域上，时空白噪声（Space-time White Noise）$\xi(t, \vb{x})$ 满足形式协方差
+\[
+  \expect{\xi(t, \vb{x})\,\xi(s, \vb{y})} = \delta(t - s)\,\delta(\vb{x} - \vb{y}),
+\]
+即在任意不同时间与不同空间点上完全不相关且具有无穷瞬时方差；若空间相关性由非平凡协方差核 $q(\vb{x}, \vb{y})$ 刻画，则称为空间有色噪声（Colored Noise）。
+
+数学物理中最具代表性的三类 SPDE 如下：
+\begin{enumerate}
+  \item 随机热方程（Stochastic Heat Equation）：在热传导方程中注入加性或乘性随机源，呈现扩散平滑效应与随机粗糙扰动之间的竞争：
+  \begin{equation}\label{eq:sp:she}
+    \pdv{u}{t} = \kappa \Delta u + \sigma \xi(t, \vb{x}), \qquad \kappa > 0.
+  \end{equation}
+  \item 随机波动方程（Stochastic Wave Equation）：刻画随机外力或随机介质中的振动与波传播：
+  \[
+    \pdv[2]{u}{t} = c^2 \Delta u + \sigma \xi(t, \vb{x}).
+  \]
+  \item 随机 Navier--Stokes 方程：刻画受随机体积力驱动的不可压缩黏性流体湍流：
+  \[
+    \dif \vb{u} = \bigl(\nu \Delta \vb{u} - (\vb{u}\cdot\nabla)\vb{u} - \nabla p + \vb{f}\bigr)\dif t + G(\vb{u})\dif W_t, \qquad \nabla \cdot \vb{u} = 0.
+  \]
+\end{enumerate}
+
+\begin{remark}
+  尽管 Fokker--Planck 方程~\eqref{eq:sp:fokker-planck}~刻画的是随机扩散过程的状态分布，但在确定性系数与初始条件下，其解 $p(t, x)$ 是确定性的概率密度函数而非随机场，因此 Fokker--Planck 方程本身属于确定性 PDE 而非通常意义上的 SPDE。
+\end{remark}
+
+\subsection{温和解、谱分解与数值离散}
+
+由于时空白噪声高度粗糙，SPDE 的解通常不具备经典二阶可微性，必须在弱解/变分解（Weak/Variational Solution）、广义函数解（Distributional Solution）或半群理论框架下的温和解（Mild Solution）意义下加以严格界定。在希尔伯特空间 $H$ 上，借助柱状布朗运动（Cylindrical Brownian Motion）与迹类协方差算子定义的 $Q$-Wiener 过程，抽象半线性随机演化方程 $\dif u_t = (A u_t + F(u_t))\dif t + G(u_t)\dif W_t$（其中 $A$ 生成 $C_0$-半群 $e^{t A}$）的温和解由杜哈梅尔变分常数公式定义：
+\begin{equation}\label{eq:sp:mild-sol}
+  u_t = e^{t A} u_0 + \int_0^t e^{(t - s) A} F(u_s)\dif s + \int_0^t e^{(t - s) A} G(u_s)\dif W_s,
+\end{equation}
+其中最后一项称为随机卷积（Stochastic Convolution）。
+
+\begin{example}[一维随机热方程的傅里叶谱分解与稳态能量]\label{ex:sp:she-fourier}
+  在区间 $[0, L]$ 上考察带齐次 Dirichlet 边界条件 $u(t, 0) = u(t, L) = 0$ 的一维随机热方程~\eqref{eq:sp:she}。拉普拉斯算子 $\Delta = \partial_{xx}$ 在 $L^2([0, L])$ 上具有标准正交特征基 $e_n(x) = \sqrt{2 / L}\sin(n\pi x / L)$（$n \in \NN^+$），对应特征值 $-\lambda_n = -(n\pi / L)^2$。将解与柱状白噪声沿该正交基展开为 $u(t, x) = \sum_{n=1}^\infty a_n(t) e_n(x)$，代入方程并利用正交性投影，立得各模态系数 $a_n(t)$ 满足相互独立的 Ornstein--Uhlenbeck 方程：
+  \[
+    \dif a_n(t) = -\kappa \lambda_n a_n(t)\dif t + \sigma \dif \beta_n(t), \qquad n = 1, 2, \dots,
+  \]
+  其中 $\beta_n(t)$ 为一列相互独立的一维标准布朗运动。由命题~\ref{prop:sp:ou-props}，第 $n$ 个模态的衰减速率与 $n^2$ 成正比（高频振荡被扩散迅速抹平），其平稳方差为 $\variance{a_n(\infty)} = \sigma^2 / (2\kappa \lambda_n)$。由 Parseval 恒等式及著名的巴塞尔级数 $\sum_{n=1}^\infty n^{-2} = \pi^2 / 6$，稳态随机场的期望 $L^2$ 总能量有限且等于
+  \[
+    \expect{\norm{u(\infty, \cdot)}_{L^2}^2} = \sum_{n=1}^\infty \frac{\sigma^2 L^2}{2\kappa \pi^2 n^2} = \frac{\sigma^2 L^2}{12\kappa} < +\infty.
+  \]
+  需要注意，若空间维数 $d \ge 2$，特征值按 $\lambda_{\vb{n}} \sim \norm{\vb{n}}^2$ 增长使得级数 $\sum \lambda_{\vb{n}}^{-1}$ 发散，此时由时空白噪声驱动的随机热方程不再存在函数值解，而仅能作为广义分布（Schwartz 分布）存在。
+\end{example}
+
+SPDE 的主流数值求解框架涵盖有限差分法（FDM）、有限元法（FEM）、谱方法与伽辽金截断（Galerkin Method），以及不确定性量化中的多项式混沌展开（PCE）与随机配置法。对于一维随机热方程的显式有限差分离散，在空间步长 $\Delta x$ 与时间步长 $\Delta t$ 下，时空白噪声在单个时空网格单元上的积分方差正比于 $\Delta t\,\Delta x$，除以空间平均宽度 $\Delta x$ 后对应的离散噪声增量项必带有尺度因子 $\sigma\sqrt{\Delta t / \Delta x}\,Z_i^n$。至于 Kardar--Parisi--Zhang（KPZ）方程等高维或非线性奇异 SPDE，经典随机微积分面临广义函数相乘发散的根本障碍，需借助重整化与 Hairer 创立的正则结构理论（Regularity Structures）处理。
+
+\section{随机最优控制与动态规划}\label{sec:sp:control}
+
+\subsection{受控随机系统与 Hamilton--Jacobi--Bellman 方程}
+
+随机最优控制研究如何在随机扰动下动态选择适应控制策略 $\vb{a}_t \in \mathcal{A}$，以最小化长期期望累计成本（或最大化期望效用）~\cite{oksendal-sde}。考虑受控扩散系统
+\begin{equation}\label{eq:sp:ctrl-sde}
+  \dif \vb{X}_t = \vb{b}(t, \vb{X}_t, \vb{a}_t)\dif t + \Sigma(t, \vb{X}_t, \vb{a}_t)\dif \vb{W}_t, \qquad \vb{X}_0 = \vb{x}_0,
+\end{equation}
+其有限时域目标泛函定义为运行成本 $c$ 与终端成本 $g$ 的期望之和：
+\begin{equation}\label{eq:sp:ctrl-obj}
+  J(\vb{a}) = \expect{\int_0^T c(t, \vb{X}_t, \vb{a}_t)\dif t + g(\vb{X}_T)}.
+\end{equation}
+在离散时间下，动态规划基于 Bellman 最优性原理——“最优策略的任意后缀子策略对相应中间状态而言亦必最优”，导出逆向递推的离散 Bellman 方程：
+\[
+  V_n(x) = \min_{a \in \mathcal{A}} \Bigl\{c_n(x, a) + \expect{V_{n+1}(X_{n+1}) \mid X_n = x,\, a_n = a}\Bigr\}.
+\]
+将这一思想推向连续时间极限，便得到刻画最优价值函数 $V(t, \vb{x}) = \inf_{\vb{a}} \EE_{t, \vb{x}}\!\left[\int_t^T c(s, \vb{X}_s, \vb{a}_s)\dif s + g(\vb{X}_T)\right]$ 的非线性偏微分方程——Hamilton--Jacobi--Bellman（HJB）方程。
+
+\begin{theorem}{Hamilton--Jacobi--Bellman（HJB）方程与验证原理}\label{thm:sp:hjb}
+  对每个固定控制值 $\vb{a} \in \mathcal{A}$，记受控扩散~\eqref{eq:sp:ctrl-sde}~对应的空间生成元为
+  \[
+    (\mathcal{L}^{\vb{a}} V)(t, \vb{x}) = \vb{b}(t, \vb{x}, \vb{a})^\top \nabla V + \frac{1}{2}\tr\bigl(\Sigma(t, \vb{x}, \vb{a})\Sigma(t, \vb{x}, \vb{a})^\top \nabla^2 V\bigr).
+  \]
+  若价值函数 $V \in C^{1, 2}([0, T) \times \RR^n)$ 充分光滑且满足适当多项式增长条件，则它满足如下非线性终端值偏微分方程（HJB 方程）：
+  \begin{keyeq}
+    \begin{equation}\label{eq:sp:hjb}
+      \pdv{V}{t}(t, \vb{x}) + \inf_{\vb{a} \in \mathcal{A}} \Bigl\{c(t, \vb{x}, \vb{a}) + (\mathcal{L}^{\vb{a}} V)(t, \vb{x})\Bigr\} = 0, \qquad V(T, \vb{x}) = g(\vb{x}).
+    \end{equation}
+  \end{keyeq}
+  反之（验证定理），若 $W \in C^{1, 2}$ 满足~\eqref{eq:sp:hjb}~及相应可积条件，且逐点极小化映射 $\vb{a}^*(t, \vb{x}) \in \argmin_{\vb{a} \in \mathcal{A}} \{c + \mathcal{L}^{\vb{a}} W\}$ 诱导出合法反馈控制，则 $W(t, \vb{x}) = V(t, \vb{x})$ 且 $\vb{a}_t^* = \vb{a}^*(t, \vb{X}_t^*)$ 为全局最优控制策略。
+\end{theorem}
+\begin{proof}
+  我们给出验证定理的严格证明与 HJB 方程的动态规划推导机制。设 $W \in C^{1, 2}$ 满足 HJB 方程~\eqref{eq:sp:hjb}。任取可行适应控制 $\vb{a} = (\vb{a}_s)_{t \le s \le T}$，记对应受控轨迹为 $\vb{X}_s$（$\vb{X}_t = \vb{x}$）。对 $W(s, \vb{X}_s)$ 在 $[t, T]$ 上应用多维 Itô 公式（定理~\ref{thm:sp:ito-multidim}）并取条件期望（在适当平方可积条件下随机积分项期望为零）：
+  \[
+    \EE_{t, \vb{x}}[W(T, \vb{X}_T)] = W(t, \vb{x}) + \EE_{t, \vb{x}}\!\left[\int_t^T \bigl(W_s + \mathcal{L}^{\vb{a}_s} W\bigr)(s, \vb{X}_s)\dif s\right].
+  \]
+  由 HJB 方程~\eqref{eq:sp:hjb}，对任意 $\vb{a}_s \in \mathcal{A}$ 恒有 $W_s + \mathcal{L}^{\vb{a}_s} W + c(s, \vb{X}_s, \vb{a}_s) \ge 0$，即 $W_s + \mathcal{L}^{\vb{a}_s} W \ge -c(s, \vb{X}_s, \vb{a}_s)$。代入上式并结合终端条件 $W(T, \vb{X}_T) = g(\vb{X}_T)$，移项得
+  \[
+    W(t, \vb{x}) \le \EE_{t, \vb{x}}\!\left[\int_t^T c(s, \vb{X}_s, \vb{a}_s)\dif s + g(\vb{X}_T)\right] = J(t, \vb{x}; \vb{a}).
+  \]
+  因 $\vb{a}$ 任意，故 $W(t, \vb{x}) \le V(t, \vb{x})$。当选用逐点达到下确界的反馈策略 $\vb{a}^*$ 时，上述每一步不等号均变为严格等号，从而 $W(t, \vb{x}) = J(t, \vb{x}; \vb{a}^*) \ge V(t, \vb{x})$，故 $W = V$ 且 $\vb{a}^*$ 最优。反之，从 Bellman 原理出发，在短区间 $[t, t+h]$ 内取常控制 $\vb{a}$ 并对 $V(t+h, \vb{X}_{t+h}) - V(t, \vb{x})$ 施用 Itô 公式后除以 $h$ 令 $h \downarrow 0$，即直观导出~\eqref{eq:sp:hjb}。
+\end{proof}
+
+当控制集退化为单点（无控制决策）时，HJB 方程立即退化为线性 Feynman--Kac 偏微分方程（定理~\ref{thm:sp:feynman-kac}）。在一般退化扩散或有界控制约束下，价值函数 $V$ 未必二阶可微，此时需在 Crandall--Lions 黏性解（Viscosity Solution）框架下理解方程~\eqref{eq:sp:hjb}。
+
+\subsection{线性二次高斯控制（LQG）、最优停时与随机最大值原理}
+
+在线性状态方程 $\dif \vb{X}_t = (A \vb{X}_t + B \vb{a}_t)\dif t + G \dif \vb{W}_t$ 与二次型成本泛函
+\[
+  J(\vb{a}) = \expect{\int_0^T \bigl(\vb{X}_t^\top Q \vb{X}_t + \vb{a}_t^\top R \vb{a}_t\bigr)\dif t + \vb{X}_T^\top F \vb{X}_T}
+\]
+（其中 $Q, F \succeq 0$，$R \succ 0$）构成的标准线性二次高斯（LQG）问题中，尝试二次型拟解 $V(t, \vb{x}) = \vb{x}^\top P(t) \vb{x} + \gamma(t)$ 代入 HJB 方程~\eqref{eq:sp:hjb}，对 $\vb{a}$ 配方求极小，立即显式解出线性状态反馈最优控制 $\vb{a}_t^* = -K(t)\vb{X}_t$，反馈增益矩阵为 $K(t) = R^{-1} B^\top P(t)$，而对称正半定矩阵函数 $P(t)$ 满足逆向矩阵 Riccati 常微分方程：
+\begin{equation}\label{eq:sp:riccati}
+  -\dot{P}(t) = A^\top P(t) + P(t) A - P(t) B R^{-1} B^\top P(t) + Q, \qquad P(T) = F.
+\end{equation}
+值得注意的是，噪声强度 $G$ 仅改变附加常数项 $\gamma(t) = \int_t^T \tr(G G^\top P(s))\dif s$，而不改变最优反馈增益 $K(t)$（确定性等价原理）；当状态无法直接观测而只能通过线性高斯含噪渠道观测时，最优策略恰好由 Kalman 滤波状态估计与全状态 LQR 反馈增益直接串联构成，即著名的分离原理（Separation Principle）。
+
+与连续调控并行的两类重要随机决策理论包括：其一是最优停时（Optimal Stopping）问题，决策变量是关于滤过的停时 $\tau \in \mathcal{T}_{t, T}$，目标为最大化 $V(t, x) = \sup_{\tau} \EE_{t, x}[e^{-r(\tau - t)} g(X_\tau)]$（典型应用如美式期权提前行权与设备最佳更换时机）。其理论核心是 Snell 包络（最小超调上鞅），在马尔可夫扩散框架下状态空间被自由边界划分为继续等待区域与立即停止区域，价值函数满足变分不等式（障碍问题）：
+\[
+  \max\Bigl\{g(x) - V(t, x),\; V_t + \mathcal{L} V - r V\Bigr\} = 0.
+\]
+其二是随机最大值原理（Stochastic Maximum Principle），将 Pontryagin 极大值原理推广至随机环境：定义哈密顿量 $H(t, x, a, p, q) = c(t, x, a) + p b(t, x, a) + q \sigma(t, x, a)$，其中伴随变量 $(p_t, q_t)$ 满足由终端条件 $p_T = g'(X_T)$ 逆向驱动的后向随机微分方程（BSDE）$\dif p_t = -H_x \dif t + q_t \dif W_t$。相较于遭遇维数灾难的 HJB 偏微分方程，随机最大值原理与 BSDE 在高维与非马尔可夫控制问题中具有独特优势。
+
+\section{随机滤波、Langevin 动力学与扩散生成模型}\label{sec:sp:advanced}
+
+\subsection{随机滤波与马尔可夫决策过程}
+
+在工程导航、信号处理与隐状态金融模型中，系统真实状态 $\dif X_t = b(X_t)\dif t + \sigma(X_t)\dif W_t$ 往往不可直接观测，观测者仅能获取受独立噪声 $V_t$ 污染的观测过程 $\dif Y_t = h(X_t)\dif t + \dif V_t$。由命题~\ref{prop:sp:cond-exp-l2}~的正交投影定理，最小均方误差意义下的最优实时状态估计即条件期望 $\hat{X}_t = \expect{X_t \mid \mathcal{F}_t^Y}$。表~\ref{tab:sp:filtering}~概述了随机滤波的主要方法体系。
+
+\begin{table}[H]
+  \centering
+  \caption{随机滤波的核心算法与理论方程汇总}\label{tab:sp:filtering}
+  \begin{tabular}{llp{0.48\linewidth}}
+    \toprule
+    \textbf{方法 / 方程} & \textbf{英文名称} & \textbf{适用范围与核心特点} \\
+    \midrule
+    卡尔曼滤波 & Kalman Filter & 离散时间线性高斯系统，闭式递推均值与协方差 \\
+    卡尔曼--布西滤波 & Kalman--Bucy Filter & 连续时间线性高斯系统，增益由前向 Riccati 方程给出 \\
+    扩展 / 无迹卡尔曼滤波 & EKF / UKF & 通过雅可比线性化或 Sigma 点近似处理非线性系统 \\
+    粒子滤波 & Particle Filter & 序贯蒙特卡洛（SMC）加权重采样，适配非线性非高斯系统 \\
+    Kushner--Stratonovich 方程 & Kushner--Stratonovich & 刻画非线性滤波归一化条件密度的非线性 SPDE \\
+    Zakai 方程 & Zakai Equation & 借助 Girsanov 变换将条件分布演化线性化为未归一化线性 SPDE \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在离散时间随机控制与人工智能领域，受控马尔可夫链自然发展为五元组 $(\mathcal{S}, \mathcal{A}, P, R, \gamma)$ 定义的马尔可夫决策过程（MDP），其折扣最优价值函数满足 Bellman 最优方程：
+\[
+  V^*(s) = \max_{a \in \mathcal{A}} \left[R(s, a) + \gamma \sum_{s' \in \mathcal{S}} P(s' \mid s, a) V^*(s')\right].
+\]
+当环境转移核 $P$ 与奖励 $R$ 未知时，强化学习（Reinforcement Learning）通过与随机环境交互采样（Q 学习、策略梯度与 Actor--Critic 算法）在线逼近最优价值与最优策略。
+
+\subsection{过阻尼 Langevin 动力学与扩散生成模型}
+
+随机微分方程与 Fokker--Planck 方程在现代贝叶斯统计采样与深度生成式人工智能中焕发出强大的生命力。给定光滑势能函数 $U : \RR^d \to \RR$ 与逆温度参数 $\beta > 0$，过阻尼 Langevin 动力学（Overdamped Langevin Dynamics）定义为梯度流叠加各向同性布朗噪声：
+\begin{equation}\label{eq:sp:langevin}
+  \dif \vb{X}_t = -\nabla U(\vb{X}_t)\dif t + \sqrt{\frac{2}{\beta}}\,\dif \vb{W}_t.
+\end{equation}
+
+\begin{proposition}{Langevin 动力学的玻尔兹曼不变分布}\label{prop:sp:langevin-inv}
+  若配分函数 $Z = \int_{\RR^d} e^{-\beta U(\vb{x})}\dif \vb{x} < +\infty$，则玻尔兹曼--吉布斯密度 $p_\infty(\vb{x}) = Z^{-1} e^{-\beta U(\vb{x})}$ 是过阻尼 Langevin 方程~\eqref{eq:sp:langevin}~的平稳不变密度。
+\end{proposition}
+\begin{proof}
+  方程~\eqref{eq:sp:langevin}~的漂移为 $\vb{b}(\vb{x}) = -\nabla U(\vb{x})$，扩散协方差矩阵为 $A = \frac{2}{\beta} I_d$。高维 Fokker--Planck 方程（定理~\ref{thm:sp:fokker-planck}~的高维推广）的伴随算子作用为
+  \[
+    \mathcal{L}^* p = -\nabla \cdot (\vb{b} p) + \frac{1}{2}\sum_{i=1}^d \frac{\partial^2}{\partial x_i^2}\left(\frac{2}{\beta} p\right) = \nabla \cdot \left(p \nabla U + \frac{1}{\beta}\nabla p\right).
+  \]
+  将 $p_\infty(\vb{x}) = Z^{-1} e^{-\beta U(\vb{x})}$ 代入，注意到 $\nabla p_\infty = -\beta p_\infty \nabla U$，方括号内的概率流向量恒为零：
+  \[
+    p_\infty \nabla U + \frac{1}{\beta}\nabla p_\infty = p_\infty \nabla U - p_\infty \nabla U = \vb{0}.
+  \]
+  故 $\mathcal{L}^* p_\infty \equiv 0$，即 $p_\infty$ 为平稳不变密度。
+\end{proof}
+
+这一结论直接催生了基于梯度的蒙特卡洛采样算法：要从仅知未归一化对数密度的目标分布 $\pi(\vb{x}) \propto e^{-U(\vb{x})}$ 中抽样，只需令 $\beta = 1$ 并沿 $\dif \vb{X}_t = \nabla \ln \pi(\vb{X}_t)\dif t + \sqrt{2}\dif \vb{W}_t$ 作时间离散演化（即朗之万蒙特卡洛与随机梯度朗之万动力学 SGLD），无需计算难解的归一化常数 $Z$！
+
+进一步地，现代基于分数的扩散生成模型（Score-based Diffusion Models）将复杂高维数据分布 $p_0$（如自然图像、蛋白质结构或音频）通过前向加噪 SDE
+\begin{equation}\label{eq:sp:forward-sde}
+  \dif \vb{X}_t = \vb{f}(\vb{X}_t, t)\dif t + g(t)\dif \vb{W}_t, \qquad 0 \le t \le T,
+\end{equation}
+逐步破坏并转化为易于采样的先验高斯分布 $p_T \approx \mathcal{N}(\vb{0}, I)$（例如取 OU 型漂移 $\vb{f}(\vb{x}, t) = -\frac{1}{2}\beta(t)\vb{x}$ 与 $g(t) = \sqrt{\beta(t)}$）。Anderson 的经典时间反转定理表明，在时间从 $T$ 逆向流向 $0$ 的过程中，边际密度同为 $p_t(\vb{x})$ 的逆向过程满足反向时间 SDE：
+\begin{equation}\label{eq:sp:reverse-sde}
+  \dif \vb{X}_t = \Bigl[\vb{f}(\vb{X}_t, t) - g(t)^2 \nabla_{\vb{x}} \ln p_t(\vb{X}_t)\Bigr]\dif t + g(t)\dif \overline{\vb{W}}_t,
+\end{equation}
+其中 $\overline{\vb{W}}_t$ 为反向标准布朗运动，而 $\vb{s}_\theta(\vb{x}, t) \approx \nabla_{\vb{x}} \ln p_t(\vb{x})$ 称为分数函数（Score Function）。通过去噪分数匹配（Denoising Score Matching）训练深度神经网络逼近未知分数函数后，从纯高斯噪声出发沿~\eqref{eq:sp:reverse-sde}~（或与其具有相同边缘密度演化的确定性概率流 ODE）逆向积分，即可生成高质量新样本。
+
+\subsection{点过程补偿子与含跳跃 \texorpdfstring{It\^o}{Ito} 公式}
+
+在含跳跃的半鞅理论中，处理离散事件与一般 Lévy 驱动 SDE 依赖补偿子与泊松随机测度~\cite{cont-tankov}。对具有可预测条件强度 $\lambda_t$（直观上 $\prob{\dif N_t = 1 \mid \mathcal{F}_{t-}} = \lambda_t \dif t$）的计数过程 $N_t$，定义可预测增过程（补偿子）$A_t = \int_0^t \lambda_s \dif s$，则补偿计数过程 $M_t = N_t - \int_0^t \lambda_s \dif s$ 在适当可积条件下为局部鞅。进一步引入记录时刻 $t$、跳幅 $z$ 的泊松随机测度 $N(\dif t, \dif z)$ 及补偿测度 $\tilde{N}(\dif t, \dif z) = N(\dif t, \dif z) - \dif t\,\nu(\dif z)$，一般含连续扩散与无限活跃跳跃的半鞅可表示为
+\[
+  \dif X_t = b(X_{t-})\dif t + \sigma(X_{t-})\dif W_t + \int_{\abs{z} \le 1} \gamma(X_{t-}, z)\tilde{N}(\dif t, \dif z) + \int_{\abs{z} > 1} \gamma(X_{t-}, z) N(\dif t, \dif z).
+\]
+对一般一维 càdlàg 半鞅 $X_t$（记跳幅 $\Delta X_s = X_s - X_{s-}$，二次变差的连续部分为 $[X]^c$）与 $f \in C^2(\RR)$，含跳跃的 Itô 公式写为：
+\begin{equation}\label{eq:sp:ito-jumps}
+  f(X_t) = f(X_0) + \int_0^t f'(X_{s-})\dif X_s + \frac{1}{2}\int_0^t f''(X_{s-})\dif [X]_s^c + \sum_{0 < s \le t} \Bigl[f(X_s) - f(X_{s-}) - f'(X_{s-})\Delta X_s\Bigr].
+\end{equation}
+当过程连续（$\Delta X_s \equiv 0$）时，最后一项跳跃修正求和自动消失，式~\eqref{eq:sp:ito-jumps}~精确退化回第四章的一维 Itô 公式（定理~\ref{thm:sp:ito}）。
+
+\subsection{高级随机分析研究方向概览}
+
+表~\ref{tab:sp:advanced-topics}~简明列出本部分延伸出去的若干现代随机分析专题，供进一步研读~\cite{karatzas-shreve,cont-tankov,durrett-probability}~时索引。
+
+\begin{table}[H]
+  \centering
+  \caption{高级随机分析核心专题概览}\label{tab:sp:advanced-topics}
+  \begin{tabular}{llp{0.48\linewidth}}
+    \toprule
+    \textbf{专题名称} & \textbf{英文名称} & \textbf{核心研究对象} \\
+    \midrule
+    局部时与田中公式 & Local Time \& Tanaka Formula & 将 Itô 公式推广至 $\abs{W_t}$ 等凸非光滑函数，刻画某点停留密度 \\
+    随机时间变换 & Dambis--Dubins--Schwarz & 将任意连续局部鞅表示为按二次变差 $[M]_t$ 变速的布朗运动 \\
+    Malliavin 微积分 & Malliavin Calculus & Wiener 路径空间上的无限维随机变分，用于证明密度光滑性与期权 Greeks \\
+    粗糙路径理论 & Rough Path Theory & 突破半鞅限制，严格建立由 $H < 1/2$ 分数布朗运动驱动的粗糙微分方程 \\
+    平均场博弈 & Mean Field Games & 将 HJB 控制方程与 Fokker--Planck 分布方程耦合刻画大规模智能体均衡 \\
+    大偏差理论 & Large Deviations Theory & 量化稀有极端路径事件概率的指数衰减速率函数（Freidlin--Wentzell 理论） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{核心公式速查与理论脉络}\label{sec:sp:summary}
+
+回顾第六部分的全部七章内容，随机过程与随机微积分并非零散模型的堆砌，而是围绕“演化建模—信息与鞅结构—不可微路径微积分—SDE 与 PDE 对偶—测度变换与动态决策”五大支柱严密构筑的统一体系。表~\ref{tab:sp:core-formulas}~汇总了全部分最核心的数学公式，而~\tabref{tab:sp:theory-map}~则从八个基本理论问题的视角梳理了整套学科的内在逻辑脉络。
+
+\begin{table}[H]
+  \centering
+  \caption{随机过程与随机微积分核心公式速查}\label{tab:sp:core-formulas}
+  \begin{tabular}{lp{0.62\linewidth}}
+    \toprule
+    \textbf{核心主题} & \textbf{关键公式} \\
+    \midrule
+    马尔可夫链与平稳分布 & $\pi_n = \pi_0 P^n$，$\pi = \pi P$；连续时间 $P(t) = e^{t Q}$ \\
+    齐次泊松过程 & $N_t - N_s \sim \operatorname{Poisson}(\lambda(t - s))$，间隔 $\tau_i \sim \operatorname{Exp}(\lambda)$ \\
+    标准布朗运动 & $W_t - W_s \sim \mathcal{N}(0, t - s)$，$\covariance{W_s}{W_t} = \min(s, t)$，$[W]_t = t$ \\
+    几何布朗运动（GBM） & $\dif S_t = \mu S_t \dif t + \sigma S_t \dif W_t \implies S_t = S_0 \exp\bigl((\mu - \tfrac{1}{2}\sigma^2)t + \sigma W_t\bigr)$ \\
+    Ornstein--Uhlenbeck 过程 & $\dif X_t = \kappa(\theta - X_t)\dif t + \sigma \dif W_t$，稳态 $\mathcal{N}(\theta, \sigma^2/(2\kappa))$ \\
+    鞅与 Itô 等距 & $\expect{M_t \mid \mathcal{F}_s} = M_s$；$\expect{\bigl(\int_0^T H_t \dif W_t\bigr)^2} = \expect{\int_0^T H_t^2 \dif t}$ \\
+    一维 Itô 公式 & $\dif f(t, X_t) = (f_t + \mu f_x + \tfrac{1}{2}\sigma^2 f_{xx})\dif t + \sigma f_x \dif W_t$ \\
+    Euler--Maruyama 与 Milstein & $X_{n+1} = X_n + b\Delta t + \sigma\Delta W_n + \tfrac{1}{2}\sigma\sigma'((\Delta W_n)^2 - \Delta t)$ \\
+    生成元与 Fokker--Planck & $\mathcal{L} f = b f' + \tfrac{1}{2}\sigma^2 f''$；$\partial_t p = \mathcal{L}^* p = -\partial_x(b p) + \tfrac{1}{2}\partial_{xx}(\sigma^2 p)$ \\
+    Girsanov 测度变换 & $\left.\dv{\QQ}{\PP}\right|_{\mathcal{F}_T} = \exp\bigl(-\int_0^T \theta_s \dif W_s^{\PP} - \tfrac{1}{2}\int_0^T \theta_s^2 \dif s\bigr)$，$W_t^{\QQ} = W_t^{\PP} + \int_0^t \theta_s \dif s$ \\
+    Black--Scholes PDE & $V_t + r S V_S + \tfrac{1}{2}\sigma^2 S^2 V_{SS} - r V = 0$，$V_t = e^{-r(T-t)}\EE^{\QQ}[H \mid \mathcal{F}_t]$ \\
+    HJB 与反向扩散 SDE & $V_t + \inf_a(c + \mathcal{L}^a V) = 0$；$\dif \vb{X}_t = [\vb{f} - g^2\nabla\ln p_t]\dif t + g\dif \overline{\vb{W}}_t$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{随机过程与随机微积分的八大核心理论问题与对应工具}\label{tab:sp:theory-map}
+  \begin{tabular}{p{0.56\linewidth}l}
+    \toprule
+    \textbf{核心科学问题} & \textbf{对应理论支柱} \\
+    \midrule
+    如何严格刻画随时间演化的随机现象与依赖结构？ & 随机过程、有限维分布、平稳性与遍历性 \\
+    如何建模离散与连续状态间的无记忆概率转移？ & 马尔可夫链、生成矩阵与泊松/更新过程 \\
+    如何构造连续时间的高斯随机噪声驱动源？ & 标准布朗运动、Lévy 与 Hawkes 过程 \\
+    如何形式化时间信息流与公平随机博弈？ & 滤过、条件期望、鞅与停时理论 \\
+    如何对处处不可微且无限全变差的路径建立微积分？ & 二次变差、Itô 积分与 Itô 公式 \\
+    如何描述微观随机动力系统与宏观分布演化的对偶？ & SDE、Fokker--Planck 与 Feynman--Kac 公式 \\
+    如何重分配路径权重以消除漂移或完成无套利定价？ & Radon--Nikodym、Girsanov 定理与风险中性定价 \\
+    如何在随机场与不确定环境中进行滤波、采样与决策？ & SPDE、HJB 最优控制、Kalman 滤波与扩散模型 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

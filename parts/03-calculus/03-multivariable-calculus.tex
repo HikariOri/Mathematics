@@ -1,0 +1,265 @@
+\chapter{多元微分学与多元积分学}\label{ch:calc:multi}
+
+从一元函数推广至多元映射 $f : \RR^n \to \RR$ 或 $\vb{F} : \RR^n \to \RR^m$ 后，微积分与\ref{part:la}的线性代数发生了深刻融合~\cite{rudin-pma,deisenroth-mml}。自变量不仅能够变化，而且可以沿无穷多个方向变化；相应地，一元导数自然分裂并升华为偏导数、方向导数、梯度向量、雅可比矩阵与海森矩阵，而一元定积分则扩展为多重积分与流形上的坐标换元理论。
+
+\section{多元微分学}\label{sec:calc:diffn}
+
+\subsection{多元函数的几何表示与极限}
+
+对于多元标量场 $f : U \subseteq \RR^n \to \RR$，固定常数 $c \in \RR$ 所得点集 $\setof{\vb{x} \in U}{f(\vb{x}) = c}$ 称为等值集合（Level Set）：在二维情形为等值线（或等高线），在三维情形为等值面。在欧氏范数 $\norm{\vb{x} - \vb{a}} = \sqrt{\sum_{i=1}^n (x_i - a_i)^2}$ 下，多元函数极限与连续性的 $\varepsilon$-$\delta$ 定义与一元情形形式完全一致：$\lim_{\vb{x} \to \vb{a}} f(\vb{x}) = L$ 意指对任意 $\varepsilon > 0$ 存在 $\delta > 0$，当 $0 < \norm{\vb{x} - \vb{a}} < \delta$ 时有 $\abs{f(\vb{x}) - L} < \varepsilon$。
+
+然而，高维空间中趋近目标点的路径不再仅有左右两侧，而是包含无数条直线与曲线路径。只要沿某两条路径趋近所得极限不同，该多元极限即不存在；反之，即使沿所有直线路径的极限一致，也未必保证多元极限存在，证明存在性通常需要借助夹逼不等式或极坐标（球坐标）下关于径向变量 $r$ 的一致估计。
+
+\begin{example}[依赖路径的多元极限]\label{ex:calc:multi-limit}
+  考虑二元函数 $f(x, y) = \frac{x y}{x^2 + y^2}$（$(x, y) \neq (0, 0)$）。沿直线 $y = k x$ 趋近原点时，$f(x, k x) = \frac{k}{1 + k^2}$，其极限值随斜率 $k$ 变化（例如 $k = 0$ 得 $0$，$k = 1$ 得 $1 / 2$），故 $\lim_{(x, y) \to (0, 0)} f(x, y)$ 不存在。相反，对 $g(x, y) = \frac{x^2 y}{x^2 + y^2}$，由不等式 $\abs{g(x, y)} \le \frac{x^2}{x^2 + y^2}\abs{y} \le \abs{y} \to 0$ 立知其在原点极限存在且为 $0$。
+\end{example}
+
+\subsection{偏导数与混合偏导数的对称性}
+
+\begin{definition}{偏导数（Partial Derivative）}\label{def:calc:partial-derivative}
+  设 $f : U \subseteq \RR^n \to \RR$ 定义在开集 $U$ 上，$\vb{e}_i$ 为 $\RR^n$ 的第 $i$ 个标准基向量。若极限
+  \begin{equation}\label{eq:calc:partial-deriv}
+    \pdv{f}{x_i}(\vb{x}) = \lim_{h \to 0} \frac{f(\vb{x} + h \vb{e}_i) - f(\vb{x})}{h}
+  \end{equation}
+  存在，称其为 $f$ 在 $\vb{x}$ 处关于第 $i$ 个自变量 $x_i$ 的偏导数，亦记作 $f_{x_i}(\vb{x})$ 或 $\partial_i f(\vb{x})$。
+\end{definition}
+
+在几何上，二元函数 $z = f(x, y)$ 的偏导数 $f_x, f_y$ 分别是曲面与平行于坐标平面的竖直截面交线的切线斜率。对一阶偏导数继续求偏导即得高阶偏导数，如二阶偏导数 $f_{xx} = \pdv[2]{f}{x}$、$f_{yy} = \pdv[2]{f}{y}$ 以及混合偏导数 $f_{xy} = \frac{\partial}{\partial y}\!\left(\pdv{f}{x}\right)$ 与 $f_{yx} = \frac{\partial}{\partial x}\!\left(\pdv{f}{y}\right)$。一般而言求导次序未必可交换，但在连续性保障下两者严格相等——这一经典定理是海森矩阵对称性的根本保证。
+
+\begin{theorem}{克莱罗–施瓦茨定理（Clairaut / Schwarz 混合偏导交换定理）}\label{thm:calc:schwarz}
+  设二元函数 $f$ 在点 $(a, b)$ 的某开邻域 $U$ 内具有一阶偏导数 $f_x, f_y$ 及二阶混合偏导数 $f_{xy}, f_{yx}$。若 $f_{xy}$ 与 $f_{yx}$ 在 $(a, b)$ 处连续，则
+  \begin{equation}\label{eq:calc:schwarz}
+    f_{xy}(a, b) = f_{yx}(a, b).
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  对充分小的非零实数 $h, k$，使矩形 $[a, a + h] \times [b, b + k]$（按符号理解区间端点）含于 $U$，考虑二阶差分
+  \[
+    \Delta(h, k) = f(a + h, b + k) - f(a + h, b) - f(a, b + k) + f(a, b).
+  \]
+  一方面，令 $\varphi(x) = f(x, b + k) - f(x, b)$，则 $\Delta(h, k) = \varphi(a + h) - \varphi(a)$。对 $\varphi$ 应用拉格朗日中值定理~\ref{thm:calc:mvt}，存在介于 $a$ 与 $a + h$ 之间的 $\xi$ 使
+  \[
+    \Delta(h, k) = h \varphi'(\xi) = h\bigl(f_x(\xi, b + k) - f_x(\xi, b)\bigr).
+  \]
+  再将 $f_x(\xi, y)$ 视为 $y$ 的一元函数施用中值定理，存在介于 $b$ 与 $b + k$ 之间的 $\eta$ 使
+  \[
+    \Delta(h, k) = h k \, f_{xy}(\xi, \eta).
+  \]
+  另一方面，令 $\psi(y) = f(a + h, y) - f(a, y)$，以对称步骤两次施用中值定理，存在介于 $a, a + h$ 之间的 $\tilde{\xi}$ 与介于 $b, b + k$ 之间的 $\tilde{\eta}$，使
+  \[
+    \Delta(h, k) = h k \, f_{yx}(\tilde{\xi}, \tilde{\eta}).
+  \]
+  两式同除以 $h k \neq 0$，得 $f_{xy}(\xi, \eta) = f_{yx}(\tilde{\xi}, \tilde{\eta})$。令 $(h, k) \to (0, 0)$，则 $(\xi, \eta) \to (a, b)$ 且 $(\tilde{\xi}, \tilde{\eta}) \to (a, b)$，由 $f_{xy}$ 与 $f_{yx}$ 在 $(a, b)$ 处的连续性即得 $f_{xy}(a, b) = f_{yx}(a, b)$。
+\end{proof}
+
+\subsection{全微分、弗雷歇导数、方向导数与梯度}
+
+在多元空间中，仅知道沿坐标轴的偏导数存在甚至连续，仍不足以刻画所有方向上的局部线性行为。真正与一元可微性对应的概念是全微分（Total Differential）或弗雷歇导数（Fréchet Derivative）。
+
+\begin{definition}{全微分与弗雷歇导数}\label{def:calc:total-diff}
+  设映射 $\vb{f} : U \subseteq \RR^n \to \RR^m$ 定义在开集 $U$ 上，$\vb{x} \in U$。若存在线性映射 $D\vb{f}(\vb{x}) : \RR^n \to \RR^m$，使得当 $\vb{h} \to \vb{0}$ 时成立
+  \begin{equation}\label{eq:calc:frechet}
+    \vb{f}(\vb{x} + \vb{h}) - \vb{f}(\vb{x}) = D\vb{f}(\vb{x})\vb{h} + o(\norm{\vb{h}}),
+  \end{equation}
+  即 $\lim_{\vb{h} \to \vb{0}} \frac{\norm{\vb{f}(\vb{x} + \vb{h}) - \vb{f}(\vb{x}) - D\vb{f}(\vb{x})\vb{h}}}{\norm{\vb{h}}} = 0$，则称 $\vb{f}$ 在 $\vb{x}$ 处可微（Differentiable），并称唯一的线性映射 $D\vb{f}(\vb{x})$ 为 $\vb{f}$ 在 $\vb{x}$ 处的弗雷歇导数（或全微分）。
+
+  特别地，对标量函数 $f : U \subseteq \RR^n \to \RR$，其全微分写作
+  \begin{equation}\label{eq:calc:total-diff-nd}
+    \dif f = \sum_{i=1}^n \pdv{f}{x_i}\dif x_i = \inner{\nabla f(\vb{x})}{\dif\vb{x}},
+  \end{equation}
+  其中 $\inner{\cdot}{\cdot}$ 为\ref{part:la}定义~\ref{def:la:inner-product}~中的标准欧氏内积，列向量
+  \begin{equation}\label{eq:calc:gradient}
+    \nabla f(\vb{x}) = \begin{bmatrix} \pdv{f}{x_1}(\vb{x}) & \pdv{f}{x_2}(\vb{x}) & \cdots & \pdv{f}{x_n}(\vb{x}) \end{bmatrix}^T
+  \end{equation}
+  称为 $f$ 在 $\vb{x}$ 处的梯度（Gradient）。
+\end{definition}
+
+设 $\vb{u} \in \RR^n$ 为单位方向向量（$\norm{\vb{u}} = 1$），标量函数 $f$ 在 $\vb{x}$ 沿方向 $\vb{u}$ 的方向导数（Directional Derivative）定义为
+\begin{equation}\label{eq:calc:dir-deriv-def}
+  D_{\vb{u}} f(\vb{x}) = \lim_{h \to 0} \frac{f(\vb{x} + h\vb{u}) - f(\vb{x})}{h}.
+\end{equation}
+下面的基本定理阐明了 $C^1$ 光滑性、全微分、连续性与方向导数之间的严格逻辑关系。
+
+\begin{theorem}{可微性充分条件与方向导数公式}\label{thm:calc:c1-diff}
+  设标量函数 $f : U \subseteq \RR^n \to \RR$ 定义在开集 $U$ 上，$\vb{x} \in U$。
+  \begin{enumerate}
+    \item 若 $f$ 在 $\vb{x}$ 处可微，则 $f$ 在 $\vb{x}$ 处连续，且对任意单位向量 $\vb{u} \in \RR^n$，方向导数存在并满足
+    \begin{equation}\label{eq:calc:dir-deriv}
+      D_{\vb{u}} f(\vb{x}) = \inner{\nabla f(\vb{x})}{\vb{u}}.
+    \end{equation}
+    \item 若 $f$ 的全部一阶偏导数 $\pdv{f}{x_1}, \dots, \pdv{f}{x_n}$ 在 $\vb{x}$ 的某邻域内存在且在 $\vb{x}$ 处连续（即 $f \in C^1$），则 $f$ 在 $\vb{x}$ 处必可微。
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  第一部分：由式~\eqref{eq:calc:frechet}，当 $\vb{h} \to \vb{0}$ 时 $f(\vb{x} + \vb{h}) - f(\vb{x}) = D f(\vb{x})\vb{h} + o(\norm{\vb{h}}) \to 0$，故连续。取 $\vb{h} = t\vb{u}$（$t \neq 0$）代入式~\eqref{eq:calc:frechet}~并除以 $t$，令 $t \to 0$ 即得 $D_{\vb{u}} f(\vb{x}) = D f(\vb{x})\vb{u}$；再取 $\vb{u} = \vb{e}_i$ 得线性映射 $D f(\vb{x})$ 在标准基下的分量为 $\pdv{f}{x_i}(\vb{x})$，从而 $D_{\vb{u}} f(\vb{x}) = \sum_{i=1}^n \pdv{f}{x_i}(\vb{x}) u_i = \inner{\nabla f(\vb{x})}{\vb{u}}$。
+
+  第二部分：对充分小的增量 $\vb{h} = (h_1, \dots, h_n)^T$，构造逐坐标过渡点列 $\vb{p}_0 = \vb{x}$、$\vb{p}_k = \vb{x} + \sum_{j=1}^k h_j \vb{e}_j$（$k = 1, \dots, n$），于是 $f(\vb{x} + \vb{h}) - f(\vb{x}) = \sum_{k=1}^n \bigl(f(\vb{p}_k) - f(\vb{p}_{k-1})\bigr)$。在每一步中仅第 $k$ 个坐标改变 $h_k$，由拉格朗日中值定理~\ref{thm:calc:mvt}，存在 $\theta_k \in (0, 1)$ 使
+  \[
+    f(\vb{p}_k) - f(\vb{p}_{k-1}) = h_k \pdv{f}{x_k}(\vb{p}_{k-1} + \theta_k h_k \vb{e}_k).
+  \]
+  记 $\vb{q}_k = \vb{p}_{k-1} + \theta_k h_k \vb{e}_k$，则 $\norm{\vb{q}_k - \vb{x}} \le \norm{\vb{h}}$，因此余项满足
+  \[
+    \abs{f(\vb{x} + \vb{h}) - f(\vb{x}) - \inner{\nabla f(\vb{x})}{\vb{h}}}
+    \le \sum_{k=1}^n \abs{\pdv{f}{x_k}(\vb{q}_k) - \pdv{f}{x_k}(\vb{x})} \abs{h_k}
+    \le \norm{\vb{h}} \sum_{k=1}^n \abs{\pdv{f}{x_k}(\vb{q}_k) - \pdv{f}{x_k}(\vb{x})}.
+  \]
+  当 $\vb{h} \to \vb{0}$ 时，由各偏导数在 $\vb{x}$ 处的连续性知上式右侧求和因子趋于 $0$，从而余项为 $o(\norm{\vb{h}})$，证得 $f$ 在 $\vb{x}$ 处可微。
+\end{proof}
+
+\begin{remark}
+  定理~\ref{thm:calc:c1-diff}~中的逆命题一般不成立：即使多元函数连续且所有偏导数存在，也未必可微（参见习题~\ref{ex:calc:70}）。
+\end{remark}
+
+将柯西–施瓦茨不等式应用于式~\eqref{eq:calc:dir-deriv}：$\abs{D_{\vb{u}} f} = \abs{\inner{\nabla f}{\vb{u}}} \le \norm{\nabla f}\norm{\vb{u}} = \norm{\nabla f}$，立刻揭示出梯度的三条核心几何性质：当 $\nabla f(\vb{x}) \neq \vb{0}$ 时，单位方向 $\vb{u} = \nabla f / \norm{\nabla f}$ 是函数局部增长最快的方向，最大方向导数恰好等于 $\norm{\nabla f}$；且沿光滑等值曲线 $\vb{r}(t)$（满足 $f(\vb{r}(t)) = c$）求导得 $\inner{\nabla f(\vb{r}(t))}{\vb{r}'(t)} = 0$，表明非零梯度处处正交于等值线或等值面（见~\figref{fig:calc:grad-field}）。由此，对隐式曲面 $F(x, y, z) = 0$，当 $\nabla F \neq \vb{0}$ 时其单位法向量直接由
+\begin{equation}\label{eq:calc:implicit-normal}
+  \vb{n} = \frac{\nabla F}{\norm{\nabla F}}
+\end{equation}
+给出，这同时也是有符号距离场（SDF）表面法线计算与切平面构造的核心原理。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\linewidth]{calc_gradient_field.pdf}
+  \caption{二元标量场的等值线与处处正交的梯度向量场 $\nabla f$}\label{fig:calc:grad-field}
+\end{figure}
+
+\subsection{雅可比矩阵、海森矩阵与多元链式法则}
+
+当考虑一般向量映射 $\vb{f} : U \subseteq \RR^n \to \RR^m$ 时，其弗雷歇导数 $D\vb{f}(\vb{x})$ 在标准基下的矩阵表示即雅可比矩阵（Jacobian Matrix）：
+\begin{equation}\label{eq:calc:jacobian}
+  J_{\vb{f}}(\vb{x}) =
+  \begin{bmatrix}
+    \pdv{f_1}{x_1} & \cdots & \pdv{f_1}{x_n} \\
+    \vdots & \ddots & \vdots \\
+    \pdv{f_m}{x_1} & \cdots & \pdv{f_m}{x_n}
+  \end{bmatrix} \in \RR^{m \times n},
+\end{equation}
+它刻画了局部线性近似 $\vb{f}(\vb{x} + \Delta\vb{x}) \approx \vb{f}(\vb{x}) + J_{\vb{f}}(\vb{x})\Delta\vb{x}$。当 $m = n$ 时，方阵 $J_{\vb{f}}$ 的行列式 $\det J_{\vb{f}}$（常记作 $\frac{\partial(f_1, \dots, f_n)}{\partial(x_1, \dots, x_n)}$）刻画坐标变换造成的局部有向体积缩放比。
+
+\begin{theorem}{多元链式法则（Multivariable Chain Rule）}\label{thm:calc:multi-chain-rule}
+  设 $\vb{g} : U \subseteq \RR^n \to \RR^m$ 在 $\vb{x}$ 处可微，$\vb{f} : V \subseteq \RR^m \to \RR^k$ 在 $\vb{y} = \vb{g}(\vb{x}) \in V$ 处可微，则复合映射 $\vb{h} = \vb{f} \circ \vb{g}$ 在 $\vb{x}$ 处可微，且其雅可比矩阵等于矩阵乘积：
+  \begin{equation}\label{eq:calc:multi-chain}
+    J_{\vb{h}}(\vb{x}) = J_{\vb{f}}\bigl(\vb{g}(\vb{x})\bigr) J_{\vb{g}}(\vb{x}).
+  \end{equation}
+\end{theorem}
+
+特别地，若标量函数 $z = f(x_1, \dots, x_n)$ 的各变量均为单参数 $t$ 的可导函数，则式~\eqref{eq:calc:multi-chain}~退化为全导数公式 $\dv{z}{t} = \sum_{i=1}^n \pdv{f}{x_i}\dv{x_i}{t}$。在更深的分析层面，雅可比矩阵的可逆性支配着非线性方程的局部可解性：反函数定理断言，若 $C^1$ 映射 $\vb{f} : U \subseteq \RR^n \to \RR^n$ 在 $\vb{a}$ 处满足 $\det J_{\vb{f}}(\vb{a}) \neq 0$，则 $\vb{f}$ 在 $\vb{a}$ 的某邻域内存在 $C^1$ 逆映射，且 $J_{\vb{f}^{-1}}(\vb{f}(\vb{a})) = J_{\vb{f}}(\vb{a})^{-1}$；由此可进一步推出隐函数定理，它在约束优化（定理~\ref{thm:calc:lagrange}）与微分流形理论中居于核心地位~\cite{rudin-pma}。
+
+为了刻画标量函数 $f : U \subseteq \RR^n \to \RR$ 的二阶弯曲结构，定义其海森矩阵（Hessian Matrix）为梯度向量的雅可比矩阵 $H_f = J_{\nabla f}$：
+\begin{equation}\label{eq:calc:hessian}
+  H_f(\vb{x}) =
+  \begin{bmatrix}
+    \pdv[2]{f}{x_1} & \cdots & \dfrac{\partial^2 f}{\partial x_1 \partial x_n} \\[6pt]
+    \vdots & \ddots & \vdots \\[6pt]
+    \dfrac{\partial^2 f}{\partial x_n \partial x_1} & \cdots & \pdv[2]{f}{x_n}
+  \end{bmatrix} \in \RR^{n \times n}.
+\end{equation}
+各阶微商对象的映射维度与输出类型对照见~\tabref{tab:calc:grad-jac-hess}。
+
+\begin{table}[H]
+  \centering
+  \caption{导数、梯度、雅可比矩阵与海森矩阵的维度与阶数对照}\label{tab:calc:grad-jac-hess}
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{微分对象} & \textbf{映射类型} & \textbf{输出形式} & \textbf{阶数} \\
+    \midrule
+    一元导数 $f'(x)$ & $\RR \to \RR$ & 标量 & 一阶 \\
+    偏导数 $\partial_i f(\vb{x})$ & $\RR^n \to \RR$ & 标量 & 一阶 \\
+    梯度 $\nabla f(\vb{x})$ & $\RR^n \to \RR$ & $n \times 1$ 列向量 & 一阶 \\
+    雅可比矩阵 $J_{\vb{f}}(\vb{x})$ & $\RR^n \to \RR^m$ & $m \times n$ 矩阵（$J_f = (\nabla f)^T$） & 一阶 \\
+    海森矩阵 $H_f(\vb{x})$ & $\RR^n \to \RR$ & $n \times n$ 矩阵（$H_f = J_{\nabla f}$） & 二阶 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+当 $f \in C^2(U)$ 时，由克莱罗–施瓦茨定理~\ref{thm:calc:schwarz}~知 $H_f(\vb{x})$ 必为实对称矩阵。结合\ref{part:la}的实谱定理（定理~\ref{thm:la:spectral}），$H_f(\vb{x})$ 可正交对角化且特征值全为实数，从而结合多元二阶泰勒展开（定理~\ref{thm:calc:taylor-multi}）立得驻点 $\nabla f(\vb{x}^*) = \vb{0}$ 处的二阶极值判别法：
+\begin{itemize}
+  \item 若 $H_f(\vb{x}^*)$ 正定（全部特征值严格大于零），则 $\vb{x}^*$ 为严格局部极小值点；
+  \item 若 $H_f(\vb{x}^*)$ 负定（全部特征值严格小于零），则 $\vb{x}^*$ 为严格局部极大值点；
+  \item 若 $H_f(\vb{x}^*)$ 不定（同时具有正特征值与负特征值），则 $\vb{x}^*$ 为鞍点（Saddle Point）；
+  \item 若 $H_f(\vb{x}^*)$ 半正定或半负定且含零特征值，则二阶信息不足，需考察更高阶项或直接局部检验。
+\end{itemize}
+
+\section{多元积分学}\label{sec:calc:intn}
+
+\subsection{多重积分与富比尼定理}
+
+一元黎曼积分自然推广至高维有界区域 $D \subseteq \RR^n$：将区域剖分为微小体元 $\Delta V_k$ 并在其内采样求黎曼和极限，即定义二重积分 $\iint_D f(x, y)\dif A$、三重积分 $\iiint_\Omega f(x, y, z)\dif V$ 与一般 $n$ 重积分 $\int_D f(\vb{x})\dif\vb{x}$。它们分别描述曲面下方体积、三维介质总质量或高维联合概率密度累积。
+
+实际计算多重积分的核心工具是将高维积分化归为逐次一元积分，即累次积分（Iterated Integral）。
+
+\begin{theorem}{富比尼定理（Fubini's Theorem）}\label{thm:calc:fubini}
+  设 $f(x, y)$ 在矩形 $R = [a, b] \times [c, d]$ 上连续（更一般地，在勒贝格积分框架下绝对可积 $\iint_R \abs{f}\dif A < \infty$），则二重积分等于任意次序的累次积分：
+  \begin{equation}\label{eq:calc:fubini}
+    \iint_R f(x, y)\dif A = \int_a^b \left(\int_c^d f(x, y)\dif y\right)\dif x = \int_c^d \left(\int_a^b f(x, y)\dif x\right)\dif y.
+  \end{equation}
+  对于 $x$-型简单区域 $D = \setof{(x, y)}{a \le x \le b,\, g_1(x) \le y \le g_2(x)}$，相应有 $\iint_D f(x, y)\dif A = \int_a^b \left[\int_{g_1(x)}^{g_2(x)} f(x, y)\dif y\right]\dif x$。
+\end{theorem}
+
+在测度论框架下，若被积函数非负可测，托内利定理（Tonelli's Theorem）保证无须事先检验积分有限性即可安全交换积分次序（允许取值为 $+\infty$）。
+
+\subsection{多元积分换元定理与高斯积分}
+
+当积分区域或被积函数具有旋转或球对称性时，选择合适的曲线坐标系能极大简化计算。设 $\Phi : \Omega^* \to \Omega$ 为 $C^1$ 微分同胚（除零测度边界外双射且 $\det J_\Phi \neq 0$），则多重积分换元公式给出
+\begin{equation}\label{eq:calc:change-var}
+  \int_\Omega f(\vb{x})\dif\vb{x} = \int_{\Omega^*} f\bigl(\Phi(\vb{u})\bigr)\abs{\det J_\Phi(\vb{u})}\dif\vb{u}.
+\end{equation}
+几何上，绝对值因子 $\abs{\det J_\Phi(\vb{u})}$ 正是微小坐标长方体经局部线性映射 $J_\Phi$ 变换后的体积伸缩倍率。常见坐标系的雅可比因子汇总于~\tabref{tab:calc:coord-jacobians}。
+
+\begin{table}[H]
+  \centering
+  \caption{常用坐标系变换及其雅可比行列式与体积微元}\label{tab:calc:coord-jacobians}
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{坐标系} & \textbf{坐标变换公式} & \textbf{$\abs{\det J_\Phi}$} & \textbf{积分微元} \\
+    \midrule
+    笛卡尔坐标 & $(x, y, z)$ & $1$ & $\dif x\dif y\dif z$ \\
+    平面极坐标 & $x = r\cos\theta,\; y = r\sin\theta$ & $r$ & $r\dif r\dif\theta$ \\
+    柱坐标 & $x = r\cos\theta,\; y = r\sin\theta,\; z = z$ & $r$ & $r\dif r\dif\theta\dif z$ \\
+    球坐标 & $x = r\sin\theta\cos\phi,\; y = r\sin\theta\sin\phi,\; z = r\cos\theta$ & $r^2\sin\theta$ & $r^2\sin\theta\dif r\dif\theta\dif\phi$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{remark}
+  此处球坐标采用物理学与分析学惯例：$\theta \in [0, \pi]$ 为与正 $z$ 轴的夹角（极角），$\phi \in [0, 2\pi)$ 为 $xy$ 平面投影的方位角。
+\end{remark}
+
+下面展示富比尼定理与极坐标换元联手求解概率论中最著名反常积分的经典论证。
+
+\begin{proposition}{高斯积分（Gaussian Integral）}\label{prop:calc:gaussian-int}
+  全实轴上的高斯反常积分具有闭式精确值：
+  \begin{equation}\label{eq:calc:gaussian-int}
+    \int_{-\infty}^{+\infty} e^{-x^2}\dif x = \sqrt{\pi}.
+  \end{equation}
+\end{proposition}
+\begin{proof}
+  令 $I = \int_{-\infty}^{+\infty} e^{-x^2}\dif x$。当 $\abs{x} \ge 1$ 时 $e^{-x^2} \le e^{-\abs{x}}$，故该反常积分收敛且 $I > 0$。对任意半径 $R > 0$，记正方形 $S_R = [-R, R]^2$ 与圆盘 $D_R = \setof{(x, y)}{x^2 + y^2 \le R^2}$，显然满足包含关系 $D_R \subseteq S_R \subseteq D_{\sqrt{2}R}$。因被积函数 $e^{-(x^2 + y^2)} > 0$，由单调性及极坐标换元（\tabref{tab:calc:coord-jacobians}）得
+  \[
+    \iint_{D_R} e^{-(x^2 + y^2)}\dif A = \int_0^{2\pi}\!\!\int_0^R e^{-r^2} r\dif r\dif\theta = \pi(1 - e^{-R^2}).
+  \]
+  与此同时，在正方形上按富比尼定理~\ref{thm:calc:fubini}~分离变量得 $\iint_{S_R} e^{-(x^2 + y^2)}\dif A = \left(\int_{-R}^R e^{-x^2}\dif x\right)^2$。于是
+  \[
+    \pi(1 - e^{-R^2}) \le \left(\int_{-R}^R e^{-x^2}\dif x\right)^2 \le \pi(1 - e^{-2R^2}).
+  \]
+  令 $R \to +\infty$，由夹逼定理得 $I^2 = \pi$，结合 $I > 0$ 即证 $I = \sqrt{\pi}$。该结果直接决定了第四部分概率论中正态分布概率密度的归一化常数 $1 / \sqrt{2\pi\sigma^2}$。
+\end{proof}
+
+\subsection{含参变量积分与莱布尼茨积分法则}
+
+在物理建模、概率特征函数推导与参数优化中，常需对积分限和被积函数均依赖外部参数 $t$ 的积分求导。
+
+\begin{theorem}{莱布尼茨积分法则（Leibniz Integral Rule）}\label{thm:calc:leibniz-rule}
+  设函数 $f(x, t)$ 及偏导数 $\pdv{f}{t}(x, t)$ 在包含区域 $\setof{(x, t)}{t \in [t_1, t_2],\, x \in [a(t), b(t)]}$ 的开集上连续，且积分限 $a(t), b(t)$ 在 $[t_1, t_2]$ 上连续可导，则含参积分 $F(t) = \int_{a(t)}^{b(t)} f(x, t)\dif x$ 可导，且
+  \begin{equation}\label{eq:calc:leibniz-rule}
+    \dv{}{t}\int_{a(t)}^{b(t)} f(x, t)\dif x = f\bigl(b(t), t\bigr) b'(t) - f\bigl(a(t), t\bigr) a'(t) + \int_{a(t)}^{b(t)} \pdv{f}{t}(x, t)\dif x.
+  \end{equation}
+  特别地，当积分限 $a, b$ 为常数时，直接允许在积分号下对参数求导：$F'(t) = \int_a^b \pdv{f}{t}(x, t)\dif x$。
+\end{theorem}
+\begin{proof}
+  引入三元辅助函数 $G(u, v, w) = \int_u^v f(x, w)\dif x$，则 $F(t) = G(a(t), b(t), t)$。由微积分基本定理~\ref{thm:calc:ftc}~立得 $\pdv{G}{u} = -f(u, w)$ 且 $\pdv{G}{v} = f(v, w)$。对第三个变量 $w$，利用拉格朗日中值定理与偏导数 $\pdv{f}{t}$ 在紧矩形上的一致连续性（定理~\ref{thm:calc:heine-cantor}），得
+  \[
+    \frac{G(u, v, w + h) - G(u, v, w)}{h} - \int_u^v \pdv{f}{t}(x, w)\dif x
+    = \int_u^v \left(\pdv{f}{t}(x, w + \theta_x h) - \pdv{f}{t}(x, w)\right)\dif x \xrightarrow{h \to 0} 0,
+  \]
+  故 $\pdv{G}{w} = \int_u^v \pdv{f}{t}(x, w)\dif x$ 且各偏导连续。最后对 $G(a(t), b(t), t)$ 应用多元链式法则~\ref{thm:calc:multi-chain-rule}~即证式~\eqref{eq:calc:leibniz-rule}。
+\end{proof}

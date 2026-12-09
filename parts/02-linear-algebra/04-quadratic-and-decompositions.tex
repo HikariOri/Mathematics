@@ -1,0 +1,295 @@
+\chapter{二次型、正定矩阵与矩阵分解}\label{ch:la:decompositions}
+
+借助实对称矩阵的谱定理，本章深入研究二次型的几何定性、瑞利商极值刻画，并系统展开线性代数中最具威力的工具箱——矩阵分解体系，包括 LU、QR、Cholesky、奇异值分解（SVD）、舒尔分解与若尔当标准形~\cite{strang-la,horn-johnson-matrix}。
+
+\section{二次型、正定性与瑞利商}\label{sec:la:quadratic}
+
+\subsection{二次型与定性判据}
+
+实向量 $\vb{x} \in \RR^n$ 的二次齐次多项式 $f(\vb{x}) = \vb{x}^T A \vb{x}$ 称为二次型（Quadratic Form）。由于标量等于自身转置，对任意实方阵 $A$ 恒有 $\vb{x}^T A \vb{x} = \vb{x}^T \bigl(\frac{A + A^T}{2}\bigr) \vb{x}$，因此在不失一般性的前提下，研究实二次型一律约定系数矩阵 $A$ 为实对称矩阵。
+
+\begin{definition}{实对称矩阵的定性分类}\label{def:la:definiteness}
+  设 $A \in \RR^{n \times n}$ 为实对称矩阵。依据二次型 $\vb{x}^T A \vb{x}$ 在 $\RR^n \setminus \{\vb{0}\}$ 上的取值符号，将 $A$ 分为五类，其等价特征值条件汇总于~\tabref{tab:la:definiteness}。
+\end{definition}
+
+\begin{table}[H]
+  \centering
+  \caption{实对称矩阵的定性分类、记号与特征值判据}\label{tab:la:definiteness}
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{定性类别} & \textbf{记号} & \textbf{二次型条件} & \textbf{特征值条件} \\
+    \midrule
+    正定（Positive Definite, PD） & $A \succ 0$ & $\forall \vb{x} \neq \vb{0},\; \vb{x}^T A \vb{x} > 0$ & 全部 $\lambda_i > 0$ \\
+    半正定（Positive Semidefinite, PSD） & $A \succeq 0$ & $\forall \vb{x} \in \RR^n,\; \vb{x}^T A \vb{x} \ge 0$ & 全部 $\lambda_i \ge 0$ \\
+    负定（Negative Definite, ND） & $A \prec 0$ & $\forall \vb{x} \neq \vb{0},\; \vb{x}^T A \vb{x} < 0$ & 全部 $\lambda_i < 0$ \\
+    半负定（Negative Semidefinite, NSD） & $A \preceq 0$ & $\forall \vb{x} \in \RR^n,\; \vb{x}^T A \vb{x} \le 0$ & 全部 $\lambda_i \le 0$ \\
+    不定（Indefinite） & -- & 同时存在使之正与负的向量 & 同时存在正特征值与负特征值 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+二次型与特征值判据的等价性直接源于谱定理~\ref{thm:la:spectral}：令 $A = Q \Lambda Q^T$ 并作正交坐标变换 $\vb{y} = Q^T \vb{x}$，则 $\vb{x}^T A \vb{x} = \vb{y}^T \Lambda \vb{y} = \sum_{i=1}^n \lambda_i y_i^2$，二次型化为不含交叉项的纯平方和。几何上，二维正定二次型（如 $x^2 + y^2$）构成向上开口的碗形曲面，其等值线为封闭同心椭圆；半正定退化二次型（如 $x^2$）沿零特征方向平坦，等值线退化为平行直线；不定二次型（如 $x^2 - y^2$）呈鞍面，等值线为双曲线族，如~\figref{fig:la:quad-forms}~所示。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\linewidth]{la_quadratic_forms.pdf}
+  \caption{实对称矩阵二次型的等值线几何对比：正定、半正定与不定鞍点}\label{fig:la:quad-forms}
+\end{figure}
+
+无需求解特征值即可直接判定正定性的经典工具是西尔维斯特判据。
+
+\begin{theorem}{西尔维斯特判据（Sylvester's Criterion）}\label{thm:la:sylvester}
+  实对称矩阵 $A \in \RR^{n \times n}$ 正定，当且仅当其全部 $n$ 个顺序主子式（Leading Principal Minors）严格大于零：
+  \begin{equation}\label{eq:la:sylvester}
+    \det(A_{1:k, 1:k}) > 0, \qquad k = 1, 2, \dots, n.
+  \end{equation}
+  相应地，$A$ 半正定当且仅当其全部主子式（包括所有非顺序主子式，共 $2^n - 1$ 个）均非负。
+\end{theorem}
+
+在一般可逆线性变换 $\vb{x} = P\vb{y}$ 下，二次型变为 $\vb{y}^T (P^T A P) \vb{y}$。西尔维斯特惯性定律（Sylvester's Law of Inertia）指出：虽然合同变换 $B = P^T A P$ 一般会改变具体特征值，但正特征值个数 $n_+$、负特征值个数 $n_-$ 与零特征值个数 $n_0$（统称惯性指数）保持严格不变。
+
+由任意矩阵 $A \in \RR^{m \times n}$ 构造的格拉姆矩阵 $G = A^T A$ 恒满足 $\vb{x}^T G \vb{x} = \norm{A\vb{x}}_2^2 \ge 0$，故必对称半正定；且 $G \succ 0$ 当且仅当 $\ker(A) = \{\vb{0}\}$（即 $A$ 满列秩）。在全部 $n$ 阶实对称矩阵空间 $\mathbb{S}^n$ 上，引入勒夫纳偏序（Löwner Partial Order）：定义 $A \succeq B \iff A - B \succeq 0$。容易验证它满足自反性、反对称性与传递性，因而是 $\mathbb{S}^n$ 上的偏序关系（参见定义~\ref{def:sets:orders}），它是半正定规划（SDP）与协方差比较的基本语言~\cite{boyd-vandenberghe-convex}。
+
+\subsection{瑞利商与库朗–菲舍尔极小极大定理}
+
+实对称矩阵的特征值不仅是代数方程的根，还具有极其优雅的变分极值刻画，这是主成分分析、谱聚类与力学振动模态分析的共同基石。
+
+\begin{definition}{瑞利商（Rayleigh Quotient）}\label{def:la:rayleigh}
+  对实对称矩阵 $A \in \RR^{n \times n}$ 与非零向量 $\vb{x} \in \RR^n$，定义瑞利商为
+  \begin{equation}\label{eq:la:rayleigh}
+    R_A(\vb{x}) = \frac{\vb{x}^T A \vb{x}}{\vb{x}^T \vb{x}}.
+  \end{equation}
+\end{definition}
+
+\begin{theorem}{库朗–菲舍尔极小极大定理（Courant--Fischer Min-Max Theorem）}\label{thm:la:courant-fischer}
+  设实对称矩阵 $A \in \RR^{n \times n}$ 的特征值按降序排列为 $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_n$。则对每个 $k \in \{1, 2, \dots, n\}$，有
+  \begin{equation}\label{eq:la:courant-fischer}
+    \lambda_k = \max_{\dim(W) = k} \min_{\vb{x} \in W \setminus \{\vb{0}\}} R_A(\vb{x})
+              = \min_{\dim(U) = n - k + 1} \max_{\vb{x} \in U \setminus \{\vb{0}\}} R_A(\vb{x}).
+  \end{equation}
+  特别地，取 $k = 1$ 与 $k = n$ 得瑞利商极值定理：
+  \begin{equation}\label{eq:la:rayleigh-bounds}
+    \lambda_n = \min_{\vb{x} \neq \vb{0}} R_A(\vb{x}) \le R_A(\vb{x}) \le \max_{\vb{x} \neq \vb{0}} R_A(\vb{x}) = \lambda_1,
+  \end{equation}
+  上下界分别在对应于 $\lambda_1$ 与 $\lambda_n$ 的特征向量方向上取得。
+\end{theorem}
+\begin{proof}
+  由谱定理~\ref{thm:la:spectral}，取 $A$ 的标准正交特征向量基 $\{\vb{q}_1, \dots, \vb{q}_n\}$ 使 $A\vb{q}_i = \lambda_i \vb{q}_i$。对任意非零 $\vb{x} = \sum_{i=1}^n c_i \vb{q}_i$，由正交性得
+  \[
+    R_A(\vb{x}) = \frac{\sum_{i=1}^n \lambda_i c_i^2}{\sum_{i=1}^n c_i^2}.
+  \]
+  先证式~\eqref{eq:la:courant-fischer}~第一式（第二式对 $-A$ 应用第一式立得）。一方面，取特定的 $k$ 维子空间 $W_k = \Span(\vb{q}_1, \dots, \vb{q}_k)$；对任意 $\vb{x} \in W_k \setminus \{\vb{0}\}$，有 $c_{k+1} = \dots = c_n = 0$，从而
+  \[
+    R_A(\vb{x}) = \frac{\sum_{i=1}^k \lambda_i c_i^2}{\sum_{i=1}^k c_i^2} \ge \lambda_k,
+  \]
+  且在 $\vb{x} = \vb{q}_k$ 处取等，故 $\max_{\dim(W)=k} \min_{\vb{x} \in W \setminus \{\vb{0}\}} R_A(\vb{x}) \ge \lambda_k$。
+
+  另一方面，任取任意 $k$ 维子空间 $W \subseteq \RR^n$，考察 $(n - k + 1)$ 维子空间 $V_k = \Span(\vb{q}_k, \dots, \vb{q}_n)$。由子空间维数公式：
+  \[
+    \dim(W \cap V_k) = \dim(W) + \dim(V_k) - \dim(W + V_k) \ge k + (n - k + 1) - n = 1,
+  \]
+  故存在非零向量 $\vb{x}_0 \in W \cap V_k$。由于 $\vb{x}_0 \in V_k$，其前 $k - 1$ 个系数为零，于是
+  \[
+    \min_{\vb{x} \in W \setminus \{\vb{0}\}} R_A(\vb{x}) \le R_A(\vb{x}_0)
+    = \frac{\sum_{i=k}^n \lambda_i c_i^2}{\sum_{i=k}^n c_i^2} \le \lambda_k.
+  \]
+  因 $W$ 任意，对所有 $k$ 维子空间取最大值仍不超过 $\lambda_k$。结合两方向不等式，式~\eqref{eq:la:courant-fischer}~得证。
+\end{proof}
+
+\section{三角分解与正交三角分解}\label{sec:la:lu-qr-chol}
+
+矩阵分解的核心哲学在于将一般矩阵改写为若干结构简单、性质优良的因子矩阵（三角阵、正交阵、对角阵）之积，从而将求逆、求解线性系统、谱分析与低秩压缩转化为高速且稳定的基本步骤。全章涉及的主流矩阵分解汇总于~\tabref{tab:la:decompositions}。
+
+\begin{table}[H]
+  \centering
+  \caption{主流矩阵分解形式与适用条件总览}\label{tab:la:decompositions}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{分解名称} & \textbf{矩阵形式} & \textbf{适用条件} \\
+    \midrule
+    LU / LDU 分解 & $PA = LU$ 或 $PA = LDU$ & 一般方阵（配合行置换选主元） \\
+    QR 分解 & $A = QR$ & 任意矩形矩阵 \\
+    Cholesky 分解 & $A = L L^T$ & 实对称正定矩阵（$A \succ 0$） \\
+    $LDL^T$ 分解 & $A = L D L^T$ & 实对称矩阵（不定情形配合置换与分块） \\
+    特征分解 & $A = P \Lambda P^{-1}$ & 可对角化方阵 \\
+    奇异值分解（SVD） & $A = U \Sigma V^T$ & 任意实（或复）矩形矩阵 \\
+    舒尔分解（Schur） & $A = Q T Q^H$ & 任意复方阵（实阵对应准上三角实舒尔形） \\
+    若尔当标准形（Jordan） & $A = P J P^{-1}$ & 任意复方阵 \\
+    极分解（Polar） & $A = Q H$ & 任意矩阵（矩形情形 $Q$ 为部分等距） \\
+    非负矩阵分解（NMF） & $A \approx W H$ & 元素非负矩阵 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{LU 分解与 QR 分解}
+
+高斯消元过程的矩阵记录便是 LU 分解：对一般方阵 $A \in \RR^{n \times n}$，引入行置换矩阵 $P$（用于选主元，避免零主元或极小主元引发数值不稳定），可将其分解为 $PA = LU$，其中 $L$ 为主对角线全为 $1$ 的单位下三角矩阵，$U$ 为上三角矩阵。分解完成后，求解 $A\vb{x} = \vb{b}$ 只需两步 $O(n^2)$ 运算：先由前向代入解 $L\vb{y} = P\vb{b}$，再由回代解 $U\vb{x} = \vb{y}$，尤其适合系数矩阵固定而右端项反复变化的批量求解；同时行列式直接由 $U$ 的对角元乘积读出：$\det(A) = \det(P)^{-1} \prod_{i=1}^n U_{ii}$。若将 $U$ 的主对角元进一步提出，即得对称化的 $PA = LDU$ 分解。
+
+对于任意列满秩矩形矩阵 $A \in \RR^{m \times n}$（$m \ge n$），薄 QR 分解（Reduced QR Decomposition）写为 $A = QR$，其中 $Q \in \RR^{m \times n}$ 满足 $Q^T Q = I_n$，$R \in \RR^{n \times n}$ 为主对角元为正的上三角矩阵（若将 $Q$ 补齐为 $m \times m$ 正交阵并在 $R$ 下方补零行，则称完全 QR 分解）。算法实现主要有三种：修正 Gram--Schmidt（MGS）算法直接对应定理~\ref{thm:la:gram-schmidt}~的矩阵形式；Householder 反射（利用正交对称反射阵 $H = I - 2\vb{v}\vb{v}^T / (\vb{v}^T \vb{v})$ 逐列将主对角线以下元素一次性清零）具有极佳的数值后向稳定性；Givens 旋转则逐个将指定非零元素清零，擅长处理稀疏与带状矩阵。利用 QR 分解求解满列秩最小二乘问题，因正交变换保欧氏范数，$\norm{A\vb{x} - \vb{b}}_2 = \norm{QR\vb{x} - \vb{b}}_2$ 直接归结为求解上三角系统 $R\vb{x} = Q^T \vb{b}$，彻底避开了构造 $A^T A$ 的数值风险。
+
+\subsection{Cholesky 分解的存在性与唯一性}
+
+当系数矩阵对称正定时，LU 分解的对称版本——Cholesky 分解只需一般 LU 分解一半的计算量（约 $\frac{1}{3}n^3$ 次浮点运算）且无须选主元即天然数值稳定。
+
+\begin{theorem}{Cholesky 分解}\label{thm:la:cholesky}
+  任意实对称正定矩阵 $A \in \RR^{n \times n}$ 均存在唯一的分解
+  \begin{equation}\label{eq:la:cholesky}
+    A = L L^T,
+  \end{equation}
+  其中 $L \in \RR^{n \times n}$ 为主对角线元素全为严格正数的下三角矩阵。
+\end{theorem}
+\begin{proof}
+  先用数学归纳法证明存在性。当 $n = 1$ 时，$A = (a_{11})$ 且 $a_{11} > 0$，取 $L = (\sqrt{a_{11}})$ 即成立。假设对所有 $(n-1)$ 阶实对称正定矩阵定理成立。将 $n$ 阶实对称正定矩阵 $A$ 按首行首列分块为
+  \[
+    A = \begin{pmatrix} a_{11} & \vb{w}^T \\ \vb{w} & C \end{pmatrix},
+  \]
+  其中 $\vb{w} \in \RR^{n-1}$，$C \in \RR^{(n-1) \times (n-1)}$ 对称。取 $\vb{x} = \vb{e}_1$ 知 $a_{11} = \vb{e}_1^T A \vb{e}_1 > 0$，故可令 $l_{11} = \sqrt{a_{11}} > 0$ 与 $\vb{l} = \vb{w} / l_{11}$。由命题~\ref{prop:la:schur-det}~的分块消元，构造
+  \[
+    A = \begin{pmatrix} l_{11} & \vb{0}^T \\ \vb{l} & I_{n-1} \end{pmatrix}
+        \begin{pmatrix} 1 & \vb{0}^T \\ \vb{0} & S \end{pmatrix}
+        \begin{pmatrix} l_{11} & \vb{l}^T \\ \vb{0} & I_{n-1} \end{pmatrix},
+  \]
+  其中舒尔补 $S = C - \vb{l}\vb{l}^T = C - \frac{1}{a_{11}} \vb{w}\vb{w}^T$ 显然对称。为证 $S \succ 0$，任取非零向量 $\vb{y} \in \RR^{n-1}$，构造非零向量 $\vb{z} = (-\frac{1}{a_{11}}\vb{w}^T \vb{y},\; \vb{y}^T)^T \in \RR^n$，直接展开得
+  \[
+    0 < \vb{z}^T A \vb{z} = \frac{(\vb{w}^T \vb{y})^2}{a_{11}} - 2\frac{(\vb{w}^T \vb{y})^2}{a_{11}} + \vb{y}^T C \vb{y} = \vb{y}^T S \vb{y}.
+  \]
+  因此 $S$ 是 $(n-1)$ 阶实对称正定矩阵。由归纳假设，存在主对角元全为正的下三角矩阵 $L_2 \in \RR^{(n-1) \times (n-1)}$ 使 $S = L_2 L_2^T$。令
+  \[
+    L = \begin{pmatrix} l_{11} & \vb{0}^T \\ \vb{l} & L_2 \end{pmatrix},
+  \]
+  则 $L$ 为主对角元全正的下三角矩阵，且 $L L^T = A$，存在性得证。
+
+  下证唯一性。设 $A = L_1 L_1^T = L_2 L_2^T$，其中 $L_1, L_2$ 均为主对角元全正的下三角矩阵。因对角元全正，二者均可逆，令 $M = L_2^{-1} L_1$。一方面，下三角矩阵的逆与乘积仍为下三角矩阵，且 $M$ 的主对角元 $M_{ii} = (L_1)_{ii} / (L_2)_{ii} > 0$；另一方面，由 $L_1 L_1^T = L_2 L_2^T$ 整理得 $M M^T = L_2^{-1} L_1 L_1^T L_2^{-T} = I_n$，即 $M$ 为正交矩阵，故 $M^T = M^{-1}$ 既是上三角矩阵又是下三角矩阵，从而 $M$ 必为对角矩阵。结合 $M_{ii}^2 = 1$ 与 $M_{ii} > 0$ 得 $M = I_n$，即 $L_1 = L_2$。
+\end{proof}
+
+Cholesky 分解广泛应用于多元高斯随机向量采样（若 $\vb{z} \sim \mathcal{N}(\vb{0}, I)$，则 $\vb{\mu} + L\vb{z} \sim \mathcal{N}(\vb{\mu}, L L^T)$）、高斯过程回归与有限元求解器。对于对称但未必正定的矩阵，可采用无开方的 $A = L D L^T$ 分解（对称不定情形需结合 Bunch--Kaufman 选主元与 $2 \times 2$ 分块对角元）。
+
+\section{奇异值分解与低秩近似}\label{sec:la:svd}
+
+特征分解仅适用于可对角化方阵；而奇异值分解（Singular Value Decomposition, SVD）则突破了方阵与可对角化的双重枷锁，对任意矩形实（或复）矩阵普遍成立，堪称现代应用线性代数的“瑞士军刀”。
+
+\subsection{奇异值分解的存在性}
+
+\begin{theorem}{奇异值分解定理（SVD）}\label{thm:la:svd}
+  设 $A \in \RR^{m \times n}$ 为任意实矩阵且 $\rank(A) = r$。则存在正交矩阵 $U \in \RR^{m \times m}$、正交矩阵 $V \in \RR^{n \times n}$ 以及广义对角矩阵 $\Sigma \in \RR^{m \times n}$，使得
+  \begin{keyeq}
+    \begin{equation}\label{eq:la:svd}
+      A = U \Sigma V^T = \sum_{i=1}^r \sigma_i \vb{u}_i \vb{v}_i^T,
+    \end{equation}
+  \end{keyeq}
+  其中 $\Sigma$ 仅在主对角线前 $r$ 个位置为正实数 $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0$（称为 $A$ 的非零奇异值），其余元素全为零；$U$ 的列 $\vb{u}_1, \dots, \vb{u}_m$ 称为左奇异向量，$V$ 的列 $\vb{v}_1, \dots, \vb{v}_n$ 称为右奇异向量。
+\end{theorem}
+\begin{proof}
+  考察实对称半正定矩阵 $A^T A \in \RR^{n \times n}$。由谱定理~\ref{thm:la:spectral}，存在正交矩阵 $V = [\vb{v}_1, \dots, \vb{v}_n] \in \RR^{n \times n}$ 使 $A^T A \vb{v}_i = \lambda_i \vb{v}_i$，且特征值按降序排列为 $\lambda_1 \ge \dots \ge \lambda_r > 0 = \lambda_{r+1} = \dots = \lambda_n$（注意 $\ker(A^T A) = \ker(A)$，因为 $A^T A \vb{x} = \vb{0} \iff \norm{A\vb{x}}_2^2 = 0 \iff A\vb{x} = \vb{0}$，故 $\rank(A^T A) = \rank(A) = r$）。
+
+  令 $\sigma_i = \sqrt{\lambda_i} > 0$（$1 \le i \le r$）。对任意 $1 \le i, j \le n$，计算 $A\vb{v}_i$ 与 $A\vb{v}_j$ 的内积：
+  \[
+    (A\vb{v}_i)^T (A\vb{v}_j) = \vb{v}_i^T (A^T A \vb{v}_j) = \lambda_j (\vb{v}_i^T \vb{v}_j) = \lambda_j \delta_{ij}.
+  \]
+  由此可见：当 $i > r$ 时 $\norm{A\vb{v}_i}_2 = 0$，即 $A\vb{v}_i = \vb{0}$；当 $1 \le i \le r$ 时 $\norm{A\vb{v}_i}_2 = \sigma_i > 0$，定义
+  \[
+    \vb{u}_i = \frac{1}{\sigma_i} A\vb{v}_i \in \RR^m, \qquad i = 1, \dots, r,
+  \]
+  则 $\{\vb{u}_1, \dots, \vb{u}_r\}$ 构成 $\RR^m$ 中的标准正交向量组（事实上恰为 $\operatorname{Col}(A)$ 的标准正交基）。利用 Gram--Schmidt 过程将其扩充为 $\RR^m$ 的完整标准正交基 $\{\vb{u}_1, \dots, \vb{u}_m\}$，构成正交矩阵 $U = [\vb{u}_1, \dots, \vb{u}_m] \in \RR^{m \times m}$。
+
+  现在逐列检验 $AV = U\Sigma$：对 $1 \le i \le r$，$(AV)_{:, i} = A\vb{v}_i = \sigma_i \vb{u}_i = (U\Sigma)_{:, i}$；对 $r < i \le n$，$(AV)_{:, i} = A\vb{v}_i = \vb{0} = (U\Sigma)_{:, i}$。因此 $AV = U\Sigma$，右乘 $V^T = V^{-1}$ 即证式~\eqref{eq:la:svd}。
+\end{proof}
+
+SVD 揭示了任意线性变换最清晰的几何图像：作用 $A\vb{x} = U\Sigma V^T \vb{x}$ 依次完成三步操作——首先通过正交矩阵 $V^T$ 旋转/反射坐标系对齐主轴，其次由 $\Sigma$ 沿各正交坐标轴按 $\sigma_i$ 独立拉伸（并在维度不同时嵌入或投影），最后由正交矩阵 $U$ 旋转/反射至输出坐标系。在二维平面上，单位圆经任意线性映射变换为椭圆，椭圆的半轴方向与长度恰分别是左奇异向量与奇异值（见~\figref{fig:la:svd-geom}）。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{la_svd_geometry.pdf}
+  \caption{奇异值分解 $A = U\Sigma V^T$ 的几何作用：单位圆经旋转、主轴缩放与再旋转映为椭圆}\label{fig:la:svd-geom}
+\end{figure}
+
+从代数结构看，SVD 一次性给出了四大基本子空间的标准正交基：$\{\vb{u}_1, \dots, \vb{u}_r\}$ 张成 $\operatorname{Col}(A)$，$\{\vb{u}_{r+1}, \dots, \vb{u}_m\}$ 张成 $\ker(A^T)$，$\{\vb{v}_1, \dots, \vb{v}_r\}$ 张成 $\operatorname{Col}(A^T)$，$\{\vb{v}_{r+1}, \dots, \vb{v}_n\}$ 张成 $\ker(A)$。同时立即给出 $A^T A = V\Sigma^T \Sigma V^T$、$A A^T = U\Sigma\Sigma^T U^T$、$\rank(A) = \abs{\setof{i}{\sigma_i > 0}}$、谱范数 $\norm{A}_2 = \sigma_1$、Frobenius 范数 $\norm{A}_F = \sqrt{\sum_{i=1}^r \sigma_i^2}$ 以及伪逆 $A^+ = V\Sigma^+ U^T$。特征分解与奇异值分解的异同汇总于~\tabref{tab:la:eigen-vs-svd}。
+
+\begin{table}[H]
+  \centering
+  \caption{特征分解与奇异值分解（SVD）核心特征对比}\label{tab:la:eigen-vs-svd}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{对比维度} & \textbf{特征分解（Eigendecomposition）} & \textbf{奇异值分解（SVD）} \\
+    \midrule
+    适用矩阵 & 可对角化方阵 & 任意实或复矩形矩阵 \\
+    分解形式 & $A = P \Lambda P^{-1}$ & $A = U \Sigma V^T$ \\
+    数值范围 & 特征值可正可负甚至为复数 & 奇异值恒为非负实数 \\
+    基的正交性 & 特征向量一般不正交 & 左右奇异向量均构成标准正交基 \\
+    几何意义 & 同一空间内的不变方向及伸缩比 & 输入与输出空间的主轴及拉伸程度 \\
+    典型用途 & 动力系统、马尔可夫链、谱分析 & 最佳低秩近似、伪逆、PCA 与降噪 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{截断 SVD 与 Eckart--Young--Mirsky 定理}
+
+在图像压缩、推荐系统与潜在语义分析中，往往希望用秩不超过 $k$（$1 \le k < r$）的低秩矩阵 $B$ 尽可能好地逼近原矩阵 $A$。将 SVD 外积展开~\eqref{eq:la:svd}~仅保留前 $k$ 个最大奇异值项，得到截断 SVD：
+\begin{equation}\label{eq:la:trunc-svd}
+  A_k = \sum_{i=1}^k \sigma_i \vb{u}_i \vb{v}_i^T.
+\end{equation}
+下述经典定理证明：无论在谱范数还是 Frobenius 范数下，截断 SVD 都是全局最优的低秩近似。
+
+\begin{theorem}{Eckart--Young--Mirsky 最优低秩近似定理}\label{thm:la:eckart-young}
+  设 $A \in \RR^{m \times n}$ 的奇异值为 $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0$，且 $1 \le k < r$。则对任意满足 $\rank(B) \le k$ 的矩阵 $B \in \RR^{m \times n}$，截断 SVD $A_k$ 在谱范数与 Frobenius 范数下均达到全局最小近似误差：
+  \begin{align}
+    \min_{\rank(B) \le k} \norm{A - B}_2 &= \norm{A - A_k}_2 = \sigma_{k+1}, \label{eq:la:eym-2} \\
+    \min_{\rank(B) \le k} \norm{A - B}_F &= \norm{A - A_k}_F = \sqrt{\sum_{i=k+1}^r \sigma_i^2}. \label{eq:la:eym-f}
+  \end{align}
+\end{theorem}
+\begin{proof}
+  直接计算残差 $A - A_k = \sum_{i=k+1}^r \sigma_i \vb{u}_i \vb{v}_i^T$，其非零奇异值恰好为 $\sigma_{k+1}, \dots, \sigma_r$，故立得 $\norm{A - A_k}_2 = \sigma_{k+1}$ 与 $\norm{A - A_k}_F^2 = \sum_{i=k+1}^r \sigma_i^2$。以下证明任意 $\rank(B) \le k$ 的矩阵都不可能取得更小误差。
+
+  首先证谱范数下界~\eqref{eq:la:eym-2}。由秩–零度定理，$\dim(\ker B) = n - \rank(B) \ge n - k$。考察由前 $k + 1$ 个右奇异向量张成的子空间 $V_{k+1} = \Span(\vb{v}_1, \dots, \vb{v}_{k+1})$（维数 $k + 1$）。由维数公式：
+  \[
+    \dim(\ker B \cap V_{k+1}) \ge (n - k) + (k + 1) - n = 1,
+  \]
+  故存在单位向量 $\vb{x} \in \ker B \cap V_{k+1}$（满足 $\norm{\vb{x}}_2 = 1$ 与 $B\vb{x} = \vb{0}$）。将其展开为 $\vb{x} = \sum_{i=1}^{k+1} c_i \vb{v}_i$（$\sum_{i=1}^{k+1} c_i^2 = 1$），则
+  \[
+    \norm{A - B}_2^2 \ge \norm{(A - B)\vb{x}}_2^2 = \norm{A\vb{x}}_2^2
+    = \norm{\sum_{i=1}^{k+1} \sigma_i c_i \vb{u}_i}_2^2
+    = \sum_{i=1}^{k+1} \sigma_i^2 c_i^2 \ge \sigma_{k+1}^2 \sum_{i=1}^{k+1} c_i^2 = \sigma_{k+1}^2,
+  \]
+  开方即得 $\norm{A - B}_2 \ge \sigma_{k+1}$。
+
+  再证 Frobenius 范数下界~\eqref{eq:la:eym-f}。对任意 $j \ge 1$，记矩阵 $M$ 的第 $j$ 大奇异值为 $\sigma_j(M)$（当 $j > \rank(M)$ 时约定为 $0$）。任取 $\rank(B) \le k$，令 $C = A - B$。对任意 $i \in \{1, \dots, r - k\}$，取 $C$ 的截断 SVD 记作 $C_{i-1}$（秩不超过 $i - 1$），则 $\rank(B + C_{i-1}) \le k + i - 1$。将刚证完的谱范数最优性应用于秩不超过 $k + i - 1$ 的矩阵 $B + C_{i-1}$，得到外尔奇异值不等式（Weyl's Inequality for Singular Values）：
+  \[
+    \sigma_{k+i}(A) \le \norm{A - (B + C_{i-1})}_2 = \norm{C - C_{i-1}}_2 = \sigma_i(C) = \sigma_i(A - B).
+  \]
+  将上述不等式对 $i = 1, \dots, r - k$ 平方求和，并利用 Frobenius 范数等于全体奇异值平方和的平方根，立得
+  \[
+    \norm{A - B}_F^2 = \sum_{i=1}^{\min(m, n)} \sigma_i(A - B)^2 \ge \sum_{i=1}^{r-k} \sigma_i(A - B)^2 \ge \sum_{i=1}^{r-k} \sigma_{k+i}(A)^2 = \sum_{j=k+1}^r \sigma_j^2 = \norm{A - A_k}_F^2.
+  \]
+  两式均证毕。
+\end{proof}
+
+\section{舒尔分解、若尔当标准形、极分解与非负分解}\label{sec:la:other-decomp}
+
+对于不可对角化的非对称方阵，矩阵理论提供了两种互补的三角化分解：偏重数值稳定性的舒尔分解，以及偏重代数极简性的若尔当标准形。
+
+\begin{theorem}{舒尔三角化定理（Schur Decomposition）}\label{thm:la:schur}
+  任意复方阵 $A \in \CC^{n \times n}$ 均酉相似于一个上三角矩阵：存在酉矩阵 $Q \in \CC^{n \times n}$（$Q^H Q = I_n$）与上三角矩阵 $T \in \CC^{n \times n}$，使得
+  \begin{equation}\label{eq:la:schur}
+    A = Q T Q^H,
+  \end{equation}
+  且 $T$ 的主对角线元素恰好为 $A$ 的全部特征值。
+\end{theorem}
+
+定理~\ref{thm:la:schur}~的证明与实对称谱定理~\ref{thm:la:spectral}~完全平行：任取 $A$ 的一个单位特征向量 $\vb{q}_1$，扩充为 $\CC^n$ 的标准正交基构成酉矩阵 $Q_1 = [\vb{q}_1, U_1]$，则 $Q_1^H A Q_1$ 的第一列在 $(\lambda_1, \vb{0}^T)^T$ 处已呈上三角分块（区别仅在于非对称时右上块未必为零），随后对右下 $(n-1)$ 阶子块施数学归纳法即可。对实方阵，若要求全部在实数域内分解，可得实舒尔分解 $A = Q T Q^T$，其中 $Q$ 实正交，$T$ 为主对角线由 $1 \times 1$ 实特征值块和对应共轭复特征值对的 $2 \times 2$ 块组成的准上三角矩阵。正因为舒尔分解采用酉变换（条件数为 $1$），它成为数值线性代数中 QR 算法求特征值的标准目标形式。
+
+在纯代数理论与线性常微分方程研究中，若允许一般可逆相似变换 $A = P J P^{-1}$，则任意复方阵可进一步化简为若尔当标准形（Jordan Canonical Form），其中 $J = \diag(J_{k_1}(\lambda_1), \dots, J_{k_s}(\lambda_s))$ 由若干如下结构的若尔当块构成：
+\[
+  J_k(\lambda) = \begin{pmatrix}
+    \lambda & 1 & & \\
+    & \lambda & \ddots & \\
+    & & \ddots & 1 \\
+    & & & \lambda
+  \end{pmatrix}.
+\]
+每个特征值 $\lambda$ 对应的若尔当块个数等于其几何重数，所有对应块尺寸之和等于其代数重数。虽然若尔当标准形完整刻画了复方阵的相似不变量，但次对角线的 $1$ 对微小元素扰动极度敏感（可能使重特征值分裂并改变块结构），故实际数值软件从不直接计算若尔当形。
+
+此外，在连续介质力学与机器学习中还有两类重要分解：
+\begin{itemize}
+  \item 极分解（Polar Decomposition）：仿照复数的极坐标 $z = e^{i\theta} r$，任意方阵可分解为 $A = Q H$，其中 $Q$ 正交、$H = (A^T A)^{1/2} \succeq 0$（由 SVD $A = U\Sigma V^T$ 直接构造 $Q = U V^T$、$H = V\Sigma V^T$）。它将任意形变唯一拆解为沿正交主轴的纯拉伸变形 $H$ 与刚体旋转/反射 $Q$，广泛用于弹性力学与计算机动画。
+  \item 非负矩阵分解（Non-negative Matrix Factorization, NMF）：对元素非负的数据矩阵 $A \in \RR_{\ge 0}^{m \times n}$，寻求低秩非负因子 $W \in \RR_{\ge 0}^{m \times k}$ 与 $H \in \RR_{\ge 0}^{k \times n}$ 使 $A \approx W H$。由于禁止负号抵消，NMF 自动学习出“局部叠加”的语义基（如文本主题词或人脸五官部件），但该优化问题非凸，一般通过交替最小二乘或乘法更新求解局部最优。
+\end{itemize}

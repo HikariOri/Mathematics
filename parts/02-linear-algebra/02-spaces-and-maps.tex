@@ -1,0 +1,304 @@
+\chapter{向量空间、内积与线性映射}\label{ch:la:spaces}
+
+第一章从具体坐标数组出发介绍了向量与矩阵运算；本章将视角提升至公理化层面，建立向量空间、内积空间与线性映射的统一抽象理论~\cite{axler-ladw}。这一抽象不仅涵盖 $\RR^n$ 与矩阵空间，还天然统一了多项式空间、函数空间与量子态空间，并解释了矩阵为何本质上是线性映射在特定基下的坐标表征。
+
+\section{向量空间、基与维数}\label{sec:la:vector-spaces}
+
+\subsection{向量空间公理与子空间}
+
+\begin{definition}{向量空间}\label{def:la:vec-space}
+  设 $V$ 为非空集合，$\FF$ 为数域（通常取 $\RR$ 或 $\CC$）。若在 $V$ 上定义了向量加法 $(\vb{u}, \vb{v}) \mapsto \vb{u} + \vb{v}$ 与标量乘法 $(a, \vb{v}) \mapsto a\vb{v}$，且对任意 $\vb{u}, \vb{v}, \vb{w} \in V$ 及 $a, b \in \FF$ 满足~\tabref{tab:la:vs-axioms}~所列的十条公理，则称 $V$ 为域 $\FF$ 上的向量空间（Vector Space，亦称线性空间）。
+\end{definition}
+
+\begin{table}[H]
+  \centering
+  \caption{向量空间的十条基本公理}\label{tab:la:vs-axioms}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{公理名称} & \textbf{数学表达式} \\
+    \midrule
+    加法封闭性 & $\vb{u} + \vb{v} \in V$ \\
+    数乘封闭性 & $a\vb{v} \in V$ \\
+    加法交换律 & $\vb{u} + \vb{v} = \vb{v} + \vb{u}$ \\
+    加法结合律 & $(\vb{u} + \vb{v}) + \vb{w} = \vb{u} + (\vb{v} + \vb{w})$ \\
+    零向量存在性 & 存在 $\vb{0} \in V$ 使 $\vb{v} + \vb{0} = \vb{v}$ \\
+    加法逆元存在性 & 对每个 $\vb{v} \in V$ 存在 $-\vb{v} \in V$ 使 $\vb{v} + (-\vb{v}) = \vb{0}$ \\
+    数乘结合律 & $a(b\vb{v}) = (ab)\vb{v}$ \\
+    数乘单位元 & $1\vb{v} = \vb{v}$ \\
+    数乘对向量分配律 & $a(\vb{u} + \vb{v}) = a\vb{u} + a\vb{v}$ \\
+    数乘对标量分配律 & $(a + b)\vb{v} = a\vb{v} + b\vb{v}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+除坐标空间 $\RR^n$ 外，同尺寸矩阵全体 $\RR^{m \times n}$、次数不超过 $n$ 的多项式空间 $P_n$、以及闭区间上的连续函数空间 $C([0, 1])$ 均满足上述十条公理。
+
+若向量空间 $V$ 的非空子集 $W \subseteq V$ 自身在继承的加法与数乘下仍构成向量空间，则称 $W$ 为 $V$ 的子空间（Subspace）。判定子空间只需检验一条充要准则：$W$ 非空（常检验 $\vb{0} \in W$），且对任意线性组合封闭，即对一切 $\vb{u}, \vb{v} \in W$ 与 $a, b \in \FF$ 均有 $a\vb{u} + b\vb{v} \in W$。例如，在 $\RR^3$ 中过原点的直线和平面都是子空间，而不过原点的平面不含零向量，因此不是子空间。将子空间 $W$ 沿某个固定向量 $\vb{p} \in V$ 整体平移所得集合 $S = \vb{p} + W = \setof{\vb{p} + \vb{w}}{\vb{w} \in W}$ 称为仿射空间（Affine Space），直线 $\vb{x} = \vb{p} + t\vb{d}$ 与非齐次线性方程组的解集都是典型的仿射空间。
+
+\subsection{线性组合、线性无关、基与维数}
+
+\begin{definition}{线性组合、张成空间与线性无关}\label{def:la:span-indep}
+  设 $\vb{v}_1, \vb{v}_2, \dots, \vb{v}_k \in V$。
+  \begin{enumerate}
+    \item 形如 $\sum_{i=1}^k c_i \vb{v}_i$（$c_i \in \FF$）的向量称为该向量组的线性组合（Linear Combination）。
+    \item 全部线性组合构成的集合称为它们的张成空间（Span）：
+    \[
+      \Span(\vb{v}_1, \dots, \vb{v}_k) = \setof{\sum_{i=1}^k c_i \vb{v}_i}{c_1, \dots, c_k \in \FF}.
+    \]
+    它是包含 $\{\vb{v}_1, \dots, \vb{v}_k\}$ 的最小子空间。
+    \item 若线性方程 $c_1 \vb{v}_1 + c_2 \vb{v}_2 + \dots + c_k \vb{v}_k = \vb{0}$ 仅有零解 $c_1 = c_2 = \dots = c_k = 0$，则称该向量组线性无关（Linearly Independent）；否则称其线性相关（Linearly Dependent）。
+  \end{enumerate}
+\end{definition}
+
+线性无关意味着向量组中没有任何向量是冗余的（即无法被其余向量线性表出），而张成整个空间意味着向量组足以覆盖全部元素。同时具备“无冗余”与“全覆盖”双重品质的向量组便构成空间的坐标系。
+
+\begin{definition}{基与维数}\label{def:la:basis-dim}
+  若向量组 $\mathcal{B} = \{\vb{v}_1, \dots, \vb{v}_n\} \subseteq V$ 既线性无关又满足 $\Span(\mathcal{B}) = V$，则称 $\mathcal{B}$ 为 $V$ 的一组基（Basis）。有限维向量空间中任意一组基所含向量的个数是唯一不变的，称为 $V$ 的维数（Dimension），记作 $\dim(V) = n$（约定零空间 $\{\vb{0}\}$ 的维数为 $0$）。
+\end{definition}
+
+维数的良定义性由施泰尼茨交换引理（Steinitz Exchange Lemma）保证：在一个由 $m$ 个向量张成的空间中，任意线性无关向量组的长度均不超过 $m$；于是任意两组基彼此的长度都不超过对方，从而必然相等。由线性无关与张成性立即可见：向量组 $\{\vb{v}_1, \dots, \vb{v}_n\}$ 是 $V$ 的基，当且仅当 $V$ 中每个向量 $\vb{v}$ 都能唯一地表示为 $\vb{v} = \sum_{i=1}^n c_i \vb{v}_i$（若存在两种表示，两式相减即由线性无关推出系数全相等）。对于一般无限维向量空间，任意空间均存在哈梅尔基（Hamel Basis）这一事实依赖于选择公理的等价形式——佐恩引理（参见定理~\ref{thm:sets:ac-equiv}~与例~\ref{ex:sets:hamel-basis}）。
+
+例如，$\RR^3$ 的标准基为 $\vb{e}_1 = (1, 0, 0)^T$、$\vb{e}_2 = (0, 1, 0)^T$、$\vb{e}_3 = (0, 0, 1)^T$。常见向量空间的维数归纳于~\tabref{tab:la:space-dims}。
+
+\begin{table}[H]
+  \centering
+  \caption{常见实向量空间及其维数}\label{tab:la:space-dims}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{向量空间} & \textbf{维数} \\
+    \midrule
+    坐标空间 $\RR^n$ & $n$ \\
+    实矩阵空间 $\RR^{m \times n}$ & $mn$ \\
+    次数不超过 $n$ 的实多项式空间 $P_n$ & $n + 1$ \\
+    $n \times n$ 实对称矩阵空间 $\mathbb{S}^n$ & $n(n + 1)/2$ \\
+    闭区间连续函数空间 $C([0, 1])$ & 无限维 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{直和、商空间与对偶空间}
+
+基于已有子空间可以构造若干更深层的线性代数结构，汇总于~\tabref{tab:la:subspace-ops}。其中商空间 $V / W$ 正是以等价关系 $\vb{u} \sim \vb{v} \iff \vb{u} - \vb{v} \in W$（参见定义~\ref{def:sets:equiv-relation}）所构造的商集赋予自然线性运算的结果；而对偶空间 $V^*$ 则是理解张量协变分量、微分形式及现代微分几何的基石。
+
+\begin{table}[H]
+  \centering
+  \caption{子空间运算、商空间与对偶空间}\label{tab:la:subspace-ops}
+  \begin{tabular}{llp{0.48\linewidth}}
+    \toprule
+    \textbf{中文名称} & \textbf{英文名称} & \textbf{定义与说明} \\
+    \midrule
+    子空间之和 & Sum of Subspaces & $U + W = \setof{\vb{u} + \vb{w}}{\vb{u} \in U,\, \vb{w} \in W}$，满足维数公式 $\dim(U + W) = \dim U + \dim W - \dim(U \cap W)$ \\
+    子空间之交 & Intersection & $U \cap W$，任意族子空间之交仍为子空间 \\
+    直和 & Direct Sum & $V = U \oplus W$，指 $V = U + W$ 且 $U \cap W = \{\vb{0}\}$；此时每个向量分解唯一 \\
+    商空间 & Quotient Space & $V / W = \setof{\vb{v} + W}{\vb{v} \in V}$，将相差一个 $W$ 中向量的元素等同；有限维时 $\dim(V/W) = \dim V - \dim W$ \\
+    线性泛函 & Linear Functional & 线性映射 $f : V \to \FF$ \\
+    对偶空间 & Dual Space & $V^* = \mathcal{L}(V, \FF)$，由 $V$ 上全体线性泛函构成的向量空间 \\
+    对偶基 & Dual Basis & 给定 $V$ 的基 $\{\vb{e}_j\}$，$V^*$ 中唯一满足 $e^i(\vb{e}_j) = \delta^i_j$ 的基 $\{e^i\}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{内积空间、正交与投影}\label{sec:la:inner-product}
+
+纯向量空间仅有线性结构，尚无长度与角度的概念。赋予向量空间一个内积，便可在其上重建全部欧几里得几何。
+
+\begin{definition}{内积与内积空间}\label{def:la:inner-product}
+  设 $V$ 为实数域 $\RR$ 上的向量空间。若映射 $\inner{\cdot}{\cdot} : V \times V \to \RR$ 对任意 $\vb{u}, \vb{v}, \vb{w} \in V$ 与 $a, b \in \RR$ 满足：
+  \begin{enumerate}
+    \item 对称性：$\inner{\vb{u}}{\vb{v}} = \inner{\vb{v}}{\vb{u}}$；
+    \item 双线性：$\inner{a\vb{u} + b\vb{v}}{\vb{w}} = a\inner{\vb{u}}{\vb{w}} + b\inner{\vb{v}}{\vb{w}}$（由对称性对第二变元亦线性）；
+    \item 正定性：$\inner{\vb{v}}{\vb{v}} \ge 0$，且 $\inner{\vb{v}}{\vb{v}} = 0 \iff \vb{v} = \vb{0}$，
+  \end{enumerate}
+  则称 $\inner{\cdot}{\cdot}$ 为实内积（Inner Product），称配备内积的向量空间为实内积空间（Inner Product Space）。内积自然诱导范数 $\norm{\vb{v}} = \sqrt{\inner{\vb{v}}{\vb{v}}}$。
+
+  在复向量空间上，对称性推广为共轭对称性 $\inner{\vb{u}}{\vb{v}} = \overline{\inner{\vb{v}}{\vb{u}}}$，通常约定对第一变元共轭线性、对第二变元线性（或反之，如标准复内积 $\inner{\vb{u}}{\vb{v}} = \vb{u}^H \vb{v}$）。
+\end{definition}
+
+$\RR^n$ 上的标准点积 $\inner{\vb{u}}{\vb{v}} = \vb{u}^T \vb{v}$ 是内积最基本的例子；更一般地，对任意对称正定矩阵 $M \in \RR^{n \times n}$，加权内积 $\inner{\vb{u}}{\vb{v}}_M = \vb{u}^T M \vb{v}$ 定义了椭球几何下的广义度量；而在函数空间 $C([a, b])$ 上，$\inner{f}{g} = \int_a^b f(x)g(x)\dif x$ 定义了 $L^2$ 内积。
+
+\subsection{柯西–施瓦茨不等式与诱导范数}
+
+内积空间中一切几何不等式的源头是柯西–施瓦茨不等式。
+
+\begin{theorem}{柯西–施瓦茨不等式（Cauchy--Schwarz Inequality）}\label{thm:la:cauchy-schwarz}
+  在任意实或复内积空间 $V$ 中，对一切 $\vb{u}, \vb{v} \in V$ 恒有
+  \begin{equation}\label{eq:la:cauchy-schwarz}
+    \abs{\inner{\vb{u}}{\vb{v}}} \le \norm{\vb{u}} \norm{\vb{v}},
+  \end{equation}
+  且等号成立当且仅当 $\vb{u}$ 与 $\vb{v}$ 线性相关。
+\end{theorem}
+\begin{proof}
+  若 $\vb{v} = \vb{0}$，不等式两端均为 $0$，且 $\{\vb{u}, \vb{0}\}$ 线性相关，结论显然成立。现设 $\vb{v} \neq \vb{0}$，令标量 $\alpha = \inner{\vb{u}}{\vb{v}} / \norm{\vb{v}}^2$（采用对第一变元线性、第二变元共轭线性约定；若反之则取共轭，模长相同）。考察向量 $\vb{w} = \vb{u} - \alpha \vb{v}$，由内积的正定性得
+  \begin{align*}
+    0 \le \norm{\vb{u} - \alpha \vb{v}}^2
+    &= \inner{\vb{u} - \alpha \vb{v}}{\vb{u} - \alpha \vb{v}} \\
+    &= \norm{\vb{u}}^2 - \overline{\alpha}\inner{\vb{u}}{\vb{v}} - \alpha\overline{\inner{\vb{u}}{\vb{v}}} + \abs{\alpha}^2 \norm{\vb{v}}^2 \\
+    &= \norm{\vb{u}}^2 - \frac{\abs{\inner{\vb{u}}{\vb{v}}}^2}{\norm{\vb{v}}^2}.
+  \end{align*}
+  移项并两端同乘 $\norm{\vb{v}}^2 > 0$，立得 $\abs{\inner{\vb{u}}{\vb{v}}}^2 \le \norm{\vb{u}}^2 \norm{\vb{v}}^2$，开方即证式~\eqref{eq:la:cauchy-schwarz}。等号成立当且仅当 $\norm{\vb{u} - \alpha \vb{v}} = 0$，即 $\vb{u} = \alpha \vb{v}$，这等价于 $\vb{u}$ 与 $\vb{v}$ 线性相关。
+\end{proof}
+
+由此可直接验证诱导范数满足三角不等式：
+\[
+  \norm{\vb{u} + \vb{v}}^2 = \norm{\vb{u}}^2 + 2\operatorname{Re}\inner{\vb{u}}{\vb{v}} + \norm{\vb{v}}^2
+  \le \norm{\vb{u}}^2 + 2\norm{\vb{u}}\norm{\vb{v}} + \norm{\vb{v}}^2 = (\norm{\vb{u}} + \norm{\vb{v}})^2.
+\]
+同时，在实内积空间中，式~\eqref{eq:la:cauchy-schwarz}~保证了比值 $\inner{\vb{u}}{\vb{v}} / (\norm{\vb{u}}\norm{\vb{v}})$ 恒落于 $[-1, 1]$ 内，从而两非零向量间的夹角 $\theta = \arccos\bigl(\inner{\vb{u}}{\vb{v}} / (\norm{\vb{u}}\norm{\vb{v}})\bigr)$ 良定义。内积空间中的其余核心恒等式归纳于~\tabref{tab:la:inner-inequalities}。
+
+\begin{table}[H]
+  \centering
+  \caption{内积空间中的核心不等式与恒等式}\label{tab:la:inner-inequalities}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{名称} & \textbf{数学表达式} \\
+    \midrule
+    柯西–施瓦茨不等式 & $\abs{\inner{\vb{u}}{\vb{v}}} \le \norm{\vb{u}}\norm{\vb{v}}$ \\
+    三角不等式 & $\norm{\vb{u} + \vb{v}} \le \norm{\vb{u}} + \norm{\vb{v}}$ \\
+    勾股定理（$\vb{u} \perp \vb{v}$） & $\norm{\vb{u} + \vb{v}}^2 = \norm{\vb{u}}^2 + \norm{\vb{v}}^2$ \\
+    平行四边形恒等式 & $\norm{\vb{u} + \vb{v}}^2 + \norm{\vb{u} - \vb{v}}^2 = 2(\norm{\vb{u}}^2 + \norm{\vb{v}}^2)$ \\
+    帕塞瓦尔恒等式（标准正交基 $\{\vb{e}_i\}$） & $\norm{\vb{v}}^2 = \sum_i \abs{\inner{\vb{v}}{\vb{e}_i}}^2$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{标准正交基、Gram--Schmidt 正交化与正交投影}
+
+若 $\inner{\vb{u}}{\vb{v}} = 0$，称 $\vb{u}$ 与 $\vb{v}$ 正交（Orthogonal），记作 $\vb{u} \perp \vb{v}$。两两正交且各自范数为 $1$ 的基 $\{\vb{q}_1, \dots, \vb{q}_n\}$ 称为标准正交基（Orthonormal Basis），满足 $\inner{\vb{q}_i}{\vb{q}_j} = \delta_{ij}$。在标准正交基下，任意向量的坐标直接由内积读出：$\vb{v} = \sum_{i=1}^n \inner{\vb{v}}{\vb{q}_i}\vb{q}_i$，无须求解线性方程组；若在 $\RR^m$ 中将标准正交列向量排成矩阵 $Q = [\vb{q}_1, \dots, \vb{q}_n] \in \RR^{m \times n}$，则有 $Q^T Q = I_n$。
+
+\begin{theorem}{Gram--Schmidt 正交化}\label{thm:la:gram-schmidt}
+  设 $\vb{v}_1, \vb{v}_2, \dots, \vb{v}_n$ 是内积空间 $V$ 中一组线性无关的向量。按如下递推公式依次定义：
+  \begin{equation}\label{eq:la:gram-schmidt}
+    \vb{u}_k = \vb{v}_k - \sum_{i=1}^{k-1} \inner{\vb{v}_k}{\vb{q}_i}\vb{q}_i,
+    \qquad
+    \vb{q}_k = \frac{\vb{u}_k}{\norm{\vb{u}_k}}, \qquad k = 1, 2, \dots, n,
+  \end{equation}
+  则每一步均有 $\vb{u}_k \neq \vb{0}$，所得向量组 $\{\vb{q}_1, \dots, \vb{q}_n\}$ 构成一组标准正交向量组，且对每个 $k = 1, \dots, n$ 均满足
+  \[
+    \Span(\vb{q}_1, \dots, \vb{q}_k) = \Span(\vb{v}_1, \dots, \vb{v}_k).
+  \]
+\end{theorem}
+\begin{proof}
+  对 $k$ 施数学归纳法。当 $k = 1$ 时，由线性无关知 $\vb{v}_1 \neq \vb{0}$，故 $\vb{u}_1 = \vb{v}_1 \neq \vb{0}$，$\vb{q}_1 = \vb{v}_1 / \norm{\vb{v}_1}$ 是单位向量且 $\Span(\vb{q}_1) = \Span(\vb{v}_1)$。
+
+  设命题对 $k - 1$ 成立，即 $\{\vb{q}_1, \dots, \vb{q}_{k-1}\}$ 为 $\Span(\vb{v}_1, \dots, \vb{v}_{k-1})$ 的标准正交基。首先检验 $\vb{u}_k \neq \vb{0}$：若 $\vb{u}_k = \vb{0}$，则 $\vb{v}_k = \sum_{i=1}^{k-1} \inner{\vb{v}_k}{\vb{q}_i}\vb{q}_i \in \Span(\vb{q}_1, \dots, \vb{q}_{k-1}) = \Span(\vb{v}_1, \dots, \vb{v}_{k-1})$，这与 $\{\vb{v}_1, \dots, \vb{v}_k\}$ 线性无关矛盾，故 $\norm{\vb{u}_k} > 0$ 且 $\vb{q}_k$ 良定义并满足 $\norm{\vb{q}_k} = 1$。其次，对任意 $1 \le j \le k - 1$，利用归纳假设 $\inner{\vb{q}_i}{\vb{q}_j} = \delta_{ij}$ 计算内积：
+  \[
+    \inner{\vb{u}_k}{\vb{q}_j} = \inner{\vb{v}_k}{\vb{q}_j} - \sum_{i=1}^{k-1} \inner{\vb{v}_k}{\vb{q}_i}\inner{\vb{q}_i}{\vb{q}_j}
+    = \inner{\vb{v}_k}{\vb{q}_j} - \inner{\vb{v}_k}{\vb{q}_j} = 0,
+  \]
+  从而 $\vb{q}_k \perp \vb{q}_j$。最后，由式~\eqref{eq:la:gram-schmidt}~知 $\vb{q}_k$ 是 $\vb{v}_k$ 与 $\vb{q}_1, \dots, \vb{q}_{k-1}$ 的线性组合，故 $\Span(\vb{q}_1, \dots, \vb{q}_k) \subseteq \Span(\vb{v}_1, \dots, \vb{v}_k)$；反之移项可见 $\vb{v}_k$ 亦属于 $\Span(\vb{q}_1, \dots, \vb{q}_k)$，故两张成空间相等。归纳完成。
+\end{proof}
+
+Gram--Schmidt 过程不仅证明了任意有限维内积空间都存在标准正交基，而且其系数矩阵直接给出矩阵的 QR 分解（第~\ref{sec:la:lu-qr-chol}~节）。
+
+给定子空间 $W \subseteq V$，定义其正交补（Orthogonal Complement）为
+\[
+  W^\perp = \setof{\vb{v} \in V}{\forall \vb{w} \in W,\, \inner{\vb{v}}{\vb{w}} = 0}.
+\]
+在有限维内积空间中，$W$ 与 $W^\perp$ 将整个空间分解为正交直和 $V = W \oplus W^\perp$，并引出逼近论与最小二乘的几何核心——正交投影定理。
+
+\begin{theorem}{正交投影定理（Best Approximation Theorem）}\label{thm:la:projection}
+  设 $W$ 是内积空间 $V$ 的有限维子空间，$\{\vb{q}_1, \dots, \vb{q}_k\}$ 为 $W$ 的任意一组标准正交基。对任意 $\vb{x} \in V$，定义其在 $W$ 上的正交投影为
+  \begin{equation}\label{eq:la:orth-proj}
+    \proj_W(\vb{x}) = \sum_{i=1}^k \inner{\vb{x}}{\vb{q}_i}\vb{q}_i.
+  \end{equation}
+  则残差 $\vb{x} - \proj_W(\vb{x}) \in W^\perp$，且 $\proj_W(\vb{x})$ 是 $W$ 中距离 $\vb{x}$ 最近的唯一向量：对任意 $\vb{w} \in W$，
+  \[
+    \norm{\vb{x} - \vb{w}} \ge \norm{\vb{x} - \proj_W(\vb{x})},
+  \]
+  等号成立当且仅当 $\vb{w} = \proj_W(\vb{x})$。特别地，$V = W \oplus W^\perp$。
+\end{theorem}
+\begin{proof}
+  记 $\hat{\vb{x}} = \proj_W(\vb{x}) \in W$。对每个基向量 $\vb{q}_j$（$1 \le j \le k$），有
+  \[
+    \inner{\vb{x} - \hat{\vb{x}}}{\vb{q}_j} = \inner{\vb{x}}{\vb{q}_j} - \sum_{i=1}^k \inner{\vb{x}}{\vb{q}_i}\inner{\vb{q}_i}{\vb{q}_j} = \inner{\vb{x}}{\vb{q}_j} - \inner{\vb{x}}{\vb{q}_j} = 0,
+  \]
+  因此 $\vb{x} - \hat{\vb{x}} \in W^\perp$。对任意 $\vb{w} \in W$，由于 $\hat{\vb{x}} - \vb{w} \in W$，它与 $\vb{x} - \hat{\vb{x}} \in W^\perp$ 正交。由勾股定理得
+  \[
+    \norm{\vb{x} - \vb{w}}^2 = \norm{(\vb{x} - \hat{\vb{x}}) + (\hat{\vb{x}} - \vb{w})}^2 = \norm{\vb{x} - \hat{\vb{x}}}^2 + \norm{\hat{\vb{x}} - \vb{w}}^2 \ge \norm{\vb{x} - \hat{\vb{x}}}^2.
+  \]
+  等号成立当且仅当 $\norm{\hat{\vb{x}} - \vb{w}}^2 = 0$，即 $\vb{w} = \hat{\vb{x}}$。又因 $\vb{x} = \hat{\vb{x}} + (\vb{x} - \hat{\vb{x}}) \in W + W^\perp$，且若 $\vb{z} \in W \cap W^\perp$ 则 $\inner{\vb{z}}{\vb{z}} = 0 \Rightarrow \vb{z} = \vb{0}$，故 $V = W \oplus W^\perp$。
+\end{proof}
+
+在欧氏空间 $\RR^m$ 中，若 $Q \in \RR^{m \times k}$ 的列向量构成 $W$ 的标准正交基，则式~\eqref{eq:la:orth-proj}~的矩阵形式即为 $P = Q Q^T$；对一般满列秩矩阵 $A \in \RR^{m \times k}$（其列空间为 $W$），正交投影矩阵为 $P = A(A^T A)^{-1} A^T$；若 $A$ 秩亏，则借助 Moore--Penrose 伪逆（定义~\ref{def:la:pinv}）统一写为 $P = A A^+$。容易验证，矩阵 $P \in \RR^{m \times m}$ 是正交投影矩阵当且仅当其同时满足幂等性 $P^2 = P$ 与对称性 $P^T = P$。
+
+\section{线性映射、坐标变换与仿射变换}\label{sec:la:linear-maps}
+
+\subsection{线性映射、核空间与秩–零度定理}
+
+正如集合论中的一般函数保持集合元素间的对应关系（定义~\ref{def:sets:inj-surj-bij}），向量空间之间保持线性结构的映射称为线性映射。
+
+\begin{definition}{线性映射}\label{def:la:linear-map}
+  设 $V, W$ 为同一数域 $\FF$ 上的向量空间。若映射 $T : V \to W$ 对任意 $\vb{u}, \vb{v} \in V$ 与 $a, b \in \FF$ 均满足
+  \begin{equation}\label{eq:la:linear-map}
+    T(a\vb{u} + b\vb{v}) = a T(\vb{u}) + b T(\vb{v}),
+  \end{equation}
+  则称 $T$ 为从 $V$ 到 $W$ 的线性映射（Linear Map）；当 $V = W$ 时亦称线性算子（Linear Operator）。
+\end{definition}
+
+令 $a = b = 0$ 立知任何线性映射必保持零向量：$T(\vb{0}_V) = \vb{0}_W$。线性映射 $T : V \to W$ 关联着两个核心子空间：
+\begin{itemize}
+  \item 核空间（Kernel / Null Space）：$\ker(T) = \setof{\vb{v} \in V}{T(\vb{v}) = \vb{0}_W} \subseteq V$，其维数称为零度（Nullity）；
+  \item 像空间（Image / Range）：$\im(T) = \setof{T(\vb{v})}{\vb{v} \in V} \subseteq W$，其维数称为秩（Rank）。
+\end{itemize}
+结合集合论的单满射定义（定义~\ref{def:sets:inj-surj-bij}），线性映射 $T$ 是单射当且仅当 $\ker(T) = \{\vb{0}_V\}$（因为 $T(\vb{u}) = T(\vb{v}) \iff T(\vb{u} - \vb{v}) = \vb{0}_W$）；是满射当且仅当 $\im(T) = W$；既是单射又是满射的线性映射称为线性同构（Isomorphism），此时存在线性逆映射 $T^{-1} : W \to V$。当 $V = W$ 时，线性映射称为自同态（Endomorphism），可逆自同态称为自同构（Automorphism）。
+
+核空间与像空间的维数之间存在一条贯穿整个线性代数的守恒律。
+
+\begin{theorem}{秩–零度定理（Rank--Nullity Theorem）}\label{thm:la:rank-nullity-map}
+  设 $V$ 为有限维向量空间，$T : V \to W$ 为线性映射，则 $\ker(T)$ 与 $\im(T)$ 均为有限维子空间，且满足
+  \begin{equation}\label{eq:la:rank-nullity-map}
+    \dim(\im T) + \dim(\ker T) = \dim(V).
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  记 $n = \dim(V)$，$k = \dim(\ker T) \le n$，取 $\ker(T)$ 的一组基 $\{\vb{u}_1, \dots, \vb{u}_k\}$（若 $k = 0$ 则取空集）。由基扩张定理，可将该线性无关组扩充为 $V$ 的一组基 $\{\vb{u}_1, \dots, \vb{u}_k, \vb{v}_1, \dots, \vb{v}_r\}$，其中 $k + r = n$。下面证明 $\mathcal{S} = \{T(\vb{v}_1), \dots, T(\vb{v}_r)\}$ 是 $\im(T)$ 的一组基。
+
+  首先证张成性：任取 $\vb{w} = T(\vb{v}) \in \im(T)$，将 $\vb{v} \in V$ 沿上述基展开为 $\vb{v} = \sum_{i=1}^k a_i \vb{u}_i + \sum_{j=1}^r b_j \vb{v}_j$。作用 $T$ 并注意到 $T(\vb{u}_i) = \vb{0}_W$，即得
+  \[
+    \vb{w} = T(\vb{v}) = \sum_{j=1}^r b_j T(\vb{v}_j) \in \Span(\mathcal{S}).
+  \]
+  其次证线性无关性：设 $\sum_{j=1}^r c_j T(\vb{v}_j) = \vb{0}_W$。由线性性得 $T\bigl(\sum_{j=1}^r c_j \vb{v}_j\bigr) = \vb{0}_W$，从而 $\sum_{j=1}^r c_j \vb{v}_j \in \ker(T)$。因此存在标量 $d_1, \dots, d_k$ 使
+  \[
+    \sum_{j=1}^r c_j \vb{v}_j = \sum_{i=1}^k d_i \vb{u}_i \implies \sum_{i=1}^k d_i \vb{u}_i - \sum_{j=1}^r c_j \vb{v}_j = \vb{0}_V.
+  \]
+  由于 $\{\vb{u}_1, \dots, \vb{u}_k, \vb{v}_1, \dots, \vb{v}_r\}$ 是 $V$ 的基，所有系数必为零，特别地 $c_1 = \dots = c_r = 0$。故 $\mathcal{S}$ 是 $\im(T)$ 的基，$\dim(\im T) = r$，从而 $\dim(\im T) + \dim(\ker T) = r + k = n = \dim(V)$。
+\end{proof}
+
+\subsection{矩阵表示、基变换与仿射齐次坐标}
+
+在有限维向量空间 $V$（基为 $\mathcal{B} = \{\vb{b}_1, \dots, \vb{b}_n\}$）与 $W$（基为 $\mathcal{C} = \{\vb{c}_1, \dots, \vb{c}_m\}$）选定基后，任意线性映射 $T : V \to W$ 完全由其对基向量的像 $T(\vb{b}_1), \dots, T(\vb{b}_n)$ 唯一决定：将每个像在基 $\mathcal{C}$ 下的坐标作为第 $j$ 列，便构成 $T$ 的表示矩阵 $A \in \FF^{m \times n}$，使得 $[T(\vb{x})]_{\mathcal{C}} = A [\vb{x}]_{\mathcal{B}}$。在标准欧氏平面 $\RR^2$ 中，几种基本几何线性变换对应的标准矩阵汇总于~\tabref{tab:la:2d-transforms}。
+
+\begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.35}
+  \caption{常见二维几何线性变换及其标准矩阵}\label{tab:la:2d-transforms}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{几何变换} & \textbf{二维变换矩阵} \\
+    \midrule
+    缩放（沿坐标轴缩放 $s_x, s_y$ 倍） & $\begin{psmallmatrix} s_x & 0 \\ 0 & s_y \end{psmallmatrix}$ \\
+    逆时针旋转角 $\theta$ & $\begin{psmallmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{psmallmatrix}$ \\
+    水平剪切（剪切因子 $k$） & $\begin{psmallmatrix} 1 & k \\ 0 & 1 \end{psmallmatrix}$ \\
+    关于 $Y$ 轴反射 & $\begin{psmallmatrix} -1 & 0 \\ 0 & 1 \end{psmallmatrix}$ \\
+    向 $X$ 轴正交投影 & $\begin{psmallmatrix} 1 & 0 \\ 0 & 0 \end{psmallmatrix}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+若在同一空间 $V$ 上切换坐标系，设新基向量在旧基下的坐标依次排成可逆过渡矩阵 $P = [\vb{b}_1, \dots, \vb{b}_n]$，则同一向量的旧坐标与新坐标满足
+\[
+  [\vb{v}]_{\text{old}} = P [\vb{v}]_{\text{new}}, \qquad [\vb{v}]_{\text{new}} = P^{-1} [\vb{v}]_{\text{old}}.
+\]
+由此，同一线性算子 $T : V \to V$ 在新旧两组基下的表示矩阵满足相似变换（Similarity Transformation）：
+\begin{equation}\label{eq:la:similarity}
+  A_{\text{new}} = P^{-1} A_{\text{old}} P.
+\end{equation}
+容易验证，矩阵相似关系满足自反性、对称性与传递性，因而是方阵集合上的等价关系（定义~\ref{def:sets:equiv-relation}）；相似矩阵本质上是同一个线性算子在不同观测坐标系下的不同“投影”。
+
+在几何建模与计算机图形学中，经常需要将线性变换与平移组合为仿射变换（Affine Transformation）$T(\vb{x}) = A\vb{x} + \vb{b}$。当 $\vb{b} \neq \vb{0}$ 时，$T(\vb{0}) = \vb{b} \neq \vb{0}$，故仿射变换不是原空间上的线性映射。为此引入齐次坐标（Homogeneous Coordinates），在三维点末尾补 $1$ 升维至 $\RR^4$，便将仿射变换统一为单个 $4 \times 4$ 矩阵乘法：
+\begin{equation}\label{eq:la:homogeneous}
+  \begin{pmatrix} \vb{x}' \\ 1 \end{pmatrix}
+  = \begin{pmatrix} A & \vb{b} \\ \vb{0}^T & 1 \end{pmatrix}
+    \begin{pmatrix} \vb{x} \\ 1 \end{pmatrix}.
+\end{equation}
+式~\eqref{eq:la:homogeneous}~使平移、旋转与缩放的连续复合归结为简单的矩阵连乘，构成了计算机图形学中模型矩阵（Model Matrix）与视图矩阵（View Matrix）的代数基础；若进一步放宽末行约束并配合齐次除法，则可表达三维透视投影（射影变换）。

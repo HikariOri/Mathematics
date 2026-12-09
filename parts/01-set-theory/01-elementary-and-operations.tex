@@ -1,0 +1,237 @@
+\chapter{基础集合论与集合运算}\label{ch:sets:elementary}
+
+集合论（Set Theory）是现代数学大厦的基石。自康托尔（Georg Cantor）在十九世纪末创立无穷集合理论以来，几乎所有核心数学对象——包括自然数、实数、函数、向量空间、拓扑空间与概率空间——均可在集合论框架内获得严密定义（入门导引参见~\cite{halmos-naive-set-theory}，系统公理化构造参见~\cite{enderton-set-theory}）。本章建立初等集合论的基本记号与运算体系，为后续逻辑、关系、映射与测度论的展开提供统一语言。
+
+\section{集合的基本概念}\label{sec:sets:elementary}
+
+在初等阶段，我们以直觉方式理解“集合”与“隶属”这两个最原始的概念；至于为何不能无限制地按任意性质构造集合，将在第六章的公理化体系（第~\ref{sec:sets:axiomatic}~节）中详加剖析。
+
+\subsection{集合、元素与外延原则}
+
+\begin{definition}{集合与隶属关系}\label{def:sets:set-element}
+  集合（Set）是指由若干确定且彼此可区分的对象汇集而成的整体，构成集合的各个对象称为该集合的元素（Element）。若对象 $x$ 是集合 $A$ 的元素，称 $x$ 属于 $A$，记作 $x \in A$；否则称 $x$ 不属于 $A$，记作 $x \notin A$。
+\end{definition}
+
+集合完全由其所包含的元素唯一确定，而不依赖于元素的书写顺序或重复次数。这一性质在公理化体系中被称为外延原则（Extensionality）。例如，$\{1, 2, 2, 3\} = \{3, 2, 1\} = \{1, 2, 3\}$。需要注意，集合本身亦可以作为另一集合的元素，从而形成层级嵌套结构。
+
+\begin{example}[嵌套集合与层级辨析]\label{ex:sets:nested-set}
+  考虑集合 $B = \{1, \{2, 3\}\}$。该集合恰含两个元素，即数字 $1$ 与二元集合 $\{2, 3\}$，故有 $1 \in B$ 且 $\{2, 3\} \in B$，但 $2 \notin B$ 且 $3 \notin B$。若需记录元素出现的重数（如组合计数或代数根重数），则应采用多重集合（Multiset），其严格定义为二元组 $(A, m)$，其中重数函数 $m : A \to \NN^+$ 指定每个元素的出现次数。
+\end{example}
+
+在数学实践中，描述集合主要有三种方式：当元素较少或规律一目了然时采用列举法，如 $A = \{2, 4, 6, 8, 10\}$；更一般地，给定背景集合 $U$ 及关于元素 $x$ 的谓词 $P(x)$，采用描述法（Set-builder Notation）记作
+\begin{equation}\label{eq:sets:builder}
+  A = \setof{x \in U}{P(x)},
+\end{equation}
+例如偶数集合可写为 $\setof{x \in \ZZ}{\exists k \in \ZZ,\, x = 2k}$；而在实数分析中，连续子集通常采用区间记号，如开区间 $(a, b) = \setof{x \in \RR}{a < x < b}$、闭区间 $[a, b] = \setof{x \in \RR}{a \le x \le b}$、半开区间 $[a, b)$ 与 $(a, b]$，以及无界区间 $(-\infty, a]$ 与 $(a, +\infty)$。
+
+全书频繁使用的基础数系约定汇总于~\tabref{tab:sets:number-sets}，它们构成严格递增的包含链
+\begin{equation}\label{eq:sets:number-chain}
+  \NN \subsetneq \ZZ \subsetneq \QQ \subsetneq \RR \subsetneq \CC.
+\end{equation}
+
+\begin{table}[H]
+  \centering
+  \caption{全书统一采用的基础数系记号}\label{tab:sets:number-sets}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{符号} & \textbf{名称} & \textbf{说明} \\
+    \midrule
+    $\NN$ & 自然数集（Natural Numbers） & $\{0, 1, 2, 3, \dots\}$ \\
+    $\NN^+$ & 正整数集（Positive Integers） & $\{1, 2, 3, \dots\}$ \\
+    $\ZZ$ & 整数集（Integers） & $\{\dots, -2, -1, 0, 1, 2, \dots\}$ \\
+    $\QQ$ & 有理数集（Rational Numbers） & $\setof{p / q}{p \in \ZZ,\, q \in \NN^+}$ \\
+    $\RR$ & 实数集（Real Numbers） & 完备有序域 \\
+    $\CC$ & 复数集（Complex Numbers） & $\setof{a + b i}{a, b \in \RR}$ \\
+    $\RR^n, \CC^n$ & $n$ 维坐标空间 & 实或复 $n$ 元有序组全体 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{remark}
+  全书统一采用集合论与数理逻辑的标准约定 $0 \in \NN$，即 $\NN = \{0, 1, 2, \dots\}$，而将正整数集记作 $\NN^+$。在分析学或数论文献中，部分作者约定 $0 \notin \NN$，阅读时应留意上下文说明。
+\end{remark}
+
+\subsection{空集、包含关系与集合相等}
+
+\begin{definition}{子集与集合相等}\label{def:sets:subset}
+  设 $A, B$ 为集合。若 $A$ 的每个元素都属于 $B$，则称 $A$ 是 $B$ 的子集（Subset），记作 $A \subseteq B$（亦称 $B$ 包含 $A$，记作 $B \supseteq A$），形式化地：
+  \begin{equation}\label{eq:sets:subset}
+    A \subseteq B \iff \forall x \,(x \in A \Rightarrow x \in B).
+  \end{equation}
+  若 $A \subseteq B$ 且 $A \neq B$，称 $A$ 是 $B$ 的真子集（Proper Subset），记作 $A \subsetneq B$。两集合相等当且仅当它们互为子集：
+  \begin{equation}\label{eq:sets:equality}
+    A = B \iff \forall x \,(x \in A \Leftrightarrow x \in B) \iff (A \subseteq B \land B \subseteq A).
+  \end{equation}
+\end{definition}
+
+式~\eqref{eq:sets:equality}~确立了证明集合恒等式的最基本方法——双向包含法：要证 $A = B$，只需分别验证 $x \in A \Rightarrow x \in B$ 与 $x \in B \Rightarrow x \in A$。同时应严格区分元素与集合间的隶属关系 $x \in A$ 和集合与集合间的包含关系 $\{x\} \subseteq A$；仅含单个元素的集合 $\{a\}$ 称为单元素集（Singleton）。
+
+\begin{definition}{空集与全集}\label{def:sets:empty-set}
+  不含任何元素的集合称为空集（Empty Set），记作 $\emptyset$。在具体讨论范围内包含全部研究对象的固定背景集合称为全集（Universal Set），常记作 $U$ 或 $\Omega$。
+\end{definition}
+
+\begin{proposition}{空集的唯一性与最小性}\label{prop:sets:empty-unique}
+  对任意集合 $A$，均有
+  \begin{equation}\label{eq:sets:empty-subset}
+    \emptyset \subseteq A,
+  \end{equation}
+  且空集是唯一的。
+\end{proposition}
+\begin{proof}
+  对任意对象 $x$，命题 $x \in \emptyset$ 恒为假，故蕴含式 $x \in \emptyset \Rightarrow x \in A$ 空真（vacuously true），由此得 $\emptyset \subseteq A$。若 $\emptyset'$ 亦为不含任何元素的集合，则由上述性质同时有 $\emptyset \subseteq \emptyset'$ 与 $\emptyset' \subseteq \emptyset$，据外延原则~\eqref{eq:sets:equality}~即得 $\emptyset = \emptyset'$。
+\end{proof}
+
+特别需要注意 $\emptyset \neq \{\emptyset\}$：空集不含元素，而 $\{\emptyset\}$ 是一个单元素集，其唯一元素恰好是空集本身。
+
+\begin{remark}
+  全集 $U$ 仅相对于给定论域（如实分析中的 $\RR$ 或概率论中的样本空间 $\Omega$）而言。在标准 ZFC 公理体系中，不存在包含“一切集合”的绝对全集（参见定理~\ref{thm:sets:no-universal}）。
+\end{remark}
+
+\subsection{基数与幂集}
+
+为了度量集合的“大小”，我们引入基数（势）的初步概念；对无限集合基数的严格比较将在第五章通过双射系统建立（参见第~\ref{sec:sets:infinite}~节与第~\ref{sec:sets:cardinals}~节）。
+
+\begin{definition}{基数与幂集}\label{def:sets:powerset}
+  集合 $A$ 的基数（Cardinality）记作 $|A|$ 或 $\operatorname{card}(A)$；当 $A$ 为有限集时，$|A|$ 即其所含元素的个数。由 $A$ 的全部子集构成的集合称为 $A$ 的幂集（Power Set），记作
+  \begin{equation}\label{eq:sets:powerset}
+    \powerset{A} = \setof{B}{B \subseteq A}.
+  \end{equation}
+\end{definition}
+
+显然对任意集合 $A$ 恒有 $\emptyset \in \powerset{A}$ 且 $A \in \powerset{A}$。例如，三元集 $A = \{a, b, c\}$ 的幂集共含 $8 = 2^3$ 个子集：
+\[
+  \powerset{A} = \{\emptyset, \{a\}, \{b\}, \{c\}, \{a, b\}, \{a, c\}, \{b, c\}, \{a, b, c\}\}.
+\]
+这一计数规律对任意有限集普遍成立。
+
+\begin{proposition}{有限集幂集的基数}\label{prop:sets:powerset-size}
+  若有限集合 $A$ 满足 $|A| = n$（$n \in \NN$），则其幂集的基数为
+  \begin{equation}\label{eq:sets:powerset-size}
+    \abs{\powerset{A}} = 2^n.
+  \end{equation}
+\end{proposition}
+\begin{proof}
+  对 $n$ 施数学归纳法。当 $n = 0$ 时，$A = \emptyset$，$\powerset{\emptyset} = \{\emptyset\}$，故 $|\powerset{\emptyset}| = 1 = 2^0$，命题成立。假设对所有 $k$ 元集均有 $|\powerset{B}| = 2^k$。任取 $(k+1)$ 元集 $A$ 及固定元素 $a_0 \in A$，记 $B = A \setminus \{a_0\}$，则 $|B| = k$。$A$ 的子集恰分为互不相交的两类：不含 $a_0$ 的子集（即 $\powerset{B}$）与含 $a_0$ 的子集（形如 $S \cup \{a_0\}$，其中 $S \in \powerset{B}$）。两类子集各有 $2^k$ 个，故 $|\powerset{A}| = 2^k + 2^k = 2^{k+1}$。由归纳法，式~\eqref{eq:sets:powerset-size}~对一切 $n \in \NN$ 成立。
+\end{proof}
+
+对于无限集合，幂集基数同样严格大于原集合基数，这一深刻结论即著名的康托尔定理（定理~\ref{thm:sets:cantor}）。
+
+\section{集合运算与计数原理}\label{sec:sets:operations}
+
+下面在固定全集 $U$ 中引入集合的基本代数运算，并建立德摩根对偶律与容斥计数原理。
+
+\subsection{基本运算与不相交性}
+
+\begin{definition}{基本集合运算}\label{def:sets:basic-ops}
+  设 $A, B \subseteq U$。定义如下五种基本运算：
+  \begin{enumerate}
+    \item 并集（Union）：$A \cup B = \setof{x \in U}{x \in A \lor x \in B}$；
+    \item 交集（Intersection）：$A \cap B = \setof{x \in U}{x \in A \land x \in B}$；
+    \item 差集（Set Difference）：$A \setminus B = \setof{x \in U}{x \in A \land x \notin B}$；
+    \item 补集（Complement）：$A^c = U \setminus A = \setof{x \in U}{x \notin A}$；
+    \item 对称差（Symmetric Difference）：
+    \begin{equation}\label{eq:sets:symdiff}
+      A \triangle B = (A \setminus B) \cup (B \setminus A) = (A \cup B) \setminus (A \cap B).
+    \end{equation}
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}{不相交与两两不相交}\label{def:sets:disjoint}
+  若 $A \cap B = \emptyset$，称 $A$ 与 $B$ 不相交（Disjoint）。若集合族 $\{A_i\}_{i \in I}$ 满足对任意 $i, j \in I$，只要 $i \neq j$ 就有 $A_i \cap A_j = \emptyset$，则称该集合族两两不相交（Pairwise Disjoint）。
+\end{definition}
+
+上述四种二元运算的区域关系如~\figref{fig:sets:ops-venn}~所示。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{sets_operations_venn.pdf}
+  \caption{基本集合运算的韦恩图示意：并集、交集、差集与对称差}\label{fig:sets:ops-venn}
+\end{figure}
+
+\begin{example}[基本运算与对称差检验]\label{ex:sets:basic-ops}
+  取全集 $U = \{1, 2, 3, 4, 5\}$，$A = \{1, 2, 3\}$，$B = \{3, 4, 5\}$。直接按定义计算得 $A \cup B = U$，$A \cap B = \{3\}$，$A \setminus B = \{1, 2\}$，$A^c = \{4, 5\}$，以及 $A \triangle B = \{1, 2, 4, 5\}$。注意到 $A \setminus B \neq B \setminus A$，说明差集不满足交换律；而对称差既满足交换律又满足结合律，它实际上在幂集 $\powerset{U}$ 上诱导出以 $\emptyset$ 为单位元的阿贝尔群结构（详见定义~\ref{def:sets:boolean}）。
+\end{example}
+
+\subsection{集合代数运算律与德摩根定律}
+
+集合的并、交、补运算构成布尔代数（定义~\ref{def:sets:boolean}）的最典型实例，其基本恒等式归结于~\tabref{tab:sets:set-laws}。每条恒等式均可借助逻辑等价与双向包含法直接验证。
+
+\begin{table}[H]
+  \centering
+  \caption{集合代数基本运算律}\label{tab:sets:set-laws}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{运算律} & \textbf{集合恒等式} \\
+    \midrule
+    交换律 & $A \cup B = B \cup A$，$A \cap B = B \cap A$ \\
+    结合律 & $(A \cup B) \cup C = A \cup (B \cup C)$，$(A \cap B) \cap C = A \cap (B \cap C)$ \\
+    分配律 & $A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$，$A \cup (B \cap C) = (A \cup B) \cap (A \cup C)$ \\
+    幂等律与吸收律 & $A \cup A = A$，$A \cap A = A$；$A \cup (A \cap B) = A$，$A \cap (A \cup B) = A$ \\
+    同一律与支配律 & $A \cup \emptyset = A$，$A \cap U = A$；$A \cup U = U$，$A \cap \emptyset = \emptyset$ \\
+    互补律与对合律 & $A \cup A^c = U$，$A \cap A^c = \emptyset$；$(A^c)^c = A$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在所有运算律中，最核心的对偶桥梁是德摩根定律，它不仅适用于有限个集合，还毫无障碍地推广至任意指标集合族（任意并交的严格定义见定义~\ref{def:sets:indexed-family}）。
+
+\begin{theorem}{德摩根定律（De Morgan's Laws）}\label{thm:sets:demorgan}
+  设 $U$ 为全集，$A, B \subseteq U$，且 $\{A_i\}_{i \in I}$ 为 $U$ 中任意非空指标集合族，则
+  \begin{equation}\label{eq:sets:demorgan}
+    (A \cup B)^c = A^c \cap B^c, \qquad (A \cap B)^c = A^c \cup B^c,
+  \end{equation}
+  且更一般地，
+  \begin{equation}\label{eq:sets:demorgan-family}
+    \left(\bigcup_{i \in I} A_i\right)^c = \bigcap_{i \in I} A_i^c, \qquad \left(\bigcap_{i \in I} A_i\right)^c = \bigcup_{i \in I} A_i^c.
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  我们直接证明一般情形~\eqref{eq:sets:demorgan-family}~的第一式，第二式同理可得（或将第一式应用于族 $\{A_i^c\}_{i \in I}$ 后两端取补）。对任意 $x \in U$，逐链等价转化得
+  \begin{align*}
+    x \in \left(\bigcup_{i \in I} A_i\right)^c
+    &\iff \neg\left(x \in \bigcup_{i \in I} A_i\right) \\
+    &\iff \neg\bigl(\exists i \in I,\, x \in A_i\bigr) \\
+    &\iff \forall i \in I,\, x \notin A_i \\
+    &\iff \forall i \in I,\, x \in A_i^c \\
+    &\iff x \in \bigcap_{i \in I} A_i^c.
+  \end{align*}
+  由外延原则即证第一式。令 $I = \{1, 2\}$ 即退化为二元情形~\eqref{eq:sets:demorgan}。
+\end{proof}
+
+\subsection{容斥原理}
+
+当若干有限集合存在交叠时，不能简单将各自的基数相加来求并集基数。容斥原理通过交替加减各阶交集的基数，给出了精确的计数公式。
+
+\begin{theorem}{容斥原理（Inclusion-Exclusion Principle）}\label{thm:sets:inclusion-exclusion}
+  设 $A_1, A_2, \dots, A_n$ 为任意 $n$ 个有限集合，则其并集的基数满足
+  \begin{equation}\label{eq:sets:ie-general}
+    \abs{\bigcup_{i=1}^n A_i} = \sum_{\emptyset \neq J \subseteq \{1, \dots, n\}} (-1)^{|J|+1} \abs{\bigcap_{j \in J} A_j}.
+  \end{equation}
+  特别地，当 $n = 2$ 与 $n = 3$ 时分别有
+  \begin{align}
+    |A_1 \cup A_2| &= |A_1| + |A_2| - |A_1 \cap A_2|, \label{eq:sets:ie2} \\
+    |A_1 \cup A_2 \cup A_3| &= |A_1| + |A_2| + |A_3| - |A_1 \cap A_2| - |A_1 \cap A_3| - |A_2 \cap A_3| + |A_1 \cap A_2 \cap A_3|. \label{eq:sets:ie3}
+  \end{align}
+\end{theorem}
+\begin{proof}
+  令 $U = \bigcup_{i=1}^n A_i$，对每个子集 $S \subseteq U$ 引入示性函数 $\ind{S} : U \to \{0, 1\}$（参见定义~\ref{def:sets:indicator}），满足 $\ind{S}(x) = 1$ 当且仅当 $x \in S$。对任意 $x \in U$，考虑恒等式
+  \[
+    \prod_{i=1}^n \bigl(1 - \ind{A_i}(x)\bigr) = \ind{U \setminus \bigcup_{i=1}^n A_i}(x) = 0,
+  \]
+  这是因为 $x$ 至少属于某个 $A_k$，使对应因子 $1 - \ind{A_k}(x) = 0$。将左端乘积按子集 $J \subseteq \{1, \dots, n\}$ 展开，并注意到 $\prod_{j \in J} \ind{A_j}(x) = \ind{\bigcap_{j \in J} A_j}(x)$，得到
+  \[
+    1 + \sum_{\emptyset \neq J \subseteq \{1, \dots, n\}} (-1)^{|J|} \ind{\bigcap_{j \in J} A_j}(x) = 0,
+  \]
+  移项即有
+  \[
+    1 = \sum_{\emptyset \neq J \subseteq \{1, \dots, n\}} (-1)^{|J|+1} \ind{\bigcap_{j \in J} A_j}(x).
+  \]
+  对所有 $x \in U$ 求和，左端恰为 $|U|$，右端交换有限和次序后每一项 $\sum_{x \in U} \ind{\bigcap_{j \in J} A_j}(x) = \abs{\bigcap_{j \in J} A_j}$，从而式~\eqref{eq:sets:ie-general}~得证。
+\end{proof}
+
+\begin{example}[错排计数与选课统计]\label{ex:sets:ie}
+  容斥原理的直接应用如：若某班有 $30$ 人选修数学、$25$ 人选修物理、$10$ 人同时选修两科，由~\eqref{eq:sets:ie2}~知至少选修一科的人数为 $30 + 25 - 10 = 45$。更典型地，在组合数学中设 $A_i$ 为 $n$ 元置换中固定第 $i$ 个位置（即 $\sigma(i) = i$）的置换集合，则对任意 $|J| = k$ 有 $|\bigcap_{j \in J} A_j| = (n - k)!$，由~\eqref{eq:sets:ie-general}~立得无不动点置换（错排）的个数为
+  \[
+    D_n = n! - \sum_{k=1}^n (-1)^{k+1} \binom{n}{k} (n - k)! = n! \sum_{k=0}^n \frac{(-1)^k}{k!}.
+  \]
+\end{example}

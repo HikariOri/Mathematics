@@ -1,0 +1,242 @@
+\chapter{多元分布、分布联系与随机变量变换}\label{ch:prob:multivariate}
+
+高维随机建模需要超越边缘分布，精确刻画分量间的线性与非线性相依结构以及映射变换下的密度演化规律。本章系统介绍多元正态分布及其衍生多元族、联结函数（Copula）理论、概率分布间的构造与极限网络，并严格证明随机变量的变量代换公式、卷积法则与次序统计量分布~\cite{ross-probability,casella-berger,deisenroth-mml}。
+
+\section{多元概率分布与相依结构}\label{sec:prob:multivariate}
+
+\subsection{多元正态分布与马氏距离}
+
+\begin{definition}{多元正态分布（Multivariate Normal Distribution）}\label{def:prob:mvn}
+  设 $\vb{\mu} \in \RR^d$，$\vb{\Sigma} \in \RR^{d \times d}$ 为对称正定矩阵。若随机向量 $\vb{X} \in \RR^d$ 的联合概率密度函数为
+  \begin{keyeq}
+    \begin{equation}\label{eq:prob:mvn}
+      f(\vb{x}) = \frac{1}{(2\pi)^{d/2} (\det\vb{\Sigma})^{1/2}} \exp\!\left(-\frac{1}{2}(\vb{x} - \vb{\mu})^\top \vb{\Sigma}^{-1} (\vb{x} - \vb{\mu})\right), \qquad \vb{x} \in \RR^d,
+    \end{equation}
+  \end{keyeq}
+  则称 $\vb{X}$ 服从多元正态分布，记作 $\vb{X} \sim \mathcal{N}(\vb{\mu}, \vb{\Sigma})$。更一般地（允许 $\vb{\Sigma}$ 仅为对称半正定奇异矩阵），称 $\vb{X} \sim \mathcal{N}(\vb{\mu}, \vb{\Sigma})$，当且仅当对任意确定性向量 $\vb{a} \in \RR^d$，一维线性组合 $\vb{a}^\top \vb{X}$ 均服从一元正态分布 $\mathcal{N}(\vb{a}^\top \vb{\mu}, \vb{a}^\top \vb{\Sigma} \vb{a})$（方差为零时理解为退化单点分布）。
+\end{definition}
+
+由一元线性组合定义及式~\eqref{eq:prob:normal-mgf-cf}~立即得到多元正态分布的联合特征函数：
+\begin{equation}\label{eq:prob:mvn-cf}
+  \varphi_{\vb{X}}(\vb{t}) = \expect{\exp(i \vb{t}^\top \vb{X})} = \exp\!\left(i \vb{t}^\top \vb{\mu} - \frac{1}{2}\vb{t}^\top \vb{\Sigma} \vb{t}\right), \qquad \vb{t} \in \RR^d.
+\end{equation}
+特征函数~\eqref{eq:prob:mvn-cf}~以极为优雅的方式导出了多元正态分布的三条核心封闭性：仿射封闭性、不相关等价于独立性以及高斯条件化公式。
+
+\begin{theorem}{多元正态分布的封闭性与条件分布}\label{thm:prob:mvn-properties}
+  设 $\vb{X} \sim \mathcal{N}(\vb{\mu}, \vb{\Sigma})$，则：
+  \begin{enumerate}
+    \item 仿射封闭性：对任意 $A \in \RR^{m \times d}$ 与 $\vb{b} \in \RR^m$，$\vb{Y} = A\vb{X} + \vb{b} \sim \mathcal{N}(A\vb{\mu} + \vb{b}, A\vb{\Sigma} A^\top)$；
+    \item 独立性判别：将 $\vb{X}, \vb{\mu}, \vb{\Sigma}$ 兼容分块为
+    \[
+      \vb{X} = \begin{pmatrix}\vb{X}_1 \\ \vb{X}_2\end{pmatrix}, \qquad
+      \vb{\mu} = \begin{pmatrix}\vb{\mu}_1 \\ \vb{\mu}_2\end{pmatrix}, \qquad
+      \vb{\Sigma} = \begin{pmatrix}\vb{\Sigma}_{11} & \vb{\Sigma}_{12} \\ \vb{\Sigma}_{21} & \vb{\Sigma}_{22}\end{pmatrix},
+    \]
+    则 $\vb{X}_1$ 与 $\vb{X}_2$ 相互独立当且仅当交叉协方差块 $\vb{\Sigma}_{12} = \vb{0}$；
+    \item 条件分布（舒尔补公式）：当 $\vb{\Sigma}_{22}$ 正定时，给定 $\vb{X}_2 = \vb{x}_2$ 下 $\vb{X}_1$ 的条件分布仍为多元正态分布：
+    \begin{equation}\label{eq:prob:mvn-cond}
+      \vb{X}_1 \mid (\vb{X}_2 = \vb{x}_2) \sim \mathcal{N}(\vb{\mu}_{1 \mid 2}, \vb{\Sigma}_{1 \mid 2}),
+    \end{equation}
+    其中条件均值与条件协方差矩阵分别为
+    \begin{equation}\label{eq:prob:mvn-schur}
+      \vb{\mu}_{1 \mid 2} = \vb{\mu}_1 + \vb{\Sigma}_{12}\vb{\Sigma}_{22}^{-1}(\vb{x}_2 - \vb{\mu}_2), \qquad
+      \vb{\Sigma}_{1 \mid 2} = \vb{\Sigma}_{11} - \vb{\Sigma}_{12}\vb{\Sigma}_{22}^{-1}\vb{\Sigma}_{21}.
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  对任意 $\vb{s} \in \RR^m$，$\vb{s}^\top \vb{Y} = (A^\top \vb{s})^\top \vb{X} + \vb{s}^\top \vb{b}$ 仍是一元正态变量，结合命题~\ref{prop:prob:affine-cov}~即证仿射封闭性。当 $\vb{\Sigma}_{12} = \vb{0}$ 时，将 $\vb{t} = (\vb{t}_1^\top, \vb{t}_2^\top)^\top$ 代入联合特征函数~\eqref{eq:prob:mvn-cf}~得
+  \[
+    \varphi_{\vb{X}}(\vb{t}_1, \vb{t}_2) = \exp\!\left(i\vb{t}_1^\top \vb{\mu}_1 - \frac{1}{2}\vb{t}_1^\top \vb{\Sigma}_{11}\vb{t}_1\right) \exp\!\left(i\vb{t}_2^\top \vb{\mu}_2 - \frac{1}{2}\vb{t}_2^\top \vb{\Sigma}_{22}\vb{t}_2\right) = \varphi_{\vb{X}_1}(\vb{t}_1)\varphi_{\vb{X}_2}(\vb{t}_2),
+  \]
+  由特征函数唯一性即知 $\vb{X}_1 \perp \vb{X}_2$（反之独立必有 $\vb{\Sigma}_{12} = \vb{0}$）。
+
+  为证条件分布~\eqref{eq:prob:mvn-cond}，构造辅助随机向量 $\vb{U} = \vb{X}_1 - \vb{\Sigma}_{12}\vb{\Sigma}_{22}^{-1}\vb{X}_2$。因 $(\vb{U}^\top, \vb{X}_2^\top)^\top$ 是 $\vb{X}$ 的线性变换，故联合服从多元正态分布。直接计算交叉协方差：
+  \[
+    \covariance{\vb{U}}{\vb{X}_2} = \covariance{\vb{X}_1}{\vb{X}_2} - \vb{\Sigma}_{12}\vb{\Sigma}_{22}^{-1}\covariance{\vb{X}_2}{\vb{X}_2} = \vb{\Sigma}_{12} - \vb{\Sigma}_{12}\vb{\Sigma}_{22}^{-1}\vb{\Sigma}_{22} = \vb{0}.
+  \]
+  由第 2 条性质可知 $\vb{U}$ 与 $\vb{X}_2$ 相互独立！因此给定 $\vb{X}_2 = \vb{x}_2$ 时，$\vb{U}$ 的条件分布等于其无条件分布，即均值 $\vb{\mu}_1 - \vb{\Sigma}_{12}\vb{\Sigma}_{22}^{-1}\vb{\mu}_2$、协方差矩阵 $\vb{\Sigma}_{11} - \vb{\Sigma}_{12}\vb{\Sigma}_{22}^{-1}\vb{\Sigma}_{21}$ 的正态分布。注意到 $\vb{X}_1 = \vb{U} + \vb{\Sigma}_{12}\vb{\Sigma}_{22}^{-1}\vb{X}_2$，在 $\vb{X}_2 = \vb{x}_2$ 条件下仅对 $\vb{U}$ 平移常向量 $\vb{\Sigma}_{12}\vb{\Sigma}_{22}^{-1}\vb{x}_2$，即得式~\eqref{eq:prob:mvn-cond}~与~\eqref{eq:prob:mvn-schur}。
+\end{proof}
+
+需要特别注意，定理~\ref{thm:prob:mvn-properties}~中“不相关等价于独立”的前提是联合正态；若仅已知边缘分布分别为正态，不相关仍未必独立。
+
+多元正态密度~\eqref{eq:prob:mvn}~的指数二次型自然诱导出考虑协方差几何尺度的距离度量。
+
+\begin{definition}{马氏距离（Mahalanobis Distance）}\label{def:prob:mahalanobis}
+  设对称正定矩阵 $\vb{\Sigma} \in \RR^{d \times d}$，点 $\vb{x} \in \RR^d$ 到中心 $\vb{\mu} \in \RR^d$ 的马氏距离定义为
+  \begin{equation}\label{eq:prob:mahalanobis}
+    d_M(\vb{x}, \vb{\mu}) = \sqrt{(\vb{x} - \vb{\mu})^\top \vb{\Sigma}^{-1} (\vb{x} - \vb{\mu})}.
+  \end{equation}
+\end{definition}
+
+当 $\vb{X} \sim \mathcal{N}(\vb{\mu}, \vb{\Sigma})$（$\vb{\Sigma} \succ 0$）时，令白化向量 $\vb{Z} = \vb{\Sigma}^{-1/2}(\vb{X} - \vb{\mu})$（由第二部分谱定理~\ref{thm:la:spectral}~保证 $\vb{\Sigma}^{-1/2}$ 良定义），则 $\vb{Z} \sim \mathcal{N}(\vb{0}, I_d)$，从而马氏距离的平方服从卡方分布：
+\[
+  d_M^2(\vb{X}, \vb{\mu}) = \norm{\vb{Z}}_2^2 = \sum_{i=1}^d Z_i^2 \sim \chi_d^2.
+\]
+由此可知，包含 $1 - \alpha$ 概率质量的等密度椭球恰为 $\setof{\vb{x} \in \RR^d}{(\vb{x} - \vb{\mu})^\top \vb{\Sigma}^{-1}(\vb{x} - \vb{\mu}) \le \chi_{d, 1 - \alpha}^2}$。结合谱分解，二元正态分布在不同相关系数 $\rho$ 下的等密度椭圆与协方差特征主轴方向如~\figref{fig:prob:bivariate}~所示~\cite{deisenroth-mml}。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{prob_bivariate_gaussian.pdf}
+  \caption{二元正态分布在不同相关系数 $\rho$ 下的等密度椭圆与协方差特征主轴方向}\label{fig:prob:bivariate}
+\end{figure}
+
+\subsection{高斯混合模型、狄利克雷分布、威沙特分布与 Copula}
+
+为了刻画多模态分布、概率向量先验、随机协方差矩阵与一般非线性相依结构，现代概率论引入下列四大多元模型：
+\begin{enumerate}
+  \item 高斯混合模型（Gaussian Mixture Model, GMM）：用 $K$ 个高斯分量的凸组合构造灵活的多模态密度：
+  \begin{equation}\label{eq:prob:gmm}
+    p(\vb{x}) = \sum_{k=1}^K \pi_k \,\mathcal{N}(\vb{x} \mid \vb{\mu}_k, \vb{\Sigma}_k), \qquad \pi_k \ge 0, \qquad \sum_{k=1}^K \pi_k = 1.
+  \end{equation}
+  引入隐类别变量 $Z \in \{1, \dots, K\}$（$\prob{Z = k} = \pi_k$），在一维情形由全期望与全方差公式（定理~\ref{thm:prob:total-exp}、~\ref{thm:prob:total-var}）立得 $\expect{X} = \sum_{k=1}^K \pi_k \mu_k$ 以及 $\variance{X} = \sum_{k=1}^K \pi_k \sigma_k^2 + \sum_{k=1}^K \pi_k (\mu_k - \expect{X})^2$。给定观测 $\vb{x}$，其属于第 $k$ 个分量的后验概率（责任度）由贝叶斯定理给出：$\gamma_k(\vb{x}) = \pi_k \mathcal{N}(\vb{x} \mid \vb{\mu}_k, \vb{\Sigma}_k) / p(\vb{x})$。
+  \item 狄利克雷分布（Dirichlet Distribution）：贝塔分布向 $(K-1)$ 维概率单纯形 $\Delta_{K-1} = \setof{\vb{p} \in \RR^K}{p_i \ge 0,\, \sum_{i=1}^K p_i = 1}$ 的推广。给定参数 $\vb{\alpha} = (\alpha_1, \dots, \alpha_K)$（$\alpha_i > 0$）并记 $\alpha_0 = \sum_{i=1}^K \alpha_i$，其密度为
+  \begin{equation}\label{eq:prob:dirichlet}
+    f(p_1, \dots, p_K) = \frac{\Gamma(\alpha_0)}{\prod_{i=1}^K \Gamma(\alpha_i)} \prod_{i=1}^K p_i^{\alpha_i - 1},
+  \end{equation}
+  满足 $\expect{P_i} = \frac{\alpha_i}{\alpha_0}$，$\variance{P_i} = \frac{\alpha_i(\alpha_0 - \alpha_i)}{\alpha_0^2(\alpha_0 + 1)}$，以及 $\covariance{P_i}{P_j} = -\frac{\alpha_i \alpha_j}{\alpha_0^2(\alpha_0 + 1)}$（$i \neq j$）。它是类别分布与多项分布的共轭先验。
+  \item 威沙特分布（Wishart Distribution）：卡方分布向对称正定随机矩阵的推广。设 $\vb{X}_1, \dots, \vb{X}_n \iid \mathcal{N}(\vb{0}, \vb{\Sigma})$（$\vb{\Sigma} \in \RR^{p \times p}$ 正定，$n \ge p$），则散度矩阵 $W = \sum_{i=1}^n \vb{X}_i \vb{X}_i^\top \sim \mathcal{W}_p(n, \vb{\Sigma})$ 满足 $\expect{W} = n\vb{\Sigma}$；其逆矩阵 $W^{-1}$ 服从逆威沙特分布（Inverse-Wishart），构成多元正态协方差矩阵的共轭先验。
+  \item Copula 与斯克拉（Sklar）定理：在一般非高斯情形下，仅知边缘分布无法唯一确定联合分布，两者之间的桥梁正是联结函数（Copula）。
+\end{enumerate}
+
+\begin{theorem}{斯克拉定理（Sklar's Theorem）}\label{thm:prob:sklar}
+  设二维随机向量 $(X, Y)$ 具有联合 CDF $F_{X,Y}(x, y)$ 及边缘 CDF $F_X(x), F_Y(y)$，则存在一个定义在 $[0, 1]^2$ 上、且边缘均为 $\mathcal{U}(0, 1)$ 的联合分布函数（称为 Copula）$C : [0, 1]^2 \to [0, 1]$，使得
+  \begin{equation}\label{eq:prob:sklar}
+    F_{X,Y}(x, y) = C\bigl(F_X(x), F_Y(y)\bigr), \qquad (x, y) \in \RR^2.
+  \end{equation}
+  若 $F_X, F_Y$ 连续，则 $C$ 在 $[0, 1]^2$ 上唯一确定；且 $X$ 与 $Y$ 相互独立当且仅当 $C(u, v) = u v$（独立 Copula）。
+\end{theorem}
+
+斯克拉定理将联合分布彻底解耦为“各分量的边缘形态”与“跨分量的相依结构”两层。金融风险管理与精算学中常用高斯 Copula、能够捕捉极端尾部同步崩盘的 $t$-Copula，以及非对称的 Clayton 与 Gumbel Copula。
+
+\section{概率分布之间的关系网络}\label{sec:prob:relations}
+
+第三章与本章介绍的各类经典分布并非孤立清单，而是由独立求和、尺度变换、比值构造、次序统计与极限定理织就的有机体系：
+\begin{itemize}
+  \item 在离散分布族中，$n$ 个独立 $\operatorname{Bernoulli}(p)$ 之和构成 $\operatorname{Binomial}(n, p)$；后者在 $n \to \infty$、$n p \to \lambda$ 时趋于 $\operatorname{Poisson}(\lambda)$，在 $p$ 固定、$n \to \infty$ 时标准化趋于 $\mathcal{N}(0, 1)$。此外，$r$ 个独立 $\operatorname{Geometric}(p)$ 之和为 $\operatorname{NegBin}(r, p)$；独立泊松变量相加具有可加性，即 $\operatorname{Poisson}(\lambda_1) + \operatorname{Poisson}(\lambda_2) = \operatorname{Poisson}(\lambda_1 + \lambda_2)$；有限总体抽样的 $\operatorname{Hypergeom}(N, K, n)$ 在 $N \to \infty, K/N \to p$ 时趋于 $\operatorname{Binomial}(n, p)$。
+  \item 在连续分布族中，$\operatorname{Exponential}(\lambda) = \operatorname{Gamma}(1, \lambda) = \operatorname{Weibull}(1, 1/\lambda)$；同速率独立伽马变量之和形状参数相加，故 $n$ 个独立 $\operatorname{Exponential}(\lambda)$ 之和为 $\operatorname{Gamma}(n, \lambda)$。若 $U \sim \operatorname{Gamma}(\alpha, \beta)$ 与 $V \sim \operatorname{Gamma}(\gamma, \beta)$ 独立，则比值 $U/(U + V) \sim \operatorname{Beta}(\alpha, \gamma)$。由标准正态分布出发，$k$ 个独立平方和导出 $\chi_k^2 = \operatorname{Gamma}(k/2, 1/2)$，标准正态与卡方均方根之比导出 $t_\nu$（其中 $t_1 = \operatorname{Cauchy}(0, 1)$，$t_\nu^2 \sim F(1, \nu)$），两独立卡方各自除以自由度之比导出 $F(d_1, d_2)$。指数化将正态映射为对数正态；二维与三维各向同性高斯向量模长分别导出瑞利分布与麦克斯韦--玻尔兹曼分布；而在极值极限意义下，指数分布的归一化最大值收敛至耿贝尔分布（$\xi = 0$），帕累托分布的归一化最大值收敛至弗雷歇分布（$\xi > 0$）。
+\end{itemize}
+主要分布族之间的构造与极限变换汇总于~\tabref{tab:prob:dist-relations}。
+
+\begin{table}[H]
+  \centering
+  \caption{常见概率分布族之间的构造与极限转化关系}\label{tab:prob:dist-relations}
+  \begin{tabular}{llp{5.0cm}}
+    \toprule
+    \textbf{源分布} & \textbf{构造变换 / 极限操作} & \textbf{目标分布} \\
+    \midrule
+    $\operatorname{Bernoulli}(p)$ & $n$ 个独立之和 & $\operatorname{Binomial}(n, p)$ \\
+    $\operatorname{Binomial}(n, p)$ & $n \to \infty,\; n p \to \lambda$ & $\operatorname{Poisson}(\lambda)$ \\
+    $\operatorname{Geometric}(p)$ & $r$ 个独立之和 & $\operatorname{NegBin}(r, p)$ \\
+    $\operatorname{Exponential}(\lambda)$ & $n$ 个独立之和 & $\operatorname{Gamma}(n, \lambda)$ \\
+    $\mathcal{N}(0, 1)$ & $k$ 个独立平方和 & $\chi_k^2 = \operatorname{Gamma}(k/2, 1/2)$ \\
+    $\mathcal{N}(0, 1),\; \chi_\nu^2$ & $Z / \sqrt{V / \nu}$ & $t_\nu$（$\nu = 1$ 为标准柯西分布） \\
+    $\chi_{d_1}^2,\; \chi_{d_2}^2$ & $(U / d_1) / (V / d_2)$ & $F(d_1, d_2)$ \\
+    $\operatorname{Gamma}(\alpha, \beta),\; \operatorname{Gamma}(\gamma, \beta)$ & $U / (U + V)$ & $\operatorname{Beta}(\alpha, \gamma)$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{随机变量变换、卷积与次序统计量}\label{sec:prob:transforms}
+
+在实际建模与抽样推导中，常常需要由已知随机变量（或向量）的分布导出经确定性函数变换后的新分布。
+
+\subsection{分布函数法与变量代换定理}
+
+最普遍且对非单调变换（如 $Y = X^2$）同样稳健的方法是分布函数法：直接写出 $F_Y(y) = \prob{g(X) \le y} = \prob{X \in g^{-1}((-\infty, y])}$，将其转化为关于 $X$ 的概率，再对 $y$ 求导得到密度函数 $f_Y(y)$。当变换严格单调或高维微分同胚时，可以直接应用变量代换公式。
+
+\begin{theorem}{一元单调变换密度公式}\label{thm:prob:univar-transform}
+  设绝对连续随机变量 $X$ 具有密度 $f_X(x)$，支撑于开区间 $I \subseteq \RR$。若 $g : I \to J$ 为严格单调的 $C^1$ 微分同胚（$g'(x) \neq 0$），其反函数记为 $h = g^{-1} : J \to I$，则 $Y = g(X)$ 的概率密度函数为
+  \begin{equation}\label{eq:prob:univar-transform}
+    f_Y(y) = f_X\bigl(h(y)\bigr) \abs{h'(y)}, \qquad y \in J,
+  \end{equation}
+  而在 $y \notin J$ 处 $f_Y(y) = 0$。
+\end{theorem}
+\begin{proof}
+  若 $g$ 严格递增，则反函数 $h$ 亦严格递增且 $h'(y) > 0$。对任意 $y \in J$，有
+  \[
+    F_Y(y) = \prob{g(X) \le y} = \prob{X \le h(y)} = F_X\bigl(h(y)\bigr).
+  \]
+  由链式求导法则即得 $f_Y(y) = F_Y'(y) = f_X(h(y)) h'(y) = f_X(h(y)) |h'(y)|$。若 $g$ 严格递减，则 $h$ 严格递减且 $h'(y) < 0$，此时
+  \[
+    F_Y(y) = \prob{g(X) \le y} = \prob{X \ge h(y)} = 1 - F_X\bigl(h(y)\bigr),
+  \]
+  求导得 $f_Y(y) = -f_X(h(y)) h'(y) = f_X(h(y)) |h'(y)|$。综合两种情形即证式~\eqref{eq:prob:univar-transform}。
+\end{proof}
+
+将上述论证借助多元微积分的重积分变量代换定理推广至高维空间，便得到多元雅可比变换公式。
+
+\begin{theorem}{多元变量代换定理（雅可比公式）}\label{thm:prob:jacobian}
+  设随机向量 $\vb{X} \in \RR^d$ 具有联合密度 $f_{\vb{X}}(\vb{x})$ 且几乎必然取值于开区域 $U \subseteq \RR^d$。设 $\vb{g} : U \to V$ 为 $C^1$ 微分同胚，其逆映射记作 $\vb{x} = \vb{h}(\vb{y})$（$\vb{y} \in V$），逆映射的雅可比矩阵为
+  \[
+    J_{\vb{h}}(\vb{y}) = \left(\pdv{h_i(\vb{y})}{y_j}\right)_{1 \le i, j \le d}.
+  \]
+  则变换后的随机向量 $\vb{Y} = \vb{g}(\vb{X})$ 的联合概率密度函数在 $V$ 上为
+  \begin{keyeq}
+    \begin{equation}\label{eq:prob:jacobian}
+      f_{\vb{Y}}(\vb{y}) = f_{\vb{X}}\bigl(\vb{h}(\vb{y})\bigr) \abs{\det J_{\vb{h}}(\vb{y})}, \qquad \vb{y} \in V,
+    \end{equation}
+  \end{keyeq}
+  而在 $\vb{y} \notin V$ 处 $f_{\vb{Y}}(\vb{y}) = 0$。
+\end{theorem}
+\begin{proof}
+  任取可测子集 $B \subseteq V$，事件 $\{\vb{Y} \in B\}$ 等价于 $\{\vb{X} \in \vb{h}(B)\}$。因此
+  \[
+    \prob{\vb{Y} \in B} = \prob{\vb{X} \in \vb{h}(B)} = \int_{\vb{h}(B)} f_{\vb{X}}(\vb{x})\dif \vb{x}.
+  \]
+  在右端重积分中作 $C^1$ 微分同胚变量代换 $\vb{x} = \vb{h}(\vb{y})$，其体积元伸缩因子为雅可比行列式的绝对值 $\dif \vb{x} = |\det J_{\vb{h}}(\vb{y})|\dif \vb{y}$，于是对一切博雷尔集 $B \subseteq V$ 均有
+  \[
+    \prob{\vb{Y} \in B} = \int_B f_{\vb{X}}\bigl(\vb{h}(\vb{y})\bigr) \abs{\det J_{\vb{h}}(\vb{y})}\dif \vb{y}.
+  \]
+  对比联合概率密度函数的定义，立即确认被积函数即为 $\vb{Y}$ 在 $V$ 上的联合概率密度函数~\eqref{eq:prob:jacobian}。
+\end{proof}
+
+应用定理~\ref{thm:prob:jacobian}~时务必同时仔细追踪新变量的像区域 $V = \vb{g}(U)$，避免遗漏边界约束导致的边缘积分错误。
+
+\begin{example}[独立伽马变量之比服从贝塔分布]\label{ex:prob:gamma-beta}
+  设 $X \sim \operatorname{Gamma}(\alpha, \beta)$ 与 $Y \sim \operatorname{Gamma}(\gamma, \beta)$ 相互独立。令 $U = X + Y$ 与 $V = X / (X + Y)$，则开象限 $U_0 = (0, +\infty)^2$ 映为 $V_0 = (0, +\infty) \times (0, 1)$，逆变换为 $x = u v$、$y = u(1 - v)$。逆变换的雅可比行列式为
+  \[
+    \det J_{\vb{h}}(u, v) = \det\begin{pmatrix} v & u \\ 1 - v & -u \end{pmatrix} = -u.
+  \]
+  由定理~\ref{thm:prob:jacobian}~得 $(U, V)$ 在 $(0, +\infty) \times (0, 1)$ 上的联合密度为
+  \begin{align*}
+    f_{U,V}(u, v)
+    &= \frac{\beta^\alpha}{\Gamma(\alpha)}(u v)^{\alpha - 1} e^{-\beta u v} \cdot \frac{\beta^\gamma}{\Gamma(\gamma)}\bigl(u(1 - v)\bigr)^{\gamma - 1} e^{-\beta u(1 - v)} \cdot u \\
+    &= \left[\frac{\beta^{\alpha + \gamma}}{\Gamma(\alpha + \gamma)} u^{\alpha + \gamma - 1} e^{-\beta u}\right] \cdot \left[\frac{\Gamma(\alpha + \gamma)}{\Gamma(\alpha)\Gamma(\gamma)} v^{\alpha - 1}(1 - v)^{\gamma - 1}\right].
+  \end{align*}
+  联合密度完全因子分解为 $u$ 与 $v$ 的函数之积！由此一举证得两项重要结论：$U = X + Y \sim \operatorname{Gamma}(\alpha + \gamma, \beta)$、$V = X / (X + Y) \sim \operatorname{Beta}(\alpha, \gamma)$，而且和 $U$ 与比值 $V$ 相互独立。
+\end{example}
+
+\subsection{独立随机变量之和与卷积公式}
+
+设 $X, Y$ 相互独立且 $Z = X + Y$。在离散情形下，由全概率分解立得
+\begin{equation}\label{eq:prob:conv-disc}
+  p_Z(z) = \prob{X + Y = z} = \sum_x \prob{X = x, Y = z - x} = \sum_x p_X(x) p_Y(z - x).
+\end{equation}
+在绝对连续情形下，引入辅助变量 $W = X$ 与 $Z = X + Y$，其逆变换为 $x = w, y = z - w$，雅可比行列式为 $\det\begin{pmatrix}1 & 0 \\ -1 & 1\end{pmatrix} = 1$。应用定理~\ref{thm:prob:jacobian}~得 $f_{W,Z}(w, z) = f_X(w) f_Y(z - w)$，对 $w$ 边缘化即得连续卷积公式：
+\begin{equation}\label{eq:prob:convolution}
+  f_Z(z) = (f_X * f_Y)(z) = \int_{-\infty}^{+\infty} f_X(x) f_Y(z - x)\dif x.
+\end{equation}
+与第三部分傅里叶分析相呼应，空间域中的卷积积分在特征函数域中自动转化为简单的逐点乘积：$\varphi_{X+Y}(t) = \varphi_X(t)\varphi_Y(t)$。
+
+\subsection{次序统计量}
+
+设 $X_1, X_2, \dots, X_n \iid F$，且具有连续密度 $f$。将样本按升序排列得到次序统计量（Order Statistics）$X_{(1)} \le X_{(2)} \le \cdots \le X_{(n)}$，其中 $X_{(1)} = \min_i X_i$ 与 $X_{(n)} = \max_i X_i$ 分别为样本最小值与最大值。
+
+对最大值 $M = X_{(n)}$，事件 $\{M \le x\}$ 等价于所有样本均不超过 $x$，由独立同分布性得
+\[
+  F_M(x) = \prob{X_1 \le x, \dots, X_n \le x} = \bigl(F(x)\bigr)^n, \qquad f_M(x) = n\bigl(F(x)\bigr)^{n - 1} f(x).
+\]
+同理，对最小值 $m = X_{(1)}$，事件 $\{m > x\}$ 等价于所有样本均大于 $x$，故
+\[
+  F_m(x) = 1 - \bigl(1 - F(x)\bigr)^n, \qquad f_m(x) = n\bigl(1 - F(x)\bigr)^{n - 1} f(x).
+\]
+更一般地，对于第 $k$ 次序统计量 $X_{(k)}$（$1 \le k \le n$），事件 $\{X_{(k)} \le x\}$ 等价于 $n$ 个样本中至少有 $k$ 个落在 $(-\infty, x]$ 内，从而其累积分布函数为二项尾和：
+\[
+  F_{X_{(k)}}(x) = \sum_{j=k}^n \binom{n}{j} \bigl(F(x)\bigr)^j \bigl(1 - F(x)\bigr)^{n - j}.
+\]
+对 $x$ 求导并利用恒等式 $j\binom{n}{j} = n\binom{n - 1}{j - 1}$ 与 $(n - j)\binom{n}{j} = n\binom{n - 1}{j}$ 使正负项望远镜式逐一抵消，仅剩首项，即得第 $k$ 次序统计量的精确概率密度函数：
+\begin{equation}\label{eq:prob:order-stat}
+  f_{X_{(k)}}(x) = \frac{n!}{(k - 1)!(n - k)!} \bigl(F(x)\bigr)^{k - 1} \bigl(1 - F(x)\bigr)^{n - k} f(x).
+\end{equation}
+特别地，当 $X_i \iid \mathcal{U}(0, 1)$ 时，$F(x) = x$ 且 $f(x) = 1$（$x \in (0, 1)$），代入式~\eqref{eq:prob:order-stat}~立知 $X_{(k)} \sim \operatorname{Beta}(k, n - k + 1)$，其期望为 $\expect{X_{(k)}} = \frac{k}{n + 1}$，直观地将单位区间等分为 $n + 1$ 段。

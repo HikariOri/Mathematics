@@ -1,0 +1,1271 @@
+\chapter{线性代数综合习题与参考答案}\label{ch:la:exercises}
+
+\section{综合习题}\label{sec:la:exercises}
+
+本章收录 136 道线性代数习题，按 17 个专题由浅入深编排，系统涵盖向量与矩阵运算、向量空间与内积投影、线性映射与秩–零度结构、最小二乘与特征谱分析、二次型与矩阵分解、数值线性代数、矩阵微积分、连续优化、主成分分析、张量代数及跨学科综合应用。各题参考答案与证明要点集中附于第~\ref{sec:la:solutions}~节。除特别说明外，所有向量默认均为列向量，矩阵元素均为实数。
+
+\subsection{向量与基础运算}
+
+\begin{mathexercise}[向量基础运算]\label{ex:la:1}
+  已知 $\vb{a} = (2, -1, 3)^T$，$\vb{b} = (1, 4, -2)^T$，求 $\vb{a} + \vb{b}$、$\vb{a} - \vb{b}$、$2\vb{a} - 3\vb{b}$ 与 $\vb{a}^T \vb{b}$。
+\end{mathexercise}
+
+\begin{mathexercise}[向量范数]\label{ex:la:2}
+  已知 $\vb{x} = (-3, 4, 0, -2)^T$，计算 $\norm{\vb{x}}_0$、$\norm{\vb{x}}_1$、$\norm{\vb{x}}_2$、$\norm{\vb{x}}_3$、$\norm{\vb{x}}_\infty$，求其单位化向量，并说明为什么 $L_0$ 不是真正的范数。
+\end{mathexercise}
+
+\begin{mathexercise}[点积与夹角]\label{ex:la:3}
+  已知 $\vb{a} = (1, 2, 2)^T$，$\vb{b} = (2, 1, -2)^T$，求两向量的长度、夹角与余弦相似度，并判断它们是否正交。
+\end{mathexercise}
+
+\begin{mathexercise}[三维叉积]\label{ex:la:4}
+  已知 $\vb{a} = (1, 2, 3)^T$，$\vb{b} = (2, -1, 1)^T$，求 $\vb{a} \times \vb{b}$，验证结果与两个原始向量均正交，并计算它们张成的平行四边形及三角形的面积。
+\end{mathexercise}
+
+\begin{mathexercise}[向量投影]\label{ex:la:5}
+  已知 $\vb{a} = (3, 4)^T$，$\vb{b} = (1, 2)^T$，求 $\vb{a}$ 在 $\vb{b}$ 方向上的正交投影，以及垂直于 $\vb{b}$ 的剩余分量。
+\end{mathexercise}
+
+\begin{mathexercise}[外积与 Hadamard 积]\label{ex:la:6}
+  给定 $\vb{u} = (1, 2, 3)^T$，$\vb{v} = (4, -1, 2)^T$，分别计算 $\vb{u}^T \vb{v}$、$\vb{u}\vb{v}^T$、$\vb{u} \odot \vb{v}$，说明三种运算结果的形状，并求外积矩阵的秩。
+\end{mathexercise}
+
+\begin{mathexercise}[柯西–施瓦茨不等式]\label{ex:la:7}
+  证明 $\abs{\vb{x}^T \vb{y}} \le \norm{\vb{x}}_2 \norm{\vb{y}}_2$，并给出等号成立的充要条件（提示：考虑 $\norm{\vb{x} - t\vb{y}}_2^2 \ge 0$）。
+\end{mathexercise}
+
+\begin{mathexercise}[范数等价不等式]\label{ex:la:8}
+  对任意 $\vb{x} \in \RR^n$，证明
+  \[
+    \norm{\vb{x}}_\infty \le \norm{\vb{x}}_2 \le \norm{\vb{x}}_1 \le \sqrt{n}\,\norm{\vb{x}}_2,
+  \]
+  并分析各个不等式等号成立的条件。
+\end{mathexercise}
+
+\subsection{矩阵运算与特殊矩阵}
+
+\begin{mathexercise}[矩阵乘法]\label{ex:la:9}
+  给定矩阵
+  \[
+    A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}, \qquad
+    B = \begin{pmatrix} 2 & 0 \\ 1 & 3 \end{pmatrix},
+  \]
+  计算 $A + B$、$A - B$、$AB$、$BA$、$A^T B$，验证矩阵乘法是否满足交换律。
+\end{mathexercise}
+
+\begin{mathexercise}[矩形矩阵运算]\label{ex:la:10}
+  已知矩阵
+  \[
+    A = \begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{pmatrix}, \qquad
+    B = \begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix},
+  \]
+  求 $AB$、$BA$、$A A^T$、$A^T A$，并说明各个结果的形状。
+\end{mathexercise}
+
+\begin{mathexercise}[矩阵的迹]\label{ex:la:11}
+  设矩阵
+  \[
+    A = \begin{pmatrix} 2 & 1 \\ 3 & 4 \end{pmatrix}, \qquad
+    B = \begin{pmatrix} 1 & 3 \\ 2 & -1 \end{pmatrix},
+  \]
+  计算 $\tr(A)$、$\tr(B)$、$\tr(AB)$、$\tr(BA)$，然后证明一般情况下 $\tr(AB) = \tr(BA)$。
+\end{mathexercise}
+
+\begin{mathexercise}[特殊矩阵分类]\label{ex:la:12}
+  判断以下矩阵分别属于哪些特殊矩阵类别（考查对称、反对称、正交、幂等、幂零、奇异、正定、半正定等性质）：
+  \[
+    A = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \quad
+    B = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}, \quad
+    C = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}, \quad
+    D = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}, \quad
+    E = \frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}.
+  \]
+\end{mathexercise}
+
+\begin{mathexercise}[复矩阵性质]\label{ex:la:13}
+  已知复矩阵
+  \[
+    A = \begin{pmatrix} 1 & i \\ -i & 2 \end{pmatrix},
+  \]
+  求 $\overline{A}$、$A^T$、$A^H$、$A^H A$，判断 $A$ 是否为埃尔米特矩阵、正规矩阵和酉矩阵。
+\end{mathexercise}
+
+\begin{mathexercise}[克罗内克积]\label{ex:la:14}
+  已知矩阵
+  \[
+    A = \begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix}, \qquad
+    B = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix},
+  \]
+  计算 $A \otimes B$ 与 $B \otimes A$，判断克罗内克积是否满足交换律。
+\end{mathexercise}
+
+\begin{mathexercise}[矩阵向量化恒等式]\label{ex:la:15}
+  采用列优先向量化，证明 $\vecop(AXB) = (B^T \otimes A)\vecop(X)$，并取以下矩阵验证：
+  \[
+    A = \begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix}, \qquad
+    X = \begin{pmatrix} 1 & 3 \\ 2 & 4 \end{pmatrix}, \qquad
+    B = \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}.
+  \]
+\end{mathexercise}
+
+\begin{mathexercise}[分块上三角矩阵求逆]\label{ex:la:16}
+  设 $A, D$ 均为可逆方阵，证明
+  \[
+    \begin{pmatrix} A & B \\ 0 & D \end{pmatrix}^{-1}
+    = \begin{pmatrix} A^{-1} & -A^{-1} B D^{-1} \\ 0 & D^{-1} \end{pmatrix}.
+  \]
+\end{mathexercise}
+
+\subsection{向量空间、基与维数}
+
+\begin{mathexercise}[线性组合]\label{ex:la:17}
+  判断向量 $\vb{b} = (5, 7)^T$ 能否表示为 $\vb{v}_1 = (1, 2)^T$，$\vb{v}_2 = (2, 1)^T$ 的线性组合；若可以，求对应系数。
+\end{mathexercise}
+
+\begin{mathexercise}[线性无关性与张成空间]\label{ex:la:18}
+  判断向量组 $\vb{v}_1 = (1, 2, 3)^T$，$\vb{v}_2 = (2, 4, 6)^T$，$\vb{v}_3 = (1, 0, 1)^T$ 是否线性无关，并求其张成空间的一组基与维数。
+\end{mathexercise}
+
+\begin{mathexercise}[含参向量组的线性相关性]\label{ex:la:19}
+  给定 $\vb{v}_1 = (1, 1, 0)^T$，$\vb{v}_2 = (0, 1, 1)^T$，$\vb{v}_3 = (1, 0, t)^T$，求参数 $t$ 取何值时三个向量线性相关。
+\end{mathexercise}
+
+\begin{mathexercise}[子空间判定]\label{ex:la:20}
+  判断下列集合是否为 $\RR^3$ 的子空间，并说明原因：
+  \begin{enumerate}
+    \item $W_1 = \setof{(x, y, z)^T \in \RR^3}{x + y + z = 0}$；
+    \item $W_2 = \setof{(x, y, z)^T \in \RR^3}{x + y + z = 1}$；
+    \item $W_3 = \setof{(x, y, z)^T \in \RR^3}{xy = 0}$；
+    \item $W_4 = \setof{(x, y, z)^T \in \RR^3}{x = 2y,\; z = 0}$。
+  \end{enumerate}
+\end{mathexercise}
+
+\begin{mathexercise}[超平面的基与维数]\label{ex:la:21}
+  求向量空间 $V = \setof{(x, y, z, w)^T \in \RR^4}{x + y + z + w = 0}$ 的一组基与维数。
+\end{mathexercise}
+
+\begin{mathexercise}[多项式空间的基与坐标]\label{ex:la:22}
+  设 $P_2 = \setof{a + bx + cx^2}{a, b, c \in \RR}$，判断 $\{1 + x,\; x + x^2,\; 1 + x^2\}$ 是否构成 $P_2$ 的一组基。若构成基，求多项式 $2 + 3x + 4x^2$ 在该基下的坐标。
+\end{mathexercise}
+
+\begin{mathexercise}[子空间直和]\label{ex:la:23}
+  设 $U = \Span\{(1, 0, 0)^T, (0, 1, 0)^T\}$，$W = \Span\{(1, 1, 1)^T\}$，求 $U \cap W$ 与 $U + W$，判断是否满足 $\RR^3 = U \oplus W$，并将 $(2, 3, 4)^T$ 唯一分解为两个子空间中向量之和。
+\end{mathexercise}
+
+\begin{mathexercise}[对偶基与对偶空间]\label{ex:la:24}
+  设 $\RR^2$ 的一组基为 $\vb{b}_1 = (1, 1)^T$，$\vb{b}_2 = (1, -1)^T$，求其对偶基 $b^1, b^2$ 使得 $b^i(\vb{b}_j) = \delta^i_j$；进一步证明有限维向量空间 $V$ 与其对偶空间 $V^*$ 维数相同。
+\end{mathexercise}
+
+\subsection{内积、正交与投影}
+
+\begin{mathexercise}[正交性与单位化]\label{ex:la:25}
+  判断 $\vb{u} = (1, 1, 0)^T$、$\vb{v} = (1, -1, 0)^T$、$\vb{w} = (0, 0, 2)^T$ 是否两两正交；若正交，将其单位化构造标准正交基。
+\end{mathexercise}
+
+\begin{mathexercise}[Gram--Schmidt 正交化]\label{ex:la:26}
+  对 $\vb{v}_1 = (1, 1, 0)^T$、$\vb{v}_2 = (1, 0, 1)^T$、$\vb{v}_3 = (0, 1, 1)^T$ 进行 Gram--Schmidt 正交化，求一组标准正交基，并验证所得矩阵 $Q$ 满足 $Q^T Q = I$。
+\end{mathexercise}
+
+\begin{mathexercise}[正交补空间]\label{ex:la:27}
+  已知 $W = \Span\{(1, 1, 0)^T, (0, 1, 1)^T\}$，求 $W^\perp$ 的一组基及其维数。
+\end{mathexercise}
+
+\begin{mathexercise}[直线上的投影矩阵]\label{ex:la:28}
+  求投影到直线 $L = \Span\{(1, 2, 2)^T\}$ 的正交投影矩阵 $P$，计算 $P(3, 1, 2)^T$，并验证 $P^2 = P$ 与 $P^T = P$。
+\end{mathexercise}
+
+\begin{mathexercise}[平面上的正交投影]\label{ex:la:29}
+  给定平面 $W = \setof{(x, y, z)^T \in \RR^3}{x + y + z = 0}$，求向量 $\vb{b} = (3, 2, 1)^T$ 在该平面上的正交投影，并计算该点到平面的距离。
+\end{mathexercise}
+
+\begin{mathexercise}[加权内积]\label{ex:la:30}
+  给定矩阵 $M = \diag(2, 3)$，定义 $\inner{\vb{x}}{\vb{y}}_M = \vb{x}^T M \vb{y}$。取 $\vb{x} = (1, 2)^T$，$\vb{y} = (3, 1)^T$，求加权内积、加权范数及加权夹角的余弦值，并说明 $M$ 为什么能够定义内积。
+\end{mathexercise}
+
+\begin{mathexercise}[正交矩阵的保距性质]\label{ex:la:31}
+  设 $Q$ 是正交矩阵，证明 $\norm{Q\vb{x}}_2 = \norm{\vb{x}}_2$、$(Q\vb{x})^T(Q\vb{y}) = \vb{x}^T \vb{y}$ 以及 $\det(Q) \in \{-1, 1\}$，并说明正交变换在几何上保持哪些性质。
+\end{mathexercise}
+
+\begin{mathexercise}[投影定理]\label{ex:la:32}
+  设 $P$ 为投影到子空间 $W$ 的正交投影矩阵。证明对任意 $\vb{w} \in W$，有
+  \[
+    \norm{\vb{x} - \vb{w}}_2^2 = \norm{\vb{x} - P\vb{x}}_2^2 + \norm{P\vb{x} - \vb{w}}_2^2,
+  \]
+  并据此证明 $P\vb{x}$ 是 $W$ 中距离 $\vb{x}$ 最近的唯一向量。
+\end{mathexercise}
+
+\subsection{线性映射与坐标变换}
+
+\begin{mathexercise}[线性映射判定]\label{ex:la:33}
+  判断以下映射是否为线性映射，若是则求其标准矩阵表示：
+  \[
+    T_1(x, y) = (2x + y, x - y), \quad
+    T_2(x, y) = (x + 1, y), \quad
+    T_3(x, y) = (x^2, y), \quad
+    T_4(x, y, z) = x + y - z.
+  \]
+\end{mathexercise}
+
+\begin{mathexercise}[核空间与像空间]\label{ex:la:34}
+  设 $T : \RR^3 \to \RR^2$，定义为 $T(x, y, z) = (x + y, y + z)$。求 $T$ 的矩阵表示、核空间、像空间、秩与零度，并判断其是否为单射或满射。
+\end{mathexercise}
+
+\begin{mathexercise}[二维旋转矩阵]\label{ex:la:35}
+  求二维空间中绕原点逆时针旋转 $60^\circ$ 的矩阵，对点 $\vb{p} = (2, 0)^T$ 应用该变换，并求旋转矩阵的行列式与逆矩阵。
+\end{mathexercise}
+
+\begin{mathexercise}[线性变换的复合]\label{ex:la:36}
+  对二维向量依次执行：（1）沿 $X$ 轴放大 $2$ 倍、$Y$ 轴不变；（2）逆时针旋转 $90^\circ$；（3）关于 $X$ 轴反射。求整体变换矩阵并对 $(1, 2)^T$ 应用该变换；再将三个变换顺序颠倒，比较结果。
+\end{mathexercise}
+
+\begin{mathexercise}[基变换]\label{ex:la:37}
+  已知新基 $\vb{b}_1 = (1, 1)^T$，$\vb{b}_2 = (2, 1)^T$，求标准坐标与新基坐标之间的转换矩阵，并计算 $\vb{v} = (5, 3)^T$ 在新基下的坐标。
+\end{mathexercise}
+
+\begin{mathexercise}[相似变换与对角化]\label{ex:la:38}
+  已知标准基下的线性变换矩阵
+  \[
+    A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix},
+  \]
+  新基为 $\vb{b}_1 = (1, 1)^T$，$\vb{b}_2 = (1, -1)^T$。求 $A$ 在新基下的矩阵表示，并解释所得矩阵为什么是对角矩阵。
+\end{mathexercise}
+
+\begin{mathexercise}[秩–零度定理证明]\label{ex:la:39}
+  设 $T : V \to W$ 是有限维向量空间之间的线性映射，证明 $\dim(V) = \dim(\ker T) + \dim(\im T)$（提示：先选取核空间的一组基，再扩充为 $V$ 的一组基）。
+\end{mathexercise}
+
+\begin{mathexercise}[三维仿射变换与齐次坐标]\label{ex:la:40}
+  使用四维齐次坐标表示如下三维变换：先沿 $X$ 轴放大 $2$ 倍（$Y, Z$ 轴不变），再绕 $Z$ 轴逆时针旋转 $90^\circ$，最后平移 $(1, 2, 3)^T$。求整体 $4 \times 4$ 变换矩阵及其逆矩阵，并计算点 $(1, 1, 1)^T$ 变换后的位置。
+\end{mathexercise}
+
+\subsection{秩、行列式与逆矩阵}
+
+\begin{mathexercise}[四大基本子空间]\label{ex:la:41}
+  已知矩阵
+  \[
+    A = \begin{pmatrix} 1 & 2 & 3 \\ 2 & 4 & 6 \\ 1 & 1 & 1 \end{pmatrix},
+  \]
+  求矩阵的秩以及 $\operatorname{Col}(A)$、$\operatorname{Col}(A^T)$、$\ker(A)$、$\ker(A^T)$ 的一组基和维数。
+\end{mathexercise}
+
+\begin{mathexercise}[含参矩阵的秩]\label{ex:la:42}
+  已知矩阵
+  \[
+    A = \begin{pmatrix} 1 & 1 & 0 \\ 0 & t & 1 \\ 0 & 0 & t - 1 \end{pmatrix},
+  \]
+  讨论参数 $t$ 取不同值时矩阵的秩。
+\end{mathexercise}
+
+\begin{mathexercise}[行列式计算]\label{ex:la:43}
+  分别使用拉普拉斯展开和高斯消元两种方法计算行列式
+  \[
+    \det \begin{pmatrix} 1 & 2 & 3 \\ 0 & 2 & 1 \\ 1 & 0 & 1 \end{pmatrix}.
+  \]
+\end{mathexercise}
+
+\begin{mathexercise}[二阶逆矩阵]\label{ex:la:44}
+  已知矩阵
+  \[
+    A = \begin{pmatrix} 1 & 2 \\ 3 & 5 \end{pmatrix},
+  \]
+  求 $A^{-1}$ 并验证 $A A^{-1} = A^{-1} A = I$。
+\end{mathexercise}
+
+\begin{mathexercise}[伴随矩阵与求逆]\label{ex:la:45}
+  已知矩阵
+  \[
+    A = \begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 3 \\ 0 & 0 & 2 \end{pmatrix},
+  \]
+  求余子式矩阵、代数余子式矩阵、伴随矩阵与行列式，并利用伴随矩阵求 $A^{-1}$。
+\end{mathexercise}
+
+\begin{mathexercise}[秩不等式]\label{ex:la:46}
+  证明对维度兼容的矩阵有 $\rank(AB) \le \min\{\rank(A), \rank(B)\}$，以及对同尺寸矩阵有 $\rank(A + B) \le \rank(A) + \rank(B)$。
+\end{mathexercise}
+
+\begin{mathexercise}[舒尔补与行列式]\label{ex:la:47}
+  给定分块矩阵
+  \[
+    M = \begin{pmatrix} 2 & 0 & 1 \\ 0 & 3 & 1 \\ 1 & 1 & 2 \end{pmatrix},
+  \]
+  其中 $A = \diag(2, 3)$，$B = (1, 1)^T$，$C = B^T$，$D = 2$。求舒尔补 $S = D - C A^{-1} B$，并利用舒尔补计算 $\det(M)$。
+\end{mathexercise}
+
+\begin{mathexercise}[矩阵行列式引理]\label{ex:la:48}
+  设 $A$ 可逆，$\vb{u}, \vb{v}$ 为列向量，证明 $\det(A + \vb{u}\vb{v}^T) = \det(A)(1 + \vb{v}^T A^{-1} \vb{u})$（提示：先证明 $\det(I + \vb{x}\vb{y}^T) = 1 + \vb{y}^T \vb{x}$）。
+\end{mathexercise}
+
+\subsection{线性方程组与最小二乘}
+
+\begin{mathexercise}[高斯消元法]\label{ex:la:49}
+  使用高斯消元法求解线性方程组：
+  \[
+    \begin{cases}
+      x + y + z = 6, \\
+      2x - y + z = 3, \\
+      x + 2y - z = 2.
+    \end{cases}
+  \]
+\end{mathexercise}
+
+\begin{mathexercise}[含参线性方程组]\label{ex:la:50}
+  讨论参数 $a$ 取何值时方程组无解或有无穷多解，并在有解时求通解：
+  \[
+    \begin{cases}
+      x + y + z = 1, \\
+      2x + 2y + 2z = a, \\
+      x - y = 0.
+    \end{cases}
+  \]
+\end{mathexercise}
+
+\begin{mathexercise}[最简行阶梯形（RREF）]\label{ex:la:51}
+  求矩阵
+  \[
+    A = \begin{pmatrix} 1 & 2 & 3 & 4 \\ 2 & 4 & 6 & 8 \\ 1 & 1 & 1 & 1 \end{pmatrix}
+  \]
+  的 RREF，确定主元列与自由变量，并求齐次方程组 $A\vb{x} = \vb{0}$ 的通解。
+\end{mathexercise}
+
+\begin{mathexercise}[线性回归（最小二乘拟合）]\label{ex:la:52}
+  给定数据点 $(0, 1), (1, 2), (2, 2)$，使用最小二乘法拟合直线 $y = a + bx$。写出设计矩阵 $A$，构造正规方程，求 $a, b$ 并计算残差与残差平方和。
+\end{mathexercise}
+
+\begin{mathexercise}[最小范数解]\label{ex:la:53}
+  对欠定方程 $x + 2y + 2z = 9$，分别使用正交投影与拉格朗日乘子法求欧氏范数最小的解。
+\end{mathexercise}
+
+\begin{mathexercise}[岭回归]\label{ex:la:54}
+  已知 $A = \diag(2, 1)$，$\vb{b} = (4, 3)^T$，求解 $\min_{\vb{x}} \bigl(\norm{A\vb{x} - \vb{b}}_2^2 + \norm{\vb{x}}_2^2\bigr)$，并与无正则化时的最小二乘解进行比较。
+\end{mathexercise}
+
+\begin{mathexercise}[加权最小二乘]\label{ex:la:55}
+  给定观测值 $y_1 = 1, y_2 = 2, y_3 = 5$ 及权重 $w_1 = 1, w_2 = 1, w_3 = 2$，求使 $\sum_{i=1}^3 w_i (y_i - c)^2$ 最小的常数 $c$；进一步推导一般加权最小二乘问题 $\min_{\vb{x}} (A\vb{x} - \vb{b})^T W (A\vb{x} - \vb{b})$（$W \succ 0$）的正规方程。
+\end{mathexercise}
+
+\begin{mathexercise}[最小二乘正规方程证明]\label{ex:la:56}
+  从 $\min_{\vb{x}} \norm{A\vb{x} - \vb{b}}_2^2$ 出发，分别使用微积分方法与正交投影方法证明 $A^T A \hat{\vb{x}} = A^T \vb{b}$，并证明当 $A$ 满列秩时最小二乘解唯一。
+\end{mathexercise}
+
+\subsection{特征值与特征向量}
+
+\begin{mathexercise}[实对称矩阵谱分解]\label{ex:la:57}
+  已知矩阵
+  \[
+    A = \begin{pmatrix} 3 & 1 \\ 1 & 3 \end{pmatrix},
+  \]
+  求特征多项式、特征值、特征向量以及标准正交特征向量，并完成谱分解。
+\end{mathexercise}
+
+\begin{mathexercise}[可对角化判定]\label{ex:la:58}
+  给定矩阵
+  \[
+    A = \begin{pmatrix} 2 & 1 \\ 0 & 2 \end{pmatrix},
+  \]
+  求特征值的代数重数与几何重数，判断矩阵是否可以对角化并解释原因。
+\end{mathexercise}
+
+\begin{mathexercise}[复特征值与特征向量]\label{ex:la:59}
+  给定矩阵
+  \[
+    A = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix},
+  \]
+  求其在复数域中的特征值与特征向量，说明为什么该矩阵在实数域中没有实特征向量，但仍然可逆。
+\end{mathexercise}
+
+\begin{mathexercise}[利用特征分解求矩阵幂]\label{ex:la:60}
+  已知矩阵
+  \[
+    A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix},
+  \]
+  利用特征分解求 $A^5$ 与 $A^n$（不要直接重复进行矩阵乘法）。
+\end{mathexercise}
+
+\begin{mathexercise}[凯莱–哈密顿定理应用]\label{ex:la:61}
+  给定矩阵
+  \[
+    A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix},
+  \]
+  求特征多项式，并利用凯莱–哈密顿定理将 $A^3$ 表示为 $A$ 与 $I$ 的线性组合，进一步求 $A^{-1}$。
+\end{mathexercise}
+
+\begin{mathexercise}[谱半径与离散动力系统稳定性]\label{ex:la:62}
+  设离散动力系统 $\vb{x}_{k+1} = A\vb{x}_k$，其中 $A = \diag(0.5, -0.8)$。求 $\vb{x}_k$ 的一般表达式并判断系统是否收敛到原点。进一步证明对有限维方阵有 $A^k \to 0 \iff \rho(A) < 1$。
+\end{mathexercise}
+
+\begin{mathexercise}[特征值性质综合计算]\label{ex:la:63}
+  设某 $3 \times 3$ 矩阵的特征值为 $1, 2, -3$。无需知道具体元素，求 $\tr(A)$、$\det(A)$、$\rank(A)$、$\rho(A)$，并求 $A^{-1}$、$A^2$、$A + 2I$ 的特征值。
+\end{mathexercise}
+
+\begin{mathexercise}[最小多项式与可对角化]\label{ex:la:64}
+  给定矩阵
+  \[
+    A = \begin{pmatrix} 2 & 1 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 3 \end{pmatrix},
+  \]
+  求特征多项式、最小多项式、各特征值的代数重数和几何重数，并解释最小多项式与矩阵可对角化之间的关系。
+\end{mathexercise}
+
+\subsection{二次型与正定矩阵}
+
+\begin{mathexercise}[二次型与正定性判定]\label{ex:la:65}
+  给定二次型 $f(x, y) = 2x^2 + 6xy + 5y^2$，写出对应的实对称矩阵，并判断二次型是否正定。
+\end{mathexercise}
+
+\begin{mathexercise}[矩阵定性分类]\label{ex:la:66}
+  分别判断以下矩阵属于正定、半正定、负定、半负定还是不定矩阵（采用互斥分类）：
+  \[
+    A = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}, \quad
+    B = \begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}, \quad
+    C = \begin{pmatrix} -2 & 0 \\ 0 & -3 \end{pmatrix}, \quad
+    D = \begin{pmatrix} 0 & 0 \\ 0 & -1 \end{pmatrix}.
+  \]
+\end{mathexercise}
+
+\begin{mathexercise}[含参对称矩阵的正定性]\label{ex:la:67}
+  讨论参数 $a$ 满足什么条件时，矩阵
+  \[
+    A = \begin{pmatrix} a & 2 \\ 2 & 3 \end{pmatrix}
+  \]
+  分别为正定矩阵、半正定但不正定的矩阵、不定矩阵。
+\end{mathexercise}
+
+\begin{mathexercise}[格拉姆矩阵的正定性]\label{ex:la:68}
+  已知矩阵
+  \[
+    A = \begin{pmatrix} 1 & 0 \\ 1 & 1 \\ 0 & 1 \end{pmatrix},
+  \]
+  求 $G = A^T A$，计算其特征值并判断是否正定。进一步证明一般情形下 $A^T A \succeq 0$，且 $A^T A \succ 0 \iff A$ 满列秩。
+\end{mathexercise}
+
+\begin{mathexercise}[瑞利商极值]\label{ex:la:69}
+  设矩阵
+  \[
+    A = \begin{pmatrix} 4 & 1 \\ 1 & 4 \end{pmatrix},
+  \]
+  求 $\max_{\norm{\vb{x}}_2 = 1} \vb{x}^T A \vb{x}$ 与 $\min_{\norm{\vb{x}}_2 = 1} \vb{x}^T A \vb{x}$，并求取得最大值与最小值的单位方向。
+\end{mathexercise}
+
+\begin{mathexercise}[西尔维斯特惯性定律]\label{ex:la:70}
+  设 $A = \diag(2, -1, 0)$，对任意可逆矩阵 $P$ 定义 $B = P^T A P$。讨论 $B$ 的正、负、零特征值数量，证明合同变换保持二次型的正负惯性指数，并解释合同变换与相似变换的区别。
+\end{mathexercise}
+
+\begin{mathexercise}[勒夫纳偏序的求逆反序性]\label{ex:la:71}
+  设 $A, B$ 为实对称正定矩阵，且 $A \succeq B \succ 0$，证明 $B^{-1} \succeq A^{-1}$（提示：考虑 $B^{-1/2} A B^{-1/2}$ 的特征值）。
+\end{mathexercise}
+
+\begin{mathexercise}[舒尔补与分块正定判据]\label{ex:la:72}
+  设实对称分块矩阵
+  \[
+    M = \begin{pmatrix} A & B \\ B^T & D \end{pmatrix}.
+  \]
+  证明 $M \succ 0$ 当且仅当 $A \succ 0$ 且 $D - B^T A^{-1} B \succ 0$。
+\end{mathexercise}
+
+\subsection{LU、QR 与 Cholesky 分解}
+
+\begin{mathexercise}[LU 分解与三角求解]\label{ex:la:73}
+  对矩阵
+  \[
+    A = \begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix}
+  \]
+  进行 LU 分解（要求 $L$ 为单位下三角矩阵），并利用分解求解 $A\vb{x} = (1, 3)^T$。
+\end{mathexercise}
+
+\begin{mathexercise}[选主元 LU 分解]\label{ex:la:74}
+  给定矩阵
+  \[
+    A = \begin{pmatrix} 0 & 2 \\ 1 & 3 \end{pmatrix},
+  \]
+  说明为什么普通无主元 LU 分解会遇到问题；求 $PA = LU$，并求解 $A\vb{x} = (4, 5)^T$。
+\end{mathexercise}
+
+\begin{mathexercise}[薄 QR 分解]\label{ex:la:75}
+  通过 Gram--Schmidt 方法对矩阵
+  \[
+    A = \begin{pmatrix} 1 & 1 \\ 1 & 0 \\ 0 & 1 \end{pmatrix}
+  \]
+  进行薄 QR 分解，求 $Q, R$ 并验证 $Q^T Q = I$ 与 $QR = A$。
+\end{mathexercise}
+
+\begin{mathexercise}[Cholesky 分解]\label{ex:la:76}
+  已知矩阵
+  \[
+    A = \begin{pmatrix} 4 & 2 \\ 2 & 3 \end{pmatrix},
+  \]
+  求主对角元素均为正的下三角矩阵 $L$ 使得 $A = L L^T$。
+\end{mathexercise}
+
+\begin{mathexercise}[\texorpdfstring{$LDL^T$}{LDLT} 分解]\label{ex:la:77}
+  对矩阵
+  \[
+    A = \begin{pmatrix} 2 & 4 \\ 4 & 3 \end{pmatrix}
+  \]
+  进行 $A = L D L^T$ 分解（$L$ 为单位下三角矩阵），并说明为什么该矩阵不能在实数域下进行普通 Cholesky 分解。
+\end{mathexercise}
+
+\begin{mathexercise}[基于 QR 分解的最小二乘求解]\label{ex:la:78}
+  给定矩阵与向量
+  \[
+    A = \begin{pmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \end{pmatrix}, \qquad \vb{b} = \begin{pmatrix} 1 \\ 0 \\ 2 \end{pmatrix}.
+  \]
+  不使用正规方程，利用薄 QR 分解求解 $\min_{\vb{x}} \norm{A\vb{x} - \vb{b}}_2^2$，并解释为什么该方法通常比直接构造 $A^T A$ 更稳定。
+\end{mathexercise}
+
+\begin{mathexercise}[Householder 反射矩阵]\label{ex:la:79}
+  给定 $\vb{x} = (3, 4)^T$，构造 Householder 反射矩阵 $H = I - 2\vb{v}\vb{v}^T / (\vb{v}^T \vb{v})$ 使得 $H\vb{x} = (5, 0)^T$，并验证 $H^T = H$ 与 $H^T H = I$。
+\end{mathexercise}
+
+\begin{mathexercise}[Cholesky 分解存在唯一性证明]\label{ex:la:80}
+  证明任意实对称正定矩阵都存在唯一的 Cholesky 分解 $A = L L^T$，其中 $L$ 为对角元素全为正的下三角矩阵（提示：使用分块矩阵、舒尔补和数学归纳法）。
+\end{mathexercise}
+
+\subsection{SVD、伪逆与其他矩阵分解}
+
+\begin{mathexercise}[完整奇异值分解]\label{ex:la:81}
+  求矩阵
+  \[
+    A = \begin{pmatrix} 3 & 0 \\ 0 & -2 \\ 0 & 0 \end{pmatrix}
+  \]
+  的完整 SVD $A = U\Sigma V^T$，并给出三个因子矩阵的形状。
+\end{mathexercise}
+
+\begin{mathexercise}[秩一矩阵的 SVD]\label{ex:la:82}
+  求矩阵
+  \[
+    A = \begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}
+  \]
+  的特征值、奇异值以及一组左右奇异向量，完成 SVD，并解释为什么该矩阵只有一个非零奇异值。
+\end{mathexercise}
+
+\begin{mathexercise}[Moore--Penrose 伪逆与最小范数解]\label{ex:la:83}
+  对习题~\ref{ex:la:82}~中的矩阵 $A$ 利用 SVD 求伪逆 $A^+$，验证 Moore--Penrose 的四条条件，然后求 $\min_{\vb{x}} \norm{A\vb{x} - (1, 0)^T}_2^2$ 的最小范数解。
+\end{mathexercise}
+
+\begin{mathexercise}[截断 SVD 与保留能量]\label{ex:la:84}
+  给定 $A = \diag(8, 4, 2, 1)$，求其最佳秩二近似矩阵 $A_2$，计算 $\norm{A - A_2}_F$、$\norm{A - A_2}_2$ 以及保留的平方奇异值能量比例。
+\end{mathexercise}
+
+\begin{mathexercise}[若尔当块的幂与矩阵指数]\label{ex:la:85}
+  给定若尔当块
+  \[
+    J = \begin{pmatrix} 3 & 1 \\ 0 & 3 \end{pmatrix},
+  \]
+  利用 $J = 3I + N$（$N^2 = 0$）求 $J^n$ 与 $e^{tJ}$。
+\end{mathexercise}
+
+\begin{mathexercise}[实舒尔分解]\label{ex:la:86}
+  给定矩阵
+  \[
+    A = \begin{pmatrix} 1 & 0 \\ 2 & 3 \end{pmatrix},
+  \]
+  求一个实舒尔分解 $A = Q T Q^T$（$Q$ 为正交矩阵，$T$ 为上三角矩阵），并比较舒尔分解与特征分解的适用条件。
+\end{mathexercise}
+
+\begin{mathexercise}[极分解]\label{ex:la:87}
+  求矩阵
+  \[
+    A = \begin{pmatrix} 0 & -2 \\ 3 & 0 \end{pmatrix}
+  \]
+  的右极分解 $A = QH$（其中 $H = (A^T A)^{1/2}$），并分别解释 $Q$ 和 $H$ 的几何意义。
+\end{mathexercise}
+
+\begin{mathexercise}[Eckart--Young--Mirsky 定理证明]\label{ex:la:88}
+  设 $A = \sum_{i=1}^r \sigma_i \vb{u}_i \vb{v}_i^T$，定义截断矩阵 $A_k = \sum_{i=1}^k \sigma_i \vb{u}_i \vb{v}_i^T$（$1 \le k < r$）。证明
+  \[
+    \norm{A - A_k}_F^2 = \sum_{i=k+1}^r \sigma_i^2, \qquad \norm{A - A_k}_2 = \sigma_{k+1},
+  \]
+  并进一步证明对任意秩不超过 $k$ 的矩阵 $B$，有 $\norm{A - B}_2 \ge \sigma_{k+1}$，即截断 SVD 在谱范数下最优。
+\end{mathexercise}
+
+\subsection{矩阵分析与数值线性代数}
+
+\begin{mathexercise}[矩阵范数计算]\label{ex:la:89}
+  给定矩阵
+  \[
+    A = \begin{pmatrix} 1 & -2 \\ 3 & 0 \end{pmatrix},
+  \]
+  计算 $\norm{A}_1$、$\norm{A}_\infty$、$\norm{A}_F$、$\norm{A}_2$，注意区分矩阵元素的最大绝对值与诱导矩阵范数。
+\end{mathexercise}
+
+\begin{mathexercise}[条件数与扰动放大]\label{ex:la:90}
+  给定 $A = \diag(1, 0.001)$，$\vb{b} = (1, 0.001)^T$，求 $\kappa_2(A)$ 与 $A\vb{x} = \vb{b}$ 的解。将右端项扰动为 $\vb{b}' = \vb{b} + (0, 0.001)^T$，求新解并比较输入与输出的相对误差。
+\end{mathexercise}
+
+\begin{mathexercise}[幂迭代]\label{ex:la:91}
+  已知 $A = \diag(4, 2)$，初始向量 $\vb{x}_0 = (1, 1)^T$，执行三次幂迭代 $\vb{x}_{k+1} = A\vb{x}_k / \norm{A\vb{x}_k}_2$，计算每次所得向量及瑞利商，分析其收敛趋势。
+\end{mathexercise}
+
+\begin{mathexercise}[雅可比迭代法]\label{ex:la:92}
+  使用雅可比迭代求解
+  \[
+    \begin{cases}
+      4x + y = 1, \\
+      2x + 3y = 2,
+    \end{cases}
+  \]
+  从 $x^{(0)} = y^{(0)} = 0$ 开始计算前两次迭代；写出迭代矩阵，计算其谱半径并判断收敛性。
+\end{mathexercise}
+
+\begin{mathexercise}[共轭梯度法]\label{ex:la:93}
+  已知矩阵与向量
+  \[
+    A = \begin{pmatrix} 4 & 1 \\ 1 & 3 \end{pmatrix}, \qquad \vb{b} = \begin{pmatrix} 1 \\ 2 \end{pmatrix},
+  \]
+  从 $\vb{x}_0 = \vb{0}$ 开始手动执行共轭梯度法的第一次迭代，求 $\vb{r}_0, \vb{p}_0, \alpha_0, \vb{x}_1, \vb{r}_1, \beta_0, \vb{p}_1$；再求精确解，并说明精确算术下 CG 为什么至多只需两次迭代。
+\end{mathexercise}
+
+\begin{mathexercise}[稀疏矩阵存储格式与 SpMV]\label{ex:la:94}
+  给定稀疏矩阵
+  \[
+    A = \begin{pmatrix} 4 & 0 & 1 \\ 0 & 3 & 0 \\ 2 & 0 & 5 \end{pmatrix},
+  \]
+  写出其 COO、CSR 和 CSC 存储格式（统一使用 0-based 索引），并利用稀疏存储计算 $A\vb{x}$（其中 $\vb{x} = (1, 2, 3)^T$）。
+\end{mathexercise}
+
+\begin{mathexercise}[矩阵指数与线性常微分方程]\label{ex:la:95}
+  求矩阵
+  \[
+    A = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}
+  \]
+  的矩阵指数 $e^{tA}$，并求解线性常微分方程 $\dv{\vb{x}}{t} = A\vb{x}$（$\vb{x}(0) = (1, 0)^T$），解释解的几何意义。
+\end{mathexercise}
+
+\begin{mathexercise}[正规方程的条件数平方与数值稳定性]\label{ex:la:96}
+  证明对满列秩矩阵 $A$ 有 $\kappa_2(A^T A) = \kappa_2(A)^2$。若 $\kappa_2(A) = 10^8$，求 $\kappa_2(A^T A)$，并结合 IEEE 754 双精度浮点数的机器精度，分析用正规方程、QR 分解和 SVD 求解最小二乘时可能出现的数值问题。
+\end{mathexercise}
+
+\subsection{矩阵微积分}
+
+\begin{mathexercise}[梯度与海森矩阵]\label{ex:la:97}
+  已知 $f(x, y) = x^2 + 3xy + 2y^2 - 4x$，求梯度与海森矩阵，计算它们在 $(1, 2)$ 处的值，并判断函数是否为凸函数。
+\end{mathexercise}
+
+\begin{mathexercise}[雅可比矩阵]\label{ex:la:98}
+  已知 $\vb{f}(x, y) = (xy,\; x^2 + y^2,\; e^x)^T$，求雅可比矩阵及 $J_{\vb{f}}(0, 2)$，说明该雅可比矩阵的形状与几何含义。
+\end{mathexercise}
+
+\begin{mathexercise}[链式法则与反向传播]\label{ex:la:99}
+  设 $\vb{z} = W\vb{x} + \vb{b}$，$L = \frac{1}{2}\norm{\vb{z} - \vb{y}}_2^2$，其中 $W \in \RR^{m \times n}$，$\vb{x} \in \RR^n$，$\vb{b}, \vb{y} \in \RR^m$。分别推导 $\pdv{L}{\vb{z}}$、$\pdv{L}{W}$、$\pdv{L}{\vb{b}}$、$\pdv{L}{\vb{x}}$，并核对每个梯度的形状。
+\end{mathexercise}
+
+\begin{mathexercise}[二次型求导]\label{ex:la:100}
+  对一般实方阵 $A$，证明 $\nabla_{\vb{x}} (\vb{x}^T A \vb{x}) = (A + A^T)\vb{x}$，求其海森矩阵，并说明当 $A$ 对称时公式如何简化。
+\end{mathexercise}
+
+\begin{mathexercise}[迹技巧求矩阵梯度]\label{ex:la:101}
+  设 $f(X) = \tr(X^T A X B)$（$A, B$ 为维度兼容的常量方阵），利用矩阵微分与迹的循环不变性推导 $\nabla_X f$；当 $A, B$ 均对称时进一步化简。
+\end{mathexercise}
+
+\begin{mathexercise}[逆矩阵与对数行列式微分]\label{ex:la:102}
+  证明 $\dif(X^{-1}) = -X^{-1}(\dif X) X^{-1}$ 与 $\dif\log\det(X) = \tr(X^{-1}\dif X)$。对 $X = \diag(2, 3)$ 与
+  \[
+    E = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix},
+  \]
+  求上述两个函数沿方向 $E$ 的方向导数。
+\end{mathexercise}
+
+\begin{mathexercise}[Fréchet 导数与克罗内克积雅可比]\label{ex:la:103}
+  给定 $F(X) = X^3$，求 $DF(X)[E]$；再对 $G(X) = X^2$ 求 Fréchet 导数，并用克罗内克积写出 $\pdv{\vecop(G(X))}{\vecop(X)}$。解释为何一般不能把 $D(X^3)[E]$ 写作 $3X^2 E$。
+\end{mathexercise}
+
+\begin{mathexercise}[JVP、VJP 与 HVP]\label{ex:la:104}
+  设 $\vb{f}(x, y) = (x^2 + y,\; xy)^T$，在点 $(1, 2)$ 处求雅可比矩阵。给定 $\vb{v} = (1, -1)^T$，$\vb{w} = (2, 3)^T$，分别求 $J\vb{v}$ 与 $\vb{w}^T J$。再对 $L(x, y) = x^2 + xy + y^2$ 计算海森–向量积 $(\nabla^2 L)\vb{v}$。
+\end{mathexercise}
+
+\subsection{优化理论}
+
+\begin{mathexercise}[梯度下降法]\label{ex:la:105}
+  给定 $f(\vb{x}) = \frac{1}{2}\vb{x}^T A \vb{x} - \vb{b}^T \vb{x}$，其中
+  \[
+    A = \begin{pmatrix} 4 & 1 \\ 1 & 2 \end{pmatrix}, \qquad \vb{b} = \begin{pmatrix} 1 \\ 2 \end{pmatrix}.
+  \]
+  求梯度、海森矩阵与全局最小点；取 $\vb{x}_0 = \vb{0}$、步长 $\alpha = 0.25$ 执行两次梯度下降。
+\end{mathexercise}
+
+\begin{mathexercise}[牛顿法]\label{ex:la:106}
+  求 $f(x, y) = x^2 + y^2 + xy - 3x - 3y$ 的全局最小点；从 $(0, 0)$ 开始执行一次牛顿迭代，并解释为什么此处一步即可到达最优解。
+\end{mathexercise}
+
+\begin{mathexercise}[海森矩阵与临界点分类]\label{ex:la:107}
+  判断原点对 $f_1(x, y) = x^4 + y^4$、$f_2(x, y) = -x^4 - y^4$、$f_3(x, y) = x^2 - y^2$、$f_4(x, y) = x^3 + y^2$ 分别属于局部极小、局部极大还是鞍点；计算各自的海森矩阵，说明为什么仅凭半正定海森矩阵无法确定临界点性质。
+\end{mathexercise}
+
+\begin{mathexercise}[梯度下降收敛条件与最优步长]\label{ex:la:108}
+  设 $f(\vb{x}) = \frac{1}{2}\vb{x}^T A \vb{x}$（$A \succ 0$）。证明梯度下降 $\vb{x}_{k+1} = (I - \alpha A)\vb{x}_k$ 对任意初值收敛到零向量的充要条件为 $0 < \alpha < 2 / \lambda_{\max}(A)$，并推导使最坏方向收敛因子最小的固定步长。
+\end{mathexercise}
+
+\begin{mathexercise}[拉格朗日乘子法]\label{ex:la:109}
+  求解等式约束优化问题 $\min_{x, y} (x^2 + 2y^2)$，满足 $x + y = 3$。写出拉格朗日函数，求乘子与最优解。
+\end{mathexercise}
+
+\begin{mathexercise}[KKT 条件求解]\label{ex:la:110}
+  求解 $\min_{x, y} \bigl((x - 2)^2 + (y - 1)^2\bigr)$，满足 $x + y \le 1,\; x \ge 0,\; y \ge 0$。写出完整 KKT 条件，求最优解及各约束对应的乘子，并区分活跃约束与非活跃约束。
+\end{mathexercise}
+
+\begin{mathexercise}[高斯–牛顿与 Levenberg--Marquardt]\label{ex:la:111}
+  设非线性残差 $\vb{r}(x) = (x^2 - 2,\; x - 1)^T$，目标函数 $f(x) = \frac{1}{2}\norm{\vb{r}(x)}_2^2$。从 $x_0 = 1$ 出发分别执行一次高斯–牛顿与 Levenberg--Marquardt（阻尼系数 $\lambda = 1$）迭代，比较步长差异。
+\end{mathexercise}
+
+\begin{mathexercise}[二次凸优化的存在唯一性]\label{ex:la:112}
+  设 $f(\vb{x}) = \frac{1}{2}\vb{x}^T A \vb{x} + \vb{b}^T \vb{x} + c$（$A = A^T$）。证明 $f$ 为凸函数当且仅当 $A \succeq 0$；再分别讨论：（1）$A \succ 0$ 时最优解是否唯一；（2）$A \succeq 0$ 但奇异时何时存在最优解；（3）$A$ 存在负特征值时是否存在全局最小值。
+\end{mathexercise}
+
+\subsection{协方差矩阵、PCA 与统计应用}
+
+\begin{mathexercise}[样本协方差与相关系数矩阵]\label{ex:la:113}
+  给定三个二维样本 $\vb{x}_1 = (1, 1)^T$，$\vb{x}_2 = (2, 3)^T$，$\vb{x}_3 = (3, 2)^T$。求均值向量、中心化数据矩阵、样本协方差矩阵（分母取 $N - 1$）与相关系数矩阵。
+\end{mathexercise}
+
+\begin{mathexercise}[主成分分析降维与重构]\label{ex:la:114}
+  对习题~\ref{ex:la:113}~的数据执行 PCA 降至一维，求第一主成分方向、各样本主成分得分、解释方差比例及利用第一主成分重构后的样本。
+\end{mathexercise}
+
+\begin{mathexercise}[PCA 白化]\label{ex:la:115}
+  设零均值随机向量 $\vb{x}$ 的协方差矩阵为
+  \[
+    \Sigma = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix},
+  \]
+  求 PCA 白化矩阵 $W$ 使得 $\vb{z} = W\vb{x}$ 满足 $\operatorname{Cov}(\vb{z}) = I$，并验证结果。
+\end{mathexercise}
+
+\begin{mathexercise}[马氏距离与欧氏距离]\label{ex:la:116}
+  给定 $\vb{a} = (2, 3)^T$，$\vb{b} = (0, 0)^T$ 及协方差矩阵 $\Sigma = \diag(4, 9)$，计算欧氏距离与马氏距离，并解释二者差异。
+\end{mathexercise}
+
+\begin{mathexercise}[PCA 与 SVD 的等价性证明]\label{ex:la:117}
+  设 $X \in \RR^{N \times d}$ 是中心化数据矩阵，其 SVD 为 $X = U\Sigma V^T$。证明
+  \[
+    \frac{1}{N - 1} X^T X = V \frac{\Sigma^T \Sigma}{N - 1} V^T,
+  \]
+  并进一步证明 $\max_{\norm{\vb{w}}_2 = 1} \variance{X\vb{w}}$ 的解为最大奇异值对应的右奇异向量之一。
+\end{mathexercise}
+
+\begin{mathexercise}[标准化对 PCA 的影响]\label{ex:la:118}
+  设两不相关特征的协方差矩阵为 $\Sigma = \diag(100, 1)$。求原始数据的第一主成分与解释方差比例；再对特征做 Z-Score 标准化后执行 PCA，讨论 PCA 对特征量纲的敏感性。
+\end{mathexercise}
+
+\begin{mathexercise}[因子模型协方差结构]\label{ex:la:119}
+  设 $\vb{x} = B f + \vb{\varepsilon}$，其中 $B = (1, 2)^T$，$\variance{f} = 3$，$\operatorname{Cov}(\vb{\varepsilon}) = \diag(1, 2)$，且 $f$ 与 $\vb{\varepsilon}$ 不相关。求 $\vb{x}$ 的协方差矩阵，并推导一般多因子模型的协方差公式。
+\end{mathexercise}
+
+\begin{mathexercise}[LDA 与广义瑞利商]\label{ex:la:120}
+  给定类内散度矩阵 $S_W = \diag(2, 1)$ 与类间散度矩阵 $S_B = \vb{d}\vb{d}^T$（$\vb{d} = (2, 1)^T$），求使 $J(\vb{w}) = (\vb{w}^T S_B \vb{w}) / (\vb{w}^T S_W \vb{w})$ 最大的非零向量 $\vb{w}$，转化为广义特征值问题并求最大值。
+\end{mathexercise}
+
+\subsection{张量与高级线性代数}
+
+\begin{mathexercise}[三阶张量积与张量秩]\label{ex:la:121}
+  给定 $\vb{a} = (1, 2)^T$，$\vb{b} = (3, 4)^T$，$\vb{c} = (1, -1)^T$，构造三阶张量 $\mathcal{T} = \vb{a} \otimes \vb{b} \otimes \vb{c}$。写出全部 8 个分量及沿第三轴切分的两个矩阵，并求张量的形状、阶数、CP 秩与 Tucker 秩。
+\end{mathexercise}
+
+\begin{mathexercise}[爱因斯坦求和记号]\label{ex:la:122}
+  设 $A \in \RR^{3 \times 4},\; B \in \RR^{4 \times 5},\; T \in \RR^{2 \times 3 \times 4},\; W \in \RR^{4 \times 6}$，分别说明以下 \texttt{einsum} 运算的数学含义及输出形状：
+  \begin{enumerate}
+    \item \texttt{einsum("ik,kj->ij", A, B)}；
+    \item \texttt{einsum("ij,ij->", A, A)}；
+    \item \texttt{einsum("ijk,kl->ijl", T, W)}；
+    \item \texttt{einsum("ijk->j", T)}；
+    \item \texttt{einsum("ijk->kji", T)}。
+  \end{enumerate}
+\end{mathexercise}
+
+\begin{mathexercise}[张量缩并]\label{ex:la:123}
+  设三阶数组 $T_{ijk} = i + j + k$（$i, j, k \in \{1, 2\}$），计算 $v_k = \sum_{i=1}^2 T_{iik}$ 与 $s = \sum_{i,j,k=1}^2 T_{ijk}$，并说明两次运算输出的阶数。
+\end{mathexercise}
+
+\begin{mathexercise}[对角三阶张量的秩与 Tucker 分解]\label{ex:la:124}
+  定义 $\mathcal{T} = \vb{e}_1 \otimes \vb{e}_1 \otimes \vb{e}_1 + \vb{e}_2 \otimes \vb{e}_2 \otimes \vb{e}_2$（$\vb{e}_1, \vb{e}_2$ 为 $\RR^2$ 标准基）。写出其非零元素、CP 秩与 Tucker 秩，并构造一个精确的 Tucker 分解。
+\end{mathexercise}
+
+\begin{mathexercise}[协变与逆变基变换]\label{ex:la:125}
+  设新基到旧基的变换矩阵 $P = \diag(2, 3)$，旧基下向量与协向量分别为 $\vb{v} = (4, 9)^T$，$\vb{\omega} = (1, 2)$。求二者在新基下的坐标，验证配对 $\vb{\omega}(\vb{v})$ 在基变换下不变，再求矩阵
+  \[
+    A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}
+  \]
+  作为 $(1, 1)$ 型张量在新基下的矩阵表示。
+\end{mathexercise}
+
+\begin{mathexercise}[外代数楔积与霍奇对偶]\label{ex:la:126}
+  给定 $\vb{a} = (1, 2, 0)^T$，$\vb{b} = (2, 1, 3)^T$，求 $\vb{a} \wedge \vb{b}$ 在基 $\vb{e}_1 \wedge \vb{e}_2,\; \vb{e}_1 \wedge \vb{e}_3,\; \vb{e}_2 \wedge \vb{e}_3$ 下的分量；再计算 $\vb{a} \times \vb{b}$，解释它与楔积霍奇对偶的关系。
+\end{mathexercise}
+
+\begin{mathexercise}[广义特征值问题]\label{ex:la:127}
+  给定 $A = \diag(6, 2)$，$B = \diag(2, 1)$，求广义特征值问题 $A\vb{v} = \lambda B\vb{v}$ 的全部特征值与特征向量，并将特征向量按 $\vb{v}_i^T B \vb{v}_j = \delta_{ij}$ 归一化。
+\end{mathexercise}
+
+\begin{mathexercise}[李群、四元数与函数空间正交基]\label{ex:la:128}
+  完成以下三个独立小题：
+  \begin{enumerate}
+    \item 给定反对称李代数元素 $J = \begin{psmallmatrix} 0 & -1 \\ 1 & 0 \end{psmallmatrix}$，证明 $e^{\theta J} \in \operatorname{SO}(2)$ 并求其具体表达式；
+    \item 用单位四元数表示绕 $Z$ 轴逆时针旋转 $90^\circ$ 的变换，计算旋转后的向量 $(1, 0, 0)^T$；
+    \item 在函数空间 $L^2([-1, 1])$ 中定义实内积 $\inner{f}{g} = \int_{-1}^1 f(x)g(x)\dif x$，判断函数 $1, x$ 是否正交并单位化构造二维标准正交函数基。
+  \end{enumerate}
+\end{mathexercise}
+
+\subsection{综合应用与数值实验}
+
+\begin{mathexercise}[计算机图形学：法线变换]\label{ex:la:129}
+  给定非均匀缩放矩阵 $A = \diag(2, 1, 1)$，原始切向量 $\vb{t} = (1, 1, 0)^T$，法线 $\vb{n} = (1, -1, 0)^T$。计算 $\vb{t}' = A\vb{t}$、$\vb{n}_1' = A\vb{n}$、$\vb{n}_2' = A^{-T}\vb{n}$，判断哪种法线变换保持正交性，将正确法线单位化，并证明一般可逆线性变换下法线需用逆转置矩阵。
+\end{mathexercise}
+
+\begin{mathexercise}[计算机视觉：透视投影与协方差传播]\label{ex:la:130}
+  设相机投影函数 $\vb{\pi}(X, Y, Z) = (fX / Z,\; fY / Z)^T$，焦距 $f = 2$，三维点 $\vb{p} = (2, 1, 4)^T$，三维协方差矩阵 $\Sigma_{\mathrm{3D}} = \diag(4, 1, 1)$。求二维投影位置、投影函数雅可比矩阵及局部线性化后的二维协方差矩阵 $\Sigma_{\mathrm{2D}} \approx J \Sigma_{\mathrm{3D}} J^T$，判断其是否正定。
+\end{mathexercise}
+
+\begin{mathexercise}[机器学习：Attention 与 LoRA]\label{ex:la:131}
+  \begin{enumerate}
+    \item 给定 $Q = K = I_2$ 及
+    \[
+      V = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix},
+    \]
+    计算 $\operatorname{Softmax}\!\bigl((Q K^T)/\sqrt{2}\bigr)\,V$（$\operatorname{Softmax}$ 按行执行）。
+    \item 设权重矩阵 $W \in \RR^{1024 \times 1024}$ 采用秩 $r = 8$ 的 LoRA 更新 $\Delta W = BA$。求两因子矩阵形状、可训练参数量、相对全量训练的参数减少比例，并证明 $\rank(\Delta W) \le 8$。
+  \end{enumerate}
+\end{mathexercise}
+
+\begin{mathexercise}[物理学：无阻尼简谐振动]\label{ex:la:132}
+  考虑简谐振子 $\ddot{x} + 4x = 0$，令 $\vb{y} = (x, \dot{x})^T$ 将方程改写为 $\dot{\vb{y}} = A\vb{y}$。求 $A$ 的特征值、矩阵指数以及初值 $x(0) = 1,\; \dot{x}(0) = 0$ 对应的解，并讨论原点的稳定性与渐近稳定性。
+\end{mathexercise}
+
+\begin{mathexercise}[图论：图拉普拉斯矩阵]\label{ex:la:133}
+  给定 3 个顶点的无向路径图 $G = (V, E)$，其中顶点集 $V = \{1, 2, 3\}$，边集 $E = \{\{1, 2\}, \{2, 3\}\}$（即链状图 $1 - 2 - 3$）。求邻接矩阵 $A$、度矩阵 $D$ 与图拉普拉斯矩阵 $L = D - A$，计算其特征值，证明 $L \succeq 0$，并解释零特征值重数与图连通性的关系。
+\end{mathexercise}
+
+\begin{mathexercise}[金融数学：最小方差投资组合]\label{ex:la:134}
+  设两种资产收益率的协方差矩阵为
+  \[
+    \Sigma = \begin{pmatrix} 4 & 1 \\ 1 & 2 \end{pmatrix},
+  \]
+  求解 $\min_{\vb{w}} \vb{w}^T \Sigma \vb{w}$（约束 $\vb{1}^T \vb{w} = 1$），求最优权重与最小组合方差；进一步推导一般正定协方差矩阵下的闭式解：
+  \[
+    \vb{w}^* = \frac{\Sigma^{-1}\vb{1}}{\vb{1}^T \Sigma^{-1}\vb{1}}.
+  \]
+\end{mathexercise}
+
+\begin{mathexercise}[数值计算实验：病态线性系统分析]\label{ex:la:135}
+  构造 $A = U\Sigma V^T$，其中 $U, V \in \RR^{10 \times 10}$ 为随机正交矩阵，奇异值为 $\sigma_i = 10^{-8i / 9}$（$i = 0, \dots, 9$）。选取真实解 $\vb{x}_{\mathrm{true}}$ 并生成带噪右端项 $\vb{b} = A\vb{x}_{\mathrm{true}} + \vb{\varepsilon}$，设计数值实验比较正规方程、QR 分解、SVD 最小二乘求解器与吉洪诺夫正则化四种方法的残差范数、真实解误差与条件数敏感性，并讨论噪声水平与正则化系数的影响。
+\end{mathexercise}
+
+\begin{mathexercise}[自动微分实验：矩阵梯度数值验证]\label{ex:la:136}
+  考虑矩阵损失函数 $L(X) = \frac{1}{2}\norm{AX - B}_F^2 + \frac{\lambda}{2}\norm{X}_F^2$（$A \in \RR^{5 \times 3},\; X \in \RR^{3 \times 2},\; B \in \RR^{5 \times 2}$）：
+  \begin{enumerate}
+    \item 手动推导解析梯度 $\nabla_X L$ 与海森算子 $H[E]$；
+    \item 设计中心差分公式 $\bigl(L(X + h E_{ij}) - L(X - h E_{ij})\bigr) / (2h)$ 数值近似每个分量偏导；
+    \item 比较解析梯度、数值差分梯度与自动微分梯度，并分析改变步长 $h$ 时截断误差与舍入误差的权衡规律。
+  \end{enumerate}
+\end{mathexercise}
+
+\section{习题参考答案与提示}\label{sec:la:solutions}
+
+以下按专题顺序给出全部 136 道习题的参考答案与核心证明要点，以便对照核验。
+
+\subsection{向量与基础运算解答}
+
+\solitem{ex:la:1}{$\vb{a} + \vb{b} = (3, 3, 1)^T$，$\vb{a} - \vb{b} = (1, -5, 5)^T$，$2\vb{a} - 3\vb{b} = (1, -14, 12)^T$，$\vb{a}^T \vb{b} = -8$。}
+\solitem{ex:la:2}{$\norm{\vb{x}}_0 = 3$，$\norm{\vb{x}}_1 = 9$，$\norm{\vb{x}}_2 = \sqrt{29}$，$\norm{\vb{x}}_3 = \sqrt[3]{99}$，$\norm{\vb{x}}_\infty = 4$；单位化向量为 $\vb{x} / \sqrt{29}$。$L_0$ 不满足绝对齐次性（对非零 $\alpha \neq \pm 1$ 有 $\norm{\alpha \vb{x}}_0 = \norm{\vb{x}}_0 \neq \abs{\alpha}\norm{\vb{x}}_0$），故不是真正的范数。}
+\solitem{ex:la:3}{两向量长度均为 $3$，点积为 $0$，余弦相似度为 $0$，夹角为 $90^\circ$，两向量正交。}
+\solitem{ex:la:4}{$\vb{a} \times \vb{b} = (5, 5, -5)^T$，与 $\vb{a}, \vb{b}$ 点积均为 $0$；平行四边形面积为 $5\sqrt{3}$，三角形面积为 $\frac{5\sqrt{3}}{2}$。}
+\solitem{ex:la:5}{平行分量 $\vb{a}_{\parallel} = \bigl(\frac{11}{5}, \frac{22}{5}\bigr)^T$，垂直分量 $\vb{a}_{\perp} = \bigl(\frac{4}{5}, -\frac{2}{5}\bigr)^T$。}
+\solitem{ex:la:6}{$\vb{u}^T \vb{v} = 8$（标量），$\vb{u} \odot \vb{v} = (4, -2, 6)^T$（$3 \times 1$ 向量），外积矩阵为 $3 \times 3$ 矩阵（秩为 $1$）：
+\[
+  \vb{u}\vb{v}^T = \begin{pmatrix} 4 & -1 & 2 \\ 8 & -2 & 4 \\ 12 & -3 & 6 \end{pmatrix}.
+\]}
+\solitem{ex:la:7}{当 $\vb{y} = \vb{0}$ 时显然成立；当 $\vb{y} \neq \vb{0}$ 时，取 $t = (\vb{x}^T \vb{y}) / \norm{\vb{y}}_2^2$ 代入 $\norm{\vb{x} - t\vb{y}}_2^2 \ge 0$ 整理即证。等号成立当且仅当 $\vb{x}$ 与 $\vb{y}$ 线性相关。}
+\solitem{ex:la:8}{前两个不等式两端平方展开即可得，等号成立当且仅当 $\vb{x}$ 至多有一个非零分量；最后一个不等式对 $(\abs{x_1}, \dots, \abs{x_n})^T$ 与 $(1, \dots, 1)^T$ 应用柯西–施瓦茨不等式即得，等号成立当且仅当所有分量绝对值相等。}
+
+\subsection{矩阵运算与特殊矩阵解答}
+
+\solitem{ex:la:9}{计算得
+\[
+  A + B = \begin{pmatrix} 3 & 2 \\ 4 & 7 \end{pmatrix}, \quad
+  A - B = \begin{pmatrix} -1 & 2 \\ 2 & 1 \end{pmatrix}, \quad
+  AB = \begin{pmatrix} 4 & 6 \\ 10 & 12 \end{pmatrix}, \quad
+  BA = \begin{pmatrix} 2 & 4 \\ 10 & 14 \end{pmatrix}, \quad
+  A^T B = \begin{pmatrix} 5 & 9 \\ 8 & 12 \end{pmatrix},
+\]
+显然 $AB \neq BA$，矩阵乘法不满足交换律。}
+\solitem{ex:la:10}{各乘积及其形状依次为 $2 \times 2$、$3 \times 3$、$2 \times 2$ 与 $3 \times 3$：
+\[
+  AB = \begin{pmatrix} 4 & 5 \\ 10 & 11 \end{pmatrix}, \quad
+  BA = \begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 5 & 7 & 9 \end{pmatrix}, \quad
+  A A^T = \begin{pmatrix} 14 & 32 \\ 32 & 77 \end{pmatrix}, \quad
+  A^T A = \begin{pmatrix} 17 & 22 & 27 \\ 22 & 29 & 36 \\ 27 & 36 & 45 \end{pmatrix}.
+\]}
+\solitem{ex:la:11}{$\tr(A) = 6$，$\tr(B) = 0$，$\tr(AB) = \tr(BA) = 9$。一般证明：$\tr(AB) = \sum_i \sum_k A_{ik} B_{ki} = \sum_k \sum_i B_{ki} A_{ik} = \tr(BA)$。}
+\solitem{ex:la:12}{$A$：单位、对角、对称、正交、正定、幂等；$B$：反对称、正交、旋转、非奇异；$C$：对称、正定、非奇异；$D$：幂零、奇异、上三角；$E$：对称、半正定、幂等、奇异、正交投影矩阵。}
+\solitem{ex:la:13}{计算得
+\[
+  \overline{A} = A^T = \begin{pmatrix} 1 & -i \\ i & 2 \end{pmatrix}, \qquad
+  A^H = A, \qquad
+  A^H A = \begin{pmatrix} 2 & 3i \\ -3i & 5 \end{pmatrix},
+\]
+故 $A$ 是埃尔米特矩阵与正规矩阵，但不是酉矩阵。}
+\solitem{ex:la:14}{直接按分块展开得
+\[
+  A \otimes B = \begin{pmatrix} 0 & 1 & 0 & 2 \\ 1 & 0 & 2 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 1 & 0 \end{pmatrix}, \qquad
+  B \otimes A = \begin{pmatrix} 0 & 0 & 1 & 2 \\ 0 & 0 & 0 & 1 \\ 1 & 2 & 0 & 0 \\ 0 & 1 & 0 & 0 \end{pmatrix},
+\]
+克罗内克积一般不满足交换律。}
+\solitem{ex:la:15}{验证得
+\[
+  AXB = \begin{pmatrix} 10 & 11 \\ 4 & 4 \end{pmatrix},
+\]
+左右两端均得 $(10, 4, 11, 4)^T$。一般证明按列展开 $AXB$ 的第 $j$ 列 $\sum_k b_{kj} A \vb{x}_k$，与 $(B^T \otimes A)\vecop(X)$ 逐块比对即可（参见命题~\ref{prop:la:vec-kron}）。}
+\solitem{ex:la:16}{直接将原分块矩阵与右端分块逆相乘，右上分块为 $-A A^{-1} B D^{-1} + B D^{-1} = 0$，乘积恰为单位矩阵。}
+
+\subsection{向量空间、基与维数解答}
+
+\solitem{ex:la:17}{可以，$\vb{b} = 3\vb{v}_1 + \vb{v}_2$。}
+\solitem{ex:la:18}{线性相关（$\vb{v}_2 = 2\vb{v}_1$）；张成空间的一组基为 $\{\vb{v}_1, \vb{v}_3\}$，维数为 $2$。}
+\solitem{ex:la:19}{三向量排成方阵的行列式为 $t + 1$，故 $t = -1$ 时线性相关。}
+\solitem{ex:la:20}{$W_1, W_4$ 是子空间；$W_2$ 不含零向量；$W_3$ 不对加法封闭，例如 $(1, 0, 0)^T + (0, 1, 0)^T = (1, 1, 0)^T \notin W_3$。}
+\solitem{ex:la:21}{一组基为 $\{(1, 0, 0, -1)^T,\; (0, 1, 0, -1)^T,\; (0, 0, 1, -1)^T\}$，维数为 $3$。}
+\solitem{ex:la:22}{构成基（过渡矩阵行列式为 $2 \neq 0$），多项式在该基下的坐标为 $(\frac{1}{2}, \frac{5}{2}, \frac{3}{2})^T$。}
+\solitem{ex:la:23}{$U \cap W = \{\vb{0}\}$，$U + W = \RR^3$，故 $\RR^3 = U \oplus W$；唯一分解为 $(2, 3, 4)^T = (-2, -1, 0)^T + (4, 4, 4)^T$。}
+\solitem{ex:la:24}{对偶基按行向量表示为 $b^1 = (\frac{1}{2}, \frac{1}{2})$，$b^2 = (\frac{1}{2}, -\frac{1}{2})$。一般地，线性泛函由其在 $V$ 的一组 $n$ 元基上的取值唯一确定，且对偶基 $\{b^1, \dots, b^n\}$ 构成 $V^*$ 的基，故 $\dim(V^*) = \dim(V) = n$。}
+
+\subsection{内积、正交与投影解答}
+
+\solitem{ex:la:25}{两两正交，单位化得标准正交基：$\frac{1}{\sqrt{2}}(1, 1, 0)^T$、$\frac{1}{\sqrt{2}}(1, -1, 0)^T$、$(0, 0, 1)^T$。}
+\solitem{ex:la:26}{$\vb{q}_1 = \frac{1}{\sqrt{2}}(1, 1, 0)^T$，$\vb{q}_2 = \frac{1}{\sqrt{6}}(1, -1, 2)^T$，$\vb{q}_3 = \frac{1}{\sqrt{3}}(-1, 1, 1)^T$，排成矩阵 $Q$ 直接验证得 $Q^T Q = I_3$。}
+\solitem{ex:la:27}{$W^\perp = \Span\{(1, -1, 1)^T\}$，维数为 $1$。}
+\solitem{ex:la:28}{投影矩阵为
+\[
+  P = \frac{1}{9}\begin{pmatrix} 1 & 2 & 2 \\ 2 & 4 & 4 \\ 2 & 4 & 4 \end{pmatrix},
+\]
+投影结果为 $P(3, 1, 2)^T = (1, 2, 2)^T$，直接验证满足 $P^2 = P$ 且 $P^T = P$。}
+\solitem{ex:la:29}{投影为 $(1, 0, -1)^T$，点到平面的距离为 $2\sqrt{3}$。}
+\solitem{ex:la:30}{加权内积为 $12$，加权范数分别为 $\sqrt{14}$ 与 $\sqrt{21}$，加权夹角余弦为 $\cos\theta = 12 / \sqrt{294} = 2\sqrt{6} / 7$。因 $M$ 对称正定，满足双线性、对称性与正定性，故可定义合法内积。}
+\solitem{ex:la:31}{由 $Q^T Q = I$ 得 $(Q\vb{x})^T (Q\vb{y}) = \vb{x}^T Q^T Q \vb{y} = \vb{x}^T \vb{y}$，取 $\vb{y} = \vb{x}$ 即得保长性；两边取行列式得 $(\det Q)^2 = 1 \Rightarrow \det Q \in \{-1, 1\}$。几何上保持长度、夹角与无向体积（$\det Q = 1$ 保定向旋转，$\det Q = -1$ 反定向反射）。}
+\solitem{ex:la:32}{因 $\vb{x} - P\vb{x} \in W^\perp$ 且 $P\vb{x} - \vb{w} \in W$，由勾股定理立得所证恒等式；第二项非负且仅在 $\vb{w} = P\vb{x}$ 时为零，故 $P\vb{x}$ 为唯一最近点（参见定理~\ref{thm:la:projection}）。}
+
+\subsection{线性映射与坐标变换解答}
+
+\solitem{ex:la:33}{$T_1, T_4$ 为线性映射，标准矩阵分别为
+\[
+  A_1 = \begin{pmatrix} 2 & 1 \\ 1 & -1 \end{pmatrix}, \qquad
+  A_4 = \begin{pmatrix} 1 & 1 & -1 \end{pmatrix};
+\]
+$T_2$ 不保零向量，$T_3$ 不满足齐次与可加性，均非线性。}
+\solitem{ex:la:34}{表示矩阵为
+\[
+  A = \begin{pmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \end{pmatrix},
+\]
+$\ker(T) = \Span\{(1, -1, 1)^T\}$，$\im(T) = \RR^2$，秩为 $2$，零度为 $1$；满射但非单射。}
+\solitem{ex:la:35}{旋转矩阵为
+\[
+  R = \begin{pmatrix} \frac{1}{2} & -\frac{\sqrt{3}}{2} \\ \frac{\sqrt{3}}{2} & \frac{1}{2} \end{pmatrix},
+\]
+变换后点为 $(1, \sqrt{3})^T$，$\det(R) = 1$，$R^{-1} = R^T$。}
+\solitem{ex:la:36}{原顺序复合矩阵与颠倒顺序复合矩阵分别为
+\[
+  A = \begin{pmatrix} 0 & -1 \\ -2 & 0 \end{pmatrix}, \qquad
+  A' = \begin{pmatrix} 0 & 2 \\ 1 & 0 \end{pmatrix},
+\]
+作用于 $(1, 2)^T$ 分别得 $(-2, -2)^T$ 与 $(4, 1)^T$，顺序不同结果截然不同。}
+\solitem{ex:la:37}{新基到旧基过渡矩阵与逆矩阵为
+\[
+  P = \begin{pmatrix} 1 & 2 \\ 1 & 1 \end{pmatrix}, \qquad
+  P^{-1} = \begin{pmatrix} -1 & 2 \\ 1 & -1 \end{pmatrix},
+\]
+$\vb{v} = (5, 3)^T$ 在新基下的坐标为 $P^{-1}\vb{v} = (1, 2)^T$。}
+\solitem{ex:la:38}{在新基下的矩阵表示为 $P^{-1} A P = \diag(3, 1)$，这是因为新基向量恰好是 $A$ 的特征向量。}
+\solitem{ex:la:39}{取 $\ker(T)$ 的基 $\{\vb{u}_1, \dots, \vb{u}_k\}$，扩充为 $V$ 的基 $\{\vb{u}_1, \dots, \vb{u}_k, \vb{v}_1, \dots, \vb{v}_r\}$，验证 $\{T(\vb{v}_1), \dots, T(\vb{v}_r)\}$ 既张成 $\im(T)$ 又线性无关即证（完整证明见定理~\ref{thm:la:rank-nullity-map}）。}
+\solitem{ex:la:40}{齐次变换矩阵及其逆矩阵为
+\[
+  M = \begin{pmatrix} 0 & -1 & 0 & 1 \\ 2 & 0 & 0 & 2 \\ 0 & 0 & 1 & 3 \\ 0 & 0 & 0 & 1 \end{pmatrix}, \qquad
+  M^{-1} = \begin{pmatrix} 0 & \frac{1}{2} & 0 & -1 \\ -1 & 0 & 0 & 1 \\ 0 & 0 & 1 & -3 \\ 0 & 0 & 0 & 1 \end{pmatrix},
+\]
+点 $(1, 1, 1)^T$ 经变换后位于 $(0, 4, 4)^T$。}
+
+\subsection{秩、行列式与逆矩阵解答}
+
+\solitem{ex:la:41}{$\rank(A) = 2$。列空间基 $\{(1, 2, 1)^T, (2, 4, 1)^T\}$（维数 $2$），行空间基 $\{(1, 2, 3)^T, (1, 1, 1)^T\}$（维数 $2$），零空间基 $\{(1, -2, 1)^T\}$（维数 $1$），左零空间基 $\{(-2, 1, 0)^T\}$（维数 $1$）。}
+\solitem{ex:la:42}{当 $t = 0$ 或 $t = 1$ 时 $\rank(A) = 2$；其余情形 $\rank(A) = 3$。}
+\solitem{ex:la:43}{两种方法均得 $\det(A) = -2$。}
+\solitem{ex:la:44}{逆矩阵为
+\[
+  A^{-1} = \begin{pmatrix} -5 & 2 \\ 3 & -1 \end{pmatrix},
+\]
+直接相乘验证得 $A A^{-1} = A^{-1} A = I_2$。}
+\solitem{ex:la:45}{$\det(A) = 2$，余子式矩阵 $M$、代数余子式矩阵 $C$（伴随矩阵 $\adj(A) = C^T$）与逆矩阵分别为
+\[
+  M = \begin{pmatrix} 2 & 0 & 0 \\ 4 & 2 & 0 \\ 6 & 3 & 1 \end{pmatrix}, \qquad
+  C = \begin{pmatrix} 2 & 0 & 0 \\ -4 & 2 & 0 \\ 6 & -3 & 1 \end{pmatrix}, \qquad
+  A^{-1} = \begin{pmatrix} 1 & -2 & 3 \\ 0 & 1 & -\frac{3}{2} \\ 0 & 0 & \frac{1}{2} \end{pmatrix}.
+\]}
+\solitem{ex:la:46}{由 $\im(AB) \subseteq \im(A)$ 得 $\rank(AB) \le \rank(A)$；对转置应用同结论得 $\rank(AB) = \rank(B^T A^T) \le \rank(B^T) = \rank(B)$。又因 $\im(A + B) \subseteq \im(A) + \im(B)$，立得 $\rank(A + B) \le \rank(A) + \rank(B)$。}
+\solitem{ex:la:47}{舒尔补 $S = 2 - \frac{1}{2} - \frac{1}{3} = \frac{7}{6}$，$\det(M) = \det(A)\det(S) = 6 \times \frac{7}{6} = 7$。}
+\solitem{ex:la:48}{提出 $A$ 得 $A + \vb{u}\vb{v}^T = A(I + A^{-1}\vb{u}\vb{v}^T)$，再利用分块舒尔补行列式公式证得 $\det(I + \vb{x}\vb{y}^T) = 1 + \vb{y}^T \vb{x}$ 即得（完整证明见命题~\ref{prop:la:matrix-identities}）。}
+
+\subsection{线性方程组与最小二乘解答}
+
+\solitem{ex:la:49}{$x = 1,\; y = 2,\; z = 3$。}
+\solitem{ex:la:50}{$a \neq 2$ 时无解；$a = 2$ 时有无穷多解，通解为 $(x, y, z) = (t, t, 1 - 2t)$（$t \in \RR$）。}
+\solitem{ex:la:51}{最简行阶梯形为
+\[
+  \operatorname{RREF}(A) = \begin{pmatrix} 1 & 0 & -1 & -2 \\ 0 & 1 & 2 & 3 \\ 0 & 0 & 0 & 0 \end{pmatrix},
+\]
+第 1、2 列为主元列，第 3、4 变量自由，齐次通解为 $\vb{x} = (s + 2t,\; -2s - 3t,\; s,\; t)^T$（$s, t \in \RR$）。}
+\solitem{ex:la:52}{设计矩阵为
+\[
+  A = \begin{pmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \end{pmatrix},
+\]
+拟合直线为 $y = \frac{7}{6} + \frac{1}{2}x$，残差为 $\bigl(-\frac{1}{6}, \frac{1}{3}, -\frac{1}{6}\bigr)^T$，残差平方和为 $\frac{1}{6}$。}
+\solitem{ex:la:53}{$(x, y, z) = (1, 2, 2)$。}
+\solitem{ex:la:54}{岭回归解为 $\bigl(\frac{8}{5}, \frac{3}{2}\bigr)^T$，相比无正则化最小二乘解 $(2, 3)^T$ 各分量均向原点收缩。}
+\solitem{ex:la:55}{$c = \frac{13}{4}$；一般加权正规方程为 $A^T W A \vb{x} = A^T W \vb{b}$。}
+\solitem{ex:la:56}{微积分法对目标函数求梯度令 $\nabla_{\vb{x}}\norm{A\vb{x} - \vb{b}}_2^2 = 2 A^T(A\vb{x} - \vb{b}) = \vb{0}$；正交投影法要求残差 $\vb{b} - A\hat{\vb{x}} \in \operatorname{Col}(A)^\perp = \ker(A^T)$。当 $A$ 满列秩时 $A^T A \succ 0$ 可逆，故解唯一（参见定理~\ref{thm:la:ols}）。}
+
+\subsection{特征值与特征向量解答}
+
+\solitem{ex:la:57}{$p(\lambda) = \lambda^2 - 6\lambda + 8$，特征值 $4, 2$，标准正交特征向量为 $\frac{1}{\sqrt{2}}(1, 1)^T$ 与 $\frac{1}{\sqrt{2}}(1, -1)^T$，谱分解为 $A = Q\diag(4, 2)Q^T$。}
+\solitem{ex:la:58}{特征值 $2$ 的代数重数为 $2$、几何重数为 $1$，因 $m_g < m_a$ 故不可对角化。}
+\solitem{ex:la:59}{复特征值为 $\lambda_1 = i,\; \lambda_2 = -i$，对应特征向量可取 $(1, -i)^T$ 与 $(1, i)^T$；几何上为 $90^\circ$ 旋转故无实不变直线，但 $\det(A) = 1 \neq 0$ 因而可逆。}
+\solitem{ex:la:60}{利用谱分解 $A = Q\diag(3, 1)Q^T$ 得
+\[
+  A^n = \frac{1}{2}\begin{pmatrix} 3^n + 1 & 3^n - 1 \\ 3^n - 1 & 3^n + 1 \end{pmatrix}, \qquad
+  A^5 = \begin{pmatrix} 122 & 121 \\ 121 & 122 \end{pmatrix}.
+\]}
+\solitem{ex:la:61}{$p(\lambda) = \lambda^2 - 5\lambda - 2$，由 $A^2 = 5A + 2I$ 递推得 $A^3 = 27A + 10I$，逆矩阵为 $A^{-1} = \frac{1}{2}(A - 5I)$。}
+\solitem{ex:la:62}{$\vb{x}_k = (0.5^k x_{0,1},\; (-0.8)^k x_{0,2})^T$，因 $\rho(A) = 0.8 < 1$ 故收敛到原点。一般证明借助若尔当标准形：当 $\rho(A) < 1$ 时若尔当块幂的指数衰减 $\abs{\lambda}^k$ 压过二项式多项式因子而趋于零；反之若存在 $\abs{\lambda} \ge 1$，取对应特征向量即知 $A^k$ 不趋于零。}
+\solitem{ex:la:63}{$\tr(A) = 0$，$\det(A) = -6$，$\rank(A) = 3$，$\rho(A) = 3$；特征值依次为：$A^{-1}$ 为 $1, \frac{1}{2}, -\frac{1}{3}$；$A^2$ 为 $1, 4, 9$；$A + 2I$ 为 $3, 4, -1$。}
+\solitem{ex:la:64}{$p_A(t) = m_A(t) = (t - 2)^2(t - 3)$；特征值 $2$ 的代数重数为 $2$、几何重数为 $1$，特征值 $3$ 的两个重数均为 $1$。在分裂域中，方阵可对角化当且仅当最小多项式无重根（可分解为互异一次因子之积）。}
+
+\subsection{二次型与正定矩阵解答}
+
+\solitem{ex:la:65}{对应实对称矩阵为
+\[
+  A = \begin{pmatrix} 2 & 3 \\ 3 & 5 \end{pmatrix},
+\]
+顺序主子式为 $2 > 0$ 与 $1 > 0$，由西尔维斯特判据知正定。}
+\solitem{ex:la:66}{$A$ 不定；$B$ 半正定但非正定；$C$ 负定；$D$ 半负定但非负定。}
+\solitem{ex:la:67}{正定：$a > \frac{4}{3}$；半正定但不正定：$a = \frac{4}{3}$；不定：$a < \frac{4}{3}$。}
+\solitem{ex:la:68}{计算得
+\[
+  G = A^T A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix},
+\]
+特征值为 $3, 1$，故正定。一般证明利用 $\vb{x}^T A^T A \vb{x} = \norm{A\vb{x}}_2^2 \ge 0$，且等号仅在 $\vb{x} \in \ker(A)$ 时成立。}
+\solitem{ex:la:69}{最大值为 $5$（单位方向 $\pm \frac{1}{\sqrt{2}}(1, 1)^T$），最小值为 $3$（单位方向 $\pm \frac{1}{\sqrt{2}}(1, -1)^T$）。}
+\solitem{ex:la:70}{$B$ 的正、负、零特征值各 $1$ 个。可逆坐标变换 $\vb{x} \mapsto P\vb{x}$ 保持二次型严格为正/为负的最大子空间维数及核空间维数（惯性指数），而相似变换保持具体特征值不变。}
+\solitem{ex:la:71}{令 $C = B^{-1/2} A B^{-1/2} \succeq I$，由谱定理知其特征值均不小于 $1$，故 $C^{-1} \preceq I$；两端施以合同变换 $B^{-1/2}(\cdot)B^{-1/2}$ 即得 $A^{-1} \preceq B^{-1}$。}
+\solitem{ex:la:72}{利用分块二次型配方恒等式
+\[
+  \vb{x}^T A \vb{x} + 2\vb{x}^T B \vb{y} + \vb{y}^T D \vb{y}
+  = (\vb{x} + A^{-1} B \vb{y})^T A (\vb{x} + A^{-1} B \vb{y})
+    + \vb{y}^T (D - B^T A^{-1} B)\vb{y},
+\]
+结合主子矩阵 $A$ 的正定性立得充要条件。}
+
+\subsection{LU、QR 与 Cholesky 分解解答}
+
+\solitem{ex:la:73}{因子矩阵为
+\[
+  L = \begin{pmatrix} 1 & 0 \\ 2 & 1 \end{pmatrix}, \qquad
+  U = \begin{pmatrix} 2 & 1 \\ 0 & 1 \end{pmatrix},
+\]
+前向代入与回代得方程解 $\vb{x} = (0, 1)^T$。}
+\solitem{ex:la:74}{左上角初始主元为 $0$，无法直接消元，需交换两行。得
+\[
+  P = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad
+  L = I_2, \qquad
+  U = \begin{pmatrix} 1 & 3 \\ 0 & 2 \end{pmatrix},
+\]
+方程解为 $\vb{x} = (-1, 2)^T$。}
+\solitem{ex:la:75}{薄 QR 分解为
+\[
+  Q = \begin{pmatrix} \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{6}} \\ \frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{6}} \\ 0 & \frac{2}{\sqrt{6}} \end{pmatrix}, \qquad
+  R = \begin{pmatrix} \sqrt{2} & \frac{1}{\sqrt{2}} \\ 0 & \frac{\sqrt{6}}{2} \end{pmatrix},
+\]
+直接验证得 $Q^T Q = I_2$ 且 $QR = A$。}
+\solitem{ex:la:76}{下三角 Cholesky 因子为
+\[
+  L = \begin{pmatrix} 2 & 0 \\ 1 & \sqrt{2} \end{pmatrix}.
+\]}
+\solitem{ex:la:77}{$LDL^T$ 分解因子为
+\[
+  L = \begin{pmatrix} 1 & 0 \\ 2 & 1 \end{pmatrix}, \qquad
+  D = \begin{pmatrix} 2 & 0 \\ 0 & -5 \end{pmatrix}.
+\]
+因原矩阵不定（特征值一正一负），不能在实数域下分解为 $L L^T$。}
+\solitem{ex:la:78}{薄 QR 分解为
+\[
+  Q = \begin{pmatrix} \frac{1}{\sqrt{3}} & -\frac{1}{\sqrt{2}} \\ \frac{1}{\sqrt{3}} & 0 \\ \frac{1}{\sqrt{3}} & \frac{1}{\sqrt{2}} \end{pmatrix}, \qquad
+  R = \begin{pmatrix} \sqrt{3} & \sqrt{3} \\ 0 & \sqrt{2} \end{pmatrix},
+\]
+解上三角系统 $R\vb{x} = Q^T \vb{b}$ 得 $\vb{x} = \bigl(\frac{1}{2}, \frac{1}{2}\bigr)^T$。QR 方法避免显式构造 $A^T A$，从而避免条件数平方。}
+\solitem{ex:la:79}{取 $\vb{v} = \vb{x} - (5, 0)^T = (-2, 4)^T$，反射矩阵为
+\[
+  H = \begin{pmatrix} \frac{3}{5} & \frac{4}{5} \\ \frac{4}{5} & -\frac{3}{5} \end{pmatrix},
+\]
+易验 $H^T = H$ 且 $H^T H = I_2$。}
+\solitem{ex:la:80}{存在性对维数施归纳法：按首行首列分块后由 $A \succ 0$ 知 $a_{11} > 0$ 且舒尔补仍对称正定；唯一性利用若 $L_1 L_1^T = L_2 L_2^T$，则 $L_2^{-1} L_1$ 既是正交矩阵又是对角元全正的下三角矩阵，必为 $I$（完整证明见定理~\ref{thm:la:cholesky}）。}
+
+\subsection{SVD、伪逆与其他矩阵分解解答}
+
+\solitem{ex:la:81}{完整 SVD 的三个因子（形状依次为 $3 \times 3$、$3 \times 2$、$2 \times 2$）为
+\[
+  U = \diag(1, -1, 1), \qquad
+  \Sigma = \begin{pmatrix} 3 & 0 \\ 0 & 2 \\ 0 & 0 \end{pmatrix}, \qquad
+  V = I_2.
+\]}
+\solitem{ex:la:82}{特征值与奇异值均为 $5, 0$；可取 $\Sigma = \diag(5, 0)$ 与正交矩阵
+\[
+  U = V = \frac{1}{\sqrt{5}}\begin{pmatrix} 1 & -2 \\ 2 & 1 \end{pmatrix}.
+\]
+因 $\rank(A) = 1$，故仅有一个非零奇异值。}
+\solitem{ex:la:83}{伪逆为
+\[
+  A^+ = \frac{1}{25}\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix},
+\]
+直接验证四条 Penrose 条件均成立；最小范数最小二乘解为 $\vb{x}^* = A^+(1, 0)^T = \bigl(\frac{1}{25}, \frac{2}{25}\bigr)^T$。}
+\solitem{ex:la:84}{$A_2 = \diag(8, 4, 0, 0)$，$\norm{A - A_2}_F = \sqrt{5}$，$\norm{A - A_2}_2 = 2$；保留的平方奇异值能量比例为 $(64 + 16)/(64 + 16 + 4 + 1) = \frac{16}{17} \approx 94.12\%$。}
+\solitem{ex:la:85}{利用 $N^2 = 0$ 与二项式及幂级数展开得
+\[
+  J^n = \begin{pmatrix} 3^n & n 3^{n-1} \\ 0 & 3^n \end{pmatrix}, \qquad
+  e^{tJ} = e^{3t}\begin{pmatrix} 1 & t \\ 0 & 1 \end{pmatrix}.
+\]}
+\solitem{ex:la:86}{取置换正交矩阵与上三角矩阵
+\[
+  Q = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad
+  T = \begin{pmatrix} 3 & 2 \\ 0 & 1 \end{pmatrix}.
+\]
+舒尔分解对任意复方阵（及全实特征值实方阵）普遍成立，不要求具备完整线性无关特征向量组；而对角化要求存在 $n$ 个线性无关特征向量。}
+\solitem{ex:la:87}{计算得 $H = (A^T A)^{1/2} = \diag(3, 2)$，旋转因子为
+\[
+  Q = A H^{-1} = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix},
+\]
+几何意义为先沿两坐标轴分别拉伸 $(3, 2)$ 倍，再逆时针旋转 $90^\circ$。}
+\solitem{ex:la:88}{残差 $A - A_k = \sum_{i=k+1}^r \sigma_i \vb{u}_i \vb{v}_i^T$ 的非零奇异值恰为 $\sigma_{k+1}, \dots, \sigma_r$，直接给出两范数表达式。对任意 $\rank(B) \le k$，由维数公式 $\dim(\ker B \cap \Span(\vb{v}_1, \dots, \vb{v}_{k+1})) \ge 1$，取交集中单位向量 $\vb{x}$ 即得 $\norm{A - B}_2 \ge \norm{A\vb{x}}_2 \ge \sigma_{k+1}$（完整证明见定理~\ref{thm:la:eckart-young}）。}
+
+\subsection{矩阵分析与数值线性代数解答}
+
+\solitem{ex:la:89}{$\norm{A}_1 = 4$，$\norm{A}_\infty = 3$，$\norm{A}_F = \sqrt{14}$，$\norm{A}_2 = \sqrt{7 + \sqrt{13}}$（由 $A^T A$ 最大特征值开方得）。}
+\solitem{ex:la:90}{$\kappa_2(A) = 1000$；原解 $\vb{x} = (1, 1)^T$，扰动后解 $\vb{x}' = (1, 2)^T$；右端项相对误差约 $0.1\%$，而解的相对误差高达 $1 / \sqrt{2} \approx 70.71\%$。}
+\solitem{ex:la:91}{一般地 $\vb{x}_k = (2^k, 1)^T / \sqrt{4^k + 1}$；前三次瑞利商依次为 $\frac{18}{5}, \frac{66}{17}, \frac{258}{65}$，以因子 $(2/4)^2 = \frac{1}{4}$ 迅速收敛至主特征值 $4$ 与主特征方向 $(1, 0)^T$。}
+\solitem{ex:la:92}{$(x^{(1)}, y^{(1)}) = \bigl(\frac{1}{4}, \frac{2}{3}\bigr)$，$(x^{(2)}, y^{(2)}) = \bigl(\frac{1}{12}, \frac{1}{2}\bigr)$；雅可比迭代矩阵为
+\[
+  T = \begin{pmatrix} 0 & -\frac{1}{4} \\ -\frac{2}{3} & 0 \end{pmatrix},
+\]
+谱半径 $\rho(T) = 1 / \sqrt{6} < 1$，故迭代对任意初值收敛。}
+\solitem{ex:la:93}{$\vb{r}_0 = \vb{p}_0 = (1, 2)^T$，$\alpha_0 = \frac{1}{4}$，$\vb{x}_1 = \bigl(\frac{1}{4}, \frac{1}{2}\bigr)^T$，$\vb{r}_1 = \bigl(-\frac{1}{2}, \frac{1}{4}\bigr)^T$，$\beta_0 = \frac{1}{16}$，$\vb{p}_1 = \bigl(-\frac{7}{16}, \frac{3}{8}\bigr)^T$；精确解为 $\bigl(\frac{1}{11}, \frac{7}{11}\bigr)^T$。因搜索方向关于 $A$ 两两共轭且 $\RR^2$ 维数为 $2$，精确算术下至多两步必精确终止。}
+\solitem{ex:la:94}{0-based 稀疏存储格式如下：COO 为 $\text{row} = [0, 0, 1, 2, 2]$、$\text{col} = [0, 2, 1, 0, 2]$、$\text{data} = [4, 1, 3, 2, 5]$；CSR 为 $\text{data} = [4, 1, 3, 2, 5]$、$\text{indices} = [0, 2, 1, 0, 2]$、$\text{indptr} = [0, 2, 3, 5]$；CSC 为 $\text{data} = [4, 2, 3, 1, 5]$、$\text{indices} = [0, 2, 1, 0, 2]$、$\text{indptr} = [0, 2, 3, 5]$；乘积结果 $A\vb{x} = (7, 6, 17)^T$。}
+\solitem{ex:la:95}{矩阵指数为二维旋转矩阵
+\[
+  e^{tA} = \begin{pmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{pmatrix},
+\]
+解为 $\vb{x}(t) = (\cos t, \sin t)^T$，几何上表示沿单位圆周的匀速逆时针圆周运动。}
+\solitem{ex:la:96}{证明见命题~\ref{prop:la:cond-ata}。当 $\kappa_2(A) = 10^8$ 时，$\kappa_2(A^T A) = 10^{16}$，已超过 IEEE 754 双精度机器精度倒数（约 $4.5 \times 10^{15}$），正规方程会几乎丧失全部有效数字甚至数值奇异；QR 与 SVD 避免构造 $A^T A$，但精度仍受原始条件数 $10^8$ 限制。}
+
+\subsection{矩阵微积分解答}
+
+\solitem{ex:la:97}{梯度 $\nabla f = (2x + 3y - 4,\; 3x + 4y)^T$，在 $(1, 2)$ 处为 $(4, 11)^T$；海森矩阵为
+\[
+  H = \begin{pmatrix} 2 & 3 \\ 3 & 4 \end{pmatrix},
+\]
+因 $\det(H) = -1 < 0$，海森矩阵不定，故函数非凸。}
+\solitem{ex:la:98}{雅可比矩阵及其在 $(0, 2)$ 处的值（形状 $3 \times 2$）为
+\[
+  J_{\vb{f}}(x, y) = \begin{pmatrix} y & x \\ 2x & 2y \\ e^x & 0 \end{pmatrix}, \qquad
+  J_{\vb{f}}(0, 2) = \begin{pmatrix} 2 & 0 \\ 0 & 4 \\ 1 & 0 \end{pmatrix},
+\]
+将二维输入空间的微小扰动线性映射到三维输出空间。}
+\solitem{ex:la:99}{记残差 $\vb{r} = W\vb{x} + \vb{b} - \vb{y} \in \RR^m$，则 $\nabla_{\vb{z}} L = \vb{r} \in \RR^m$，$\nabla_W L = \vb{r}\vb{x}^T \in \RR^{m \times n}$，$\nabla_{\vb{b}} L = \vb{r} \in \RR^m$，$\nabla_{\vb{x}} L = W^T \vb{r} \in \RR^n$。}
+\solitem{ex:la:100}{取微分 $\dif f = (\dif\vb{x})^T A \vb{x} + \vb{x}^T A \dif\vb{x} = \bigl((A + A^T)\vb{x}\bigr)^T \dif\vb{x}$，得 $\nabla f = (A + A^T)\vb{x}$ 与 $H = A + A^T$；若 $A$ 对称则简化为 $2A\vb{x}$ 与 $2A$。}
+\solitem{ex:la:101}{由 $\dif f = \tr\bigl((\dif X)^T A X B + X^T A (\dif X) B\bigr) = \tr\bigl((AXB + A^T X B^T)^T \dif X\bigr)$ 得 $\nabla_X f = AXB + A^T X B^T$；若 $A, B$ 均对称则简化为 $2AXB$。}
+\solitem{ex:la:102}{理论证明见命题~\ref{prop:la:logdet-diff}。代入数值计算得 $D\log\det(X)[E] = \tr(X^{-1} E) = \frac{1}{2} + \frac{4}{3} = \frac{11}{6}$，以及
+\[
+  D(X^{-1})[E] = -X^{-1} E X^{-1} = \begin{pmatrix} -\frac{1}{4} & -\frac{1}{3} \\ -\frac{1}{2} & -\frac{4}{9} \end{pmatrix}.
+\]}
+\solitem{ex:la:103}{$DF(X)[E] = E X^2 + X E X + X^2 E$；$DG(X)[E] = EX + XE$，向量化雅可比矩阵为 $J_G = X^T \otimes I + I \otimes X$。由于矩阵乘法一般不可交换，各项无法合并为 $3X^2 E$。}
+\solitem{ex:la:104}{在 $(1, 2)$ 处雅可比矩阵为
+\[
+  J = \begin{pmatrix} 2 & 1 \\ 2 & 1 \end{pmatrix},
+\]
+故 $J\vb{v} = (1, 1)^T$，$\vb{w}^T J = (10, 5)$；对 $L$ 有 $H = \begin{psmallmatrix} 2 & 1 \\ 1 & 2 \end{psmallmatrix}$，故 $H\vb{v} = (1, -1)^T$。}
+
+\subsection{优化理论解答}
+
+\solitem{ex:la:105}{$\nabla f = A\vb{x} - \vb{b}$，$H = A \succ 0$，全局最小点 $\vb{x}^* = (0, 1)^T$；两次梯度下降依次得 $\vb{x}_1 = \bigl(\frac{1}{4}, \frac{1}{2}\bigr)^T$，$\vb{x}_2 = \bigl(\frac{1}{8}, \frac{11}{16}\bigr)^T$。}
+\solitem{ex:la:106}{最优点为 $(1, 1)^T$，海森矩阵 $H = \begin{psmallmatrix} 2 & 1 \\ 1 & 2 \end{psmallmatrix}$ 为常矩阵；二次函数的二阶泰勒模型精确无误差，故牛顿法一步直达全局最优点。}
+\solitem{ex:la:107}{原点依次为：严格局部极小、严格局部极大、鞍点、鞍点；对应海森矩阵依次为 $0$、$0$、$\diag(2, -2)$、$\diag(0, 2)$。半正定（含零）海森矩阵无法区分极值点与鞍点，必须考察更高阶项。}
+\solitem{ex:la:108}{收敛充要条件为 $\rho(I - \alpha A) = \max_i \abs{1 - \alpha\lambda_i} < 1 \iff 0 < \alpha < 2/\lambda_{\max}(A)$；最优固定步长为 $\alpha^* = 2/(\lambda_{\max} + \lambda_{\min})$，最坏方向收敛因子为 $(\kappa_2(A) - 1)/(\kappa_2(A) + 1)$。}
+\solitem{ex:la:109}{构造 $\mathcal{L} = x^2 + 2y^2 + \lambda(x + y - 3)$，解得最优点 $(2, 1)$，乘子 $\lambda = -4$，最小值 $6$。}
+\solitem{ex:la:110}{将约束写为 $x + y - 1 \le 0,\; -x \le 0,\; -y \le 0$，最优点为 $(1, 0)$，乘子 $(\lambda_1, \lambda_2, \lambda_3) = (2, 0, 0)$；第 1、3 约束活跃（第 3 约束退化活跃，乘子为 $0$），第 2 约束非活跃。}
+\solitem{ex:la:111}{在 $x_0 = 1$ 处，$\vb{r} = (-1, 0)^T$，$J = (2, 1)^T$。高斯–牛顿步 $\Delta x = \frac{2}{5}$，$x_1 = \frac{7}{5}$；Levenberg--Marquardt（$\lambda = 1$）步 $\Delta x = \frac{1}{3}$，$x_1 = \frac{4}{3}$，阻尼项缩短了步长。}
+\solitem{ex:la:112}{$\nabla^2 f = A$，故 $f$ 凸当且仅当 $A \succeq 0$。（1）$A \succ 0$ 时唯一最优解为 $-A^{-1}\vb{b}$；（2）$A \succeq 0$ 奇异时仅当 $\vb{b} \in \im(A)$ 存在最优解，解集为 $-A^+\vb{b} + \ker(A)$；（3）存在负特征值时沿对应特征方向 $f \to -\infty$，无全局最小值。}
+
+\subsection{协方差矩阵、PCA 与统计应用解答}
+
+\solitem{ex:la:113}{均值 $\bar{\vb{x}} = (2, 2)^T$，中心化数据矩阵与样本协方差矩阵分别为
+\[
+  X = \begin{pmatrix} -1 & -1 \\ 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad
+  S = \frac{1}{2} X^T X = \begin{pmatrix} 1 & \frac{1}{2} \\ \frac{1}{2} & 1 \end{pmatrix};
+\]
+因两分量样本方差均为 $1$，相关系数矩阵与 $S$ 相同。}
+\solitem{ex:la:114}{第一主成分方向 $\vb{v}_1 = \frac{1}{\sqrt{2}}(1, 1)^T$，得分 $\vb{z} = (-\sqrt{2}, \frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}})^T$，对应特征值 $1.5$，解释方差比例 $75\%$；重构样本依次为 $(1, 1)^T,\; (2.5, 2.5)^T,\; (2.5, 2.5)^T$。}
+\solitem{ex:la:115}{白化矩阵为
+\[
+  W = \Lambda^{-1/2} V^T = \begin{pmatrix} \frac{1}{\sqrt{6}} & \frac{1}{\sqrt{6}} \\ \frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{2}} \end{pmatrix},
+\]
+直接验证得 $W \Sigma W^T = I_2$。}
+\solitem{ex:la:116}{欧氏距离为 $\sqrt{13}$，马氏距离为 $\sqrt{2}$；马氏距离按各主轴标准差对坐标进行了尺度归一化。}
+\solitem{ex:la:117}{将 $X = U\Sigma V^T$ 代入 $\frac{1}{N-1} X^T X$ 并用 $U^T U = I$ 即证第一式；最大化投影方差等价于最大化 $S$ 的瑞利商，由定理~\ref{thm:la:pca}~知最优方向为最大奇异值对应的右奇异向量。}
+\solitem{ex:la:118}{标准化前第一主成分为 $\pm(1, 0)^T$，解释方差比例为 $\frac{100}{101}$；Z-Score 标准化后协方差矩阵变为 $I_2$，任意单位方向均可作为第一主成分，解释方差比例均为 $50\%$，表明 PCA 对特征量纲高度敏感。}
+\solitem{ex:la:119}{协方差矩阵为
+\[
+  \operatorname{Cov}(\vb{x}) = B \variance{f} B^T + \operatorname{Cov}(\vb{\varepsilon})
+  = \begin{pmatrix} 4 & 6 \\ 6 & 14 \end{pmatrix};
+\]
+一般多因子模型的协方差公式为 $\Sigma_{\vb{x}} = B \Sigma_{\vb{f}} B^T + \Sigma_{\vb{\varepsilon}}$。}
+\solitem{ex:la:120}{对应广义特征值问题 $S_B \vb{w} = \lambda S_W \vb{w}$；因 $S_B = \vb{d}\vb{d}^T$ 秩为 $1$，唯一非零广义特征向量平行于 $S_W^{-1}\vb{d} = (1, 1)^T$，最大广义瑞利商为 $\vb{d}^T S_W^{-1}\vb{d} = 3$。}
+
+\subsection{张量与高级线性代数解答}
+
+\solitem{ex:la:121}{沿第三轴切分的两个矩阵为
+\[
+  T_{::1} = \begin{pmatrix} 3 & 4 \\ 6 & 8 \end{pmatrix}, \qquad
+  T_{::2} = \begin{pmatrix} -3 & -4 \\ -6 & -8 \end{pmatrix};
+\]
+形状 $(2, 2, 2)$，阶数 $3$，CP 秩为 $1$，Tucker 秩为 $(1, 1, 1)$。}
+\solitem{ex:la:122}{依次为：（1）矩阵乘法，形状 $(3, 5)$；（2）弗罗贝尼乌斯范数平方，标量；（3）第三轴与矩阵缩并，形状 $(2, 3, 6)$；（4）对第 1、3 轴求和，形状 $(3,)$；（5）轴顺序反转，形状 $(4, 3, 2)$。}
+\solitem{ex:la:123}{$\vb{v} = (8, 10)^T$（1 阶向量），$s = 36$（0 阶标量）。}
+\solitem{ex:la:124}{非零元素仅 $T_{111} = T_{222} = 1$；CP 秩为 $2$，Tucker 秩为 $(2, 2, 2)$（任一模式展开矩阵均为 $2 \times 4$ 满行秩矩阵，给出下界 $2$）；精确 Tucker 分解可取核心张量 $\mathcal{G} = \mathcal{T}$ 且三个因子矩阵均为 $I_2$。}
+\solitem{ex:la:125}{$\vb{v}' = P^{-1}\vb{v} = (2, 3)^T$，$\vb{\omega}' = \vb{\omega} P = (2, 6)$，配对不变：$\vb{\omega}'\vb{v}' = \vb{\omega}\vb{v} = 22$；混合张量按相似变换得
+\[
+  A' = P^{-1} A P = \begin{pmatrix} 1 & 3 \\ 2 & 4 \end{pmatrix}.
+\]}
+\solitem{ex:la:126}{$\vb{a} \wedge \vb{b} = -3\,\vb{e}_1 \wedge \vb{e}_2 + 3\,\vb{e}_1 \wedge \vb{e}_3 + 6\,\vb{e}_2 \wedge \vb{e}_3$，$\vb{a} \times \vb{b} = (6, -3, -3)^T$；在三维标准欧氏度量与右手定向下，叉积恰为该双向量的霍奇对偶（满足 $\star(\vb{e}_2 \wedge \vb{e}_3) = \vb{e}_1$、$\star(\vb{e}_3 \wedge \vb{e}_1) = \vb{e}_2$、$\star(\vb{e}_1 \wedge \vb{e}_2) = \vb{e}_3$）。}
+\solitem{ex:la:127}{广义特征值 $\lambda_1 = 3,\; \lambda_2 = 2$；$B$-标准正交特征向量为 $\vb{v}_1 = \bigl(\frac{1}{\sqrt{2}}, 0\bigr)^T$，$\vb{v}_2 = (0, 1)^T$。}
+\solitem{ex:la:128}{（1）幂级数展开得 $e^{\theta J} = \begin{psmallmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{psmallmatrix}$，正交且行列式为 $1$，故属于 $\operatorname{SO}(2)$；（2）单位四元数 $q = \frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{2}k$，共轭作用得 $(0, 1, 0)^T$；（3）$\inner{1}{x} = \int_{-1}^1 x\dif x = 0$，两函数正交；标准正交基为 $\bigl\{\frac{1}{\sqrt{2}},\; \sqrt{\frac{3}{2}}\,x\bigr\}$。}
+
+\subsection{综合应用与数值实验解答}
+
+\solitem{ex:la:129}{$\vb{t}' = (2, 1, 0)^T$，$\vb{n}_1' = (2, -1, 0)^T$（与 $\vb{t}'$ 点积为 $3 \neq 0$，不正交），$\vb{n}_2' = \bigl(\frac{1}{2}, -1, 0\bigr)^T$（保持正交）；单位法线为 $\frac{1}{\sqrt{5}}(1, -2, 0)^T$。一般证明：$(A\vb{t})^T (A^{-T}\vb{n}) = \vb{t}^T A^T A^{-T} \vb{n} = \vb{t}^T \vb{n} = 0$。}
+\solitem{ex:la:130}{二维投影点 $\vb{\pi}(\vb{p}) = \bigl(1, \frac{1}{2}\bigr)^T$，雅可比矩阵与二维近似协方差矩阵为
+\[
+  J = \begin{pmatrix} \frac{1}{2} & 0 & -\frac{1}{4} \\ 0 & \frac{1}{2} & -\frac{1}{8} \end{pmatrix}, \qquad
+  \Sigma_{\mathrm{2D}} \approx J \Sigma_{\mathrm{3D}} J^T = \begin{pmatrix} \frac{17}{16} & \frac{1}{32} \\ \frac{1}{32} & \frac{17}{64} \end{pmatrix},
+\]
+两顺序主子式均严格为正，故正定。}
+\solitem{ex:la:131}{（1）令 $p = e^{1/\sqrt{2}} / (1 + e^{1/\sqrt{2}})$，注意力输出为
+\[
+  \operatorname{Softmax}\!\left(\frac{I_2}{\sqrt{2}}\right) V = \begin{pmatrix} 3 - 2p & 4 - 2p \\ 1 + 2p & 2 + 2p \end{pmatrix}.
+\]
+（2）LoRA 因子形状 $B : 1024 \times 8,\; A : 8 \times 1024$，可训练参数 $16{,}384$，相比全量 $1{,}048{,}576$ 减少约 $98.44\%$；由秩不等式 $\rank(BA) \le \min\{\rank(B), \rank(A)\} \le 8$。}
+\solitem{ex:la:132}{系数矩阵与矩阵指数分别为
+\[
+  A = \begin{pmatrix} 0 & 1 \\ -4 & 0 \end{pmatrix}, \qquad
+  e^{tA} = \begin{pmatrix} \cos 2t & \frac{1}{2}\sin 2t \\ -2\sin 2t & \cos 2t \end{pmatrix},
+\]
+特征值为 $\pm 2i$，解为 $x(t) = \cos 2t,\; \dot{x}(t) = -2\sin 2t$。原点具有李雅普诺夫稳定性，但不具渐近稳定性（轨迹停留在封闭椭圆上永不衰减）。}
+\solitem{ex:la:133}{邻接矩阵、度矩阵与拉普拉斯矩阵为
+\[
+  A = \begin{pmatrix} 0 & 1 & 0 \\ 1 & 0 & 1 \\ 0 & 1 & 0 \end{pmatrix}, \qquad
+  D = \diag(1, 2, 1), \qquad
+  L = \begin{pmatrix} 1 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 1 \end{pmatrix},
+\]
+特征值为 $0, 1, 3$；由 $\vb{x}^T L \vb{x} = (x_1 - x_2)^2 + (x_2 - x_3)^2 \ge 0$ 立证 $L \succeq 0$；零特征值重数为 $1$，恰等于无向图的连通分量个数。}
+\solitem{ex:la:134}{最优权重 $\vb{w}^* = \bigl(\frac{1}{4}, \frac{3}{4}\bigr)^T$，最小组合方差 $\frac{7}{4}$。一般推导：构造拉格朗日函数 $\vb{w}^T \Sigma \vb{w} + \lambda(\vb{1}^T \vb{w} - 1)$，由驻点条件 $2\Sigma \vb{w} + \lambda \vb{1} = \vb{0}$ 得 $\vb{w} = -\frac{\lambda}{2}\Sigma^{-1}\vb{1}$，代入约束 $\vb{1}^T \vb{w} = 1$ 消去 $\lambda$ 即得闭式解。}
+\solitem{ex:la:135}{实验设计要点：通过随机高斯矩阵的 QR 分解生成正交阵 $U, V$，构造 $\kappa_2(A) = 10^8$ 的病态矩阵 $A = U\Sigma V^T$；四种方法分别对应解 $(A^T A)\vb{x} = A^T \vb{b}$、解 $R\vb{x} = Q^T \vb{b}$、以 SVD 计算 $V\Sigma^+ U^T \vb{b}$ 以及求解增广最小二乘 $\min_{\vb{x}} \norm{A\vb{x} - \vb{b}}_2^2 + \lambda\norm{\vb{x}}_2^2$。核心数值结论在于残差误差远不等于真实解误差：在 $\kappa_2(A) = 10^8$ 时正规方程条件数平方至 $10^{16}$ 导致严重精度崩溃，QR 与 SVD 在无噪或微噪时能保持约 $8$ 位有效数字，但在观测噪声较大时仍会被小奇异值倒数放大；适当选取吉洪诺夫正则化系数 $\lambda$ 可滤除小奇异值噪声分量，显著降低真实解误差。}
+\solitem{ex:la:136}{解析梯度为 $\nabla_X L = A^T(AX - B) + \lambda X$，海森算子为 $H[E] = A^T A E + \lambda E$（向量化海森矩阵为 $I_2 \otimes (A^T A + \lambda I_3)$）。用标准基矩阵 $E_{ij}$ 计算中心差分并与自动微分及解析梯度比对，在双精度下当步长取 $h \approx 10^{-5}$ 至 $10^{-6}$ 时误差最小。注意纯二次损失的三阶导数为零，故中心差分无截断误差；若在目标函数中追加非线性四次项 $\gamma \sum_{i,j} X_{ij}^4$ 再扫描步长 $h \in [10^{-12}, 10^{-1}]$，即可清晰观测到典型的 U 形总误差曲线：步长过大时受 $O(h^2)$ 截断误差主导，步长过小时受 $O(\epsilon_{\mathrm{mach}} / h)$ 浮点相消舍入误差主导。}

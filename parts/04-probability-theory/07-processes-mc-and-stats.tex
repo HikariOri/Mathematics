@@ -1,0 +1,215 @@
+\chapter{随机过程导论、蒙特卡洛方法与应用衔接}\label{ch:prob:bridges}
+
+概率论的生命力在于其向外延展的桥梁作用：引入时间指标后即步入随机过程与随机微积分的世界；借助伪随机数与极限定理便发展出高维蒙特卡洛计算与马尔可夫链蒙特卡洛（MCMC）算法；反演数据与参数的关系则开启了数理统计与贝叶斯推断的大门。本章概述这三大延伸方向，并以计算机图形学、金融数学、统计物理与机器学习中的代表性模型收束全篇~\cite{ross-probability,casella-berger,deisenroth-mml}。
+
+\section{随机过程导论}\label{sec:prob:processes}
+
+随机过程是一族按时间或空间指标集 $T$（典型地取离散时间 $T = \NN$ 或连续时间 $T = [0, +\infty)$）排列的随机变量 $\{X_t\}_{t \in T}$。刻画随机过程结构的三类基础性质包括：平稳性（严平稳要求任意有限维联合分布具时间平移不变性，宽平稳要求均值恒定且协方差函数仅依赖时间差）、独立增量性（互不重叠时间区间上的增量相互独立）以及马尔可夫性（给定当前状态后，未来演化与过去历史条件独立）。
+
+\subsection{随机游走、马尔可夫链与细致平衡}
+
+离散时间随机过程的最简原型是一维对称随机游走：$S_n = \sum_{i=1}^n X_i$（$S_0 = 0$），其中步长 $X_i$ 独立同分布且 $\prob{X_i = 1} = \prob{X_i = -1} = 1/2$。直接计算可得 $\expect{S_n} = 0$、$\variance{S_n} = n$，以及对任意 $m, n \in \NN$ 有 $\covariance{S_m}{S_n} = \min(m, n)$。
+
+更一般地，取值于可数状态空间 $\mathcal{S}$ 的离散时间马尔可夫链（DTMC）满足马尔可夫性质
+\[
+  \prob{X_{n+1} = j \mid X_n = i, X_{n-1} = i_{n-1}, \dots, X_0 = i_0} = P_{ij},
+\]
+其中一步转移概率矩阵 $P = (P_{ij})$ 非负且每行之和为 $1$。由全概率公式归纳可得查普曼--柯尔莫哥洛夫方程（Chapman--Kolmogorov Equation）：$n$ 步转移概率矩阵恰为矩阵幂 $P^n$。若概率行向量 $\vb{\pi}$ 满足 $\vb{\pi} P = \vb{\pi}$，则称 $\vb{\pi}$ 为该链的平稳分布（Stationary Distribution）；对不可约、非周期且正常返的马尔可夫链，无论从何种初始分布出发，$n$ 步状态分布均收敛至唯一的平稳分布 $\vb{\pi}$。
+
+\begin{proposition}{细致平衡条件蕴含平稳分布}\label{prop:prob:detailed-balance}
+  设概率分布 $\vb{\pi}$ 与转移矩阵 $P$ 对所有状态 $i, j \in \mathcal{S}$ 满足细致平衡条件（Detailed Balance）：
+  \begin{equation}\label{eq:prob:detailed-balance}
+    \pi_i P_{ij} = \pi_j P_{ji}.
+  \end{equation}
+  则 $\vb{\pi}$ 必为该马尔可夫链的平稳分布（此时亦称该链关于 $\vb{\pi}$ 时间可逆）。
+\end{proposition}
+\begin{proof}
+  对式~\eqref{eq:prob:detailed-balance}~两边关于指标 $i \in \mathcal{S}$ 求和，并利用转移矩阵行和为 $1$ 的性质 $\sum_i P_{ji} = 1$，立得
+  \[
+    (\vb{\pi} P)_j = \sum_{i \in \mathcal{S}} \pi_i P_{ij} = \sum_{i \in \mathcal{S}} \pi_j P_{ji} = \pi_j \sum_{i \in \mathcal{S}} P_{ji} = \pi_j.
+  \]
+  因上式对所有 $j \in \mathcal{S}$ 成立，故 $\vb{\pi} P = \vb{\pi}$。
+\end{proof}
+
+\subsection{泊松过程、布朗运动与鞅}
+
+在连续时间随机过程中，泊松过程与布朗运动分别是跳跃型计数过程与连续路径扩散过程的典范：
+\begin{enumerate}
+  \item 齐次泊松过程：速率为 $\lambda > 0$ 的计数过程 $\{N(t)\}_{t \ge 0}$ 满足 $N(0) = 0$、独立平稳增量，且任意长度 $t$ 区间内的事件到达数 $N(t) \sim \operatorname{Poisson}(\lambda t)$。等价地，相邻事件到达时间间隔 $\tau_i \iid \operatorname{Exponential}(\lambda)$，第 $k$ 次事件的到达时刻 $S_k = \sum_{i=1}^k \tau_i \sim \operatorname{Gamma}(k, \lambda)$。
+  \item 标准布朗运动（维纳过程）：
+\end{enumerate}
+
+\begin{definition}{标准布朗运动（Standard Brownian Motion）}\label{def:prob:brownian}
+  连续时间随机过程 $\{W_t\}_{t \ge 0}$ 称为标准布朗运动，若它满足：
+  \begin{enumerate}
+    \item 初值为零：$W_0 = 0$ a.s.；
+    \item 独立增量：对任意 $0 \le s < t$，增量 $W_t - W_s$ 与历史过程 $\{W_u\}_{0 \le u \le s}$ 相互独立；
+    \item 高斯平稳增量：$W_t - W_s \sim \mathcal{N}(0, t - s)$；
+    \item 连续轨道：样本路径 $t \mapsto W_t(\omega)$ 几乎必然处处连续（但可以证明它几乎必然处处不可微）。
+  \end{enumerate}
+\end{definition}
+
+布朗运动是零均值高斯过程，协方差函数为 $\covariance{W_s}{W_t} = \min(s, t)$，且对任意 $0 \le s < t$ 满足条件分布 $W_t \mid (W_s = x) \sim \mathcal{N}(x, t - s)$。关于布朗运动的严格构造、二次变差与伊藤随机微积分理论，将在第六部分随机过程与随机微积分中全面展开。
+
+将“公平博弈”的直觉公理化，则得到贯穿现代概率论的鞅（Martingale）概念。
+
+\begin{definition}{离散时间鞅（Martingale）}\label{def:prob:martingale}
+  设 $\{\mathcal{F}_n\}_{n \ge 0}$ 为概率空间上的递增信息流（滤子，即 $\mathcal{F}_0 \subseteq \mathcal{F}_1 \subseteq \cdots \subseteq \mathcal{F}$）。若适应过程 $\{M_n\}_{n \ge 0}$（即每个 $M_n$ 关于 $\mathcal{F}_n$ 可测）满足 $\expect{|M_n|} < +\infty$ 且对一切 $n \ge 0$ 有
+  \begin{equation}\label{eq:prob:martingale}
+    \expect{M_{n+1} \mid \mathcal{F}_n} = M_n \qquad \text{a.s.},
+  \end{equation}
+  则称 $\{M_n\}$ 为关于 $\{\mathcal{F}_n\}$ 的鞅（若将等号改为 $\ge$ 或 $\le$，则分别称为下鞅或上鞅）。
+\end{definition}
+
+\begin{example}[随机游走及其二次补偿鞅]\label{ex:prob:rw-martingale}
+  设 $X_1, X_2, \dots$ 独立同分布，满足 $\expect{X_i} = 0$ 与 $\variance{X_i} = \sigma^2 < +\infty$，记自然滤子 $\mathcal{F}_n = \sigma(X_1, \dots, X_n)$ 及部分和 $S_n = \sum_{i=1}^n X_i$。因 $S_n$ 关于 $\mathcal{F}_n$ 可测且 $X_{n+1} \perp \mathcal{F}_n$，有
+  \[
+    \expect{S_{n+1} \mid \mathcal{F}_n} = S_n + \expect{X_{n+1} \mid \mathcal{F}_n} = S_n + \expect{X_{n+1}} = S_n,
+  \]
+  故 $\{S_n\}$ 是鞅。进一步考察 $N_n = S_n^2 - n\sigma^2$：
+  \[
+    \expect{S_{n+1}^2 \mid \mathcal{F}_n} = \expect{S_n^2 + 2 S_n X_{n+1} + X_{n+1}^2 \mid \mathcal{F}_n} = S_n^2 + 2 S_n \expect{X_{n+1}} + \expect{X_{n+1}^2} = S_n^2 + \sigma^2,
+  \]
+  从而 $\expect{N_{n+1} \mid \mathcal{F}_n} = S_n^2 + \sigma^2 - (n + 1)\sigma^2 = N_n$，即 $\{S_n^2 - n\sigma^2\}$ 亦为鞅（而当 $\sigma^2 > 0$ 时，$S_n^2$ 本身是严格下鞅）。
+\end{example}
+
+\section{蒙特卡洛方法与随机采样算法}\label{sec:prob:monte-carlo}
+
+\subsection{蒙特卡洛积分与维数无关收敛率}
+
+当积分维数高达数十乃至数千维时，确定性网格求积法（如梯形法则或高斯求积）的计算复杂度随维数呈指数爆炸（维数灾难）。蒙特卡洛（Monte Carlo）方法将高维积分改写为数学期望 $I = \expect{g(\vb{X})} = \int g(\vb{x}) p(\vb{x})\dif \vb{x}$，通过从 $p(\vb{x})$ 独立抽取样本 $\vb{X}_1, \dots, \vb{X}_N$ 构造无偏估计量
+\begin{equation}\label{eq:prob:mc-estimator}
+  \hat{I}_N = \frac{1}{N}\sum_{i=1}^N g(\vb{X}_i).
+\end{equation}
+由强大数定律（定理~\ref{thm:prob:slln}）保证 $\hat{I}_N \xrightarrow{\mathrm{a.s.}} I$；若 $\sigma_g^2 = \variance{g(\vb{X})} < +\infty$，则估计方差为 $\variance{\hat{I}_N} = \sigma_g^2 / N$，均方根误差为 $\sigma_g / \sqrt{N} = O(N^{-1/2})$，且由中心极限定理（定理~\ref{thm:prob:clt}）可直接构造渐近置信区间。尤为关键的是，$O(N^{-1/2})$ 的收敛速率完全独立于积分维数 $d$。
+
+\subsection{逆变换采样、Box--Muller 变换与拒绝采样}
+
+实现蒙特卡洛模拟的前提是从目标分布高效生成独立样本，一切随机采样算法皆以标准均匀随机数 $U \sim \mathcal{U}(0, 1)$ 为起点：
+\begin{enumerate}
+  \item 逆变换采样（Inverse Transform Sampling）：设目标分布具有连续严格递增的 CDF $F$（或一般情形取分位数函数 $Q(u) = \inf\setof{x}{F(x) \ge u}$）。令 $X = Q(U)$，因 $Q(u) \le x \iff u \le F(x)$，立得
+  \[
+    \prob{X \le x} = \prob{Q(U) \le x} = \prob{U \le F(x)} = F(x),
+  \]
+  故 $X$ 精确服从分布 $F$。例如对指数分布 $F(x) = 1 - e^{-\lambda x}$，逆变换给出 $X = -\frac{1}{\lambda}\ln(1 - U) \sim \operatorname{Exponential}(\lambda)$。
+  \item Box--Muller 变换：标准正态分布的 CDF $\Phi(z)$ 无初等反函数，但可通过二维极坐标变换精确采样。
+\end{enumerate}
+
+\begin{proposition}{Box--Muller 精确高斯采样}\label{prop:prob:box-muller}
+  设 $U_1, U_2 \iid \mathcal{U}(0, 1)$，定义
+  \begin{equation}\label{eq:prob:box-muller}
+    Z_1 = \sqrt{-2\ln U_1}\cos(2\pi U_2), \qquad Z_2 = \sqrt{-2\ln U_1}\sin(2\pi U_2).
+  \end{equation}
+  则 $Z_1, Z_2 \iid \mathcal{N}(0, 1)$。
+\end{proposition}
+\begin{proof}
+  令 $R = \sqrt{-2\ln U_1} > 0$ 与 $\Theta = 2\pi U_2 \in (0, 2\pi)$。显然 $R$ 与 $\Theta$ 独立，且 $\prob{R \le r} = \prob{U_1 \ge e^{-r^2/2}} = 1 - e^{-r^2/2}$，求导得 $f_R(r) = r e^{-r^2/2}$；同时 $f_\Theta(\theta) = \frac{1}{2\pi}$。故联合密度为 $f_{R,\Theta}(r, \theta) = \frac{r}{2\pi} e^{-r^2/2}$。在极坐标变换 $(z_1, z_2) = (r\cos\theta, r\sin\theta)$ 下，正向雅可比行列式为 $r$，故逆变换雅可比行列式为 $1/r$。由多元变量代换定理（定理~\ref{thm:prob:jacobian}）得
+  \[
+    f_{Z_1, Z_2}(z_1, z_2) = f_{R,\Theta}(r, \theta)\cdot \frac{1}{r} = \frac{1}{2\pi} e^{-(z_1^2 + z_2^2)/2} = \frac{1}{\sqrt{2\pi}} e^{-z_1^2/2} \cdot \frac{1}{\sqrt{2\pi}} e^{-z_2^2/2},
+  \]
+  恰好分解为两个独立标准正态密度的乘积。
+\end{proof}
+
+当目标密度 $p(x)$ 无法求逆时，可采用拒绝采样（Rejection Sampling）：选取易于采样的提议密度 $q(x)$ 与包络常数 $M \ge 1$ 使得 $p(x) \le M q(x)$ 处处成立；不断从 $q$ 中抽取候选 $x$ 及独立 $u \sim \mathcal{U}(0, 1)$，当且仅当 $u \le p(x) / (M q(x))$ 时接受 $x$。易验证被接受样本精确服从 $p(x)$，平均每次接受需消耗 $M$ 次提议。
+
+\subsection{重要性采样与 Metropolis--Hastings 算法}
+
+为降低蒙特卡洛估计方差（或在罕见尾部区域集中采样），重要性采样（Importance Sampling）借助测度变换公式~\eqref{eq:prob:radon-nikodym}~改从支撑覆盖被积函数的提议密度 $q(\vb{x})$ 独立采样：
+\begin{equation}\label{eq:prob:importance-sampling}
+  I = \int g(\vb{x})\dif \vb{x} = \int \frac{g(\vb{x})}{q(\vb{x})} q(\vb{x})\dif \vb{x} \approx \hat{I}_N^{\mathrm{IS}} = \frac{1}{N}\sum_{i=1}^N \frac{g(\vb{X}_i)}{q(\vb{X}_i)}, \qquad \vb{X}_i \iid q.
+\end{equation}
+只要 $g(\vb{x}) \neq 0 \implies q(\vb{x}) > 0$，估计量 $\hat{I}_N^{\mathrm{IS}}$ 严格无偏。特别地，当 $g(\vb{x}) \ge 0$ 且选择理想提议密度 $q^*(\vb{x}) = g(\vb{x}) / I \propto g(\vb{x})$ 时，每个采样项 $g(\vb{X}_i)/q^*(\vb{X}_i) \equiv I$ 恒为常数，理论上达到零方差；反之若提议分布尾部比目标函数更轻，则重要性权重可能出现无穷方差。
+
+在现代贝叶斯推断与统计物理中，目标后验分布往往仅知未归一化密度 $\tilde{p}(\vb{x}) = Z p(\vb{x})$，而归一化常数 $Z = \int \tilde{p}(\vb{x})\dif \vb{x}$ 难以求积。马尔可夫链蒙特卡洛（MCMC）的核心思想是构造一个以 $p(\vb{x})$ 为平稳分布的遍历马尔可夫链，无需计算 $Z$ 即可抽取渐近服从 $p(\vb{x})$ 的样本序列。
+
+\begin{theorem}{Metropolis--Hastings 算法的细致平衡性}\label{thm:prob:mh}
+  设目标分布 $p(\vb{x}) \propto \tilde{p}(\vb{x}) > 0$，$q(\vb{y} \mid \vb{x})$ 为给定当前状态 $\vb{x}$ 时的提议转移密度。每步从 $q(\cdot \mid \vb{x})$ 生成候选状态 $\vb{y}$，并以接受概率
+  \begin{equation}\label{eq:prob:mh-accept}
+    a(\vb{x}, \vb{y}) = \min\!\left(1,\; \frac{\tilde{p}(\vb{y}) q(\vb{x} \mid \vb{y})}{\tilde{p}(\vb{x}) q(\vb{y} \mid \vb{x})}\right)
+  \end{equation}
+  转移至 $\vb{y}$（否则保持在 $\vb{x}$）。则所得马尔可夫链的转移核严格满足关于目标分布 $p(\vb{x})$ 的细致平衡条件，从而以 $p(\vb{x})$ 为平稳分布。
+\end{theorem}
+\begin{proof}
+  首先注意到比值 $\tilde{p}(\vb{y})/\tilde{p}(\vb{x}) = p(\vb{y})/p(\vb{x})$ 自动消去了未知归一化常数 $Z$。对任意 $\vb{x} \neq \vb{y}$，从 $\vb{x}$ 转移至 $\vb{y}$ 的转移密度为 $K(\vb{x}, \vb{y}) = q(\vb{y} \mid \vb{x}) a(\vb{x}, \vb{y})$。直接计算平衡流：
+  \begin{align*}
+    p(\vb{x}) K(\vb{x}, \vb{y})
+    &= p(\vb{x}) q(\vb{y} \mid \vb{x}) \min\!\left(1,\; \frac{p(\vb{y}) q(\vb{x} \mid \vb{y})}{p(\vb{x}) q(\vb{y} \mid \vb{x})}\right) \\
+    &= \min\!\bigl(p(\vb{x}) q(\vb{y} \mid \vb{x}),\; p(\vb{y}) q(\vb{x} \mid \vb{y})\bigr).
+  \end{align*}
+  右端关于 $\vb{x}$ 与 $\vb{y}$ 完全对称，故 $p(\vb{x}) K(\vb{x}, \vb{y}) = p(\vb{y}) K(\vb{y}, \vb{x})$。与命题~\ref{prop:prob:detailed-balance}~同理，两边对 $\vb{x}$ 积分即证 $\int p(\vb{x}) K(\vb{x}, \vb{y})\dif \vb{x} = p(\vb{y})$。
+\end{proof}
+
+当提议分布对称（如高斯随机游走 $q(\vb{y} \mid \vb{x}) = q(\vb{x} \mid \vb{y})$）时，接受率简化为 $a(\vb{x}, \vb{y}) = \min\bigl(1, \tilde{p}(\vb{y})/\tilde{p}(\vb{x})\bigr)$（即经典 Metropolis 算法）。实际部署 MCMC 时通常丢弃链初期尚未混合的预烧期（Burn-in）样本，并结合接受率、自相关函数（ACF）与有效样本量（ESS）诊断收敛质量。
+
+\section{数理统计与贝叶斯推断衔接}\label{sec:prob:statistics}
+
+概率论研究已知分布参数时样本的随机行为，而数理统计则反向由观测样本 $D = \{x_1, \dots, x_n\}$ 推断未知参数 $\theta$（系统理论详见第五部分数理统计与~\cite{casella-berger}）。
+
+\subsection{极大似然估计与正态抽样分布}
+
+给定参数化模型 $p(x \mid \theta)$，似然函数与对数似然函数定义为 $L(\theta) = \prod_{i=1}^n p(x_i \mid \theta)$ 与 $\ell(\theta) = \sum_{i=1}^n \ln p(x_i \mid \theta)$，极大似然估计（MLE）选取使观测样本出现概率最大的参数 $\hat{\theta}_{\mathrm{MLE}} = \argmax_\theta \ell(\theta)$。评价估计量 $\hat{\theta}$ 优劣的核心指标包括无偏性（$\expect{\hat{\theta}} = \theta$）、相合性（$\hat{\theta}_n \xrightarrow{P} \theta$）以及均方误差的偏差--方差分解：
+\[
+  \operatorname{MSE}(\hat{\theta}) = \expect{(\hat{\theta} - \theta)^2} = \bigl(\expect{\hat{\theta}} - \theta\bigr)^2 + \variance{\hat{\theta}}.
+\]
+在正则条件下，任何无偏估计量的方差受限于克拉默--拉奥下界（Fisher 信息之逆），而 MLE 具有相合性与渐近正态性；但有限样本下 MLE 可能存在偏差（例如正态方差的 MLE $\hat{\sigma}_{\mathrm{MLE}}^2 = \frac{1}{n}\sum (X_i - \overline{X})^2$ 期望为 $\frac{n - 1}{n}\sigma^2$，向下有偏）。
+
+正态总体下的小样本精确推断建立在如下基本抽样定理之上。
+
+\begin{theorem}{正态总体基本抽样定理}\label{thm:prob:normal-sampling}
+  设 $X_1, \dots, X_n \iid \mathcal{N}(\mu, \sigma^2)$，定义样本均值 $\overline{X} = \frac{1}{n}\sum_{i=1}^n X_i$ 与无偏样本方差 $S^2 = \frac{1}{n - 1}\sum_{i=1}^n (X_i - \overline{X})^2$，则：
+  \begin{enumerate}
+    \item $\overline{X} \sim \mathcal{N}(\mu, \sigma^2 / n)$；
+    \item $\dfrac{(n - 1) S^2}{\sigma^2} \sim \chi_{n - 1}^2$；
+    \item 样本均值 $\overline{X}$ 与样本方差 $S^2$ 相互独立（科克伦定理）；
+    \item 枢轴统计量 $\dfrac{\overline{X} - \mu}{S / \sqrt{n}} \sim t_{n - 1}$。
+  \end{enumerate}
+\end{theorem}
+
+\subsection{贝叶斯推断、共轭先验与区间检验概览}
+
+与将参数视为未知常数的频率派不同，贝叶斯统计将参数 $\theta$ 建模为随机变量，通过贝叶斯定理（定理~\ref{thm:prob:bayes}）将先验分布 $p(\theta)$ 与似然 $p(D \mid \theta)$ 融合成后验分布 $p(\theta \mid D) \propto p(D \mid \theta) p(\theta)$。基于后验分布，点估计可取最大后验估计 $\hat{\theta}_{\mathrm{MAP}} = \argmax_\theta p(\theta \mid D)$（对应带先验正则化的极大似然）或平方损失下最优的后验均值 $\expect{\theta \mid D}$；对新观测的预测则通过对参数后验积分得到后验预测分布 $p(x_{\mathrm{new}} \mid D) = \int p(x_{\mathrm{new}} \mid \theta) p(\theta \mid D)\dif \theta$。
+
+若先验与后验属于同一参数分布族，称该先验为相应似然的共轭先验（Conjugate Prior），其解析更新规则如~\tabref{tab:prob:conjugate}~所示。此外，在频率派统计推断中，置信区间构造随机区间 $[L(\vb{X}), U(\vb{X})]$ 使重复抽样覆盖真值 $\theta$ 的概率达到 $1 - \alpha$；假设检验则在原假设 $H_0$ 与备择假设 $H_1$ 间作决策，控制第一类错误（弃真）概率不超过显著性水平 $\alpha$，并尽可能提高检验功效 $1 - \beta$（降低第二类错误存伪概率）。
+
+\begin{table}[H]
+  \centering
+  \caption{常见似然模型及其贝叶斯共轭先验与后验更新规则}\label{tab:prob:conjugate}
+  \begin{tabular}{llp{5.8cm}}
+    \toprule
+    \textbf{似然模型} & \textbf{共轭先验} & \textbf{后验分布更新规则} \\
+    \midrule
+    $\operatorname{Binomial}(n, p)$（$k$ 次成功） & $\operatorname{Beta}(\alpha, \beta)$ & $\operatorname{Beta}(\alpha + k,\; \beta + n - k)$ \\
+    $\operatorname{Multinomial}(n, \vb{p})$（计数 $\vb{c}$） & $\operatorname{Dirichlet}(\vb{\alpha})$ & $\operatorname{Dirichlet}(\vb{\alpha} + \vb{c})$ \\
+    $\operatorname{Poisson}(\lambda)$（$n$ 样本和 $S$） & $\operatorname{Gamma}(\alpha, \beta)$ & $\operatorname{Gamma}(\alpha + S,\; \beta + n)$ \\
+    $\mathcal{N}(\mu, \sigma^2)$（$\sigma^2$ 已知，$n$ 样本） & $\mathcal{N}(\mu_0, \tau_0^2)$ & 精度相加 $\tau_n^{-2} = \tau_0^{-2} + n\sigma^{-2}$，均值 $\mu_n = \tau_n^2(\mu_0\tau_0^{-2} + n\overline{x}\sigma^{-2})$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{跨学科应用视角}\label{sec:prob:applications}
+
+概率论的核心概念在当代科学与工程的众多前沿领域发挥着决定性作用。
+
+\subsection{计算机图形学：路径追踪与三维高斯泼溅}
+
+在基于物理的渲染（PBR）中，像素亮度由半球反射积分 $I = \int_{\Omega^+} L_i(\omega) f_r \cos\theta \dif \omega$（立体角元 $\dif \omega = \sin\theta \dif \theta \dif \phi$）决定。对于漫反射积分 $\int_{\Omega^+} \cos\theta \dif \omega = \pi$，若采用均匀半球密度 $p_1(\omega) = 1/(2\pi)$，蒙特卡洛估计方差为 $\pi^2 / (3 N)$；而采用余弦加权半球重要性采样 $p_2(\omega) = \cos\theta / \pi$（经逆变换采样公式 $\phi = 2\pi v$、$\cos\theta = \sqrt{u}$ 实现），估计量在常入射辐射下达到零方差，大幅加速路径追踪收敛。
+
+在三维场景重建领域的三维高斯泼溅（3D Gaussian Splatting, 3DGS）中，每个空间基元由三维高斯分布刻画，其协方差矩阵通过旋转矩阵 $R \in SO(3)$ 与对角尺度矩阵 $S$ 分解为 $\vb{\Sigma} = R S S^\top R^\top$，在梯度优化过程中天然保证对称正定性。在透视投影至二维成像平面时，利用仿射变换公式（命题~\ref{prop:prob:affine-cov}）与相机投影映射的一阶雅可比矩阵 $J$，可将三维椭球协方差高效近似投影为屏幕空间二维协方差 $\vb{\Sigma}_{\mathrm{2D}} \approx J W \vb{\Sigma} W^\top J^\top$（$W$ 为世界到相机坐标系的旋转矩阵）。
+
+\subsection{金融数学、统计物理与机器学习}
+
+在量化金融与风险管理中，两资产收益率 $R_A, R_B$ 构成的组合 $R_p = w R_A + (1 - w) R_B$ 满足 $\expect{R_p} = w\mu_A + (1 - w)\mu_B$ 及 $\variance{R_p} = w^2\sigma_A^2 + (1 - w)^2\sigma_B^2 + 2 w(1 - w)\rho_{AB}\sigma_A\sigma_B$，负相关资产的引入可有效对冲波动率。对于损失随机变量 $L$，置信水平 $\alpha$ 下的风险价值与条件风险价值（Expected Shortfall）定义为
+\begin{equation}\label{eq:prob:var-es}
+  \operatorname{VaR}_\alpha(L) = Q_L(\alpha), \qquad \operatorname{ES}_\alpha(L) = \expect{L \mid L > Q_L(\alpha)}.
+\end{equation}
+在正态假设 $L \sim \mathcal{N}(0, \sigma^2)$ 下可解析求得 $\operatorname{ES}_\alpha = \frac{\sigma\phi(\Phi^{-1}(\alpha))}{1 - \alpha}$；但真实金融收益普遍呈现厚尾特征，若错误采用轻尾高斯假设，将严重低估极端黑天鹅亏损。
+
+在统计力学中，热平衡系统处于能量为 $E_i$ 的微观态的概率服从玻尔兹曼分布 $\prob{E_i} = e^{-\beta E_i} / Z$，其中 $\beta = 1/(k_B T)$，配分函数 $Z(\beta) = \sum_i e^{-\beta E_i}$ 本质上正是能量分布的拉普拉斯变换；系统平均能量与能量涨落方差直接等于配分函数对数的导数：
+\[
+  \expect{E} = -\pdv{\ln Z}{\beta}, \qquad \variance{E} = \pdv[2]{\ln Z}{\beta}.
+\]
+而在现代生成式机器学习中，变分自编码器（VAE）通过琴生不等式与 KL 散度推导证据下界（ELBO）近似难解后验；扩散模型（Diffusion Models）则构造前向高斯加噪马尔可夫链，并通过学习对数密度梯度（分数函数 $\nabla_{\vb{x}} \ln p_t(\vb{x})$）实现高维复杂数据分布的高质量反向采样~\cite{deisenroth-mml}。
+
+\begin{remark}
+  本部分建立的公理化概率、分布族、极限定理与测度论框架，直接延伸为第五部分的系统数理统计推断理论与第六部分的连续时间随机过程及伊藤随机微积分体系。
+\end{remark}

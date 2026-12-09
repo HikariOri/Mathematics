@@ -1,0 +1,306 @@
+\chapter{核心矩阵理论与谱分析}\label{ch:la:matrix-theory}
+
+第二章建立了抽象向量空间与线性映射的几何框架。本章回到具体矩阵，深入剖析支配一切矩阵运算的四根支柱：四大基本子空间与秩–零度结构、行列式与广义逆、线性方程组与最小二乘投影，以及特征值与实对称矩阵的谱定理~\cite{strang-la,horn-johnson-matrix}。
+
+\section{秩、四大基本子空间与行列式}\label{sec:la:rank-det}
+
+\subsection{矩阵的秩与四大基本子空间}
+
+给定矩阵 $A \in \RR^{m \times n}$，其列向量所张成的子空间称为列空间 $\operatorname{Col}(A) = \im(A) \subseteq \RR^m$，行向量（即 $A^T$ 的列向量）所张成的子空间称为行空间 $\operatorname{Row}(A) = \operatorname{Col}(A^T) \subseteq \RR^n$。矩阵的秩（Rank）定义为列空间的维数：$\rank(A) = \dim(\operatorname{Col}(A))$。基本行变换不改变行空间，也不改变列向量间的线性相关关系，且行阶梯形矩阵中主元个数同时等于非零行数与主元列数，由此得到一个看似平凡却极为深刻的基本事实：任意矩阵的行秩恒等于列秩，即 $\rank(A) = \rank(A^T) \le \min(m, n)$。
+
+依据秩的大小，矩阵常划分为若干结构类型：若 $\rank(A) = \min(m, n)$ 称满秩（Full Rank）；细分为满列秩（$\rank(A) = n$）与满行秩（$\rank(A) = m$）；若 $\rank(A) < \min(m, n)$ 称秩亏（Rank Deficient）；若 $\rank(A) = r \ll \min(m, n)$ 称低秩矩阵（Low-Rank Matrix）。任一秩为 $r$ 的矩阵均存在秩分解（Rank Factorization）$A = CR$，其中 $C \in \RR^{m \times r}$ 列满秩（列为 $\operatorname{Col}(A)$ 的基），$R \in \RR^{r \times n}$ 行满秩。
+
+矩阵 $A$ 及其转置 $A^T$ 在定义域 $\RR^n$ 与值域 $\RR^m$ 中共同刻画了四个基本子空间，它们之间的维数与正交直和关系构成了吉尔伯特·斯特朗（Gilbert Strang）所称的“线性代数基本定理”~\cite{strang-la}。
+
+\begin{theorem}{线性代数基本定理与矩阵的秩–零度定理}\label{thm:la:four-subspaces}
+  设 $A \in \RR^{m \times n}$ 且 $r = \rank(A)$。则与 $A$ 关联的四大基本子空间具有如下维数：
+  \begin{enumerate}
+    \item 行空间 $\operatorname{Col}(A^T) \subseteq \RR^n$ 的维数为 $r$，零空间 $\ker(A) \subseteq \RR^n$ 的维数为 $n - r$；
+    \item 列空间 $\operatorname{Col}(A) \subseteq \RR^m$ 的维数为 $r$，左零空间 $\ker(A^T) \subseteq \RR^m$ 的维数为 $m - r$。
+  \end{enumerate}
+  它们在标准欧氏内积下分别构成正交补分解，并满足秩–零度等式：
+  \begin{align}
+    \RR^n &= \operatorname{Col}(A^T) \oplus \ker(A), \qquad \operatorname{Col}(A^T)^\perp = \ker(A), \label{eq:la:four-subspaces-1} \\
+    \RR^m &= \operatorname{Col}(A) \oplus \ker(A^T), \qquad \operatorname{Col}(A)^\perp = \ker(A^T), \label{eq:la:four-subspaces-2} \\
+    \rank(A) &+ \operatorname{nullity}(A) = n. \label{eq:la:rank-nullity}
+  \end{align}
+  此外，将映射 $\vb{x} \mapsto A\vb{x}$ 限制在行空间 $\operatorname{Col}(A^T)$ 上，给出从 $\operatorname{Col}(A^T)$ 到 $\operatorname{Col}(A)$ 的线性同构。
+\end{theorem}
+\begin{proof}
+  将 $A$ 视作线性映射 $T_A : \RR^n \to \RR^m$，$T_A(\vb{x}) = A\vb{x}$，则 $\im(T_A) = \operatorname{Col}(A)$ 且 $\ker(T_A) = \ker(A)$。直接应用定理~\ref{thm:la:rank-nullity-map}~即得秩–零度等式~\eqref{eq:la:rank-nullity}，从而 $\dim(\ker(A)) = n - r$。将同样论证施于 $A^T : \RR^m \to \RR^n$ 并结合 $\rank(A^T) = r$，立得 $\dim(\ker(A^T)) = m - r$。
+
+  下证正交补关系~\eqref{eq:la:four-subspaces-1}。向量 $\vb{x} \in \ker(A)$ 当且仅当 $A\vb{x} = \vb{0}$，亦即 $A$ 的每一行与 $\vb{x}$ 的点积均为零；由此 $\vb{x}$ 与行向量的一切线性组合正交，即 $\vb{x} \in \operatorname{Col}(A^T)^\perp$。上述推导步步可逆，故 $\ker(A) = \operatorname{Col}(A^T)^\perp$。结合定理~\ref{thm:la:projection}~的正交直和分解即得 $\RR^n = \operatorname{Col}(A^T) \oplus \ker(A)$。以 $A^T$ 替换 $A$ 即证式~\eqref{eq:la:four-subspaces-2}。
+
+  最后，考察限制映射 $T_A|_{\operatorname{Col}(A^T)} : \operatorname{Col}(A^T) \to \operatorname{Col}(A)$。若 $\vb{x} \in \operatorname{Col}(A^T)$ 满足 $A\vb{x} = \vb{0}$，则 $\vb{x} \in \operatorname{Col}(A^T) \cap \ker(A) = \{\vb{0}\}$，故该限制映射为单射；又因两子空间维数均为 $r$，由秩–零度定理知它必为满射，因而是线性同构。
+\end{proof}
+
+\subsection{行列式、伴随矩阵、逆矩阵与伪逆}
+
+\begin{definition}{行列式}\label{def:la:det}
+  设 $A = (a_{ij}) \in \FF^{n \times n}$ 为 $n$ 阶方阵，$S_n$ 为 $\{1, 2, \dots, n\}$ 上的全体置换构成的对称群，其行列式（Determinant）定义为莱布尼茨展开式
+  \begin{equation}\label{eq:la:det}
+    \det(A) = \sum_{\sigma \in S_n} \operatorname{sgn}(\sigma) \prod_{i=1}^n a_{i, \sigma(i)},
+  \end{equation}
+  其中 $\operatorname{sgn}(\sigma) \in \{+1, -1\}$ 为置换 $\sigma$ 的奇偶符号（偶置换取 $+1$，奇置换取 $-1$）。
+\end{definition}
+
+对二阶矩阵 $A$（行向量为 $(a, b)$ 与 $(c, d)$），式~\eqref{eq:la:det}~退化为熟悉的 $\det(A) = ad - bc$。几何上，实方阵的行列式刻画了线性变换 $\vb{x} \mapsto A\vb{x}$ 对 $n$ 维有向体积的缩放倍率：$\abs{\det(A)}$ 是单位超立方体经变换后所得平行多面体的体积，$\det(A)$ 的符号指示变换是否保持空间定向；当 $\det(A) = 0$ 时，体积被压缩为零，对应变换不可逆。行列式满足四条核心代数性质：乘积律 $\det(AB) = \det(A)\det(B)$、转置不变性 $\det(A^T) = \det(A)$、齐次性 $\det(cA) = c^n \det(A)$，以及可逆时的倒数律 $\det(A^{-1}) = 1 / \det(A)$。
+
+删去 $A$ 的第 $i$ 行与第 $j$ 列所得 $(n-1)$ 阶子方阵的行列式称为余子式（Minor）$M_{ij}$，赋予棋盘符号得到代数余子式（Cofactor）$C_{ij} = (-1)^{i+j} M_{ij}$。将代数余子式矩阵 $C = (C_{ij})$ 转置，即得经典伴随矩阵（Adjugate Matrix）$\adj(A) = C^T$。沿第 $i$ 行的拉普拉斯展开为 $\det(A) = \sum_{j=1}^n a_{ij} C_{ij}$，且当 $i \neq k$ 时 $\sum_{j=1}^n a_{ij} C_{kj} = 0$（等价于某矩阵有两行相同故行列式为零），合写成基本恒等式
+\begin{equation}\label{eq:la:adj-id}
+  A\,\adj(A) = \adj(A)\,A = \det(A)\,I_n.
+\end{equation}
+由此立知，当 $\det(A) \neq 0$ 时 $A$ 可逆，且理论求逆公式为 $A^{-1} = \adj(A) / \det(A)$。逆矩阵满足 $(AB)^{-1} = B^{-1} A^{-1}$ 与 $(A^T)^{-1} = (A^{-1})^T$。需要提醒的是，数值计算中求解 $A\vb{x} = \vb{b}$ 几乎从不显式构造 $A^{-1}$ 或伴随矩阵，而是借助三角分解或正交分解（第四章与第五章）。
+
+\begin{remark}
+  中文里常同时将经典伴随矩阵（Adjugate Matrix，$\adj(A) = C^T$）与复矩阵的共轭转置（Adjoint Matrix，$A^H$）简称“伴随矩阵”，但二者数学定义截然不同，阅读文献时应依符号严格区分。
+\end{remark}
+
+对于矩形矩阵或奇异方阵，普通逆矩阵不再存在。由定理~\ref{thm:la:four-subspaces}~可知，任意矩阵 $A \in \RR^{m \times n}$ 在行空间 $\operatorname{Col}(A^T)$ 与列空间 $\operatorname{Col}(A)$ 之间是同构的；将该同构的逆映射在左零空间 $\ker(A^T)$ 上延拓为零，便自然导出广义逆的唯一标准定义。
+
+\begin{definition}{Moore--Penrose 伪逆}\label{def:la:pinv}
+  对任意矩阵 $A \in \RR^{m \times n}$，存在唯一的矩阵 $A^+ \in \RR^{n \times m}$ 同时满足以下四条 Penrose 条件：
+  \begin{equation}\label{eq:la:penrose}
+    A A^+ A = A, \qquad A^+ A A^+ = A^+, \qquad (A A^+)^T = A A^+, \qquad (A^+ A)^T = A^+ A,
+  \end{equation}
+  称 $A^+$ 为 $A$ 的 Moore--Penrose 伪逆（Pseudoinverse）。
+\end{definition}
+
+在四种典型情形下，$A^+$ 具有显式封闭公式，汇总于~\tabref{tab:la:pinv}（其中奇异值分解 $A = U\Sigma V^T$ 详见定理~\ref{thm:la:svd}，$\Sigma^+$ 通过将 $\Sigma$ 的非零奇异值取倒数并转置得到）。可以证明，$P_{\operatorname{Col}(A)} = A A^+$ 与 $P_{\operatorname{Col}(A^T)} = A^+ A$ 恰分别是向列空间与行空间的正交投影矩阵，且对任意线性系统 $A\vb{x} = \vb{b}$，$\vb{x}^* = A^+ \vb{b}$ 唯一给出所有最小二乘解中欧氏范数最小的解。
+
+\begin{table}[H]
+  \centering
+  \caption{不同秩条件下 Moore--Penrose 伪逆的显式公式}\label{tab:la:pinv}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{矩阵条件} & \textbf{伪逆公式} \\
+    \midrule
+    可逆方阵（$m = n = r$） & $A^+ = A^{-1}$ \\
+    满列秩（$r = n < m$） & $A^+ = (A^T A)^{-1} A^T$（左逆） \\
+    满行秩（$r = m < n$） & $A^+ = A^T (A A^T)^{-1}$（右逆） \\
+    一般矩阵（SVD $A = U\Sigma V^T$） & $A^+ = V \Sigma^+ U^T$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{舒尔补与分块行列式}
+
+在分块高斯消元、多元正态条件分布与正定矩阵判据中，舒尔补是最核心的代数消元工具。
+
+\begin{definition}{舒尔补（Schur Complement）}\label{def:la:schur-comp}
+  设分块方阵为
+  \[
+    M = \begin{pmatrix} A & B \\ C & D \end{pmatrix},
+  \]
+  其中左上角子块 $A$ 可逆。定义 $A$ 在 $M$ 中的舒尔补为
+  \begin{equation}\label{eq:la:schur-comp}
+    S = D - C A^{-1} B.
+  \end{equation}
+\end{definition}
+
+\begin{proposition}{分块高斯消元与舒尔补行列式公式}\label{prop:la:schur-det}
+  在定义~\ref{def:la:schur-comp}~的条件下，矩阵 $M$ 可分解为分块三角乘积
+  \begin{equation}\label{eq:la:schur-ldu}
+    \begin{pmatrix} A & B \\ C & D \end{pmatrix}
+    = \begin{pmatrix} I & 0 \\ C A^{-1} & I \end{pmatrix}
+      \begin{pmatrix} A & 0 \\ 0 & S \end{pmatrix}
+      \begin{pmatrix} I & A^{-1} B \\ 0 & I \end{pmatrix},
+  \end{equation}
+  并由此满足行列式乘积公式 $\det(M) = \det(A)\det(S)$。
+\end{proposition}
+\begin{proof}
+  直接将式~\eqref{eq:la:schur-ldu}~右端三个分块矩阵依次相乘：
+  \[
+    \begin{pmatrix} I & 0 \\ C A^{-1} & I \end{pmatrix}
+    \begin{pmatrix} A & B \\ 0 & S \end{pmatrix}
+    = \begin{pmatrix} A & B \\ C & C A^{-1} B + S \end{pmatrix}
+    = \begin{pmatrix} A & B \\ C & D \end{pmatrix}.
+  \]
+  两端取行列式，由于左右两个分块三角矩阵的主对角线均为单位块，其行列式均为 $1$，而中间分块对角矩阵的行列式等于 $\det(A)\det(S)$，故 $\det(M) = \det(A)\det(S)$。
+\end{proof}
+
+\section{线性方程组与最小二乘法}\label{sec:la:linear-systems}
+
+\subsection{解的结构与消元法}
+
+线性方程组 $A\vb{x} = \vb{b}$（$A \in \RR^{m \times n}$，$\vb{b} \in \RR^m$）在向量视角下询问：$\vb{b}$ 是否属于列空间 $\operatorname{Col}(A)$？若存在特解 $\vb{x}_p$ 满足 $A\vb{x}_p = \vb{b}$，则任意解 $\vb{x}$ 满足 $A(\vb{x} - \vb{x}_p) = \vb{0}$，故通解构成以零空间为方向空间的仿射集 $\vb{x} = \vb{x}_p + \ker(A)$。记增广矩阵为 $[A \mid \vb{b}]$，则 Rouché--Capelli 判定准则如下：
+\begin{itemize}
+  \item 若 $\rank(A) < \rank([A \mid \vb{b}])$，则 $\vb{b} \notin \operatorname{Col}(A)$，方程组无解；
+  \item 若 $\rank(A) = \rank([A \mid \vb{b}]) = n$，则零空间平凡，方程组有唯一解；
+  \item 若 $\rank(A) = \rank([A \mid \vb{b}]) = r < n$，则方程组有无穷多解，解空间维数（自由变量个数）为 $n - r$。
+\end{itemize}
+
+通过三类初等行变换（交换两行、某行乘以非零标量、将某行倍数加到另一行），可将增广矩阵等价化简为行阶梯形（REF）或最简行阶梯形（RREF）。高斯消元法先化为上三角（REF）再经回代求解；高斯–若尔当消元直接化为 RREF 读出全部自由变量与特解；实际浮点计算中必须配合部分选主元或全选主元以抑制舍入误差放大。对于可逆方阵，克拉默法则（Cramer's Rule）给出理论解 $x_j = \det(A_j) / \det(A)$（$A_j$ 为将 $A$ 第 $j$ 列替换为 $\vb{b}$ 所得矩阵），但因计算复杂度高达 $O(n!)$，仅用于低阶符号推导。
+
+\subsection{最小二乘法、正规方程与正交投影最优性}
+
+在科学观测与统计回归中，方程个数 $m$ 往往远大于未知数个数 $n$，且观测向量 $\vb{b}$ 混杂随机噪声，导致 $A\vb{x} = \vb{b}$ 通常无精确解。最小二乘法（Least Squares）转而寻找使残差欧氏范数平方最小的最优近似解：
+\begin{equation}\label{eq:la:ls-obj}
+  \min_{\vb{x} \in \RR^n} \norm{A\vb{x} - \vb{b}}_2^2.
+\end{equation}
+
+\begin{theorem}{正规方程与最小二乘正交投影定理}\label{thm:la:ols}
+  设 $A \in \RR^{m \times n}$，$\vb{b} \in \RR^m$。向量 $\hat{\vb{x}} \in \RR^n$ 是最小二乘问题~\eqref{eq:la:ls-obj}~的全局最优解，当且仅当它满足正规方程（Normal Equations）：
+  \begin{keyeq}
+    \begin{equation}\label{eq:la:ols}
+      A^T A \hat{\vb{x}} = A^T \vb{b}.
+    \end{equation}
+  \end{keyeq}
+  正规方程~\eqref{eq:la:ols}~恒有解，且所有解给出完全相同的拟合向量 $\hat{\vb{b}} = A\hat{\vb{x}} = \proj_{\operatorname{Col}(A)}(\vb{b})$。特别地，当 $A$ 满列秩（$\rank(A) = n$）时，$A^T A$ 对称正定，最小二乘解唯一且为
+  \begin{equation}\label{eq:la:ols-closed}
+    \hat{\vb{x}} = (A^T A)^{-1} A^T \vb{b}.
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  令 $W = \operatorname{Col}(A) \subseteq \RR^m$，目标函数 $\norm{A\vb{x} - \vb{b}}_2^2$ 本质上是在子空间 $W$ 中寻找距离 $\vb{b}$ 最近的向量 $\vb{w} = A\vb{x}$。由正交投影定理（定理~\ref{thm:la:projection}），$W$ 中存在唯一的最近点 $\hat{\vb{b}} = \proj_W(\vb{b})$，其充要几何条件是残差向量正交于整个列空间：
+  \[
+    \vb{b} - A\hat{\vb{x}} \in \operatorname{Col}(A)^\perp.
+  \]
+  再由线性代数基本定理~\eqref{eq:la:four-subspaces-2}，有 $\operatorname{Col}(A)^\perp = \ker(A^T)$，故上述正交性条件严格等价于
+  \[
+    A^T(\vb{b} - A\hat{\vb{x}}) = \vb{0} \iff A^T A \hat{\vb{x}} = A^T \vb{b}.
+  \]
+  也可以纯代数验证：对任意满足~\eqref{eq:la:ols}~的 $\hat{\vb{x}}$ 与任意 $\vb{x} \in \RR^n$，令 $\vb{e} = A\hat{\vb{x}} - \vb{b}$ 满足 $A^T \vb{e} = \vb{0}$，则
+  \begin{align*}
+    \norm{A\vb{x} - \vb{b}}_2^2
+    &= \norm{A(\vb{x} - \hat{\vb{x}}) + \vb{e}}_2^2 \\
+    &= \norm{A(\vb{x} - \hat{\vb{x}})}_2^2 + 2(\vb{x} - \hat{\vb{x}})^T A^T \vb{e} + \norm{\vb{e}}_2^2 \\
+    &= \norm{A(\vb{x} - \hat{\vb{x}})}_2^2 + \norm{A\hat{\vb{x}} - \vb{b}}_2^2 \ge \norm{A\hat{\vb{x}} - \vb{b}}_2^2.
+  \end{align*}
+  由于 $\hat{\vb{b}} \in \operatorname{Col}(A)$，必存在至少一个 $\hat{\vb{x}}$ 使 $A\hat{\vb{x}} = \hat{\vb{b}}$，故正规方程恒有解。最后，若 $\rank(A) = n$，则对任意非零 $\vb{x} \in \RR^n$ 均有 $A\vb{x} \neq \vb{0}$，从而 $\vb{x}^T (A^T A) \vb{x} = \norm{A\vb{x}}_2^2 > 0$，即 $A^T A$ 对称正定且可逆，式~\eqref{eq:la:ols-closed}~给出唯一解。
+\end{proof}
+
+这一正交投影结构同时也是数理统计中经典高斯–马尔可夫（Gauss--Markov）定理的几何核心：在线性模型 $\vb{y} = X\vb{\beta} + \vb{\varepsilon}$（$\expect{\vb{\varepsilon}} = \vb{0}$，$\operatorname{Cov}(\vb{\varepsilon}) = \sigma^2 I$）下，普通最小二乘估计量 $\hat{\vb{\beta}}_{\mathrm{OLS}} = (X^T X)^{-1} X^T \vb{y}$ 正是将观测向量正交投影到设计矩阵列空间上的结果，使其在所有线性无偏估计量中达到最小方差（BLUE）。
+
+当 $A$ 病态或列数超过行数（欠定）时，$A^T A$ 奇异或近似奇异，微小噪声便会导致解剧烈震荡。为此引入吉洪诺夫正则化（Tikhonov Regularization，统计中称岭回归，Ridge Regression）：
+\begin{equation}\label{eq:la:ridge}
+  \min_{\vb{x} \in \RR^n} \left(\norm{A\vb{x} - \vb{b}}_2^2 + \lambda \norm{\vb{x}}_2^2\right), \qquad \lambda > 0.
+\end{equation}
+此时目标函数可改写为增广最小二乘 $\norm{\tilde{A}\vb{x} - \tilde{\vb{b}}}_2^2$（其中 $\tilde{A}$ 由 $A$ 与 $\sqrt{\lambda} I_n$ 纵向拼接），对应正规方程为 $(A^T A + \lambda I_n)\vb{x} = A^T \vb{b}$。由于 $\lambda > 0$ 且 $A^T A \succeq 0$，系数矩阵 $A^T A + \lambda I_n$ 恒对称正定，保证唯一稳定解 $\hat{\vb{x}}_\lambda = (A^T A + \lambda I_n)^{-1} A^T \vb{b}$。需要指出，实际数值求解最小二乘时通常优先采用 QR 分解或 SVD，以避免显式构造 $A^T A$ 使条件数平方恶化（见命题~\ref{prop:la:cond-ata}）。
+
+\section{特征值、特征向量与谱定理}\label{sec:la:eigenvalues}
+
+\subsection{特征值、对角化与相似不变量}
+
+一般线性变换对空间中的向量既施加旋转又施加伸缩，但某些特殊方向在变换下保持所在直线不变，仅发生纯标量缩放——这正是特征分析所捕捉的本质几何结构。
+
+\begin{definition}{特征值、特征向量与特征空间}\label{def:la:eigen}
+  设 $A \in \FF^{n \times n}$ 为方阵。若存在标量 $\lambda \in \FF$ 与非零向量 $\vb{v} \in \FF^n$ 使得
+  \begin{equation}\label{eq:la:eigen}
+    A\vb{v} = \lambda \vb{v},
+  \end{equation}
+  则称 $\lambda$ 为 $A$ 的特征值（Eigenvalue），$\vb{v}$ 为对应于 $\lambda$ 的特征向量（Eigenvector）。由 $(A - \lambda I)\vb{v} = \vb{0}$ 有非零解可知，$\lambda$ 恰为特征多项式 $p_A(\lambda) = \det(\lambda I - A)$ 的根。对应于 $\lambda$ 的特征空间定义为 $E_\lambda = \ker(A - \lambda I)$。
+\end{definition}
+
+特征值 $\lambda$ 作为特征多项式根的重数称为代数重数（Algebraic Multiplicity）$m_a(\lambda)$，特征空间的维数 $\dim(E_\lambda)$ 称为几何重数（Geometric Multiplicity）$m_g(\lambda)$，恒满足 $1 \le m_g(\lambda) \le m_a(\lambda)$。$A$ 的全体复特征值构成其谱（Spectrum）$\sigma(A) = \{\lambda_1, \dots, \lambda_n\}$，最大模长称为谱半径（Spectral Radius）$\rho(A) = \max_i \abs{\lambda_i}$。按代数重数计，比较特征多项式展开系数即得两条核心不变量恒等式：
+\begin{equation}\label{eq:la:tr-det-eigen}
+  \tr(A) = \sum_{i=1}^n \lambda_i, \qquad \det(A) = \prod_{i=1}^n \lambda_i.
+\end{equation}
+须注意一般方阵的秩未必等于非零特征值的个数（例如非零幂零矩阵特征值全为 $0$，但秩大于 $0$）；只有对可对角化矩阵（尤其是实对称与正规矩阵），二者才必然相等。
+
+若 $n$ 阶方阵 $A$ 具有 $n$ 个线性无关的特征向量 $\vb{v}_1, \dots, \vb{v}_n$（等价于每个特征值均满足 $m_g(\lambda) = m_a(\lambda)$），将它们排成可逆矩阵 $P = [\vb{v}_1, \dots, \vb{v}_n]$ 并令 $\Lambda = \diag(\lambda_1, \dots, \lambda_n)$，则 $AP = P\Lambda$ 给出特征分解（对角化）
+\begin{equation}\label{eq:la:diag}
+  A = P \Lambda P^{-1}.
+\end{equation}
+对角化将矩阵高次幂瞬间简化为 $A^k = P \Lambda^k P^{-1}$，从而彻底解耦线性离散动力系统 $\vb{x}_{k+1} = A\vb{x}_k$ 与连续微分方程 $\dv{\vb{x}}{t} = A\vb{x}$。
+
+与矩阵变换相联系，矩阵空间上存在四种经典等价关系（参见定义~\ref{def:sets:equiv-relation}），它们所保持的不变量归纳于~\tabref{tab:la:matrix-relations}。
+
+\begin{table}[H]
+  \centering
+  \caption{矩阵的相似、合同、等价与正交相似关系对比（$P, Q$ 可逆，正交相似中 $Q^T Q = I$）}\label{tab:la:matrix-relations}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{等价关系} & \textbf{变换形式} & \textbf{主要保持的不变量} \\
+    \midrule
+    相似（Similarity） & $B = P^{-1} A P$ & 特征多项式、特征值、迹、行列式、秩 \\
+    合同（Congruence） & $B = P^T A P$ & 秩；实对称情形下保持正负零惯性指数 \\
+    等价（Equivalence） & $B = P A Q$ & 秩（矩形矩阵亦适用） \\
+    正交相似（Orthogonal Similarity） & $B = Q^T A Q$ & 特征值、奇异值、对称性与欧氏几何结构 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{实对称矩阵的谱定理}
+
+一般实方阵未必可对角化，甚至可能没有实特征值（如平面 $90^\circ$ 旋转矩阵）。然而，一旦矩阵具有对称性，其谱结构便呈现出无与伦比的完美秩序——这就是线性代数中最璀璨的瑰宝之一：谱定理~\cite{axler-ladw,horn-johnson-matrix}。
+
+\begin{lemma}{实对称矩阵特征值的实性与特征向量的正交性}\label{lem:la:sym-real-orth}
+  设 $A \in \RR^{n \times n}$ 为实对称矩阵（$A^T = A$）。则：
+  \begin{enumerate}
+    \item $A$ 的全部复特征值均为实数，且对应存在实特征向量；
+    \item 对应于不同特征值 $\lambda_1 \neq \lambda_2$ 的特征向量 $\vb{v}_1, \vb{v}_2$ 必相互正交。
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  （1）设 $\lambda \in \CC$ 与非零向量 $\vb{v} \in \CC^n$ 满足 $A\vb{v} = \lambda \vb{v}$。因 $A$ 为实对称矩阵，有 $A^H = A^T = A$。将等式左乘 $\vb{v}^H$ 并对其取共轭转置：
+  \[
+    \lambda \norm{\vb{v}}_2^2 = \vb{v}^H A \vb{v} = (\vb{v}^H A \vb{v})^H = \vb{v}^H A^H \vb{v} = \vb{v}^H A \vb{v} = \overline{\lambda} \norm{\vb{v}}_2^2.
+  \]
+  由于 $\norm{\vb{v}}_2^2 > 0$，必有 $\lambda = \overline{\lambda}$，即 $\lambda \in \RR$。既然 $A - \lambda I$ 是实矩阵且奇异，齐次实线性方程组 $(A - \lambda I)\vb{x} = \vb{0}$ 必存在非零实解，即对应存在实特征向量。
+
+  （2）设 $A\vb{v}_1 = \lambda_1 \vb{v}_1$，$A\vb{v}_2 = \lambda_2 \vb{v}_2$ 且 $\lambda_1 \neq \lambda_2$。利用对称性计算内积：
+  \[
+    \lambda_1 (\vb{v}_1^T \vb{v}_2) = (A\vb{v}_1)^T \vb{v}_2 = \vb{v}_1^T A^T \vb{v}_2 = \vb{v}_1^T A \vb{v}_2 = \lambda_2 (\vb{v}_1^T \vb{v}_2).
+  \]
+  整理得 $(\lambda_1 - \lambda_2)(\vb{v}_1^T \vb{v}_2) = 0$，因 $\lambda_1 \neq \lambda_2$，故 $\vb{v}_1^T \vb{v}_2 = 0$。
+\end{proof}
+
+\begin{theorem}{实对称矩阵的谱定理（Spectral Theorem）}\label{thm:la:spectral}
+  任意实对称矩阵 $A \in \RR^{n \times n}$ 均可正交对角化：存在实正交矩阵 $Q \in \RR^{n \times n}$（$Q^T Q = I_n$）与实对角矩阵 $\Lambda = \diag(\lambda_1, \dots, \lambda_n)$ 使得
+  \begin{keyeq}
+    \begin{equation}\label{eq:la:spectral}
+      A = Q \Lambda Q^T = \sum_{i=1}^n \lambda_i \vb{q}_i \vb{q}_i^T,
+    \end{equation}
+  \end{keyeq}
+  其中 $\vb{q}_1, \dots, \vb{q}_n$ 为 $Q$ 的列向量，构成 $\RR^n$ 中由 $A$ 的特征向量组成的标准正交基。
+
+  在复数域上，复方阵 $A \in \CC^{n \times n}$ 可酉对角化为 $A = U \Lambda U^H$（$U^H U = I_n$）当且仅当 $A$ 为正规矩阵（$A A^H = A^H A$）；埃尔米特矩阵（$A^H = A$）是其特例且特征值全为实数。
+\end{theorem}
+\begin{proof}
+  对矩阵阶数 $n$ 施数学归纳法。当 $n = 1$ 时，$A = (\lambda_1)$ 取 $Q = (1)$ 结论平凡成立。
+
+  假设结论对所有 $(n-1)$ 阶实对称矩阵成立。给定 $n$ 阶实对称矩阵 $A$，由代数基本定理，$A$ 的特征多项式在 $\CC$ 上至少有一个根 $\lambda_1$；再由引理~\ref{lem:la:sym-real-orth}，必有 $\lambda_1 \in \RR$ 且存在实单位特征向量 $\vb{q}_1 \in \RR^n$ 满足 $A\vb{q}_1 = \lambda_1 \vb{q}_1$ 与 $\norm{\vb{q}_1}_2 = 1$。
+
+  将 $\{\vb{q}_1\}$ 扩充为 $\RR^n$ 的一组标准正交基 $\{\vb{q}_1, \vb{u}_2, \dots, \vb{u}_n\}$（可通过基扩张后施以 Gram--Schmidt 正交化实现），令正交矩阵 $Q_1 = [\vb{q}_1, U_1]$，其中 $U_1 = [\vb{u}_2, \dots, \vb{u}_n] \in \RR^{n \times (n-1)}$ 满足 $U_1^T \vb{q}_1 = \vb{0}$ 且 $U_1^T U_1 = I_{n-1}$。计算正交相似矩阵：
+  \[
+    Q_1^T A Q_1 = \begin{pmatrix} \vb{q}_1^T \\ U_1^T \end{pmatrix} A \begin{pmatrix} \vb{q}_1 & U_1 \end{pmatrix}
+    = \begin{pmatrix} \vb{q}_1^T A \vb{q}_1 & \vb{q}_1^T A U_1 \\ U_1^T A \vb{q}_1 & U_1^T A U_1 \end{pmatrix}.
+  \]
+  因 $A\vb{q}_1 = \lambda_1 \vb{q}_1$，有 $\vb{q}_1^T A \vb{q}_1 = \lambda_1$ 且 $U_1^T A \vb{q}_1 = \lambda_1 U_1^T \vb{q}_1 = \vb{0}$；又由 $Q_1^T A Q_1$ 对称，右上块 $\vb{q}_1^T A U_1 = (U_1^T A \vb{q}_1)^T = \vb{0}^T$。记 $B = U_1^T A U_1 \in \RR^{(n-1) \times (n-1)}$，它显然仍是实对称矩阵，故
+  \[
+    Q_1^T A Q_1 = \begin{pmatrix} \lambda_1 & \vb{0}^T \\ \vb{0} & B \end{pmatrix}.
+  \]
+  由归纳假设，存在 $(n-1)$ 阶实正交矩阵 $Q_2$ 与实对角矩阵 $\Lambda_2 = \diag(\lambda_2, \dots, \lambda_n)$ 使 $Q_2^T B Q_2 = \Lambda_2$。令分块正交矩阵
+  \[
+    Q = Q_1 \begin{pmatrix} 1 & \vb{0}^T \\ \vb{0} & Q_2 \end{pmatrix},
+  \]
+  易验 $Q^T Q = I_n$，且
+  \[
+    Q^T A Q = \begin{pmatrix} 1 & \vb{0}^T \\ \vb{0} & Q_2^T \end{pmatrix}
+              \begin{pmatrix} \lambda_1 & \vb{0}^T \\ \vb{0} & B \end{pmatrix}
+              \begin{pmatrix} 1 & \vb{0}^T \\ \vb{0} & Q_2 \end{pmatrix}
+            = \begin{pmatrix} \lambda_1 & \vb{0}^T \\ \vb{0} & \Lambda_2 \end{pmatrix} = \Lambda.
+  \]
+  两端左乘 $Q$、右乘 $Q^T$ 即得 $A = Q \Lambda Q^T$，按外积展开即为式~\eqref{eq:la:spectral}。
+\end{proof}
+
+谱定理的几何意义极为直观：任何实对称线性变换本质上都是在某组相互垂直的主轴方向（$\vb{q}_1, \dots, \vb{q}_n$）上独立施加纯拉伸（倍率 $\lambda_i$），毫无旋转或剪切耦合。
+
+\subsection{凯莱–哈密顿定理}
+
+除了特征值本身，任意方阵还满足一条普适的矩阵多项式恒等式。
+
+\begin{theorem}{凯莱–哈密顿定理（Cayley--Hamilton Theorem）}\label{thm:la:cayley-hamilton}
+  设 $A \in \CC^{n \times n}$ 的特征多项式为 $p_A(\lambda) = \det(\lambda I_n - A) = \lambda^n + c_{n-1}\lambda^{n-1} + \dots + c_1 \lambda + c_0$。将矩阵 $A$ 代入自身特征多项式，恒有矩阵零等式
+  \begin{equation}\label{eq:la:cayley-hamilton}
+    p_A(A) = A^n + c_{n-1} A^{n-1} + \dots + c_1 A + c_0 I_n = 0.
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  下面借助第四章的舒尔三角化定理（定理~\ref{thm:la:schur}）给出一个简洁且完全无瑕的证明（若仅针对可对角化矩阵，直接将 $A = P\Lambda P^{-1}$ 代入立得 $p_A(A) = P\,p_A(\Lambda)\,P^{-1} = 0$）。由舒尔定理，存在酉矩阵 $Q$ 使 $A = Q T Q^H$，其中 $T$ 为上三角矩阵，其主对角线元素恰好是 $A$ 的全部特征值 $\lambda_1, \dots, \lambda_n$，从而 $p_A(\lambda) = \prod_{i=1}^n (\lambda - \lambda_i)$ 且 $p_A(A) = Q\,p_A(T)\,Q^H$。只需证明上三角矩阵满足 $\prod_{i=1}^n (T - \lambda_i I) = 0$。
+
+  记矩阵 $T_k = T - \lambda_k I$，可见 $T_k$ 为上三角矩阵且其第 $(k, k)$ 元素为 $0$。对 $k = 1, \dots, n$ 依次检验乘积 $M_k = (T - \lambda_1 I)(T - \lambda_2 I)\cdots(T - \lambda_k I)$ 的前 $k$ 列：当 $k = 1$ 时，$M_1 = T - \lambda_1 I$ 的第 $1$ 列全为零；假设 $M_{k-1}$ 的前 $k - 1$ 列全为零，而 $T - \lambda_k I$ 的第 $k$ 列仅在前 $k - 1$ 行可能有非零元素（其第 $k$ 行及以下全为零），故矩阵乘积 $M_k = M_{k-1}(T - \lambda_k I)$ 的第 $k$ 列是 $M_{k-1}$ 前 $k - 1$ 列的线性组合，必为零向量，且前 $k - 1$ 列仍保持全零。归纳至 $k = n$ 即得 $p_A(T) = M_n = 0$，从而 $p_A(A) = 0$。
+\end{proof}
+
+凯莱–哈密顿定理表明，任意 $n$ 阶矩阵的高次幂 $A^m$（$m \ge n$）均可递归降阶为 $I, A, \dots, A^{n-1}$ 的线性组合；若 $A$ 可逆（即 $c_0 = (-1)^n \det(A) \neq 0$），式~\eqref{eq:la:cayley-hamilton}~还可将逆矩阵表为 $A$ 的 $(n-1)$ 次多项式。

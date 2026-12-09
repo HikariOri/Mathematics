@@ -1,0 +1,379 @@
+\chapter{测度论基础、滤过与鞅理论}\label{ch:sp:martingales}
+
+要对处处不可微的布朗运动建立严格的随机积分与微分方程理论，初等概率论的离散求和与黎曼积分已力不从心，必须依托现代测度论、信息滤过、条件期望与鞅论的公理化框架~\cite{billingsley-pm,durrett-probability,karatzas-shreve}。本章在\ref{part:sets}集合测度基础（定义~\ref{def:sets:sigma-algebra}、定义~\ref{def:sets:borel}~与定义~\ref{def:sets:measure-space}）之上，系统建立条件期望的正交投影理论、随机变量收敛层级、滤过与鞅理论、可选停止定理以及布朗运动二次变差的严格 $L^2$ 证明。
+
+\section{测度论、条件期望与收敛模式}\label{sec:sp:measure-theory}
+
+\subsection{概率空间、勒贝格积分与极限定理}
+
+测度空间 $(\Omega, \mathcal{F}, \mu)$ 为事件族 $\mathcal{F}$（参见定义~\ref{def:sets:sigma-algebra}）赋予满足非负性、$\mu(\emptyset) = 0$ 与可数可加性的测度 $\mu$。当总测度满足 $\PP(\Omega) = 1$ 时，三元组 $(\Omega, \mathcal{F}, \PP)$ 即为 Kolmogorov 公理化概率空间（定义~\ref{def:prob:kolmogorov}）。在随机过程理论中，$\sigma$-代数不仅规定哪些事件可被赋予概率，更承担着刻画“截至某一时刻所能观测到的全部信息”的核心角色。
+
+\begin{definition}{可测函数与勒贝格期望}\label{def:sp:prob-space}
+  设 $(\Omega, \mathcal{F}, \PP)$ 为概率空间，$\mathcal{B}(\RR)$ 为实轴上的博雷尔 $\sigma$-代数（定义~\ref{def:sets:borel}）。映射 $X : \Omega \to \RR$ 称为随机变量，若对任意 $B \in \mathcal{B}(\RR)$ 均有原像 $X^{-1}(B) = \setof{\omega \in \Omega}{X(\omega) \in B} \in \mathcal{F}$。对非负简单随机变量 $X = \sum_{i=1}^n a_i \ind{A_i}$（$a_i \ge 0, A_i \in \mathcal{F}$），定义其勒贝格积分为 $\int_\Omega X \dif \PP = \sum_{i=1}^n a_i \PP(A_i)$；一般非负可测函数的积分通过单调递增简单函数逼近的上确界定义，对满足 $\int_\Omega \abs{X} \dif \PP < +\infty$ 的可积随机变量 $X \in L^1(\Omega, \mathcal{F}, \PP)$，其数学期望定义为
+  \begin{equation}\label{eq:sp:expect-lebesgue}
+    \expect{X} = \int_\Omega X(\omega)\dif \PP(\omega) = \int_\Omega X^+ \dif \PP - \int_\Omega X^- \dif \PP.
+  \end{equation}
+\end{definition}
+
+勒贝格积分按值域分层加权，因而具备比黎曼积分强大得多的极限交换性质。随机分析中频繁调用的测度论核心工具汇总于~\tabref{tab:sp:measure-theorems}（严格证明参见~\cite{billingsley-pm,durrett-probability}）。
+
+\begin{table}[H]
+  \centering
+  \caption{随机分析中常用的测度论与积分极限定理}\label{tab:sp:measure-theorems}
+  \begin{tabular}{llp{0.48\linewidth}}
+    \toprule
+    \textbf{定理名称} & \textbf{英文名称} & \textbf{核心作用} \\
+    \midrule
+    单调收敛定理 & Monotone Convergence (MCT) & 对 $0 \le X_n \uparrow X$，允许直接交换极限与期望 \\
+    控制收敛定理 & Dominated Convergence (DCT) & 若 $X_n \to X$ a.s. 且 $\abs{X_n} \le Y \in L^1$，则 $\expect{X_n} \to \expect{X}$ \\
+    法图引理 & Fatou's Lemma & 对非负列 $X_n \ge 0$，有 $\expect{\liminf_n X_n} \le \liminf_n \expect{X_n}$ \\
+    富比尼/托内利定理 & Fubini--Tonelli Theorem & 绝对可积或非负情形下交换时间积分与概率期望的次序 \\
+    拉东--尼科迪姆定理 & Radon--Nikodym Theorem & 刻画绝对连续测度间的密度导数，支撑条件期望与测度变换 \\
+    博雷尔--坎泰利引理 & Borel--Cantelli Lemma & 依据 $\sum_n \prob{A_n}$ 收敛性判定事件是否无限多次发生 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{关于子 \texorpdfstring{$\sigma$}{sigma}-代数的条件期望}
+
+初等概率论依赖零概率不能作分母的条件概率公式 $\prob{A \mid B} = \prob{A \cap B}/\prob{B}$，在面对连续随机变量或整个连续路径历史信息时面临根本困难。Kolmogorov 借助 Radon--Nikodym 定理，以子 $\sigma$-代数上的局部积分一致性给出了完全一般的条件期望定义。
+
+\begin{definition}{条件期望}\label{def:sp:cond-exp}
+  设 $X \in L^1(\Omega, \mathcal{F}, \PP)$，$\mathcal{G} \subseteq \mathcal{F}$ 为子 $\sigma$-代数。随机变量 $Y$ 称为 $X$ 关于 $\mathcal{G}$ 的条件期望（Conditional Expectation），记作 $Y = \expect{X \mid \mathcal{G}}$，若满足：
+  \begin{enumerate}
+    \item $Y$ 是 $\mathcal{G}$-可测且可积的；
+    \item 对任意事件 $A \in \mathcal{G}$，满足局部积分一致条件：
+    \begin{equation}\label{eq:sp:cond-exp}
+      \int_A Y \dif \PP = \int_A X \dif \PP, \qquad \text{即 } \expect{\ind{A} Y} = \expect{\ind{A} X}.
+    \end{equation}
+  \end{enumerate}
+\end{definition}
+
+由 Radon--Nikodym 定理可证满足定义~\ref{def:sp:cond-exp}~的随机变量必然存在，且在几乎必然相等的意义下唯一。由~\eqref{eq:sp:cond-exp}~直接推出条件期望的一系列基本代数与序结构性质，归纳于~\tabref{tab:sp:cond-exp-props}。
+
+\begin{table}[H]
+  \centering
+  \caption{条件期望的基本运算性质}\label{tab:sp:cond-exp-props}
+  \begin{tabular}{lp{0.66\linewidth}}
+    \toprule
+    \textbf{性质} & \textbf{数学表述（几乎必然成立）} \\
+    \midrule
+    线性性与保序性 & $\expect{aX + bY \mid \mathcal{G}} = a\expect{X \mid \mathcal{G}} + b\expect{Y \mid \mathcal{G}}$；若 $X \le Y$ a.s. 则 $\expect{X \mid \mathcal{G}} \le \expect{Y \mid \mathcal{G}}$ \\
+    全期望公式 & $\expect{\expect{X \mid \mathcal{G}}} = \expect{X}$（在~\eqref{eq:sp:cond-exp}~中取 $A = \Omega$） \\
+    塔式性质（迭代期望） & 若 $\mathcal{G} \subseteq \mathcal{H} \subseteq \mathcal{F}$，则 $\expect{\expect{X \mid \mathcal{H}} \mid \mathcal{G}} = \expect{X \mid \mathcal{G}}$ \\
+    已知因子提出 & 若 $Z$ 为 $\mathcal{G}$-可测且 $X, ZX \in L^1$，则 $\expect{ZX \mid \mathcal{G}} = Z\expect{X \mid \mathcal{G}}$ \\
+    独立性消去 & 若 $X$ 与 $\mathcal{G}$ 相互独立，则 $\expect{X \mid \mathcal{G}} = \expect{X}$ \\
+    条件 Jensen 不等式 & 若 $\varphi$ 为凸函数且 $X, \varphi(X) \in L^1$，则 $\varphi\bigl(\expect{X \mid \mathcal{G}}\bigr) \le \expect{\varphi(X) \mid \mathcal{G}}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在平方可积空间 $L^2(\Omega, \mathcal{F}, \PP)$ 中，条件期望具有极为清晰的几何解释：它是 $X$ 向闭子空间 $L^2(\Omega, \mathcal{G}, \PP)$ 的正交投影，即利用信息 $\mathcal{G}$ 预测 $X$ 时的最小均方误差估计量。
+
+\begin{proposition}{条件期望的 \texorpdfstring{$L^2$}{L2} 正交投影性质}\label{prop:sp:cond-exp-l2}
+  设 $X \in L^2(\Omega, \mathcal{F}, \PP)$，记 $Y^* = \expect{X \mid \mathcal{G}}$。则 $Y^* \in L^2(\Omega, \mathcal{G}, \PP)$，且对任意 $Y \in L^2(\Omega, \mathcal{G}, \PP)$ 成立勾股分解
+  \begin{equation}\label{eq:sp:cond-exp-pythagoras}
+    \expect{(X - Y)^2} = \expect{(X - Y^*)^2} + \expect{(Y^* - Y)^2}.
+  \end{equation}
+  特别地，$Y^*$ 是最小均方误差问题 $\min_{Y \in L^2(\mathcal{G})} \expect{(X - Y)^2}$ 的唯一解（几乎必然意义下）。
+\end{proposition}
+\begin{proof}
+  由条件 Jensen 不等式，$(Y^*)^2 = (\expect{X \mid \mathcal{G}})^2 \le \expect{X^2 \mid \mathcal{G}}$，两端取期望得 $\expect{(Y^*)^2} \le \expect{X^2} < +\infty$，故 $Y^* \in L^2(\Omega, \mathcal{G}, \PP)$。对任意 $Y \in L^2(\Omega, \mathcal{G}, \PP)$，令 $Z = Y^* - Y \in L^2(\Omega, \mathcal{G}, \PP)$，则由已知因子提出性质与全期望公式：
+  \[
+    \expect{(X - Y^*) Z} = \expect{\expect{(X - Y^*) Z \mid \mathcal{G}}} = \expect{Z\,\expect{X - Y^* \mid \mathcal{G}}} = \expect{Z \cdot 0} = 0.
+  \]
+  将 $X - Y$ 拆分为 $(X - Y^*) + (Y^* - Y)$ 并展开平方期望，交叉项恰为零，立即得到~\eqref{eq:sp:cond-exp-pythagoras}。由于 $\expect{(Y^* - Y)^2} \ge 0$ 且等号成立当且仅当 $Y = Y^*$ 几乎必然成立，最小均方误差最优性与唯一性同时得证。
+\end{proof}
+
+\subsection{随机变量的四种收敛模式}
+
+在随机积分构造与随机微分方程数值分析中，需严格区分随机变量序列的四种主要收敛方式，总结于~\tabref{tab:sp:convergence-modes}。
+
+\begin{table}[H]
+  \centering
+  \caption{随机变量序列的四种主要收敛方式对比}\label{tab:sp:convergence-modes}
+  \begin{tabular}{p{0.18\linewidth}p{0.40\linewidth}p{0.33\linewidth}}
+    \toprule
+    \textbf{收敛模式} & \textbf{记号与定义} & \textbf{说明与典型场景} \\
+    \midrule
+    几乎必然收敛 & $X_n \xrightarrow{\mathrm{a.s.}} X$：$\prob{\lim_{n \to \infty} X_n = X} = 1$ & 除零测集外逐轨道收敛（大数律、鞅收敛） \\
+    依概率收敛 & $X_n \xrightarrow{\PP} X$：$\forall \varepsilon > 0, \lim_n \prob{\abs{X_n - X} > \varepsilon} = 0$ & 弱大数律、一般半鞅二次变差收敛 \\
+    $L^p$ 收敛（$p \ge 1$） & $X_n \xrightarrow{L^p} X$：$\lim_n \expect{\abs{X_n - X}^p} = 0$ & $L^2$ 希尔伯特空间构造 Itô 积分、强收敛阶 \\
+    依分布收敛 & $X_n \xrightarrow{d} X$：在 $F_X$ 连续点处 $F_{X_n}(x) \to F_X(x)$ & 中心极限定理、弱收敛数值格式 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+这四种收敛满足单向蕴含链：几乎必然收敛与 $L^p$ 收敛（$p \ge 1$）各自均蕴含依概率收敛，而依概率收敛又蕴含依分布收敛；反方向在无附加条件时均不成立。此外，几乎必然收敛与 $L^p$ 收敛互不蕴含，但在一致可积性（Uniform Integrability）条件下，依概率收敛等价于 $L^1$ 收敛。
+
+\section{滤过、适应过程与鞅理论}\label{sec:sp:martingales}
+
+\subsection{滤过与适应过程}
+
+为了数学化地刻画随时间推移逐步揭示的信息流，并在随机积分中严格禁止“偷看未来”，我们引入滤过与各类可测适应性概念。
+
+\begin{definition}{滤过与滤过概率空间}\label{def:sp:filtration}
+  设概率空间 $(\Omega, \mathcal{F}, \PP)$ 给定。若一族子 $\sigma$-代数 $\setof{\mathcal{F}_t}{t \ge 0}$（满足 $\mathcal{F}_t \subseteq \mathcal{F}$）关于时间单调递增，即对任意 $0 \le s \le t$ 有
+  \begin{equation}\label{eq:sp:filtration}
+    \mathcal{F}_s \subseteq \mathcal{F}_t,
+  \end{equation}
+  则称 $\mathbb{F} = \setof{\mathcal{F}_t}{t \ge 0}$ 为滤过（Filtration），四元组 $(\Omega, \mathcal{F}, \mathbb{F}, \PP)$ 称为滤过概率空间（Filtered Probability Space）。由随机过程 $X$ 截至时刻 $t$ 的全部历史生成的最小 $\sigma$-代数 $\mathcal{F}_t^X = \sigma(X_s : 0 \le s \le t)$ 称为过程 $X$ 的自然滤过（Natural Filtration）。若滤过还满足右连续性（$\mathcal{F}_t = \bigcap_{u > t} \mathcal{F}_u$）且 $\mathcal{F}_0$ 包含所有 $\PP$-零测集，则称其满足通常条件（Usual Conditions）。
+\end{definition}
+
+在随机积分与停时理论中，按照过程对信息流依赖的精细程度，需区分四类可测性，如~\tabref{tab:sp:measurability}~所示。其中最基础的是适应过程（Adapted Process）：对每个 $t \ge 0$，$X_t$ 均为 $\mathcal{F}_t$-可测，确保决策或状态在时刻 $t$ 仅依赖截至 $t$ 的历史信息。
+
+\begin{table}[H]
+  \centering
+  \caption{滤过概率空间上随机过程的四类可测性}\label{tab:sp:measurability}
+  \begin{tabular}{lp{0.62\linewidth}}
+    \toprule
+    \textbf{过程类别} & \textbf{数学含义与作用} \\
+    \midrule
+    适应过程（Adapted） & 对每个 $t \ge 0$，$X_t$ 为 $\mathcal{F}_t$-可测；不预知未来 \\
+    渐进可测（Progressively Measurable） & 对每个 $t \ge 0$，$(s, \omega) \mapsto X_s(\omega)$ 在 $[0, t] \times \Omega$ 上关于 $\mathcal{B}([0, t]) \otimes \mathcal{F}_t$ 联合可测；保证时间积分 $\int_0^t X_s \dif s$ 适应 \\
+    可预测过程（Predictable） & 关于由左连续适应过程生成的 $\sigma$-代数可测；一般半鞅随机积分被积函数的自然空间 \\
+    可选过程（Optional） & 关于由右连续有左极限适应过程生成的 $\sigma$-代数可测；停时理论的基本框架 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{鞅、下鞅、上鞅与局部鞅}
+
+鞅（Martingale）是“无偏公平博弈”的严格数学抽象：无论过去发生了何种历史轨迹，给定截至当前的全部信息，系统未来任一时刻的条件期望都恰好等于当前值。
+
+\begin{definition}{鞅、下鞅与上鞅}\label{def:sp:martingale}
+  设 $(\Omega, \mathcal{F}, \mathbb{F}, \PP)$ 为滤过概率空间。实值过程 $\setof{M_t}{t \ge 0}$ 称为关于滤过 $\mathbb{F}$ 的鞅（Martingale），若同时满足：
+  \begin{enumerate}
+    \item 适应性：对一切 $t \ge 0$，$M_t$ 为 $\mathcal{F}_t$-可测；
+    \item 可积性：对一切 $t \ge 0$，$\expect{\abs{M_t}} < +\infty$；
+    \item 鞅性质：对任意 $0 \le s \le t$，几乎必然成立
+    \begin{equation}\label{eq:sp:martingale}
+      \expect{M_t \mid \mathcal{F}_s} = M_s.
+    \end{equation}
+  \end{enumerate}
+  若将~\eqref{eq:sp:martingale}~中的等号替换为 $\ge$（即期望呈上升趋势），则称 $M_t$ 为下鞅（Submartingale）；若替换为 $\le$（期望呈下降趋势），则称 $M_t$ 为上鞅（Supermartingale）。离散时间情形的定义完全平行。
+\end{definition}
+
+下面直接利用布朗运动的独立正态增量公理，验证随机微积分中最常使用的三个连续时间基本鞅。
+
+\begin{proposition}{标准布朗运动的三大基本鞅}\label{prop:sp:bm-martingales}
+  设 $W_t$ 为标准布朗运动，$\mathcal{F}_t = \sigma(W_u : 0 \le u \le t)$ 为其自然滤过，常数 $\theta \in \RR$。则以下三个过程均是关于 $\setof{\mathcal{F}_t}{t \ge 0}$ 的连续鞅：
+  \begin{equation}\label{eq:sp:bm-martingales}
+    M_t^{(1)} = W_t, \qquad M_t^{(2)} = W_t^2 - t, \qquad M_t^{(3)} = \exp\!\left(\theta W_t - \frac{1}{2}\theta^2 t\right).
+  \end{equation}
+\end{proposition}
+\begin{proof}
+  三个过程显然均适应于 $\mathcal{F}_t$，且因 $W_t \sim \mathcal{N}(0, t)$ 具有任意阶矩与有限指数矩，可积性均满足。固定 $0 \le s \le t$，记增量 $\Delta W = W_t - W_s$。由定义~\ref{def:sp:brownian}~的独立增量性，$\Delta W$ 与 $\mathcal{F}_s$ 相互独立且服从 $\mathcal{N}(0, t - s)$，从而 $\expect{\Delta W \mid \mathcal{F}_s} = 0$，$\expect{(\Delta W)^2 \mid \mathcal{F}_s} = t - s$，以及 $\expect{e^{\theta \Delta W} \mid \mathcal{F}_s} = e^{\frac{1}{2}\theta^2 (t - s)}$。依次验证：
+  \begin{enumerate}
+    \item $\expect{W_t \mid \mathcal{F}_s} = \expect{W_s + \Delta W \mid \mathcal{F}_s} = W_s + 0 = W_s$；
+    \item 利用 $W_s$ 为 $\mathcal{F}_s$-可测并展开平方：
+    \begin{align*}
+      \expect{W_t^2 - t \mid \mathcal{F}_s}
+      &= \expect{W_s^2 + 2 W_s \Delta W + (\Delta W)^2 - t \mid \mathcal{F}_s} \\
+      &= W_s^2 + 2 W_s \expect{\Delta W \mid \mathcal{F}_s} + \expect{(\Delta W)^2 \mid \mathcal{F}_s} - t \\
+      &= W_s^2 + 0 + (t - s) - t = W_s^2 - s;
+    \end{align*}
+    \item 提出 $\mathcal{F}_s$-可测因子 $M_s^{(3)}$：
+    \[
+      \expect{M_t^{(3)} \mid \mathcal{F}_s} = M_s^{(3)} e^{-\frac{1}{2}\theta^2(t-s)}\,\expect{e^{\theta \Delta W} \mid \mathcal{F}_s} = M_s^{(3)} e^{-\frac{1}{2}\theta^2(t-s)} e^{\frac{1}{2}\theta^2(t-s)} = M_s^{(3)}.
+    \]
+  \end{enumerate}
+  因此三者均为鞅。
+\end{proof}
+
+类似地，对于强度 $\lambda$ 的齐次泊松过程 $N_t$，扣除线性趋势后的补偿泊松过程 $M_t = N_t - \lambda t$ 同样是关于自然滤过的右连续鞅。
+
+在随机微积分与金融无套利理论中，很多由随机积分产生的过程未必满足全局可积性，需弱化为局部鞅。
+
+\begin{definition}{局部鞅}\label{def:sp:local-martingale}
+  设适应过程 $M_t$ 满足 $M_0 = 0$（或 $M_0$ 为 $\mathcal{F}_0$-可测）。若存在一列关于滤过 $\mathbb{F}$ 的递增停时（见定义~\ref{def:sp:stopping-time}）$\tau_n \uparrow +\infty$（几乎必然），使得对每个 $n \in \NN^+$，停止过程 $M_{t \wedge \tau_n} - M_0$ 都是真正的鞅，则称 $M_t$ 为局部鞅（Local Martingale），称 $(\tau_n)$ 为局部化序列。
+\end{definition}
+
+每个真正的鞅都是局部鞅（只需取 $\tau_n \equiv n$），但反之不成立：三维布朗运动模长的倒数 $\norm{\vb{B}_t}^{-1}$（从非零点出发）就是经典的严格局部鞅反例，其期望随时间严格递减。在金融数学中，局部鞅与真鞅的差异直接关联到资产价格泡沫的存在性。鞅论的其他核心结构定理汇总于~\tabref{tab:sp:martingale-theorems}（系统证明参见~\cite{durrett-probability,karatzas-shreve}）。
+
+\begin{table}[H]
+  \centering
+  \caption{鞅理论的核心极限定理与分解定理}\label{tab:sp:martingale-theorems}
+  \begin{tabular}{llp{0.48\linewidth}}
+    \toprule
+    \textbf{定理名称} & \textbf{英文名称} & \textbf{主要结论} \\
+    \midrule
+    杜布极大不等式 & Doob's Inequalities & 对非负下鞅控制 $\prob{\sup_{s \le t} X_s \ge \lambda} \le \expect{X_t}/\lambda$ 及 $L^p$ 极大范数 \\
+    鞅收敛定理 & Martingale Convergence & 若下鞅满足 $\sup_t \expect{X_t^+} < +\infty$，则 $X_t$ 几乎必然收敛于某可积变量 $X_\infty$ \\
+    鞅表示定理 & Martingale Representation & 布朗滤过下的任意局部鞅均可唯一表示为关于该布朗运动的随机积分 \\
+    杜布--迈耶分解 & Doob--Meyer Decomposition & 适当下鞅可唯一分解为局部鞅与可预测增过程（补偿子）之和 \\
+    可选停止定理 & Optional Stopping (OST) & 适当条件下在停时处鞅仍保持初始期望 $\expect{M_\tau} = \expect{M_0}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{停时、可选停止定理与强马尔可夫性质}\label{sec:sp:stopping-time}
+
+\subsection{停时与停时 \texorpdfstring{$\sigma$}{sigma}-代数}
+
+在动态决策与路径触发分析中，我们经常需要在某个由随机路径触发的时刻中止过程（如价格触及止损线、粒子首次逃离区域）。这种“不依赖未来信息即可在当下判断是否已经触发”的随机时刻称为停时。
+
+\begin{definition}{停时与停时 \texorpdfstring{$\sigma$}{sigma}-代数}\label{def:sp:stopping-time}
+  设 $(\Omega, \mathcal{F}, \mathbb{F}, \PP)$ 为滤过概率空间。随机时间 $\tau : \Omega \to [0, +\infty]$ 称为关于滤过 $\mathbb{F}$ 的停时（Stopping Time），若对任意确定时刻 $t \ge 0$ 均有
+  \begin{equation}\label{eq:sp:stopping-time}
+    \{\tau \le t\} \in \mathcal{F}_t.
+  \end{equation}
+  与停时 $\tau$ 关联的截至 $\tau$ 时刻的全部信息由停时 $\sigma$-代数刻画：
+  \[
+    \mathcal{F}_\tau = \setof{A \in \mathcal{F}}{\forall t \ge 0,\; A \cap \{\tau \le t\} \in \mathcal{F}_t}.
+  \]
+\end{definition}
+
+例如，布朗运动首次到达水平 $a > 0$ 的首中时 $\tau_a = \inf\setof{t \ge 0}{W_t \ge a}$ 是停时，因为由路径连续性有 $\{\tau_a \le t\} = \{\max_{0 \le s \le t} W_s \ge a\} \in \mathcal{F}_t$；任意确定常数 $\tau \equiv c$ 也是停时。反之，布朗运动在 $[0, T]$ 上达到全局最大值的时刻 $\tau^* = \argmax_{0 \le t \le T} W_t$ 或最后一次经过零点的时刻 $\sup\setof{t \le T}{W_t = 0}$ 均不是停时，因为判定它们是否已在时刻 $t < T$ 发生必须知悉 $(t, T]$ 上的未来路径。
+
+\subsection{可选停止定理的严格证明与应用}
+
+可选停止定理断言：在适当正则条件下，参与者无法通过任何不预知未来的停止策略从公平博弈（鞅）中系统性地获取正的期望收益。下面先完整证明离散时间有界停时的核心命题，再推广至连续时间右连续鞅。
+
+\begin{theorem}{可选停止定理（有界停时情形）}\label{thm:sp:ost}
+  \begin{enumerate}
+    \item 设 $(M_n)_{n \ge 0}$ 为离散时间 $\mathbb{F}$-鞅，$\sigma \le \tau \le N$ 为有界停时（$N \in \NN$ 为确定常数），则 $M_\sigma, M_\tau \in L^1$ 且几乎必然成立
+    \begin{equation}\label{eq:sp:ost-discrete}
+      \expect{M_\tau \mid \mathcal{F}_\sigma} = M_\sigma, \qquad \text{特别地 } \expect{M_\tau} = \expect{M_0}.
+    \end{equation}
+    \item 设 $\setof{M_t}{t \ge 0}$ 为连续时间右连续 $\mathbb{F}$-鞅，$\tau \le T$ 为有界停时（$T < +\infty$ 为确定常数），则 $M_\tau \in L^1$ 且
+    \begin{equation}\label{eq:sp:ost-cont}
+      \expect{M_\tau} = \expect{M_0}.
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  首先证明离散情形。因 $\tau \le N$，有 $\abs{M_\tau} \le \sum_{k=0}^N \abs{M_k} \in L^1$，故 $M_\tau \in L^1$，同理 $M_\sigma \in L^1$。对任意 $A \in \mathcal{F}_\sigma$，将 $M_\tau - M_\sigma$ 改写为示性函数加权的伸缩和：
+  \[
+    M_\tau - M_\sigma = \sum_{k=1}^N (M_k - M_{k-1})\ind{\{\sigma < k \le \tau\}}.
+  \]
+  考察事件 $A_k = A \cap \{\sigma \le k - 1\} \cap \{\tau \le k - 1\}^c$。一方面，因 $A \in \mathcal{F}_\sigma$，由停时 $\sigma$-代数定义知 $A \cap \{\sigma \le k - 1\} \in \mathcal{F}_{k-1}$；另一方面，因 $\tau$ 为停时，有 $\{\tau \le k - 1\} \in \mathcal{F}_{k-1}$，其补集亦属于 $\mathcal{F}_{k-1}$。因此 $A_k \in \mathcal{F}_{k-1}$。注意到 $\ind{A}\ind{\{\sigma < k \le \tau\}} = \ind{A_k}$，对每一项应用条件期望与鞅性质~\eqref{eq:sp:martingale}：
+  \[
+    \expect{\ind{A_k}(M_k - M_{k-1})} = \expect{\ind{A_k}\,\expect{M_k - M_{k-1} \mid \mathcal{F}_{k-1}}} = 0.
+  \]
+  对 $k = 1, \dots, N$ 求和得 $\int_A (M_\tau - M_\sigma)\dif \PP = 0$。因 $M_\sigma$ 为 $\mathcal{F}_\sigma$-可测且 $A \in \mathcal{F}_\sigma$ 任意，由条件期望定义~\ref{def:sp:cond-exp}~即得 $\expect{M_\tau \mid \mathcal{F}_\sigma} = M_\sigma$。取 $\sigma \equiv 0$ 并两端取期望即得 $\expect{M_\tau} = \expect{M_0}$。
+
+  现证连续时间右连续鞅情形。对每个正整数 $n$，将有界停时 $\tau \le T$ 向上离散化至二进网格：
+  \[
+    \tau_n = \frac{k}{2^n} T \quad \text{当 } \frac{k - 1}{2^n} T \le \tau < \frac{k}{2^n} T \;\; (k = 1, \dots, 2^n), \qquad \tau_n = T \quad \text{当 } \tau = T.
+  \]
+  易检验对每个网格点 $t_{n,k} = k 2^{-n} T$ 有 $\{\tau_n \le t_{n,k}\} = \{\tau < t_{n,k}\} = \bigcup_{m=1}^\infty \{\tau \le t_{n,k} - 1/m\} \in \mathcal{F}_{t_{n,k}}$，故 $\tau_n$ 为取值于有限网格 $\{k 2^{-n} T\}_{k=0}^{2^n}$ 的离散停时，且满足 $\tau_n \downarrow \tau$（逐点递减收敛于 $\tau$）。由已证的离散时间可选停止定理，对每个 $n$ 均有
+  \[
+    M_{\tau_n} = \expect{M_T \mid \mathcal{F}_{\tau_n}} \quad \text{a.s.}, \qquad \expect{M_{\tau_n}} = \expect{M_0}.
+  \]
+  由于随机变量族 $\setof{\expect{M_T \mid \mathcal{G}}}{\mathcal{G} \subseteq \mathcal{F}}$ 自动一致可积（由单个可积变量 $M_T \in L^1$ 控制），序列 $(M_{\tau_n})_{n \ge 1}$ 一致可积。又因路径右连续且 $\tau_n \downarrow \tau$，有 $M_{\tau_n} \to M_\tau$ 几乎必然成立。一致可积性与几乎必然收敛共同蕴含 $L^1$ 收敛，从而 $\expect{M_\tau} = \lim_{n \to \infty} \expect{M_{\tau_n}} = \expect{M_0}$。
+\end{proof}
+
+需要特别警惕的是，若停时 $\tau$ 无界，切不可直接套用 $\expect{M_\tau} = \expect{M_0}$。例如对标准布朗运动 $W_t$ 与首中时 $\tau_1 = \inf\setof{t \ge 0}{W_t = 1}$，已知 $\tau_1 < +\infty$ 几乎必然成立，故 $W_{\tau_1} = 1$，但 $\expect{W_{\tau_1}} = 1 \neq 0 = \expect{W_0}$！处理无界停时的标准策略是先对有界停时 $\tau \wedge n$ 应用定理~\ref{thm:sp:ost}，再借助控制收敛定理或单调收敛定理取 $n \to +\infty$ 的极限。
+
+\begin{example}[布朗运动的对称区间首出概率与期望退出时间]\label{ex:sp:exit-time}
+  设 $a, b > 0$，定义布朗运动首次离开开区间 $(-a, b)$ 的退出时间 $\tau = \inf\setof{t \ge 0}{W_t \notin (-a, b)}$。对有界停时 $\tau \wedge n$，应用定理~\ref{thm:sp:ost}~于鞅 $W_t$ 与 $W_t^2 - t$（命题~\ref{prop:sp:bm-martingales}），分别得
+  \[
+    \expect{W_{\tau \wedge n}} = 0, \qquad \expect{W_{\tau \wedge n}^2} = \expect{\tau \wedge n}.
+  \]
+  由于对一切 $n$ 均有 $\abs{W_{\tau \wedge n}} \le \max(a, b)$，右端一致有界，由单调收敛定理立得 $\expect{\tau} = \lim_{n \to \infty} \expect{\tau \wedge n} \le \max(a, b)^2 < +\infty$，因而 $\tau < +\infty$ 几乎必然成立。再对 $\abs{W_{\tau \wedge n}} \le \max(a, b)$ 应用控制收敛定理令 $n \to +\infty$，得 $\expect{W_\tau} = 0$ 与 $\expect{\tau} = \expect{W_\tau^2}$。记 $p = \prob{W_\tau = b}$，则 $b p - a(1 - p) = 0$，解得首出概率与期望退出时间：
+  \[
+    \prob{W_\tau = b} = \frac{a}{a + b}, \qquad \prob{W_\tau = -a} = \frac{b}{a + b}, \qquad \expect{\tau} = b^2 \frac{a}{a+b} + a^2 \frac{b}{a+b} = a b.
+  \]
+\end{example}
+
+\subsection{强马尔可夫性质}
+
+普通马尔可夫性质断言过程在确定时刻 $t$ 之后忘却过去，而强马尔可夫性质将这一重生结构推广至任意有限停时 $\tau$。
+
+\begin{definition}{强马尔可夫性质}\label{def:sp:strong-markov}
+  设时间齐次马尔可夫过程 $X$ 的转移半群为 $P_t f(x) = \expect{f(X_t) \mid X_0 = x}$。若对任意有限 $\mathbb{F}$-停时 $\tau$、任意 $t \ge 0$ 及有界 Borel 可测函数 $f$ 均几乎必然成立
+  \begin{equation}\label{eq:sp:strong-markov}
+    \expect{f(X_{\tau + t}) \mid \mathcal{F}_\tau} = (P_t f)(X_\tau),
+  \end{equation}
+  则称 $X$ 具有强马尔可夫性质（Strong Markov Property）。
+\end{definition}
+
+标准布朗运动具有强马尔可夫性质：对任意几乎必然有限的停时 $\tau$，平移过程 $\tilde{W}_t = W_{\tau + t} - W_\tau$（$t \ge 0$）仍为标准布朗运动且独立于 $\mathcal{F}_\tau$。结合布朗路径的对称性，即可严格导出著名的反射原理（Reflection Principle）：记 $M_T = \max_{0 \le t \le T} W_t$，对任意 $a > 0$，在首中时 $\tau_a$ 之后将路径关于水平线 $y = a$ 反射保持概率不变，由此推得 $\prob{M_T \ge a} = \prob{\tau_a \le T} = 2\prob{W_T \ge a} = 2\bigl(1 - \Phi(a/\sqrt{T})\bigr)$。
+
+\section{变差、布朗运动二次变差与半鞅}\label{sec:sp:variation}
+
+\subsection{全变差、二次变差与布朗运动的 \texorpdfstring{$L^2$}{L2} 二次变差定理}
+
+设 $\Pi = \{0 = t_0 < t_1 < \dots < t_n = t\}$ 为区间 $[0, t]$ 的任意有限划分，其网格直径记为 $\abs{\Pi} = \max_{0 \le i < n} (t_{i+1} - t_i)$。
+
+\begin{definition}{全变差、二次变差与二次协变差}\label{def:sp:variation}
+  \begin{enumerate}
+    \item 路径 $X$ 在 $[0, t]$ 上的全变差（Total Variation）定义为
+    \[
+      V_t(X) = \sup_{\Pi} \sum_{i=0}^{n-1} \abs{X_{t_{i+1}} - X_{t_i}}.
+    \]
+    若对每个有限 $t$ 有 $V_t(X) < +\infty$，称 $X$ 为有限变差过程（Finite Variation Process）。
+    \item 过程 $X$ 的二次变差（Quadratic Variation）定义为沿网格直径趋零的划分列在依概率收敛意义下的极限（若存在）：
+    \begin{equation}\label{eq:sp:qv-def}
+      [X]_t = \lim_{\abs{\Pi} \to 0} \sum_{i=0}^{n-1} \bigl(X_{t_{i+1}} - X_{t_i}\bigr)^2.
+    \end{equation}
+    \item 两过程 $X, Y$ 的二次协变差（Quadratic Covariation）定义为依概率极限
+    \begin{equation}\label{eq:sp:qcov-def}
+      [X, Y]_t = \lim_{\abs{\Pi} \to 0} \sum_{i=0}^{n-1} (X_{t_{i+1}} - X_{t_i})(Y_{t_{i+1}} - Y_{t_i}).
+    \end{equation}
+  \end{enumerate}
+\end{definition}
+
+对任意连续有限变差函数 $f$，由于 $\sum_i \abs{f(t_{i+1}) - f(t_i)}^2 \le \max_i \abs{f(t_{i+1}) - f(t_i)} \cdot V_t(f) \to 0$，其二次变差恒为零。然而，标准布朗运动展现出截然不同的非零确定性二次变差，这构成整个 Itô 微积分的代数与分析基石。
+
+\begin{theorem}{标准布朗运动的二次变差定理}\label{thm:sp:bm-qv}
+  设 $W_t$ 为标准布朗运动，对区间 $[0, t]$ 的任意划分 $\Pi = \{0 = t_0 < t_1 < \dots < t_n = t\}$，定义二次变差和
+  \[
+    Q_\Pi(W) = \sum_{i=0}^{n-1} (W_{t_{i+1}} - W_{t_i})^2.
+  \]
+  则当网格直径 $\abs{\Pi} \to 0$ 时，$Q_\Pi(W)$ 在 $L^2(\Omega, \mathcal{F}, \PP)$ 中收敛于确定常数 $t$，即
+  \begin{keyeq}
+    \begin{equation}\label{eq:sp:bm-qv}
+      \lim_{\abs{\Pi} \to 0} \expect{\bigl(Q_\Pi(W) - t\bigr)^2} = 0, \qquad \text{从而 } [W]_t = t.
+    \end{equation}
+  \end{keyeq}
+  进一步，若划分列满足 $\sum_{k=1}^\infty \abs{\Pi_k} < +\infty$（例如等分或二进加密划分），则 $Q_{\Pi_k}(W) \to t$ 几乎必然成立，且布朗运动在任意非退化区间 $[0, t]$（$t > 0$）上的全变差几乎必然为 $+\infty$。
+\end{theorem}
+\begin{proof}
+  记 $\Delta t_i = t_{i+1} - t_i$ 与 $\Delta W_i = W_{t_{i+1}} - W_{t_i}$。由于 $\sum_{i=0}^{n-1} \Delta t_i = t$，可将误差写成独立零均值随机变量之和：
+  \[
+    Q_\Pi(W) - t = \sum_{i=0}^{n-1} \bigl((\Delta W_i)^2 - \Delta t_i\bigr).
+  \]
+  因布朗增量相互独立，且 $\Delta W_i \sim \mathcal{N}(0, \Delta t_i)$，令 $Z_i = \Delta W_i / \sqrt{\Delta t_i} \iid \mathcal{N}(0, 1)$，有 $\expect{(\Delta W_i)^2 - \Delta t_i} = 0$ 以及四阶矩 $\expect{Z_i^4} = 3$，从而单项方差为
+  \[
+    \expect{\bigl((\Delta W_i)^2 - \Delta t_i\bigr)^2} = (\Delta t_i)^2\,\expect{(Z_i^2 - 1)^2} = (\Delta t_i)^2 (3 - 2 + 1) = 2(\Delta t_i)^2.
+  \]
+  利用独立性消去所有交叉项，得
+  \[
+    \expect{\bigl(Q_\Pi(W) - t\bigr)^2} = \sum_{i=0}^{n-1} 2(\Delta t_i)^2 \le 2\abs{\Pi} \sum_{i=0}^{n-1} \Delta t_i = 2 t \abs{\Pi}.
+  \]
+  当 $\abs{\Pi} \to 0$ 时右端趋于 $0$，即证 $Q_\Pi(W) \xrightarrow{L^2} t$（进而依概率收敛于 $t$）。
+
+  若划分列满足 $\sum_{k=1}^\infty \abs{\Pi_k} < +\infty$，则由切比雪夫不等式，对任意 $\varepsilon > 0$ 有
+  \[
+    \sum_{k=1}^\infty \prob{\abs{Q_{\Pi_k}(W) - t} > \varepsilon} \le \frac{2t}{\varepsilon^2} \sum_{k=1}^\infty \abs{\Pi_k} < +\infty.
+  \]
+  由第一 Borel--Cantelli 引理，对任意有理数 $\varepsilon > 0$，事件 $\{\abs{Q_{\Pi_k}(W) - t} > \varepsilon\}$ 几乎必然仅发生有限次，故 $Q_{\Pi_k}(W) \to t$ 几乎必然成立。最后，注意到不等式
+  \[
+    Q_{\Pi_k}(W) \le \left(\max_{0 \le i < n_k} \abs{\Delta W_i}\right) \cdot \sum_{i=0}^{n_k - 1} \abs{\Delta W_i} \le \left(\max_{0 \le i < n_k} \abs{\Delta W_i}\right) \cdot V_t(W).
+  \]
+  因布朗路径在闭区间 $[0, t]$ 上几乎必然一致连续，当 $\abs{\Pi_k} \to 0$ 时最大增量趋于 $0$；而左端几乎必然收敛于 $t > 0$，故必有 $V_t(W) = +\infty$ 几乎必然成立。
+\end{proof}
+
+若两个标准布朗运动 $W^1, W^2$ 具有瞬时相关系数 $\rho \in [-1, 1]$（即 $W_t^2 = \rho W_t^1 + \sqrt{1 - \rho^2} B_t$，其中 $B$ 与 $W^1$ 独立），同类 $L^2$ 论证立即给出 $[W^1, W^2]_t = \rho t$。\figref{fig:sp:brownian-qv}~直观展示了标准布朗运动的粗糙路径形态，以及随时间网格不断加密时平方增量和向确定性直线 $[W]_t = t$ 收敛的数值验证。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{sp_brownian_qv.pdf}
+  \caption{标准布朗运动样本路径（左）及其二次变差 $[W]_t \to t$ 随网格加密的收敛验证（右）}\label{fig:sp:brownian-qv}
+\end{figure}
+
+\subsection{半鞅：现代随机积分的统一驱动类}
+
+将局部鞅（刻画纯粹随机波动与补偿跳跃）与有限变差过程（刻画确定性漂移与有界变差跳跃）叠加，即得现代随机分析最一般的积分驱动过程——半鞅。
+
+\begin{definition}{半鞅}\label{def:sp:semimartingale}
+  滤过概率空间上的右连续有左极限适应过程 $X_t$ 称为半鞅（Semimartingale），若它可以分解为
+  \begin{equation}\label{eq:sp:semimartingale}
+    X_t = X_0 + M_t + A_t,
+  \end{equation}
+  其中 $M_t$ 为局部鞅（$M_0 = 0$），$A_t$ 为适应的有限变差过程（$A_0 = 0$）。
+\end{definition}
+
+布朗运动、Itô 过程、齐次与复合泊松过程以及所有 Lévy 过程均为半鞅（而 $H \neq 1/2$ 时的分数布朗运动不是半鞅）。Bichteler--Dellacherie 定理进一步指出，半鞅恰好是能对全体有界可预测被积函数连续定义随机积分的最广泛过程类。下一章我们将以连续半鞅中最核心的布朗运动与 Itô 过程为对象，系统构建 Itô 随机微积分。

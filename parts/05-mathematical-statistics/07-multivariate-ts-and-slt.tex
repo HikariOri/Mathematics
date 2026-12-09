@@ -1,0 +1,255 @@
+\chapter{多元统计、时间序列与统计学习}\label{ch:stat:advanced}
+
+随着现代数据形态从单变量独立样本拓展至高维向量、动态演化序列与大规模预测系统，经典数理统计自然延伸出三大前沿分支：处理高维联合相依结构的多元统计分析、刻画跨期动态与尾部风险的时间序列与极值理论，以及为现代机器学习提供泛化保证的统计学习理论。本章将这三部分统一在同一数学框架之下，揭示其与线性代数、概率论及最优化的深层联系~\cite{hastie-esl,wasserman-aos}。
+
+\section{多元统计分析}\label{sec:stat:multivariate}
+
+\subsection{随机向量、多元正态分布与马氏距离}
+
+设 $d$ 维随机向量 $\vb{X} = (X_1, \dots, X_d)^\top$ 具有有限二阶矩，其均值向量与协方差矩阵分别定义为
+\begin{equation}\label{eq:stat:cov-mat}
+  \vb{\mu} = \expect{\vb{X}}, \qquad \vb{\Sigma} = \expect{(\vb{X} - \vb{\mu})(\vb{X} - \vb{\mu})^\top},
+\end{equation}
+其中第 $(i, j)$ 元素 $\Sigma_{ij} = \covariance{X_i}{X_j}$。对任意向量 $\vb{a} \in \RR^d$，有 $\vb{a}^\top\vb{\Sigma}\vb{a} = \variance{\vb{a}^\top\vb{X}} \ge 0$，故任意协方差矩阵必为实对称半正定矩阵。样本均值向量 $\overline{\vb{X}} = \frac{1}{n}\sum_{i=1}^n \vb{X}_i$ 与无偏样本协方差矩阵 $\vb{S} = \frac{1}{n-1}\sum_{i=1}^n (\vb{X}_i - \overline{\vb{X}})(\vb{X}_i - \overline{\vb{X}})^\top$ 亦具有同样对称半正定性，且 $\rank(\vb{S}) \le \min(n - 1, d)$。
+
+多元统计的中心模型是多元正态分布 $\vb{X} \sim \mathcal{N}_d(\vb{\mu}, \vb{\Sigma})$（其概率论性质详见第四部分式~\eqref{eq:prob:mvn}）。当 $\vb{\Sigma}$ 正定时，联合概率密度函数为
+\begin{equation}\label{eq:stat:mvn}
+  f(\vb{x}) = \frac{1}{(2\pi)^{d/2}\det(\vb{\Sigma})^{1/2}} \exp\!\left(-\frac{1}{2}(\vb{x} - \vb{\mu})^\top \vb{\Sigma}^{-1}(\vb{x} - \vb{\mu})\right).
+\end{equation}
+多元正态分布对仿射变换封闭（若 $\vb{Y} = \vb{A}\vb{X} + \vb{b}$，则 $\vb{Y} \sim \mathcal{N}(\vb{A}\vb{\mu} + \vb{b}, \vb{A}\vb{\Sigma}\vb{A}^\top)$），其所有边缘分布与条件分布仍为正态分布，且分量间不相关严格等价于统计独立。
+
+密度~\eqref{eq:stat:mvn}~指数中出现的二次型平方根定义了考虑各维度尺度与变量相关性的马氏距离（Mahalanobis Distance）：
+\begin{equation}\label{eq:stat:mahalanobis}
+  D_M(\vb{x}, \vb{\mu}) = \sqrt{(\vb{x} - \vb{\mu})^\top \vb{\Sigma}^{-1}(\vb{x} - \vb{\mu})}.
+\end{equation}
+令白化变换 $\vb{Z} = \vb{\Sigma}^{-1/2}(\vb{X} - \vb{\mu}) \sim \mathcal{N}_d(\vb{0}, \vb{I}_d)$，则 $D_M^2(\vb{X}, \vb{\mu}) = \norm{\vb{Z}}_2^2 \sim \chi_d^2$。因此马氏距离不仅对非奇异线性变换保持不变，还为多元异常值检测提供了精确的 $\chi_d^2$ 分位数阈值。
+
+\subsection{主成分分析（PCA）及其变分原理}
+
+主成分分析（Principal Component Analysis，PCA）通过寻找一组相互正交的低维投影方向，最大程度保留高维数据的总体方差信息。下面以拉格朗日乘子法严格确立 PCA 与协方差矩阵特征值分解及数据矩阵奇异值分解（SVD）的等价性。
+
+\begin{proposition}{主成分分析的最大方差特征值定理}\label{prop:stat:pca-var}
+  设中心化随机向量 $\vb{X} \in \RR^d$（$\expect{\vb{X}} = \vb{0}$）的协方差矩阵为 $\vb{\Sigma}$，其特征值按降序排列为 $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_d \ge 0$，对应的标准正交特征向量为 $\vb{v}_1, \dots, \vb{v}_d$。则：
+  \begin{enumerate}
+    \item 使投影方差 $\variance{\vb{w}^\top\vb{X}} = \vb{w}^\top\vb{\Sigma}\vb{w}$ 达到最大的单位方向向量 $\vb{w}$（$\norm{\vb{w}}_2 = 1$）恰为第一特征向量 $\vb{v}_1$，最大方差为 $\lambda_1$；
+    \item 逐次在与前 $k - 1$ 个主方向正交的单位向量中最大化投影方差，所得第 $k$ 主方向恰为 $\vb{v}_k$，对应方差为 $\lambda_k$；
+    \item 前 $k$ 个主成分构成的降维投影矩阵 $\vb{V}_k = [\vb{v}_1, \dots, \vb{v}_k]$ 同时最小化线性 $k$ 维子空间重构的均方误差，且累计解释方差比例为 $\sum_{i=1}^k \lambda_i / \sum_{j=1}^d \lambda_j$。
+  \end{enumerate}
+\end{proposition}
+\begin{proof}
+  构造拉格朗日函数 $\mathcal{L}(\vb{w}, \lambda) = \vb{w}^\top\vb{\Sigma}\vb{w} - \lambda(\vb{w}^\top\vb{w} - 1)$。对 $\vb{w}$ 求梯度令之为零，得特征值方程 $\vb{\Sigma}\vb{w} = \lambda\vb{w}$。左乘 $\vb{w}^\top$ 并利用 $\vb{w}^\top\vb{w} = 1$ 得目标函数值为 $\vb{w}^\top\vb{\Sigma}\vb{w} = \lambda$，因此极大值必取自最大特征值 $\lambda_1$ 对应的单位特征向量 $\vb{v}_1$。
+
+  对一般第 $k$ 主方向，在单位约束 $\vb{w}^\top\vb{w} = 1$ 与正交约束 $\vb{w}^\top\vb{v}_j = 0$（$j = 1, \dots, k - 1$）下将 $\vb{w}$ 在全空间标准正交基 $\{\vb{v}_1, \dots, \vb{v}_d\}$ 上展开为 $\vb{w} = \sum_{i=k}^d c_i \vb{v}_i$（满足 $\sum_{i=k}^d c_i^2 = 1$）。直接代入得
+  \[
+    \vb{w}^\top\vb{\Sigma}\vb{w} = \sum_{i=k}^{d} \lambda_i c_i^2 \le \lambda_k \sum_{i=k}^{d} c_i^2 = \lambda_k,
+  \]
+  当取 $\vb{w} = \vb{v}_k$（即 $c_k = 1$，其余为零）时达到上界 $\lambda_k$。对于重构误差，设 $\vb{P} = \vb{V}_k\vb{V}_k^\top$ 为向 $\operatorname{span}(\vb{v}_1, \dots, \vb{v}_k)$ 的正交投影，则 $\expect{\norm{\vb{X} - \vb{P}\vb{X}}_2^2} = \tr(\vb{\Sigma}) - \tr(\vb{V}_k^\top\vb{\Sigma}\vb{V}_k) = \sum_{j=k+1}^d \lambda_j$；由 Ky Fan 极值原理知最大化 $\tr(\vb{W}^\top\vb{\Sigma}\vb{W})$ 与最小化重构误差完全等价。
+\end{proof}
+
+对 $n \times d$ 中心化数据矩阵 $\tilde{\vb{X}}$（每行对应一个观测），样本协方差矩阵为 $\vb{S} = \frac{1}{n-1}\tilde{\vb{X}}^\top\tilde{\vb{X}}$。利用奇异值分解 $\tilde{\vb{X}} = \vb{U}\vb{D}\vb{V}^\top$（定理~\ref{thm:la:svd}），立得 $\vb{S} = \vb{V}\frac{\vb{D}^2}{n-1}\vb{V}^\top$，因此右奇异矩阵的列直接给出全部主成分载荷方向，而降维得分矩阵即为 $\vb{Z} = \tilde{\vb{X}}\vb{V}_k = \vb{U}_k\vb{D}_k$，避免了显式构造 $\tilde{\vb{X}}^\top\tilde{\vb{X}}$ 带来的数值精度损失。
+
+除 PCA 外，多元统计还涵盖一系列结构化分析工具：因子分析（FA）通过潜在公共因子加特有噪声建模协方差结构；独立成分分析（ICA）利用非高斯性分离统计独立的混合源信号；线性判别分析（LDA）与二次判别分析（QDA）通过高斯类条件密度或 Fisher 类间/类内方差比实现监督降维与分类；典型相关分析（CCA）探索两组随机向量间的最大线性关联；高斯混合模型（GMM）与聚类分析揭示数据的多模态分组结构；Copula 函数依托 Sklar 定理 $F_{X,Y}(x, y) = C(F_X(x), F_Y(y))$ 将边缘分布与联合尾部依赖结构彻底解耦（例如 Student-$t$ Copula 具有正尾部依赖而 Gaussian Copula 渐近无尾部依赖）；多元正态样本协方差矩阵服从 Wishart 分布，而检验多元均值向量 $H_0: \vb{\mu} = \vb{\mu}_0$ 的自然推广为 Hotelling's $T^2 = n(\overline{\vb{X}} - \vb{\mu}_0)^\top\vb{S}^{-1}(\overline{\vb{X}} - \vb{\mu}_0)$（在 $H_0$ 下 $\frac{n - d}{(n - 1)d} T^2 \sim F_{d,\, n-d}$）。
+
+\section{时间序列分析、极值理论与金融统计}\label{sec:stat:ts-evt}
+
+\subsection{平稳性、自回归移动平均与波动率模型}
+
+按时间索引排列的随机变量序列 $\{X_t : t \in \ZZ\}$ 构成离散时间随机过程。探索性分解常将其拆为趋势项 $T_t$、季节项 $S_t$、周期项 $C_t$ 与随机扰动项 $\varepsilon_t$ 之和：$X_t = T_t + S_t + C_t + \varepsilon_t$。统计推断要能从单条历史样本轨迹学习总体规律，离不开平稳性假定。
+
+\begin{definition}{严平稳、弱平稳与自相关函数}\label{def:stat:stationarity}
+  \begin{enumerate}
+    \item 若对任意有限时刻组 $(t_1, \dots, t_k)$ 与任意平移量 $h \in \ZZ$，$(X_{t_1}, \dots, X_{t_k})$ 与 $(X_{t_1+h}, \dots, X_{t_k+h})$ 具有相同联合分布，称 $\{X_t\}$ 严平稳（Strictly Stationary）。
+    \item 若二阶矩存在，且均值 $\expect{X_t} = \mu$ 为常数、自协方差 $\gamma(k) = \covariance{X_t}{X_{t-k}}$ 仅依赖于时间滞后 $k$ 而与绝对时刻 $t$ 无关，称 $\{X_t\}$ 弱平稳（Weakly Stationary）。
+    \item 对方差非零的弱平稳序列，滞后 $k$ 阶自相关函数（ACF）定义为 $\rho(k) = \gamma(k)/\gamma(0)$；在剔除中间滞后项 $X_{t-1}, \dots, X_{t-k+1}$ 的线性影响后，$X_t$ 与 $X_{t-k}$ 之间的净相关称为偏自相关函数（PACF）。
+  \end{enumerate}
+\end{definition}
+
+最基础的构建模块是零均值、恒定方差 $\sigma_\varepsilon^2$ 且跨期不相关的白噪声序列 $\{\varepsilon_t\}$。引入滞后算子 $L X_t = X_{t-1}$ 与差分算子 $\Delta X_t = (1 - L)X_t = X_t - X_{t-1}$，经典的线性时间序列模型可表述如下：
+\begin{enumerate}
+  \item $p$ 阶自回归模型 $\operatorname{AR}(p)$：$X_t = c + \sum_{i=1}^p \phi_i X_{t-i} + \varepsilon_t$，其平稳性要求特征多项式 $1 - \sum_{i=1}^p \phi_i z^i = 0$ 的全部复根均位于单位圆外。以一阶 $\operatorname{AR}(1)$ 模型 $X_t = c + \phi X_{t-1} + \varepsilon_t$ 为例，当 $|\phi| < 1$ 时可展开为收敛无穷和 $X_t = \frac{c}{1 - \phi} + \sum_{j=0}^\infty \phi^j \varepsilon_{t-j}$，直接算得无条件均值 $\mu = \frac{c}{1 - \phi}$、无条件方差 $\gamma(0) = \frac{\sigma_\varepsilon^2}{1 - \phi^2}$ 以及几何衰减的自相关函数 $\rho(k) = \phi^{|k|}$；而当 $\phi = 1, c = 0$ 时退化为非平稳随机游走 $X_t = X_{t-1} + \varepsilon_t$（存在单位根，$\variance{X_t} = t\sigma_\varepsilon^2$ 随时间线性发散，需经一阶差分才平稳）。
+  \item $q$ 阶移动平均模型 $\operatorname{MA}(q)$：$X_t = \mu + \varepsilon_t + \sum_{j=1}^q \theta_j \varepsilon_{t-j}$。$\operatorname{MA}(q)$ 天然弱平稳，且其 ACF 在滞后超过 $q$ 后严格截尾为零；当特征根均在单位圆外时具可逆性。
+  \item 结合二者得 $\operatorname{ARMA}(p, q)$，对含单位根的非平稳序列经 $d$ 阶差分后建模即得 $\operatorname{ARIMA}(p, d, q)$（含季节周期则扩展为 $\operatorname{SARIMA}$）。实践中常用 ADF 单位根检验与 KPSS 平稳性检验联合诊断单整阶数；多变量情形推广为向量自回归（VAR），若非平稳向量序列存在某个平稳线性组合则称其具有协整（Cointegration）关系，应采用向量误差修正模型（VECM）刻画长期均衡与短期偏离修正。
+  \item 条件异方差模型：金融资产收益率往往呈现零均值、近乎无自相关但波动率聚集（Volatility Clustering）的特征。Engle 与 Bollerslev 提出的 $\operatorname{GARCH}(1, 1)$ 模型以动态条件方差刻画这一现象：
+  \begin{equation}\label{eq:stat:garch}
+    \varepsilon_t = \sigma_t z_t, \qquad \sigma_t^2 = \omega + \alpha \varepsilon_{t-1}^2 + \beta \sigma_{t-1}^2,
+  \end{equation}
+  其中 $z_t \iid \mathcal{N}(0, 1)$（或标准化 $t$ 分布），$\omega > 0, \alpha \ge 0, \beta \ge 0$。当持续性参数 $\alpha + \beta < 1$ 时过程存在有限长期无条件方差 $\bar{\sigma}^2 = \frac{\omega}{1 - \alpha - \beta}$，且 $h$ 步条件方差预测以 $(\alpha + \beta)^h$ 的速率向 $\bar{\sigma}^2$ 均值回归。
+\end{enumerate}
+
+对于含不可观测隐状态的动态系统，离散隐状态由隐马尔可夫模型（HMM）刻画，连续隐状态则由状态空间模型描述：在线性高斯假定下卡尔曼滤波（Kalman Filter）给出精确的递归后验更新，非线性非高斯系统则借助序贯蒙特卡洛（粒子滤波）近似跟踪。
+
+\subsection{极值理论与金融风险度量}
+
+中心极限定理刻画随机变量之和（平均行为）的极限分布，而极值理论（Extreme Value Theory，EVT）则刻画样本极大值 $M_n = \max(X_1, \dots, X_n)$ 及超过高阈值的极端尾部事件规律。
+
+\begin{theorem}{广义极值分布（GEV）与广义帕累托分布（GPD）}\label{thm:stat:evt}
+  \begin{enumerate}
+    \item （Fisher–Tippett–Gnedenko 定理）设 $X_1, \dots, X_n$ 独立同分布。若存在归一化常数列 $a_n > 0, b_n \in \RR$ 使 $(M_n - b_n)/a_n$ 依分布收敛于某非退化分布 $G$，则 $G$ 必属于广义极值分布（GEV）族：
+    \begin{equation}\label{eq:stat:gev}
+      G(x) = \exp\!\left\{-\left(1 + \xi\frac{x - \mu}{\sigma}\right)^{-1/\xi}\right\}, \qquad \sigma > 0,\; 1 + \xi\frac{x - \mu}{\sigma} > 0
+    \end{equation}
+    （$\xi = 0$ 取连续极限 $\exp(-e^{-(x-\mu)/\sigma})$）。形状参数 $\xi$ 决定尾部类型：$\xi = 0$ 为指数型轻尾的 Gumbel 分布；$\xi > 0$ 为重尾幂律的 Fréchet 分布；$\xi < 0$ 为存在有限上界的 Reverse Weibull 分布。
+    \item （Pickands–Balkema–de Haan 定理）对足够高的阈值 $u$，条件超额损失 $Y = X - u \mid (X > u)$ 的极限分布由广义帕累托分布（GPD）刻画：
+    \begin{equation}\label{eq:stat:gpd}
+      F(y) = 1 - \left(1 + \frac{\xi y}{\sigma}\right)^{-1/\xi}, \qquad y \ge 0,\; \sigma > 0,\; 1 + \frac{\xi y}{\sigma} > 0
+    \end{equation}
+    （$\xi = 0$ 对应指数分布 $1 - e^{-y/\sigma}$；$\xi < 1$ 时均值有限，$\xi < 1/2$ 时方差有限）。
+  \end{enumerate}
+\end{theorem}
+
+相应地，极值统计建模形成两条标准路径：区块极大值法（Block Maxima）按时间区块提取极大值拟合 GEV，而超阈值法（Peaks Over Threshold，POT）充分利用所有超过高阈值 $u$ 的尾部观测拟合 GPD，数据利用效率通常更高。
+
+在量化金融与风险管理中，资产收益常用简单收益率 $r_t = P_t/P_{t-1} - 1$ 或具备时间可加性的对数收益率 $\ln(P_t/P_{t-1})$ 表示；组合表现由年化波动率、最大回撤（Maximum Drawdown）、夏普比率（Sharpe Ratio，超额收益与总波动之比）、索提诺比率（下行波动）与卡玛比率（年化收益与最大回撤之比）综合衡量。极端尾部风险则由风险价值（Value at Risk，VaR）与期望损失（Expected Shortfall，ES / CVaR）量化：对损失随机变量 $L$（分布函数 $F_L$）与置信水平 $\alpha \in (0, 1)$，
+\begin{equation}\label{eq:stat:var-es}
+  \operatorname{VaR}_\alpha(L) = F_L^{-1}(\alpha), \qquad
+  \operatorname{ES}_\alpha(L) = \frac{1}{1 - \alpha}\int_\alpha^1 \operatorname{VaR}_u(L)\dif u.
+\end{equation}
+$\operatorname{VaR}_\alpha$ 仅刻画损失分位点，对突破阈值后的极端尾损大小视而不见且一般不满足次可加性（可能惩罚分散投资）；$\operatorname{ES}_\alpha$ 衡量最坏 $1 - \alpha$ 尾部情形下的平均损失，满足单调性、平移不变性、正齐次性与次可加性，因而是严格的一致性风险度量（Coherent Risk Measure）。
+
+\section{统计学习理论}\label{sec:stat:slt}
+
+统计学习理论（Statistical Learning Theory）研究如何仅凭从未知联合分布 $P(X, Y)$ 独立抽取的有限训练集 $S = \{(X_1, Y_1), \dots, (X_n, Y_n)\}$，在假设空间 $\mathcal{H}$ 中选出具有优良样本外泛化能力的预测函数 $f : \mathcal{X} \to \mathcal{Y}$~\cite{hastie-esl,wasserman-aos}。
+
+\subsection{经验风险、结构风险与预测误差分解}
+
+给定非负损失函数 $L(y, f(x))$，预测器 $f$ 的真实风险（Expected Risk）与在训练集 $S$ 上的经验风险（Empirical Risk）分别定义为
+\[
+  R(f) = \EE_{(X, Y) \sim P}\bigl[L(Y, f(X))\bigr], \qquad
+  \widehat{R}_n(f) = \frac{1}{n}\sum_{i=1}^{n} L(Y_i, f(X_i)).
+\]
+经验风险最小化（ERM）直接求解 $\hat{f} = \argmin_{f \in \mathcal{H}} \widehat{R}_n(f)$，但当 $\mathcal{H}$ 过于庞大时极易过拟合训练噪声；结构风险最小化（SRM）在经验风险之外叠加复杂度惩罚 $\Omega(f)$，即
+\begin{equation}\label{eq:stat:srm}
+  \hat{f} = \argmin_{f \in \mathcal{H}} \bigl[\widehat{R}_n(f) + \lambda\Omega(f)\bigr],
+\end{equation}
+这正是第四章岭回归与 Lasso 背后的统一统计学习原理。
+
+对于回归问题中的平方损失，样本外期望预测误差与点估计 MSE（命题~\ref{prop:stat:mse-decomp}）相呼应，呈现出经典的三项分解。
+
+\begin{proposition}{回归预测误差的偏差–方差分解}\label{prop:stat:bv-tradeoff}
+  设数据生成过程为 $Y = f^*(X) + \varepsilon$，其中测试噪声 $\varepsilon$ 与训练集 $S$ 独立，且满足 $\expect{\varepsilon \mid X = x} = 0$、$\variance{\varepsilon \mid X = x} = \sigma_\varepsilon^2(x)$。对由训练集 $S$ 学得的随机预测器 $\hat{f}(x)$，在固定测试点 $x$ 处的期望平方预测误差分解为~\cite{hastie-esl}
+  \begin{equation}\label{eq:stat:bv-tradeoff}
+    \EE_{S, \varepsilon}\bigl[(Y - \hat{f}(x))^2 \mid X = x\bigr]
+    = \bigl[\operatorname{Bias}(\hat{f}(x))\bigr]^2 + \variance{\hat{f}(x)} + \sigma_\varepsilon^2(x),
+  \end{equation}
+  其中 $\operatorname{Bias}(\hat{f}(x)) = \EE_S[\hat{f}(x)] - f^*(x)$。
+\end{proposition}
+\begin{proof}
+  记 $\bar{f}(x) = \EE_S[\hat{f}(x)]$，将误差拆为三项：$Y - \hat{f}(x) = \varepsilon + \bigl(f^*(x) - \bar{f}(x)\bigr) + \bigl(\bar{f}(x) - \hat{f}(x)\bigr)$。平方后取关于训练集 $S$ 与测试噪声 $\varepsilon$ 的联合期望。因 $\varepsilon$ 零均值且独立于 $S$，所有含 $\varepsilon$ 的交叉项期望均为零；又因 $f^*(x) - \bar{f}(x)$ 为确定常数且 $\EE_S[\bar{f}(x) - \hat{f}(x)] = 0$，剩余交叉项亦为零。于是
+  \[
+    \EE_{S, \varepsilon}\bigl[(Y - \hat{f}(x))^2 \mid X = x\bigr]
+    = \expect{\varepsilon^2 \mid X = x} + \bigl(\bar{f}(x) - f^*(x)\bigr)^2 + \EE_S\bigl[(\hat{f}(x) - \bar{f}(x))^2\bigr],
+  \]
+  三项依次为不可约噪声方差 $\sigma_\varepsilon^2(x)$、偏差平方与估计方差，式~\eqref{eq:stat:bv-tradeoff}~得证。
+\end{proof}
+
+在经典参数与低维学习区域，随模型复杂度升高，偏差单调下降而方差上升，测试风险呈 U 形曲线；但在现代深度神经网络等过参数化区域，超过插值阈值后隐式最小范数偏置可使测试误差再度下降，呈现双下降（Double Descent）现象。
+
+\subsection{集中不等式、Hoeffding 泛化界与 VC 维}
+
+由于 ERM 学习器 $\hat{f}$ 依赖于训练数据本身，仅仅对单个固定函数应用大数定律不足以控制 $R(\hat{f}) - \widehat{R}_n(\hat{f})$，而必须建立假设空间上的一致收敛界（Uniform Convergence Bound）。核心概率工具是 Hoeffding 集中不等式：若独立随机变量 $Z_1, \dots, Z_n$ 几乎必然满足 $a_i \le Z_i \le b_i$，则对任意 $\varepsilon > 0$ 有
+\begin{equation}\label{eq:stat:hoeffding}
+  \prob{\abs{\frac{1}{n}\sum_{i=1}^{n}(Z_i - \expect{Z_i})} \ge \varepsilon} \le 2\exp\!\left(-\frac{2 n^2 \varepsilon^2}{\sum_{i=1}^{n}(b_i - a_i)^2}\right).
+\end{equation}
+将其与布尔并集上界结合，即可严格证明有限假设空间的泛化误差界。
+
+\begin{theorem}{有限假设空间的 Hoeffding 泛化界}\label{thm:stat:hoeffding-bound}
+  设假设空间 $\mathcal{H}$ 有限（$|\mathcal{H}| = M < \infty$），损失函数取值于 $[0, 1]$，训练样本独立同分布于 $P$。则对任意置信参数 $\delta \in (0, 1)$，至少以概率 $1 - \delta$ 对一切 $f \in \mathcal{H}$ 一致成立
+  \begin{equation}\label{eq:stat:finite-gen-bound}
+    \abs{R(f) - \widehat{R}_n(f)} \le \sqrt{\frac{\ln(2M / \delta)}{2n}}.
+  \end{equation}
+  特别地，设 $\hat{f} = \argmin_{f \in \mathcal{H}} \widehat{R}_n(f)$ 为 ERM 解，$f^* = \argmin_{f \in \mathcal{H}} R(f)$ 为类内最优假设，则至少以概率 $1 - \delta$ 有
+  \[
+    R(\hat{f}) - R(f^*) \le 2\sqrt{\frac{\ln(2M / \delta)}{2n}}.
+  \]
+\end{theorem}
+\begin{proof}
+  对任意固定函数 $f \in \mathcal{H}$，令 $Z_i = L(Y_i, f(X_i)) \in [0, 1]$，则 $Z_1, \dots, Z_n$ 独立同分布，均值 $\expect{Z_i} = R(f)$，样本均值 $\frac{1}{n}\sum_{i=1}^n Z_i = \widehat{R}_n(f)$。应用 Hoeffding 不等式~\eqref{eq:stat:hoeffding}~（取 $a_i = 0, b_i = 1$），得
+  \[
+    \prob{\abs{R(f) - \widehat{R}_n(f)} \ge \varepsilon} \le 2 e^{-2 n \varepsilon^2}.
+  \]
+  对全部 $M$ 个假设应用概率并集上界：
+  \[
+    \prob{\sup_{f \in \mathcal{H}} \abs{R(f) - \widehat{R}_n(f)} \ge \varepsilon}
+    \le \sum_{f \in \mathcal{H}} \prob{\abs{R(f) - \widehat{R}_n(f)} \ge \varepsilon}
+    \le 2 M e^{-2 n \varepsilon^2}.
+  \]
+  令右端等于 $\delta$，解出 $\varepsilon = \sqrt{\frac{\ln(2M/\delta)}{2n}}$，即证式~\eqref{eq:stat:finite-gen-bound}~以至少 $1 - \delta$ 的概率一致成立。在该高概率事件上，由 $\widehat{R}_n(\hat{f}) \le \widehat{R}_n(f^*)$ 立得
+  \[
+    R(\hat{f}) - R(f^*)
+    = \bigl[R(\hat{f}) - \widehat{R}_n(\hat{f})\bigr]
+      + \bigl[\widehat{R}_n(\hat{f}) - \widehat{R}_n(f^*)\bigr]
+      + \bigl[\widehat{R}_n(f^*) - R(f^*)\bigr]
+    \le \varepsilon + 0 + \varepsilon = 2\varepsilon.
+  \]
+\end{proof}
+
+当假设空间 $\mathcal{H}$ 包含无穷多个函数（如 $\RR^d$ 中的线性分类器）时，无法直接使用基数 $|\mathcal{H}|$。Vapnik 与 Chervonenkis 引入了刻画无穷二分类函数类组合复杂度的 VC 维（Vapnik–Chervonenkis Dimension）：若 $\mathcal{H}$ 能对某组 $d$ 个样本点实现全部 $2^d$ 种二分类标记，则称 $\mathcal{H}$ 能打散（Shatter）这组点；$\mathcal{H}$ 的 VC 维即其能打散的最大样本点数（例如 $\RR^d$ 中带截距超平面分类器的 VC 维为 $d + 1$）。借助 Sauer–Shelah 引理与对称化技巧，有限基数界推广为经典的 VC 泛化界。
+
+\begin{theorem}{VC 泛化误差界}\label{thm:stat:vc-bound}
+  设二分类假设空间 $\mathcal{H}$ 具有有限 VC 维 $d$（$1 \le d \le n$），在 $0\text{–}1$ 损失与独立同分布数据下，至少以概率 $1 - \delta$ 对所有 $f \in \mathcal{H}$ 一致成立
+  \begin{equation}\label{eq:stat:vc-bound}
+    R(f) \le \widehat{R}_n(f) + O\!\left(\sqrt{\frac{d\ln(e n / d) + \ln(1 / \delta)}{n}}\right).
+  \end{equation}
+\end{theorem}
+
+围绕泛化理论，统计学习还发展出 PAC（Probably Approximately Correct）可学习性与样本复杂度理论、直接刻画数据相关函数类拟合随机符号噪声能力的 Rademacher 复杂度、针对方差较小时更紧致的 Bernstein 不等式、基于扰动单样本输出敏感度的算法稳定性分析，以及指出“脱离先验归纳偏置不存在对一切分布普适最优学习算法”的没有免费午餐（No Free Lunch）定理。
+
+\subsection{信息论基础、模型选择与分类评价}
+
+信息论为最大似然估计、逻辑回归与变分推断提供了统一的概率散度语言。对离散概率分布 $P = (p_x)$ 与 $Q = (q_x)$（连续情形将求和替换为积分），定义香农信息熵 $H(P) = -\sum_x p_x \ln p_x$、交叉熵 $H(P, Q) = -\sum_x p_x \ln q_x$、Kullback–Leibler（KL）散度 $D_{\mathrm{KL}}(P \,\|\, Q) = \sum_x p_x \ln(p_x / q_x)$、对称化的 Jensen–Shannon 散度，以及衡量随机变量联合依赖强度的互信息 $I(X; Y) = D_{\mathrm{KL}}\bigl(p(x, y) \,\|\, p(x)p(y)\bigr)$（此外还有基于最优传输成本的 Wasserstein 距离）。
+
+\begin{proposition}{交叉熵分解与吉布斯不等式}\label{prop:stat:ce-kl}
+  设概率分布 $P$ 关于 $Q$ 绝对连续（$p_x > 0 \Rightarrow q_x > 0$），则交叉熵与 KL 散度满足恒等式
+  \begin{equation}\label{eq:stat:ce-kl}
+    H(P, Q) = H(P) + D_{\mathrm{KL}}(P \,\|\, Q),
+  \end{equation}
+  且恒有 $D_{\mathrm{KL}}(P \,\|\, Q) \ge 0$，等号成立当且仅当 $P = Q$ 几乎处处成立。
+\end{proposition}
+\begin{proof}
+  直接展开定义即得恒等式~\eqref{eq:stat:ce-kl}：
+  \[
+    H(P) + D_{\mathrm{KL}}(P \,\|\, Q) = -\sum_{x} p_x \ln p_x + \sum_{x} p_x (\ln p_x - \ln q_x) = -\sum_{x} p_x \ln q_x = H(P, Q).
+  \]
+  为证非负性，利用基本初等不等式 $\ln t \le t - 1$（$t > 0$，等号成立当且仅当 $t = 1$）。对所有 $p_x > 0$ 的点应用该不等式于 $t = q_x / p_x$：
+  \[
+    -D_{\mathrm{KL}}(P \,\|\, Q) = \sum_{x: p_x > 0} p_x \ln\frac{q_x}{p_x} \le \sum_{x: p_x > 0} p_x \left(\frac{q_x}{p_x} - 1\right) = \sum_{x: p_x > 0} q_x - 1 \le 0,
+  \]
+  故 $D_{\mathrm{KL}}(P \,\|\, Q) \ge 0$；等号成立当且仅当对所有 $p_x > 0$ 有 $q_x / p_x = 1$ 且 $\sum_{x: p_x > 0} q_x = 1$，即 $P = Q$。
+\end{proof}
+
+由式~\eqref{eq:stat:ce-kl}~可见，当真实数据分布 $P$ 固定时，最小化经验交叉熵（即最大化对数似然）等价于在模型族中寻找与真实分布 KL 散度最接近的分布。基于 KL 散度渐近无偏估计与拉普拉斯边缘似然近似，导出模型选择的两大经典信息准则（$k$ 为自由参数个数，$\hat{L}$ 为最大似然值，$n$ 为样本量）：
+\begin{equation}\label{eq:stat:aic-bic}
+  \operatorname{AIC} = 2k - 2\ln\hat{L}, \qquad \operatorname{BIC} = k\ln n - 2\ln\hat{L}.
+\end{equation}
+当 $n \ge 8$ 时 $\ln n > 2$，因此 BIC 对模型复杂度的惩罚比 AIC 更重：理论上 AIC 倾向于最小化样本外预测误差，而 BIC 在真实模型包含于候选模型族时具备模型选择一致性。
+
+在二分类预测任务的实际评估中，须依据混淆矩阵的真阳性（TP）、真阴性（TN）、假阳性（FP）与假阴性（FN）全面度量模型表现，常用指标汇总于~\tabref{tab:stat:cls-metrics}。当类别严重不平衡或假阴性与假阳性的业务代价高度不对称时，单纯依赖准确率（Accuracy）极具误导性，应结合精确率–召回率曲线（PR-AUC）、ROC-AUC、校准概率评分（Log Loss 与 Brier Score）以及成本敏感的最优贝叶斯决策阈值进行综合权衡。
+
+\begin{table}[H]
+  \centering
+  \caption{二分类模型核心评价指标}\label{tab:stat:cls-metrics}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{评价指标} & \textbf{数学定义或含义} \\
+    \midrule
+    准确率（Accuracy） & $(\mathrm{TP} + \mathrm{TN}) / (\mathrm{TP} + \mathrm{TN} + \mathrm{FP} + \mathrm{FN})$ \\
+    精确率（Precision，$P$） & $\mathrm{TP} / (\mathrm{TP} + \mathrm{FP})$ \\
+    召回率（Recall，$R$） & $\mathrm{TP} / (\mathrm{TP} + \mathrm{FN})$ \\
+    特异度（Specificity） & $\mathrm{TN} / (\mathrm{TN} + \mathrm{FP})$ \\
+    $F_1$ 分数 & $2 P R / (P + R)$（精确率与召回率的调和平均） \\
+    假阳性率（FPR） & $\mathrm{FP} / (\mathrm{FP} + \mathrm{TN})$ \\
+    ROC-AUC / PR-AUC & ROC 曲线（TPR–FPR）与 PR 曲线下面积 \\
+    Log Loss / Brier Score & 预测概率的负对数似然与均方校准误差 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{扩展分支与延伸阅读}\label{sec:stat:roadmap}
+
+本章乃至整个第五部分建立起的核心理论，自然延伸至当代数理统计的众多前沿专题：生存分析（Kaplan–Meier 乘积极限估计与 Cox 比例风险模型）处理含右删失的寿命与事件时间数据；因果推断（潜在结果框架、因果有向无环图 DAG、倾向得分与双重稳健估计）与计量经济学（工具变量、双重差分、断点回归）超越相关性直接识别干预效应；高维统计与随机矩阵理论（Marchenko–Pastur 谱定律与协方差收缩估计）揭示 $p/n \to c > 0$ 情形下经典渐近理论的相变；空间统计与函数型数据分析面向连续场与曲线数据；缺失数据分析（MCAR/MAR/MNAR 与多重插补）、序贯检验（SPRT）、统计决策理论（极小极大与容许性）及概率图模型则持续拓展统计推理的边界。
+
+希望进一步深研的读者可依次参阅以下经典著作：Casella 与 Berger~\cite{casella-berger}~系统建构了充分性、完备性、Cramér–Rao 界、Neyman–Pearson 引理与似然比检验的严格数理体系；Wasserman~\cite{wasserman-aos}~以凝练的现代视角贯通概率极限、非参数平滑、Bootstrap、多重检验与统计学习基础；Hastie、Tibshirani 与 Friedman~\cite{hastie-esl}~深入剖析线性与广义线性模型、Ridge/Lasso 正则化与高维预测理论；Gelman 等~\cite{gelman-bda}~全面覆盖共轭与层次模型、MCMC/HMC 与变分推断；概率极限理论的测度论根基可回溯至 Durrett~\cite{durrett-probability}。
+
+\begin{remark}
+  数理统计的精髓并非机械套用检验公式或孤立计算数值，而是在信息残缺与随机噪声并存的现实世界中，借助概率模型、几何直觉与最优化工具，对未知规律作出诚实且可量化不确定性的科学推断。
+\end{remark}

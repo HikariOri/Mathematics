@@ -1,0 +1,110 @@
+% =========================================================================
+% 全书统一数学符号与语义算子宏包（供 VividBooK 各部分共享）
+% =========================================================================
+
+\RequirePackage{mathtools}
+\RequirePackage{bm}
+\RequirePackage{stmaryrd}
+\SetSymbolFont{stmry}{bold}{U}{stmry}{m}{n}
+\RequirePackage{float}
+\floatplacement{table}{H}
+\floatplacement{figure}{H}
+\raggedbottom
+
+% 标准数系
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+
+% 集合与测度论
+\newcommand{\setof}[2]{\{\,#1 \mid #2\,\}}
+\newcommand{\ind}[1]{\mathbf{1}_{#1}}
+\newcommand{\powerset}[1]{\mathcal{P}(#1)}
+\newcommand{\card}[1]{\left|#1\right|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\inner}[2]{\left\langle #1, #2 \right\rangle}
+
+% 概率与数理统计
+\newcommand{\prob}[1]{\mathbb{P}\!\left(#1\right)}
+\newcommand{\expect}[1]{\mathbb{E}\!\left[#1\right]}
+\newcommand{\variance}[1]{\operatorname{Var}\!\left(#1\right)}
+\newcommand{\covariance}[2]{\operatorname{Cov}\!\left(#1, #2\right)}
+\newcommand{\std}[1]{\operatorname{Std}\!\left(#1\right)}
+\newcommand{\corr}[2]{\operatorname{Corr}\!\left(#1, #2\right)}
+\newcommand{\iid}{\stackrel{\mathrm{i.i.d.}}{\sim}}
+
+% 线性代数与优化算子
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\proj}{proj}
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\vecop}{vec}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\cf}{cf}
+\DeclareMathOperator{\Ord}{Ord}
+\DeclareMathOperator{\Card}{Card}
+\DeclareMathOperator{\Def}{Def}
+\DeclareMathOperator{\Con}{Con}
+\DeclareMathOperator{\dom}{dom}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\aff}{aff}
+\DeclareMathOperator{\interior}{int}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\BN}{BN}
+
+% 微分算子（支持任意阶数 \dv[n]{f}{x} 与 \pdv[n]{f}{x}）
+\newcommand{\dif}{\,\mathrm{d}}
+\newcommand{\dv}[3][1]{%
+  \ifstrequal{#1}{1}{%
+    \frac{\mathrm{d}#2}{\mathrm{d}#3}%
+  }{%
+    \frac{\mathrm{d}^{#1}#2}{\mathrm{d}#3^{#1}}%
+  }%
+}
+\newcommand{\pdv}[3][1]{%
+  \ifstrequal{#1}{1}{%
+    \frac{\partial#2}{\partial#3}%
+  }{%
+    \frac{\partial^{#1}#2}{\partial#3^{#1}}%
+  }%
+}
+
+% 向量粗体快捷记号
+\newcommand{\vb}[1]{\bm{#1}}
+
+% 规范教材习题与参考答案条目（避免 VividBooK 默认手形图标过于花哨）
+\newcounter{mathex}[chapter]
+\renewcommand{\themathex}{\thechapter.\arabic{mathex}}
+\newenvironment{mathexercise}[1][]{%
+  \refstepcounter{mathex}%
+  \par\medskip\noindent%
+  {\heiti\bfseries\color{structurecolor}习题~\themathex}%
+  \if\relax\detokenize{#1}\relax\else{\heiti\color{black!85}（#1）}\fi%
+  \par\nopagebreak\smallskip\noindent\ignorespaces%
+}{\par\medskip}
+
+\newcommand{\solitem}[2]{%
+  \par\smallskip\noindent%
+  \textbf{\color{structurecolor}\hyperref[#1]{习题~\ref{#1}}.}\enspace #2\par%
+}
+
+% 关键公式简洁突出框（与全书 VividBook 框体圆角、线宽与浅底色保持一致）
+\newtcolorbox{keyeq}{
+  enhanced,
+  colback=structurecolor!4,
+  colframe=structurecolor,
+  boxrule=0.6pt,
+  arc=3pt,
+  top=5pt, bottom=5pt, left=8pt, right=8pt,
+  before skip=8pt, after skip=8pt
+}

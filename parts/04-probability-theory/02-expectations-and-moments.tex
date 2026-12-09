@@ -1,0 +1,315 @@
+\chapter{数字特征、条件期望与生成函数}\label{ch:prob:moments}
+
+概率分布完整刻画了随机变量的全部统计信息，但在理论分析与实际建模中，我们常常需要用少量具有明确几何或物理意义的数字特征概括分布的中心位置、离散程度与变量间的相依结构。本章系统建立数学期望、方差、协方差矩阵与条件期望的代数与极值性质，并引入矩生成函数、特征函数与累积量等变换工具，为极限定理的严格证明奠定分析基础~\cite{ross-probability,durrett-probability}。
+
+\section{数学期望、方差与协方差结构}\label{sec:prob:characteristics}
+
+\subsection{数学期望与无意识统计学家定律}
+
+\begin{definition}{数学期望}\label{def:prob:expectation}
+  设 $X$ 为随机变量。在离散情形下，若 $\sum_x |x| p_X(x) < +\infty$，定义其数学期望（Expectation 或均值）为
+  \begin{equation}\label{eq:prob:expectation-disc}
+    \expect{X} = \sum_x x p_X(x);
+  \end{equation}
+  在绝对连续情形下，若 $\int_{-\infty}^{+\infty} |x| f_X(x)\dif x < +\infty$，定义其数学期望为
+  \begin{equation}\label{eq:prob:expectation-cont}
+    \expect{X} = \int_{-\infty}^{+\infty} x f_X(x)\dif x.
+  \end{equation}
+  更一般地，对定义在概率空间 $(\Omega, \mathcal{F}, \PP)$ 上的任意可积随机变量 $X$，其数学期望统一定义为勒贝格积分 $\expect{X} = \int_\Omega X(\omega)\dif \PP(\omega)$（详见第~\ref{sec:prob:measure}~节）。
+\end{definition}
+
+上述定义中要求绝对收敛（$\expect{|X|} < +\infty$）至关重要：若仅条件收敛，则级数重排或广义积分的不同趋近方式可能给出不同极限，导致期望无良定义（例如柯西分布虽关于原点对称，但 $\expect{|X|} = +\infty$，故数学期望不存在）。
+
+在计算随机变量函数 $g(X)$ 的期望时，通常无需先求出 $Y = g(X)$ 的分布，而可直接基于 $X$ 的分布加权求积。这一极其实用的结论常被称为无意识统计学家定律（Law of the Unconscious Statistician, LOTUS）。
+
+\begin{theorem}{无意识统计学家定律（LOTUS）}\label{thm:prob:lotus}
+  设 $X$ 为随机变量，$g : \RR \to \RR$ 为博雷尔可测函数。只要相应的绝对求和或积分有限，则
+  \begin{equation}\label{eq:prob:lotus}
+    \expect{g(X)} =
+    \begin{cases}
+      \displaystyle \sum_x g(x) p_X(x), & X \text{ 为离散随机变量}, \\[10pt]
+      \displaystyle \int_{-\infty}^{+\infty} g(x) f_X(x)\dif x, & X \text{ 为绝对连续随机变量}.
+    \end{cases}
+  \end{equation}
+  类似结论对多维随机向量函数 $g(X_1, \dots, X_n)$ 亦成立。
+\end{theorem}
+\begin{proof}
+  我们对离散情形给出直接证明（一般情形本质上是测度论中的推进测度变量代换公式 $\int_\Omega g(X)\dif \PP = \allowbreak \int_\RR g(x)\dif \mu_X(x)$）。设 $Y = g(X)$ 取值于可数集 $\mathcal{Y}$。因 $\sum_x |g(x)| p_X(x) < +\infty$，绝对收敛级数允许任意分组重排，按 $g(x) = y$ 的原像纤维将 $x$ 归类得
+  \[
+    \sum_x g(x) p_X(x) = \sum_{y \in \mathcal{Y}} \sum_{x:\, g(x) = y} y \, \prob{X = x} = \sum_{y \in \mathcal{Y}} y \, \prob{g(X) = y} = \expect{Y}.
+  \]
+\end{proof}
+
+数学期望最重要的代数特性是线性性——尤为关键的是，线性性完全不要求随机变量相互独立。
+
+\begin{theorem}{期望的线性性与独立乘积法则}\label{thm:prob:exp-linear}
+  设 $X, Y$ 为定义在同一概率空间上且具有有限期望的随机变量，$a, b, c \in \RR$ 为常数，则
+  \begin{equation}\label{eq:prob:exp-linear}
+    \expect{a X + b Y + c} = a \expect{X} + b \expect{Y} + c.
+  \end{equation}
+  此外，若 $X$ 与 $Y$ 相互独立，则 $XY$ 亦具有有限期望，且
+  \begin{equation}\label{eq:prob:exp-prod}
+    \expect{X Y} = \expect{X}\expect{Y}.
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  在绝对连续（或离散）联合分布框架下，由 LOTUS（定理~\ref{thm:prob:lotus}）与积分（或绝对收敛级数）的线性性及富比尼定理，有
+  \begin{align*}
+    \expect{a X + b Y + c}
+    &= \iint_{\RR^2} (a x + b y + c) f_{X,Y}(x, y)\dif x \dif y \\
+    &= a \int_\RR x \left(\int_\RR f_{X,Y}(x, y)\dif y\right)\dif x + b \int_\RR y \left(\int_\RR f_{X,Y}(x, y)\dif x\right)\dif y + c \\
+    &= a \expect{X} + b \expect{Y} + c.
+  \end{align*}
+  在一般概率空间上，式~\eqref{eq:prob:exp-linear}~直接源于勒贝格积分的线性性。当 $X \perp Y$ 且联合密度存在时，$f_{X,Y}(x, y) = f_X(x) f_Y(y)$ 几乎处处成立，由托内利--富比尼定理先验得 $\expect{|XY|} = \expect{|X|}\expect{|Y|} < +\infty$，进而分离变量得
+  \[
+    \expect{XY} = \iint_{\RR^2} x y f_X(x) f_Y(y)\dif x \dif y = \left(\int_\RR x f_X(x)\dif x\right)\left(\int_\RR y f_Y(y)\dif y\right) = \expect{X}\expect{Y}.
+  \]
+\end{proof}
+
+利用期望的线性性与示性函数分解（将计数问题拆分为若干伯努利示性变量之和），往往能够绕过复杂的联合分布而瞬间求得期望，这被称为示性函数法。
+
+\subsection{方差、协方差与相关系数}
+
+\begin{definition}{方差与标准差}\label{def:prob:variance}
+  设随机变量 $X$ 具有有限二阶矩（$\expect{X^2} < +\infty$），记 $\mu = \expect{X}$。$X$ 的方差（Variance）定义为偏差平方的期望，标准差（Standard Deviation）定义为方差的算术平方根：
+  \begin{equation}\label{eq:prob:variance}
+    \variance{X} = \expect{(X - \mu)^2} = \expect{X^2} - (\expect{X})^2, \qquad \std{X} = \sqrt{\variance{X}}.
+  \end{equation}
+\end{definition}
+
+式~\eqref{eq:prob:variance}~中第二个等号由期望线性性立得：$\expect{(X - \mu)^2} = \expect{X^2 - 2\mu X + \mu^2} = \expect{X^2} - 2\mu^2 + \mu^2 = \expect{X^2} - \mu^2$。因为 $(X - \mu)^2 \ge 0$，恒有 $\variance{X} \ge 0$，且 $\variance{X} = 0$ 当且仅当 $\prob{X = \mu} = 1$（即 $X$ 几乎必然为常数）。对任意常数 $a, b \in \RR$，显然有 $\variance{a X + b} = a^2 \variance{X}$。若 $X$ 具有有限正方差 $\sigma^2 > 0$，标准化变换（Z-score Normalization）$Z = (X - \mu)/\sigma$ 生成零均值、单位方差的无量纲随机变量，但必须注意标准化仅改变位置与尺度，并不改变分布的偏态或尾部形状。
+
+为了衡量两个随机变量共同偏离各自均值的线性协同趋势，我们引入协方差与皮尔逊相关系数。
+
+\begin{definition}{协方差与皮尔逊相关系数}\label{def:prob:covariance}
+  设 $X, Y$ 具有有限二阶矩，记 $\mu_X = \expect{X}$、$\mu_Y = \expect{Y}$。它们的协方差（Covariance）定义为
+  \begin{equation}\label{eq:prob:covariance}
+    \covariance{X}{Y} = \expect{(X - \mu_X)(Y - \mu_Y)} = \expect{XY} - \expect{X}\expect{Y}.
+  \end{equation}
+  当 $\sigma_X = \std{X} > 0$ 且 $\sigma_Y = \std{Y} > 0$ 时，皮尔逊相关系数（Pearson Correlation Coefficient）定义为
+  \begin{equation}\label{eq:prob:correlation}
+    \rho_{X,Y} = \corr{X}{Y} = \frac{\covariance{X}{Y}}{\sigma_X \sigma_Y}.
+  \end{equation}
+\end{definition}
+
+协方差是平方可积随机变量空间 $L^2(\Omega, \mathcal{F}, \PP)$ 上的半正定双线性对称型：对任意实常数 $a, b$，展开平方并应用期望线性性即得
+\begin{equation}\label{eq:prob:var-sum}
+  \variance{a X + b Y} = a^2 \variance{X} + b^2 \variance{Y} + 2 a b \,\covariance{X}{Y}.
+\end{equation}
+更一般地，$\variance{\sum_{i=1}^n X_i} = \sum_{i=1}^n \variance{X_i} + 2 \sum_{1 \le i < j \le n} \covariance{X_i}{X_j}$。若 $X$ 与 $Y$ 相互独立，由定理~\ref{thm:prob:exp-linear}~知 $\covariance{X}{Y} = 0$（即不相关），此时和的方差等于方差之和。然而逆命题不成立：例如取 $X \sim \mathcal{U}(-1, 1)$ 与 $Y = X^2$，由对称性易知 $\expect{X} = \expect{X^3} = 0$，故 $\covariance{X}{Y} = 0$，但 $Y$ 完全由 $X$ 确定，二者高度相依。
+
+\begin{proposition}{相关系数的有界性}\label{prop:prob:corr-bound}
+  设 $X, Y$ 具有有限正方差，则 $-1 \le \rho_{X,Y} \le 1$；且 $|\rho_{X,Y}| = 1$ 当且仅当存在常数 $a \neq 0$ 与 $b \in \RR$，使得 $\prob{Y = a X + b} = 1$（正号对应 $a > 0$，负号对应 $a < 0$）。
+\end{proposition}
+\begin{proof}
+  令中心化变量 $\tilde{X} = X - \mu_X$、$\tilde{Y} = Y - \mu_Y$。对任意实数 $t \in \RR$，二次函数
+  \[
+    q(t) = \expect{(t \tilde{X} + \tilde{Y})^2} = \sigma_X^2 t^2 + 2\,\covariance{X}{Y}\,t + \sigma_Y^2 \ge 0
+  \]
+  恒非负。因此该关于 $t$ 的二次多项式判别式必非正：
+  \[
+    \Delta = 4\bigl(\covariance{X}{Y}\bigr)^2 - 4 \sigma_X^2 \sigma_Y^2 \le 0 \implies \abs{\covariance{X}{Y}} \le \sigma_X \sigma_Y,
+  \]
+  两边除以 $\sigma_X \sigma_Y > 0$ 即得 $|\rho_{X,Y}| \le 1$。等号成立当且仅当存在实根 $t_0 \in \RR$ 使 $\expect{(t_0 \tilde{X} + \tilde{Y})^2} = 0$，即 $t_0 \tilde{X} + \tilde{Y} = 0$ 几乎必然成立，从而 $Y = -t_0 X + (\mu_Y + t_0 \mu_X)$ a.s.，且由 $\sigma_Y > 0$ 知 $a = -t_0 \neq 0$。
+\end{proof}
+
+皮尔逊相关系数仅刻画线性关联强度，在实际数据分析中常辅以斯皮尔曼秩相关（衡量单调关系）、肯德尔秩相关（衡量序对一致性）以及距离相关（可检验任意非线性相依）。同时必须谨记：统计相关性本身并不蕴含因果关系。
+
+\subsection{协方差矩阵与仿射变换}
+
+\begin{definition}{协方差矩阵}\label{def:prob:cov-matrix}
+  设随机向量 $\vb{X} = (X_1, \dots, X_n)^\top$ 的每个分量均平方可积，其均值向量为 $\vb{\mu} = \expect{\vb{X}} = (\expect{X_1}, \dots, \expect{X_n})^\top$。定义 $\vb{X}$ 的协方差矩阵（Covariance Matrix）为 $n \times n$ 矩阵
+  \begin{equation}\label{eq:prob:cov-matrix}
+    \vb{\Sigma} = \expect{(\vb{X} - \vb{\mu})(\vb{X} - \vb{\mu})^\top} = \bigl(\covariance{X_i}{X_j}\bigr)_{1 \le i, j \le n}.
+  \end{equation}
+\end{definition}
+
+协方差矩阵的对角元为各分量的方差 $\sigma_i^2$，非对角元为两两协方差。显然 $\vb{\Sigma}^\top = \vb{\Sigma}$ 对称；且对任意确定性向量 $\vb{v} \in \RR^n$，有
+\[
+  \vb{v}^\top \vb{\Sigma} \vb{v} = \expect{\vb{v}^\top (\vb{X} - \vb{\mu})(\vb{X} - \vb{\mu})^\top \vb{v}} = \expect{\bigl(\vb{v}^\top (\vb{X} - \vb{\mu})\bigr)^2} = \variance{\vb{v}^\top \vb{X}} \ge 0,
+\]
+故协方差矩阵恒为对称半正定矩阵。依据第二部分实对称矩阵的谱定理（定理~\ref{thm:la:spectral}），任意协方差矩阵均可正交对角化为 $\vb{\Sigma} = Q \Lambda Q^\top$，其中 $Q$ 为正交矩阵，$\Lambda = \diag(\lambda_1, \dots, \lambda_n)$ 且 $\lambda_i \ge 0$。在几何上，特征向量定义了随机云的主轴方向，特征值的平方根刻画沿各主轴的标准差尺度——这正是主成分分析（PCA）、卡尔曼滤波以及三维高斯泼溅（3D Gaussian Splatting）的几何根基~\cite{deisenroth-mml}。
+
+\begin{proposition}{随机向量的仿射变换}\label{prop:prob:affine-cov}
+  设随机向量 $\vb{X} \in \RR^n$ 的均值与协方差矩阵为 $\vb{\mu}_X$ 与 $\vb{\Sigma}_X$。对任意常数矩阵 $A \in \RR^{m \times n}$ 与常向量 $\vb{b} \in \RR^m$，令 $\vb{Y} = A \vb{X} + \vb{b}$，则
+  \begin{equation}\label{eq:prob:cov-affine}
+    \expect{\vb{Y}} = A \vb{\mu}_X + \vb{b}, \qquad \vb{\Sigma}_Y = A \vb{\Sigma}_X A^\top.
+  \end{equation}
+\end{proposition}
+\begin{proof}
+  按分量应用期望线性性即得 $\vb{\mu}_Y = \expect{A \vb{X} + \vb{b}} = A \vb{\mu}_X + \vb{b}$。由此 $\vb{Y} - \vb{\mu}_Y = A(\vb{X} - \vb{\mu}_X)$，代入协方差矩阵定义~\eqref{eq:prob:cov-matrix}~并再次利用矩阵乘法与期望的线性性，得
+  \[
+    \vb{\Sigma}_Y = \expect{A(\vb{X} - \vb{\mu}_X)(\vb{X} - \vb{\mu}_X)^\top A^\top} = A \, \expect{(\vb{X} - \vb{\mu}_X)(\vb{X} - \vb{\mu}_X)^\top} A^\top = A \vb{\Sigma}_X A^\top.
+  \]
+\end{proof}
+
+\section{条件期望、全方差公式与均方最优预测}\label{sec:prob:cond-exp}
+
+\subsection{条件期望与全期望公式}
+
+在已知随机变量 $Y$ 取值 $y$ 的条件下，$X$ 的条件期望定义为关于条件分布的数学期望：在离散情形下记为 $\mathbb{E}[X \mid Y = y] = \sum_x x \, p_{X \mid Y}(x \mid y)$，在绝对连续情形下为
+\begin{equation}\label{eq:prob:cond-exp}
+  \expect{X \mid Y = y} = \int_{-\infty}^{+\infty} x \, f_{X \mid Y}(x \mid y)\dif x.
+\end{equation}
+若令 $h(y) = \expect{X \mid Y = y}$，则复合对象 $\expect{X \mid Y} := h(Y)$ 不再是一个确定常数，而是依赖于 $Y$ 的随机变量。理解这一从“数”到“随机变量”的跃迁，是掌握现代概率论与鞅论的关键。
+
+\begin{theorem}{全期望公式（Law of Total Expectation）}\label{thm:prob:total-exp}
+  设 $\expect{|X|} < +\infty$，则条件期望的期望等于无条件期望：
+  \begin{equation}\label{eq:prob:total-exp}
+    \expect{X} = \EE\bigl[\expect{X \mid Y}\bigr].
+  \end{equation}
+  更一般地，对任意关于 $Y$ 可测的有界函数 $g(Y)$，有提取已知项性质 $\expect{g(Y) X \mid Y} = g(Y)\expect{X \mid Y}$；对嵌套子 $\sigma$-代数 $\mathcal{G}_1 \subseteq \mathcal{G}_2$，成立塔式性质（Tower Property）$\expect{\expect{X \mid \mathcal{G}_2} \mid \mathcal{G}_1} = \expect{X \mid \mathcal{G}_1}$ a.s.。
+\end{theorem}
+\begin{proof}
+  以绝对连续情形为例（离散情形将积分换为级数，一般测度论情形见定义~\ref{def:prob:measure-cond-exp}~中取 $G = \Omega$）。由 LOTUS、条件密度定义~\eqref{eq:prob:cond-dist}~与富比尼定理，有
+  \begin{align*}
+    \EE\bigl[\expect{X \mid Y}\bigr]
+    &= \int_\RR \left(\int_\RR x \frac{f_{X,Y}(x, y)}{f_Y(y)}\dif x\right) f_Y(y)\dif y \\
+    &= \iint_{\RR^2} x f_{X,Y}(x, y)\dif x \dif y = \int_\RR x f_X(x)\dif x = \expect{X}.
+  \end{align*}
+\end{proof}
+
+\subsection{全方差公式与均方误差最优性}
+
+类似地，定义条件方差为 $\variance{X \mid Y} = \expect{(X - \expect{X \mid Y})^2 \mid Y} = \expect{X^2 \mid Y} - (\expect{X \mid Y})^2$，它同样是关于 $Y$ 的随机变量。下面的方差分解公式在层次贝叶斯模型、混合分布、方差分析与随机和问题中具有核心地位。
+
+\begin{theorem}{全方差公式（Law of Total Variance）}\label{thm:prob:total-var}
+  设 $\variance{X} < +\infty$，则总方差分解为条件方差的期望与条件期望的方差之和：
+  \begin{keyeq}
+    \begin{equation}\label{eq:prob:total-var}
+      \variance{X} = \expect{\variance{X \mid Y}} + \variance{\expect{X \mid Y}}.
+    \end{equation}
+  \end{keyeq}
+\end{theorem}
+\begin{proof}
+  记 $M = \expect{X \mid Y}$，由全期望公式~\eqref{eq:prob:total-exp}~知 $\expect{M} = \expect{X}$。展开式~\eqref{eq:prob:total-var}~右端两项：
+  \begin{align*}
+    \expect{\variance{X \mid Y}} &= \expect{\expect{X^2 \mid Y} - M^2} = \expect{X^2} - \expect{M^2}, \\
+    \variance{M} &= \expect{M^2} - (\expect{M})^2 = \expect{M^2} - (\expect{X})^2.
+  \end{align*}
+  将两式相加，$\expect{M^2}$ 项恰好抵消，立即得到
+  \[
+    \expect{\variance{X \mid Y}} + \variance{\expect{X \mid Y}} = \expect{X^2} - (\expect{X})^2 = \variance{X}.
+  \]
+\end{proof}
+
+直观而言，全方差公式将总不确定性正交分解为“组内平均方差”（已知 $Y$ 后残留的不可解释波动）与“组间方差”（不同 $Y$ 取值引起的均值漂移）两部分。类似地，定义条件协方差 $\covariance{X}{Z \mid Y} = \expect{XZ \mid Y} - \expect{X \mid Y}\expect{Z \mid Y}$，可完全平行地证明全协方差公式：
+\begin{equation}\label{eq:prob:total-cov}
+  \covariance{X}{Z} = \expect{\covariance{X}{Z \mid Y}} + \covariance{\expect{X \mid Y}}{\expect{Z \mid Y}}.
+\end{equation}
+
+在统计预测与信号估计中，条件期望享有深刻的希尔伯特空间几何意义：它恰好是 $X$ 在由 $Y$ 生成的平方可积函数子空间上的正交投影。
+
+\begin{theorem}{条件期望的最小均方误差最优性}\label{thm:prob:cond-exp-opt}
+  设 $X \in L^2$。在所有满足 $\expect{g(Y)^2} < +\infty$ 的可测预测函数 $g(Y)$ 中，使均方预测误差 $\expect{(X - g(Y))^2}$ 达到最小的最优预测函数在几乎必然意义下唯一地为 $g^*(Y) = \expect{X \mid Y}$。
+\end{theorem}
+\begin{proof}
+  记 $m(Y) = \expect{X \mid Y}$，将预测误差改写为 $X - g(Y) = \bigl(X - m(Y)\bigr) + \bigl(m(Y) - g(Y)\bigr)$ 并展开平方期望：
+  \[
+    \expect{(X - g(Y))^2} = \expect{(X - m(Y))^2} + \expect{(m(Y) - g(Y))^2} + 2\,\expect{(X - m(Y))(m(Y) - g(Y))}.
+  \]
+  考察交叉项。因为 $m(Y) - g(Y)$ 是关于 $Y$ 的函数，利用全期望公式与提取已知项性质得
+  \[
+    \expect{(X - m(Y))(m(Y) - g(Y))} = \EE\Bigl[(m(Y) - g(Y))\,\expect{X - m(Y) \mid Y}\Bigr] = 0,
+  \]
+  其中用到了 $\expect{X - m(Y) \mid Y} = m(Y) - m(Y) = 0$。于是
+  \[
+    \expect{(X - g(Y))^2} = \expect{(X - m(Y))^2} + \expect{(m(Y) - g(Y))^2} \ge \expect{(X - m(Y))^2},
+  \]
+  且等号成立当且仅当 $\expect{(m(Y) - g(Y))^2} = 0$，即 $g(Y) = \expect{X \mid Y}$ 几乎必然成立。
+\end{proof}
+
+\section{高阶矩、生成函数与特征函数}\label{sec:prob:moments}
+
+\subsection{原点矩、中心矩、偏度与峰度}
+
+均值与方差仅分别利用了一阶与二阶信息。为了更精细地刻画分布的不对称性与极端偏差行为，我们引入高阶矩概念。设 $n \in \NN^+$，当相应绝对矩 $\expect{|X|^n} < +\infty$ 时，定义：
+\begin{itemize}
+  \item $n$ 阶原点矩（Raw Moment）：$m_n = \expect{X^n}$（特别地 $m_1 = \mu$）；
+  \item $n$ 阶中心矩（Central Moment）：$\mu_n = \expect{(X - \mu)^n}$（特别地 $\mu_1 = 0$，$\mu_2 = \sigma^2$）；
+  \item 偏度（Skewness）：三阶标准化中心矩 $\gamma_1 = \expect{(X - \mu)^3} / \sigma^3$，用于度量分布的非对称程度（正偏度常对应右长尾，负偏度常对应左长尾；对称分布只要三阶矩存在必有 $\gamma_1 = 0$，但零偏度不保证分布对称）；
+  \item 峰度（Kurtosis）与超额峰度（Excess Kurtosis）：
+  \begin{equation}\label{eq:prob:kurtosis}
+    \beta_2 = \frac{\expect{(X - \mu)^4}}{\sigma^4}, \qquad \gamma_2 = \beta_2 - 3.
+  \end{equation}
+  正态分布的峰度恒为 $3$、超额峰度为 $0$。峰度本质上度量标准化偏差 $Z = (X - \mu)/\sigma$ 的四次方均值，因此对极端尾部离群值极为敏感，不能简单等同于密度曲线在峰值处的尖锐程度。
+\end{itemize}
+
+\subsection{矩生成函数与特征函数}
+
+将概率分布编码为复平面或实轴上的解析函数，能够把随机变量求和对应的复杂卷积运算化为简单的代数乘积，是概率论中最具威力的分析工具。
+
+\begin{definition}{矩生成函数（MGF）}\label{def:prob:mgf}
+  随机变量 $X$ 的矩生成函数（Moment-generating Function）定义为
+  \begin{equation}\label{eq:prob:mgf}
+    M_X(t) = \expect{e^{t X}}, \qquad t \in \RR.
+  \end{equation}
+\end{definition}
+
+若存在 $\delta > 0$ 使得 $M_X(t) < +\infty$ 对所有 $t \in (-\delta, \delta)$ 成立，则可在期望内逐项展开幂级数 $e^{t X} = \sum_{n=0}^\infty \frac{t^n}{n!} X^n$ 并任意阶求导，得到 $X$ 的全部各阶原点矩均有限且
+\begin{equation}\label{eq:prob:mgf-moments}
+  \expect{X^n} = M_X^{(n)}(0), \qquad n = 1, 2, \dots.
+\end{equation}
+此外，若 $X \perp Y$，由独立乘积法则立即得 $M_{X+Y}(t) = M_X(t) M_Y(t)$；更重要的是，在原点某开邻域内有限的 MGF 唯一决定 $X$ 的概率分布。然而，对于幂律重尾分布（如柯西分布、学生 $t$ 分布或帕累托分布），指数函数 $e^{t x}$ 增长过快导致 $M_X(t) = +\infty$ 对所有 $t \neq 0$ 成立，此时 MGF 失效。将实参数 $t$ 替换为纯虚参数 $i t$，便得到对一切实值随机变量均普遍存在的特征函数。
+
+\begin{definition}{特征函数（Characteristic Function）}\label{def:prob:cf}
+  任意实值随机变量 $X$ 的特征函数定义为复值期望
+  \begin{keyeq}
+    \begin{equation}\label{eq:prob:cf}
+      \varphi_X(t) = \expect{e^{i t X}} = \expect{\cos(t X)} + i\,\expect{\sin(t X)}, \qquad t \in \RR.
+    \end{equation}
+  \end{keyeq}
+\end{definition}
+
+当 $X$ 具有密度函数 $f_X$ 时，$\varphi_X(t) = \int_{-\infty}^{+\infty} e^{i t x} f_X(x)\dif x$，本质上是概率密度函数的傅里叶变换（正指数约定，参见第三部分傅里叶变换公式~\eqref{eq:calc:fourier}）。
+
+\begin{proposition}{特征函数的基本性质}\label{prop:prob:cf-properties}
+  设 $X, Y$ 为实值随机变量，其特征函数为 $\varphi_X, \varphi_Y$，则：
+  \begin{enumerate}
+    \item 恒存在且有界：对任意 $t \in \RR$，$\varphi_X(t)$ 良定义，且 $\varphi_X(0) = 1$，$|\varphi_X(t)| \le 1$，$\varphi_X(-t) = \overline{\varphi_X(t)}$；
+    \item 一致连续性：$\varphi_X$ 在整个实轴 $\RR$ 上一致连续；
+    \item 仿射与独立性：$\varphi_{a X + b}(t) = e^{i b t}\varphi_X(a t)$；若 $X \perp Y$，则 $\varphi_{X+Y}(t) = \varphi_X(t)\varphi_Y(t)$；
+    \item 矩与泰勒展开：若 $\expect{|X|^n} < +\infty$，则 $\varphi_X \in C^n(\RR)$，且 $\varphi_X^{(k)}(0) = i^k \expect{X^k}$（$1 \le k \le n$），同时有泰勒展开
+    \begin{equation}\label{eq:prob:cf-taylor}
+      \varphi_X(t) = \sum_{k=0}^n \frac{(i t)^k}{k!} \expect{X^k} + o(|t|^n), \qquad t \to 0;
+    \end{equation}
+    \item 唯一性定理：两随机变量同分布当且仅当其特征函数处处相等。
+  \end{enumerate}
+\end{proposition}
+\begin{proof}
+  因 $|e^{i t X}| = 1$ 对一切 $t \in \RR$ 与 $\omega \in \Omega$ 恒成立，故 $\varphi_X(t)$ 恒有限且 $|\varphi_X(t)| \le \expect{|e^{i t X}|} = 1$，$\varphi_X(0) = \expect{1} = 1$。对任意 $t, h \in \RR$，有
+  \[
+    \abs{\varphi_X(t + h) - \varphi_X(t)} = \abs{\expect{e^{i t X}(e^{i h X} - 1)}} \le \expect{\abs{e^{i h X} - 1}}.
+  \]
+  右端不依赖 $t$，且被积函数 $|e^{i h X} - 1| \le 2$ 满足 $h \to 0$ 时逐点趋于 $0$。由控制收敛定理（定理~\ref{thm:prob:integral-limits}）得 $\lim_{h \to 0} \expect{|e^{i h X} - 1|} = 0$，从而 $\varphi_X$ 在 $\RR$ 上一致连续。仿射性质与独立乘积法则直接源于指数恒等式与定理~\ref{thm:prob:exp-linear}。对于高阶导数与展开~\eqref{eq:prob:cf-taylor}，当 $\expect{|X|^n} < +\infty$ 时，由复指数泰勒余项界 $\bigl|e^{i u} - \sum_{k=0}^{n-1} \frac{(i u)^k}{k!}\bigr| \le \min\!\left(\frac{|u|^n}{n!}, \frac{2|u|^{n-1}}{(n-1)!}\right)$ 结合控制收敛定理可严格逐项求导并证得余项为 $o(|t|^n)$（唯一性定理的勒维反演证明详见~\cite{durrett-probability}）。
+\end{proof}
+
+\subsection{概率生成函数、累积量与变换对照}
+
+对取值于非负整数集 $\NN$ 的计数型离散随机变量，常采用概率生成函数（Probability-generating Function, PGF）：
+\begin{equation}\label{eq:prob:pgf}
+  G_X(z) = \expect{z^X} = \sum_{k=0}^\infty \prob{X = k} z^k, \qquad |z| \le 1.
+\end{equation}
+其在原点处的各阶导数直接还原概率质量 $\prob{X = k} = G_X^{(k)}(0) / k!$，而在左极限 $z \to 1^-$ 处给出各阶阶乘矩：$G_X'(1^-) = \expect{X}$，$G_X''(1^-) = \expect{X(X - 1)}$。
+
+此外，在 $M_X(t) < +\infty$ 的区间上定义累积量生成函数（Cumulant-generating Function, CGF）为 $K_X(t) = \ln M_X(t)$，其 $n$ 阶导数在零点的值称为第 $n$ 阶累积量（Cumulant）：$\kappa_n = K_X^{(n)}(0)$。直接求导可得前四阶累积量与中心矩的对应关系：
+\begin{equation}\label{eq:prob:cumulants}
+  \kappa_1 = \mu, \qquad \kappa_2 = \sigma^2, \qquad \kappa_3 = \mu_3, \qquad \kappa_4 = \mu_4 - 3\sigma^4.
+\end{equation}
+独立随机变量相加时，MGF 相乘等价于 CGF 相加，因此独立和的任意阶累积量均直接相加（而四阶及以上中心矩不具备可加性）。对于正态分布，由于 $K_X(t) = \mu t + \frac{1}{2}\sigma^2 t^2$ 是二次多项式，其三阶及以上所有累积量恒为零。各类概率生成函数与积分变换的特征汇总于~\tabref{tab:prob:generating-funcs}。
+
+\begin{table}[H]
+  \centering
+  \caption{各类概率生成函数与积分变换对照}\label{tab:prob:generating-funcs}
+  \begin{tabular}{llp{7.2cm}}
+    \toprule
+    \textbf{名称} & \textbf{数学定义} & \textbf{存在域与核心用途} \\
+    \midrule
+    矩生成函数（MGF） & $\expect{e^{t X}}$ & 零点邻域有限时生成各阶原点矩并唯一确定分布 \\
+    特征函数（CF） & $\expect{e^{i t X}}$ & 对任意实随机变量恒存在，傅里叶分析与极限定理主力工具 \\
+    概率生成函数（PGF） & $\expect{z^X}$ & 适用于 $\NN$ 值计数分布，生成概率质量与阶乘矩 \\
+    累积量生成函数（CGF） & $\ln M_X(t)$ & 生成累积量，独立随机变量求和时各阶累积量直接可加 \\
+    拉普拉斯变换 & $\expect{e^{-s X}}$ & 适用于非负随机变量（$s \ge 0$）与等待时间、更新过程分析 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

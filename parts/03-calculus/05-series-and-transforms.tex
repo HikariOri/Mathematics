@@ -1,0 +1,300 @@
+\chapter{无穷级数、泰勒展开与积分变换}\label{ch:calc:series-transforms}
+
+微积分的核心思想之一是用简单的基本函数去逼近并分解复杂函数。本章沿着两条互补的主线展开：其一是从数项级数与一致收敛出发，建立幂级数与局部多项式逼近的泰勒定理~\cite{apostol-calculus,rudin-pma}；其二是基于三角函数与复指数的正交性，构建全局频域分解的傅里叶级数、连续傅里叶变换、卷积定理与拉普拉斯变换~\cite{stein-shakarchi-fourier}。
+
+\section{数项级数与函数项级数}\label{sec:calc:series}
+
+\subsection{数项级数与收敛判别法}
+
+给定实数列 $\{a_n\}_{n=1}^\infty$，定义其部分和数列 $S_N = \sum_{n=1}^N a_n$。若极限 $S = \lim_{N \to \infty} S_N$ 有限存在，则称无穷级数 $\sum_{n=1}^\infty a_n$ 收敛且和为 $S$；否则称其发散。最基本的基准级数包括：等比级数 $\sum_{n=0}^\infty a r^n$（当且仅当 $\abs{r} < 1$ 时收敛于 $\frac{a}{1 - r}$）、调和级数 $\sum_{n=1}^\infty \frac{1}{n}$（发散）、$p$-级数 $\sum_{n=1}^\infty \frac{1}{n^p}$（当且仅当 $p > 1$ 时收敛）以及裂项相消级数。
+
+若级数 $\sum a_n$ 收敛，则必满足必要条件 $\lim_{n \to \infty} a_n = 0$（其逆否命题即通项判别法）。若 $\sum \abs{a_n}$ 收敛，称原级数绝对收敛（Absolute Convergence）；由柯西准则可知绝对收敛必蕴含收敛，且任意重排不改变级数和。若 $\sum a_n$ 收敛但 $\sum \abs{a_n}$ 发散，称条件收敛（Conditional Convergence），例如交错调和级数 $\sum_{n=1}^\infty \frac{(-1)^{n-1}}{n} = \ln 2$。常用收敛判别法系统归纳于~\tabref{tab:calc:series-tests}。
+
+\begin{table}[H]
+  \centering
+  \caption{数项级数常用收敛判别法汇总}\label{tab:calc:series-tests}
+  \begin{tabular}{lp{0.64\linewidth}}
+    \toprule
+    \textbf{判别法} & \textbf{适用条件与核心判据} \\
+    \midrule
+    比较与极限比较判别法 & 正项级数 $0 \le a_n \le b_n$：大收敛则小收敛，小发散则大发散；若 $a_n / b_n \to c \in (0, +\infty)$ 则同敛散 \\
+    比值判别法（达朗贝尔） & 设 $\rho = \lim_{n \to \infty}\abs{a_{n+1} / a_n}$：$\rho < 1$ 绝对收敛，$\rho > 1$ 发散，$\rho = 1$ 不定 \\
+    根值判别法（柯西） & 设 $\rho = \limsup_{n \to \infty}\abs{a_n}^{1/n}$：$\rho < 1$ 绝对收敛，$\rho > 1$ 发散，$\rho = 1$ 不定 \\
+    积分判别法 & $f \ge 0$ 单调递减连续，则 $\sum_{n=1}^\infty f(n)$ 与 $\int_1^\infty f(x)\dif x$ 同敛散 \\
+    莱布尼茨交错判别法 & $b_n \ge 0$ 单调递减且 $b_n \to 0$，则 $\sum (-1)^{n-1} b_n$ 收敛 \\
+    狄利克雷与阿贝尔判别法 & 处理一般乘积级数 $\sum a_n b_n$（如傅里叶级数条件收敛分析） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{proposition}{莱布尼茨交错级数判别法（Alternating Series Test）}\label{prop:calc:leibniz-series}
+  设实数列 $\{b_n\}_{n=1}^\infty$ 单调递减、非负且 $\lim_{n \to \infty} b_n = 0$，则交错级数 $\sum_{n=1}^\infty (-1)^{n-1} b_n$ 收敛于某极限 $S$，且截断余项满足误差界 $\abs{S - S_N} \le b_{N+1}$。
+\end{proposition}
+\begin{proof}
+  考察偶数项部分和 $S_{2m}$ 与奇数项部分和 $S_{2m-1}$。由于 $S_{2m+2} - S_{2m} = b_{2m+1} - b_{2m+2} \ge 0$ 且 $S_{2m+1} - S_{2m-1} = -(b_{2m} - b_{2m+1}) \le 0$，故 $\{S_{2m}\}$ 单调递增而 $\{S_{2m-1}\}$ 单调递减。又因 $S_{2m} \le S_{2m} + b_{2m+1} = S_{2m+1} \le S_1$，两子列分别上有界与下有界。由单调有界收敛定理~\ref{thm:calc:mct}~知二者皆收敛，且 $\lim_{m \to \infty}(S_{2m+1} - S_{2m}) = \lim_{m \to \infty} b_{2m+1} = 0$，故它们收敛于共同极限 $S$。最后，对任意 $N$，$S$ 介于相邻部分和 $S_N$ 与 $S_{N+1}$ 之间，故 $\abs{S - S_N} \le \abs{S_{N+1} - S_N} = b_{N+1}$。
+\end{proof}
+
+\subsection{一致收敛与魏尔斯特拉斯优级数判别法}
+
+考察定义在集合 $E \subseteq \RR$ 上的函数列 $\{f_n(x)\}$ 与函数项级数 $\sum_{n=1}^\infty u_n(x)$。若对每个固定的 $x \in E$，数列 $\{f_n(x)\}$ 收敛于 $f(x)$，称 $\{f_n\}$ 逐点收敛（Pointwise Convergence）于 $f$；然而逐点收敛未必保持连续性、可积性与可微性（例如 $f_n(x) = x^n$ 在 $[0, 1]$ 上逐点收敛于不连续函数）。能够安全交换极限、积分与求和次序的关键性质是一致收敛。
+
+\begin{definition}{一致收敛（Uniform Convergence）}\label{def:calc:uniform-conv}
+  若对任意 $\varepsilon > 0$，存在与 $x$ 无关的 $N \in \NN^+$，使得对一切 $n > N$ 与一切 $x \in E$ 恒有 $\abs{f_n(x) - f(x)} < \varepsilon$（等价于 $\sup_{x \in E}\abs{f_n(x) - f(x)} \to 0$），则称函数列 $\{f_n\}$ 在 $E$ 上一致收敛于 $f$。函数项级数 $\sum_{n=1}^\infty u_n(x)$ 一致收敛是指其部分和函数列 $S_N(x) = \sum_{n=1}^N u_n(x)$ 一致收敛。
+\end{definition}
+
+\begin{theorem}{魏尔斯特拉斯优级数判别法（Weierstrass $M$-test）}\label{thm:calc:weierstrass-m}
+  设函数项级数 $\sum_{n=1}^\infty u_n(x)$ 定义在集合 $E$ 上。若存在非负常数数列 $\{M_n\}$，使得对所有 $n \in \NN^+$ 与所有 $x \in E$ 均有 $\abs{u_n(x)} \le M_n$，且正项数项级数 $\sum_{n=1}^\infty M_n$ 收敛，则 $\sum_{n=1}^\infty u_n(x)$ 在 $E$ 上一致且绝对收敛。
+\end{theorem}
+\begin{proof}
+  由 $\sum_{n=1}^\infty M_n$ 收敛及实数柯西准则，对任意 $\varepsilon > 0$，存在 $N \in \NN^+$ 使得当 $m > n > N$ 时有 $\sum_{k=n+1}^m M_k < \varepsilon$。于是对一切 $x \in E$ 与任意 $m > n > N$，部分和 $S_n(x) = \sum_{k=1}^n u_k(x)$ 满足
+  \[
+    \abs{S_m(x) - S_n(x)} = \abs{\sum_{k=n+1}^m u_k(x)} \le \sum_{k=n+1}^m \abs{u_k(x)} \le \sum_{k=n+1}^m M_k < \varepsilon.
+  \]
+  首先对每个固定 $x \in E$，$\{S_n(x)\}$ 为柯西列，故逐点收敛于某极限函数 $S(x)$（且由比较判别法绝对收敛）。在上述不等式中固定 $n > N$ 并令 $m \to \infty$，得对一切 $x \in E$ 与 $n > N$ 均有 $\abs{S(x) - S_n(x)} \le \varepsilon$，从而证明一致收敛性。
+\end{proof}
+
+一致收敛赋予函数项级数三条分析学中至关重要的运算交换定理~\cite{rudin-pma}：若每个 $u_n \in C([a, b])$ 且 $\sum u_n$ 在 $[a, b]$ 上一致收敛于 $S$，则和函数 $S$ 必连续，且允许逐项积分 $\int_a^b \sum_{n=1}^\infty u_n(x)\dif x = \sum_{n=1}^\infty \int_a^b u_n(x)\dif x$；若每个 $u_n \in C^1([a, b])$、$\sum u_n(x_0)$ 在某点收敛且导数级数 $\sum u_n'(x)$ 一致收敛，则 $S$ 可导且允许逐项求导 $S'(x) = \sum_{n=1}^\infty u_n'(x)$。
+
+\section{幂级数与泰勒展开}\label{sec:calc:taylor}
+
+\subsection{幂级数、收敛半径与解析函数}
+
+以 $a$ 为展开中心的幂级数（Power Series）形如 $\sum_{n=0}^\infty c_n (x - a)^n$。根据柯西–阿达马公式（Cauchy--Hadamard Formula），其收敛半径 $R \in [0, +\infty]$ 由
+\begin{equation}\label{eq:calc:cauchy-hadamard}
+  \frac{1}{R} = \limsup_{n \to \infty} \abs{c_n}^{1/n}
+\end{equation}
+唯一确定（若 $\lim \abs{c_{n+1}/c_n}$ 存在，亦等于 $1 / R$）。幂级数在开区间 $(a - R, a + R)$ 内绝对收敛，在任意闭子区间 $[a - r, a + r]$（$r < R$）上由魏尔斯特拉斯判别法~\ref{thm:calc:weierstrass-m}~一致收敛，而在 $\abs{x - a} > R$ 处发散；端点 $x = a \pm R$ 的敛散性则需单独判别。由此，幂级数在收敛开区间内部可以任意次逐项求导和逐项积分，且不改变收敛半径。
+
+\begin{remark}
+  若函数 $f$ 在每一点的某邻域内都能表示为收敛的幂级数，称 $f$ 为实解析函数（Real Analytic Function）。解析函数必属于 $C^\infty$ 类，但反之不成立：经典反例 $g(x) = e^{-1/x^2}$（$x \neq 0$）、$g(0) = 0$ 在原点处无穷阶可导且满足 $g^{(n)}(0) = 0$（$\forall n \ge 0$），其在原点的泰勒级数恒为零，却仅在 $x = 0$ 这一点等于 $g(x)$。
+\end{remark}
+
+\subsection{一元泰勒定理与多元泰勒展开}
+
+泰勒定理指出：足够光滑的函数在展开点附近可由高阶多项式精确逼近，并给出截断余项的显式解析表达。
+
+\begin{theorem}{泰勒定理（Taylor's Theorem）}\label{thm:calc:taylor}
+  设函数 $f$ 在包含展开中心 $a$ 的闭区间上具有直至 $n$ 阶的连续导数，并在开区间内部具有 $(n + 1)$ 阶导数，则对区间内任意 $x$，成立泰勒展开
+  \begin{equation}\label{eq:calc:taylor}
+    f(x) = \sum_{k=0}^n \frac{f^{(k)}(a)}{k!}(x - a)^k + R_n(x),
+  \end{equation}
+  其中余项 $R_n(x)$ 具有以下两种标准形式：
+  \begin{enumerate}
+    \item 拉格朗日余项（Lagrange Remainder）：存在严格介于 $a$ 与 $x$ 之间的点 $\xi$，使得
+    \begin{equation}\label{eq:calc:lagrange-rem}
+      R_n(x) = \frac{f^{(n+1)}(\xi)}{(n + 1)!}(x - a)^{n+1}.
+    \end{equation}
+    \item 积分余项（Integral Remainder）：若 $f^{(n+1)}$ 连续，则
+    \begin{equation}\label{eq:calc:integral-rem}
+      R_n(x) = \frac{1}{n!}\int_a^x (x - t)^n f^{(n+1)}(t)\dif t.
+    \end{equation}
+  \end{enumerate}
+  当且仅当 $\lim_{n \to \infty} R_n(x) = 0$ 时，$f(x)$ 在该点等于其无穷泰勒级数 $\sum_{k=0}^\infty \frac{f^{(k)}(a)}{k!}(x - a)^k$。
+\end{theorem}
+\begin{proof}
+  先证拉格朗日余项~\eqref{eq:calc:lagrange-rem}。当 $x = a$ 时显然成立；固定 $x \neq a$，选取常数 $M$ 使得
+  \[
+    f(x) = \sum_{k=0}^n \frac{f^{(k)}(a)}{k!}(x - a)^k + M (x - a)^{n+1},
+  \]
+  构造关于变量 $t$（介于 $a$ 与 $x$ 之间）的辅助函数
+  \[
+    \varphi(t) = f(x) - \sum_{k=0}^n \frac{f^{(k)}(t)}{k!}(x - t)^k - M(x - t)^{n+1}.
+  \]
+  直接验证得 $\varphi(x) = 0$ 且由 $M$ 的选取有 $\varphi(a) = 0$。对 $\varphi(t)$ 逐项求导，利用乘积法则展开后相邻项形成裂项相消：
+  \[
+    \varphi'(t) = -\frac{f^{(n+1)}(t)}{n!}(x - t)^n + (n + 1) M (x - t)^n = \left((n + 1) M - \frac{f^{(n+1)}(t)}{n!}\right)(x - t)^n.
+  \]
+  对 $\varphi$ 在 $a$ 与 $x$ 构成的闭区间上应用罗尔定理~\ref{thm:calc:rolle}，存在严格介于 $a$ 与 $x$ 之间的 $\xi$ 使 $\varphi'(\xi) = 0$。因 $x - \xi \neq 0$，立即解得 $M = \frac{f^{(n+1)}(\xi)}{(n + 1)!}$，即证式~\eqref{eq:calc:lagrange-rem}。
+
+  再证积分余项~\eqref{eq:calc:integral-rem}。对 $n$ 施数学归纳法：当 $n = 0$ 时，由牛顿–莱布尼茨公式~\eqref{eq:calc:ftc}~有 $f(x) - f(a) = \int_a^x f'(t)\dif t$，成立。假设对 $n - 1$ 成立，对余项 $R_{n-1}(x) = \frac{1}{(n-1)!}\int_a^x (x - t)^{n-1} f^{(n)}(t)\dif t$ 施用分部积分~\eqref{eq:calc:ibp}（取 $u = f^{(n)}(t)$，$\dif v = \frac{(x - t)^{n-1}}{(n-1)!}\dif t$，对应 $v = -\frac{(x - t)^n}{n!}$），得
+  \[
+    R_{n-1}(x) = \left[-\frac{(x - t)^n}{n!} f^{(n)}(t)\right]_{t=a}^{t=x} + \frac{1}{n!}\int_a^x (x - t)^n f^{(n+1)}(t)\dif t
+    = \frac{f^{(n)}(a)}{n!}(x - a)^n + R_n(x),
+  \]
+  移项即完成归纳。
+\end{proof}
+
+展开中心取 $a = 0$ 时称为麦克劳林展开（Maclaurin Expansion）。六个最常用初等函数的麦克劳林级数汇总于~\tabref{tab:calc:maclaurin}，\figref{fig:calc:taylor}~直观展示了 $\sin x$ 的各阶麦克劳林多项式逐步扩大逼近范围的几何过程。
+
+\begin{table}[H]
+  \centering
+  \caption{常见初等函数的麦克劳林级数展开与收敛区间}\label{tab:calc:maclaurin}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{函数} & \textbf{麦克劳林级数展开} & \textbf{收敛区间} \\
+    \midrule
+    $e^x$ & $1 + x + \dfrac{x^2}{2!} + \dfrac{x^3}{3!} + \cdots = \sum_{n=0}^\infty \dfrac{x^n}{n!}$ & $\RR$ \\[6pt]
+    $\sin x$ & $x - \dfrac{x^3}{3!} + \dfrac{x^5}{5!} - \cdots = \sum_{n=0}^\infty \dfrac{(-1)^n x^{2n+1}}{(2n+1)!}$ & $\RR$ \\[6pt]
+    $\cos x$ & $1 - \dfrac{x^2}{2!} + \dfrac{x^4}{4!} - \cdots = \sum_{n=0}^\infty \dfrac{(-1)^n x^{2n}}{(2n)!}$ & $\RR$ \\[6pt]
+    $\ln(1 + x)$ & $x - \dfrac{x^2}{2} + \dfrac{x^3}{3} - \cdots = \sum_{n=1}^\infty \dfrac{(-1)^{n-1} x^n}{n}$ & $(-1, 1]$ \\[6pt]
+    $\dfrac{1}{1 - x}$ & $1 + x + x^2 + x^3 + \cdots = \sum_{n=0}^\infty x^n$ & $(-1, 1)$ \\[6pt]
+    $\arctan x$ & $x - \dfrac{x^3}{3} + \dfrac{x^5}{5} - \cdots = \sum_{n=0}^\infty \dfrac{(-1)^n x^{2n+1}}{2n+1}$ & $[-1, 1]$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\linewidth]{calc_taylor_approx.pdf}
+  \caption{$\sin x$ 在原点处的各阶麦克劳林多项式逼近}\label{fig:calc:taylor}
+\end{figure}
+
+将一元泰勒定理沿着直线段 $\phi(t) = f(\vb{x} + t\vb{h})$（$t \in [0, 1]$）施用，并借助多元链式法则计算 $\phi'(0) = \nabla f(\vb{x})^T \vb{h}$ 与 $\phi''(0) = \vb{h}^T H_f(\vb{x})\vb{h}$，立得多元优化与二阶极值判别的核心基础。
+
+\begin{theorem}{多元二阶泰勒展开}\label{thm:calc:taylor-multi}
+  设标量函数 $f : U \subseteq \RR^n \to \RR$ 在开集 $U$ 上二阶连续可微（$f \in C^2(U)$），则对 $\vb{x} \in U$ 附近充分小的增量 $\vb{h} \in \RR^n$，成立
+  \begin{keyeq}
+    \begin{equation}\label{eq:calc:taylor-multi}
+      f(\vb{x} + \vb{h}) = f(\vb{x}) + \nabla f(\vb{x})^T \vb{h} + \frac{1}{2}\vb{h}^T H_f(\vb{x})\vb{h} + o(\norm{\vb{h}}^2).
+    \end{equation}
+  \end{keyeq}
+\end{theorem}
+
+\begin{remark}
+  在确定性光滑路径下，增量高阶项满足 $(\dif x)^2 = o(\dif t)$，因此经典微分的链式法则仅保留一阶项；然而在第六部分随机微积分中，布朗运动轨道的粗糙性导致非零二次变差 $(\dif W_t)^2 = \dif t$，使得泰勒展开~\eqref{eq:calc:taylor-multi}~中的二阶项不再消失，从而催生了随机微积分中最著名的伊藤引理。
+\end{remark}
+
+\section{傅里叶分析与积分变换}\label{sec:calc:fourier}
+
+\subsection{傅里叶级数、帕塞瓦尔恒等式与吉布斯现象}
+
+泰勒展开仅利用函数在单一点处的各阶导数进行局部多项式逼近；与之形成鲜明对比，傅里叶分析立足于函数在区间上的全局积分信息，在平方可积函数空间 $L^2([-\pi, \pi])$ 中利用三角正交基展开任意周期信号~\cite{stein-shakarchi-fourier}。
+
+\begin{definition}{傅里叶级数（Fourier Series）}\label{def:calc:fourier-series}
+  设 $f$ 是以 $2\pi$ 为周期的绝对可积函数，其傅里叶级数定义为
+  \begin{equation}\label{eq:calc:fourier-series}
+    f(x) \sim \frac{a_0}{2} + \sum_{n=1}^\infty \bigl(a_n \cos(nx) + b_n \sin(nx)\bigr) = \sum_{k=-\infty}^{\infty} \hat{f}_k e^{i k x},
+  \end{equation}
+  其中实系数与复系数分别由正交投影积分给出：
+  \begin{equation}\label{eq:calc:fourier-coeff}
+    a_n = \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\cos(nx)\dif x, \quad
+    b_n = \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\sin(nx)\dif x, \quad
+    \hat{f}_k = \frac{1}{2\pi}\int_{-\pi}^{\pi} f(x) e^{-i k x}\dif x.
+  \end{equation}
+\end{definition}
+
+在 $L^2([-\pi, \pi])$ 上定义厄米特内积 $\inner{f}{g}_{L^2} = \frac{1}{2\pi}\int_{-\pi}^{\pi} f(x)\overline{g(x)}\dif x$（对应\ref{part:la}内积空间定义~\ref{def:la:inner-product}~的无穷维推广），则复指数族 $\{e^{i k x}\}_{k \in \ZZ}$ 构成标准正交系：$\inner{e^{i k x}}{e^{i m x}}_{L^2} = \delta_{k m}$。由此可立即导出能量守恒形式的帕塞瓦尔恒等式。
+
+\begin{theorem}{帕塞瓦尔恒等式（Parseval's Identity）}\label{thm:calc:parseval}
+  设 $f$ 在 $[-\pi, \pi]$ 上平方可积（即 $\int_{-\pi}^{\pi} \abs{f(x)}^2 \dif x < \infty$），其傅里叶系数由式~\eqref{eq:calc:fourier-coeff}~给出，则时域（空域）总能量等于各频率分量平方和：
+  \begin{equation}\label{eq:calc:parseval}
+    \frac{1}{2\pi}\int_{-\pi}^{\pi} \abs{f(x)}^2 \dif x = \sum_{k=-\infty}^{\infty} \abs{\hat{f}_k}^2
+    = \frac{a_0^2}{4} + \frac{1}{2}\sum_{n=1}^\infty (a_n^2 + b_n^2).
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  记第 $N$ 阶傅里叶部分和 $S_N(x) = \sum_{k=-N}^N \hat{f}_k e^{i k x}$。由 $\{e^{i k x}\}$ 的标准正交性与 $\hat{f}_k = \inner{f}{e^{i k x}}_{L^2}$，直接展开余项的 $L^2$ 范数平方得
+  \[
+    0 \le \norm{f - S_N}_{L^2}^2 = \norm{f}_{L^2}^2 - 2\operatorname{Re}\inner{f}{S_N}_{L^2} + \norm{S_N}_{L^2}^2
+    = \norm{f}_{L^2}^2 - \sum_{k=-N}^N \abs{\hat{f}_k}^2.
+  \]
+  该式首先表明对一切 $N$ 均成立贝塞尔不等式（Bessel's Inequality）$\sum_{k=-N}^N \abs{\hat{f}_k}^2 \le \norm{f}_{L^2}^2$，且在所有阶数不超过 $N$ 的三角多项式中，$S_N$ 是 $f$ 的最佳均方逼近。进一步地，由费耶尔定理（Fejér's Theorem）可知三角多项式在连续周期函数空间中按一致范数稠密，进而在 $L^2([-\pi, \pi])$ 中按 $L^2$ 范数稠密：对任意 $\varepsilon > 0$，存在阶数为 $M$ 的三角多项式 $P_M$ 使 $\norm{f - P_M}_{L^2} < \varepsilon$。由最佳逼近性质，对一切 $N \ge M$ 有 $\norm{f - S_N}_{L^2} \le \norm{f - P_M}_{L^2} < \varepsilon$，故 $\lim_{N \to \infty}\norm{f - S_N}_{L^2}^2 = 0$，移项即得帕塞瓦尔恒等式~\eqref{eq:calc:parseval}。实系数形式由 $\hat{f}_0 = a_0 / 2$ 与 $\abs{\hat{f}_n}^2 + \abs{\hat{f}_{-n}}^2 = (a_n^2 + b_n^2) / 2$ 换算即得。
+\end{proof}
+
+帕塞瓦尔恒等式不仅在信号处理中代表能量守恒，还能优雅地导出诸多经典数论级数和（例如将其应用于 $f(x) = x$ 即可证明欧拉巴塞尔问题 $\sum_{n=1}^\infty \frac{1}{n^2} = \frac{\pi^2}{6}$，参见习题~\ref{ex:calc:104}）。需要指出，当周期函数存在跳跃间断点（如方波）时，尽管 $S_N$ 在 $L^2$ 范数下收敛且在间断点收敛于左右极限均值 $\frac{1}{2}(f(x_0^+) + f(x_0^-))$，但在间断点两侧始终保留约占跳幅 $9\%$ 的固定过冲振荡，即著名的吉布斯现象（Gibbs Phenomenon，见~\figref{fig:calc:fourier-gibbs}）。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\linewidth]{calc_fourier_gibbs.pdf}
+  \caption{方波的傅里叶级数部分和与间断点附近的吉布斯过冲现象}\label{fig:calc:fourier-gibbs}
+\end{figure}
+
+\subsection{连续傅里叶变换与卷积定理}
+
+令周期 $T \to +\infty$，离散频谱趋于连续频谱，傅里叶级数自然过渡为实轴上的连续傅里叶变换~\cite{stein-shakarchi-fourier}。
+
+\begin{definition}{连续傅里叶变换与逆变换}\label{def:calc:fourier-transform}
+  设 $f \in L^1(\RR)$（即 $\int_{-\infty}^{+\infty}\abs{f(t)}\dif t < \infty$）。采用角频率 $\omega$ 约定时，$f$ 的傅里叶变换 $\hat{f} = \mathcal{F}\{f\}$ 及其逆变换（在适当正则性条件下）分别定义为
+  \begin{keyeq}
+    \begin{equation}\label{eq:calc:fourier}
+      \hat{f}(\omega) = \int_{-\infty}^{+\infty} f(t) e^{-i\omega t}\dif t, \qquad
+      f(t) = \frac{1}{2\pi}\int_{-\infty}^{+\infty} \hat{f}(\omega) e^{i\omega t}\dif\omega.
+    \end{equation}
+  \end{keyeq}
+\end{definition}
+
+傅里叶变换具有深刻的代数与分析性质：线性性、时移对应频域相移、尺度压缩对应频域展宽（不确定性原理的根源）、微分变为乘以 $i\omega$（$\widehat{f'}(\omega) = i\omega\hat{f}(\omega)$），以及在 $L^2(\RR)$ 上保持范数的普朗歇尔定理（Plancherel's Theorem）：$\int_{-\infty}^{\infty}\abs{f(t)}^2\dif t = \frac{1}{2\pi}\int_{-\infty}^{\infty}\abs{\hat{f}(\omega)}^2\dif\omega$。泰勒展开与傅里叶展开的本质差异对照见~\tabref{tab:calc:taylor-vs-fourier}。
+
+\begin{table}[H]
+  \centering
+  \caption{泰勒展开与傅里叶展开的核心特性对比}\label{tab:calc:taylor-vs-fourier}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{对比维度} & \textbf{泰勒展开（Taylor）} & \textbf{傅里叶展开（Fourier）} \\
+    \midrule
+    基函数系 & 幂函数 $(x - a)^k$ & 正弦、余弦或复指数 $e^{i\omega t}$ \\
+    系数来源 & 展开点处的各阶局部导数 & 函数在定义域上的全局积分 \\
+    核心视角 & 局部光滑逼近与多项式线性化 & 全局频域分解与正交能量投影 \\
+    典型应用 & 数值逼近、误差估计、二阶优化 & 信号滤波、图像压缩、波动与热传导 PDE \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在信号滤波、线性时不变系统响应、图像模糊以及概率论中独立随机变量求和的密度计算里，卷积扮演着核心运算角色。
+
+\begin{definition}{连续卷积与离散卷积}\label{def:calc:convolution}
+  两个函数 $f, g \in L^1(\RR)$ 的连续卷积定义为
+  \begin{equation}\label{eq:calc:convolution}
+    (f * g)(t) = \int_{-\infty}^{+\infty} f(\tau) g(t - \tau)\dif\tau,
+  \end{equation}
+  离散序列卷积则相应定义为 $(f * g)[n] = \sum_{k=-\infty}^{\infty} f[k] g[n - k]$。
+\end{definition}
+
+\begin{theorem}{卷积定理（Convolution Theorem）}\label{thm:calc:conv-theorem}
+  若 $f, g \in L^1(\RR)$，则卷积 $f * g \in L^1(\RR)$，且时域卷积的傅里叶变换等于频域傅里叶变换的逐点乘积：
+  \begin{equation}\label{eq:calc:conv-theorem}
+    \mathcal{F}\{f * g\}(\omega) = \mathcal{F}\{f\}(\omega)\cdot\mathcal{F}\{g\}(\omega).
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  首先由托内利定理估算绝对积分：
+  \[
+    \int_{-\infty}^{+\infty}\!\!\int_{-\infty}^{+\infty} \abs{f(\tau) g(t - \tau)}\dif t\dif\tau
+    = \int_{-\infty}^{+\infty}\abs{f(\tau)}\left(\int_{-\infty}^{+\infty}\abs{g(u)}\dif u\right)\dif\tau
+    = \norm{f}_{L^1}\norm{g}_{L^1} < \infty,
+  \]
+  故 $f * g \in L^1(\RR)$ 且满足富比尼定理~\ref{thm:calc:fubini}~交换积分次序的条件。展开定义式~\eqref{eq:calc:fourier}~并令 $u = t - \tau$：
+  \begin{align*}
+    \mathcal{F}\{f * g\}(\omega)
+    &= \int_{-\infty}^{+\infty} \left(\int_{-\infty}^{+\infty} f(\tau) g(t - \tau)\dif\tau\right) e^{-i\omega t}\dif t \\
+    &= \int_{-\infty}^{+\infty} f(\tau) e^{-i\omega\tau}\left(\int_{-\infty}^{+\infty} g(t - \tau) e^{-i\omega(t - \tau)}\dif t\right)\dif\tau \\
+    &= \left(\int_{-\infty}^{+\infty} f(\tau) e^{-i\omega\tau}\dif\tau\right)\left(\int_{-\infty}^{+\infty} g(u) e^{-i\omega u}\dif u\right)
+    = \hat{f}(\omega)\hat{g}(\omega).
+  \end{align*}
+\end{proof}
+
+\subsection{拉普拉斯变换与现代积分变换谱系}
+
+对于仅定义在半轴 $[0, +\infty)$ 上且允许呈指数增长的因果信号（如控制系统输入与微分方程初值问题），傅里叶积分可能发散。引入实部衰减因子 $e^{-\sigma t}$ 构成复频率 $s = \sigma + i\omega$，即得拉普拉斯变换。
+
+\begin{definition}{单边拉普拉斯变换（Laplace Transform）}\label{def:calc:laplace-transform}
+  设函数 $f$ 在 $[0, +\infty)$ 上分段连续且具有指数增长阶 $\abs{f(t)} \le M e^{c t}$，其拉普拉斯变换定义为
+  \begin{equation}\label{eq:calc:laplace}
+    F(s) = \mathcal{L}\{f(t)\} = \int_0^{+\infty} f(t) e^{-s t}\dif t \qquad (\operatorname{Re}(s) > c).
+  \end{equation}
+\end{definition}
+
+对导函数施用分部积分~\eqref{eq:calc:ibp}~并利用 $\lim_{t \to +\infty} f(t) e^{-s t} = 0$，立得其核心微分性质：
+\begin{equation}\label{eq:calc:laplace-deriv}
+  \mathcal{L}\{f'(t)\} = s F(s) - f(0), \qquad \mathcal{L}\{f''(t)\} = s^2 F(s) - s f(0) - f'(0).
+\end{equation}
+这一性质直接将带初始条件的常系数线性微分方程转化为关于 $F(s)$ 的有理代数方程，经部分分式分解与查表逆变换即可一步求得特解。
+
+除连续傅里叶与拉普拉斯变换外，数字计算、多尺度信号分析与几何物理领域还发展出丰富的离散与广义变换工具，扼要列于~\tabref{tab:calc:other-transforms}。
+
+\begin{table}[H]
+  \centering
+  \caption{工程与现代分析中常用的其他重要变换工具}\label{tab:calc:other-transforms}
+  \begin{tabular}{llp{0.52\linewidth}}
+    \toprule
+    \textbf{变换名称} & \textbf{简称 / 英文} & \textbf{核心用途与数学特点} \\
+    \midrule
+    离散与快速傅里叶变换 & DFT / FFT & 有限长离散信号频谱分析，FFT 将复杂度由 $O(N^2)$ 降至 $O(N\log N)$ \\
+    离散余弦变换 & DCT & 实值偶延拓频域基，构成 JPEG 等图像与视频压缩核心 \\
+    短时傅里叶与小波变换 & STFT / Wavelet & 克服全局傅里叶无时间定位的局限，实现多尺度时频局部分析 \\
+    $Z$-变换 & $Z$-Transform & 拉普拉斯变换的离散时间对应，用于数字滤波器与递推系统分析 \\
+    希尔伯特与汉克尔变换 & Hilbert / Hankel & 分别用于解析信号相位构造及二维/高维径向对称问题 \\
+    球谐函数展开 & Spherical Harmonics & 球面 $S^2$ 上拉普拉斯算子的正交特征函数基，用于量子力学与光照渲染 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

@@ -1,0 +1,331 @@
+\chapter{基础数学对象与代数运算}\label{ch:la:objects}
+
+线性代数（Linear Algebra）是研究向量、向量空间、线性映射、矩阵及其相关运算与代数结构的数学分支，也是计算机图形学、机器学习、深度学习、量子力学、数值计算、金融建模和现代优化理论的核心数学语言~\cite{strang-la,axler-ladw}。在\ref{part:sets}（集合论）所建立的数系、关系与映射框架之上，本部分将系统阐述从基础线性对象到现代矩阵分析与张量代数的完整理论。除特别说明外，正文默认在实数域 $\RR$ 上展开讨论（基础数系约定参见~\tabref{tab:sets:number-sets}），涉及复数域 $\CC$ 或一般数域 $\FF$ 时将单独标明。
+
+\section{标量、向量、矩阵与张量}\label{sec:la:objects}
+
+在进入抽象的向量空间公理之前，首先明确线性代数中最常打交道的四类基本对象：标量、向量、矩阵与张量。它们既可视为不同阶数的多维数值数组，又各自承载着特定的几何与多线性语义。
+
+\begin{definition}{标量与向量}\label{def:la:scalar-vector}
+  标量（Scalar）是指取自给定数域（通常为 $\RR$ 或 $\CC$）的单个数值，例如质量、温度、长度或优化步长。向量空间中的元素称为向量（Vector）。在有限维实坐标空间 $\RR^n$ 中，向量默认表示为由 $n$ 个有序实数排成的列向量：
+  \begin{equation}\label{eq:la:vector}
+    \vb{v} = \begin{pmatrix} v_1 \\ v_2 \\ \vdots \\ v_n \end{pmatrix} \in \RR^n.
+  \end{equation}
+\end{definition}
+
+虽然在几何直观中常把二维或三维向量想象成带箭头的有向线段，但在现代数学与科学计算中，向量可以表示特征样本、离散信号、多项式系数乃至连续函数。为行文简洁，正文中书写行内列向量时亦常用转置记号 $\vb{v} = (v_1, v_2, \dots, v_n)^T$。常见向量记号与分类汇总于~\tabref{tab:la:vector-notations}。
+
+\begin{table}[H]
+  \centering
+  \caption{常用向量类型与数学记号}\label{tab:la:vector-notations}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{概念} & \textbf{英文名称} & \textbf{数学表示} \\
+    \midrule
+    行向量 & Row Vector & $\vb{v}^T \in \RR^{1 \times n}$ \\
+    列向量 & Column Vector & $\vb{v} \in \RR^{n \times 1}$ \\
+    零向量 & Zero Vector & $\vb{0} = (0, \dots, 0)^T$ \\
+    单位向量 & Unit Vector & 满足 $\norm{\vb{v}}_2 = 1$ 的向量 \\
+    标准基向量 & Standard Basis Vector & $\vb{e}_i$（第 $i$ 分量为 $1$，其余为 $0$） \\
+    位置向量 & Position Vector & $\vb{p} \in \RR^n$ \\
+    方向向量 & Direction Vector & $\vb{d} \in \RR^n$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+将若干同维列向量并排组织，便得到线性代数最核心的计算载体——矩阵。
+
+\begin{definition}{矩阵}\label{def:la:matrix}
+  按 $m$ 行 $n$ 列排布的二维数表称为 $m \times n$ 矩阵（Matrix）。实数域上的 $m \times n$ 矩阵记作
+  \begin{equation}\label{eq:la:matrix}
+    A = \begin{pmatrix}
+      a_{11} & a_{12} & \cdots & a_{1n} \\
+      a_{21} & a_{22} & \cdots & a_{2n} \\
+      \vdots & \vdots & \ddots & \vdots \\
+      a_{m1} & a_{m2} & \cdots & a_{mn}
+    \end{pmatrix} \in \RR^{m \times n},
+  \end{equation}
+  其中 $a_{ij}$（亦记作 $A_{ij}$ 或 $(A)_{ij}$）表示第 $i$ 行第 $j$ 列的元素。
+\end{definition}
+
+矩阵之所以在几乎所有定量学科中占据中心地位，是因为它同时扮演着多重角色：在代数中表示线性映射与线性方程组，在统计学中存储样本数据与协方差结构，在几何与优化中刻画二次型、内积与度量。
+
+\begin{definition}{张量}\label{def:la:tensor-intro}
+  在数值计算与深度学习中，张量（Tensor）常被表示为带有若干轴的多维数组；在严格的多线性代数意义上，张量是定义在向量空间及其对偶空间上的多线性对象，其分量在基变换下遵循确定的协变与逆变规律（详述见第~\ref{sec:la:tensors}~节）。
+\end{definition}
+
+从指标个数（即张量阶数）来看，标量、向量与矩阵均可视为低阶张量的特例，其阶数、数组形状与分量记号对照如~\tabref{tab:la:tensor-orders}~所示。
+
+\begin{table}[H]
+  \centering
+  \caption{标量、向量、矩阵与高阶张量的阶数与分量表示}\label{tab:la:tensor-orders}
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{对象} & \textbf{阶数} & \textbf{形状示例} & \textbf{分量表示} \\
+    \midrule
+    标量（Scalar） & $0$ & $()$ & $a$ \\
+    向量（Vector） & $1$ & $(n,)$ & $v_i$ \\
+    矩阵（Matrix） & $2$ & $(m, n)$ & $A_{ij}$ \\
+    三阶张量（Third-order Tensor） & $3$ & $(m, n, p)$ & $T_{ijk}$ \\
+    高阶张量（Higher-order Tensor） & $k$ & $(n_1, \dots, n_k)$ & $T_{i_1 \cdots i_k}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{remark}
+  务必区分张量的阶数（Tensor Order，即指标的个数）与矩阵的秩（Matrix Rank，即线性无关行或列的最大数目）。例如，一个 $5 \times 5$ 的单位矩阵是二阶张量，但其矩阵秩为 $5$；一个三阶秩一张量的阶数为 $3$，而其张量秩为 $1$。
+\end{remark}
+
+\section{向量运算、范数与距离}\label{sec:la:vector-ops}
+
+向量的基本线性结构由加法与数乘确定，而几何直觉——诸如长度、夹角、正交性与距离——则由内积、范数与外积等运算赋予。
+
+\subsection{线性运算与多种向量乘积}
+
+对同维向量 $\vb{a}, \vb{b} \in \RR^n$ 与标量 $\lambda \in \RR$，向量加法与数乘按分量逐一定义：
+\[
+  \vb{a} + \vb{b} = \begin{pmatrix} a_1 + b_1 \\ a_2 + b_2 \\ \vdots \\ a_n + b_n \end{pmatrix},
+  \qquad
+  \lambda \vb{v} = \begin{pmatrix} \lambda v_1 \\ \lambda v_2 \\ \vdots \\ \lambda v_n \end{pmatrix}.
+\]
+几何上，加法将两个位移首尾相接合成总位移；数乘沿原直线缩放向量长度，并在 $\lambda < 0$ 时反转其方向。
+
+向量之间存在四种性质迥异的乘积，各自服务于不同的代数与几何目的。
+
+\begin{definition}{欧氏点积}\label{def:la:dot}
+  对 $\vb{a}, \vb{b} \in \RR^n$，其欧氏点积（Dot Product）定义为
+  \begin{equation}\label{eq:la:dot}
+    \vb{a} \cdot \vb{b} = \vb{a}^T \vb{b} = \sum_{i=1}^n a_i b_i.
+  \end{equation}
+  当 $\vb{a}, \vb{b}$ 均非零时，点积满足几何表示 $\vb{a} \cdot \vb{b} = \norm{\vb{a}}_2 \norm{\vb{b}}_2 \cos\theta$，其中 $\theta \in [0, \pi]$ 为两向量的夹角。
+\end{definition}
+
+点积将两个向量映射为一个标量，是计算夹角、正交投影、方向相似度与物理做功的基础。在三维欧氏空间 $\RR^3$ 中，还可以定义保持向量输出的叉积（Cross Product）：
+\begin{equation}\label{eq:la:cross}
+  \vb{a} \times \vb{b} = \begin{pmatrix} a_2 b_3 - a_3 b_2 \\ a_3 b_1 - a_1 b_3 \\ a_1 b_2 - a_2 b_1 \end{pmatrix}.
+\end{equation}
+直接计算可知 $\vb{a}^T (\vb{a} \times \vb{b}) = \vb{b}^T (\vb{a} \times \vb{b}) = 0$，即叉积同时垂直于两个输入向量；其方向遵循右手定则，欧氏模长为 $\norm{\vb{a} \times \vb{b}}_2 = \norm{\vb{a}}_2 \norm{\vb{b}}_2 \sin\theta$，恰等于两向量所张平行四边形的面积。叉积广泛用于三维曲面法线、切线空间构造以及力学中的力矩与角动量分析。
+
+需注意区分三维叉积与适用于任意维度的外积（Outer Product，亦称张量积）。对任意 $\vb{a} \in \RR^m$ 与 $\vb{b} \in \RR^n$，二者的外积生成一个 $m \times n$ 矩阵：
+\begin{equation}\label{eq:la:outer}
+  \vb{a} \otimes \vb{b} = \vb{a}\vb{b}^T = \begin{pmatrix}
+    a_1 b_1 & \cdots & a_1 b_n \\
+    \vdots & \ddots & \vdots \\
+    a_m b_1 & \cdots & a_m b_n
+  \end{pmatrix} \in \RR^{m \times n}.
+\end{equation}
+由于该矩阵的每一列都是 $\vb{a}$ 的标量倍数，只要 $\vb{a} \neq \vb{0}$ 且 $\vb{b} \neq \vb{0}$，外积矩阵的秩恒为 $1$。这正是后续谱分解与奇异值分解将复杂矩阵拆分为秩一分量之和的代数根源。
+
+此外，在信号处理与神经网络中还频繁使用要求形状一致的阿达玛积（Hadamard Product，即逐元素乘积），记作 $\vb{a} \odot \vb{b}$，其分量为 $(\vb{a} \odot \vb{b})_i = a_i b_i$；该定义可直接推广至同尺寸矩阵 $(A \odot B)_{ij} = A_{ij} B_{ij}$。
+
+\subsection{向量范数、投影与距离度量}
+
+为了在抽象向量空间中严格刻画向量的大小与逼近误差，需要引入满足三条几何公理的范数概念。
+
+\begin{definition}{向量范数}\label{def:la:vec-norm}
+  设 $V$ 为数域 $\FF$（$\RR$ 或 $\CC$）上的向量空间。若映射 $\norm{\cdot} : V \to [0, +\infty)$ 对任意 $\vb{x}, \vb{y} \in V$ 与 $\alpha \in \FF$ 满足以下三条公理：
+  \begin{enumerate}
+    \item 正定性：$\norm{\vb{x}} \ge 0$，且 $\norm{\vb{x}} = 0 \iff \vb{x} = \vb{0}$；
+    \item 绝对齐次性：$\norm{\alpha \vb{x}} = \abs{\alpha}\norm{\vb{x}}$；
+    \item 三角不等式：$\norm{\vb{x} + \vb{y}} \le \norm{\vb{x}} + \norm{\vb{y}}$，
+  \end{enumerate}
+  则称 $\norm{\cdot}$ 为 $V$ 上的向量范数（Vector Norm）。在 $\RR^n$ 上，对任意实数 $p \ge 1$，定义 $L_p$ 范数为
+  \begin{equation}\label{eq:la:lp-norm}
+    \norm{\vb{x}}_p = \left(\sum_{i=1}^n \abs{x_i}^p\right)^{1/p}.
+  \end{equation}
+\end{definition}
+
+常用的向量范数及其几何特征汇总于~\tabref{tab:la:vector-norms}。当 $p$ 从 $1$ 连续增大至 $+\infty$ 时，二维平面中单位球 $\setof{\vb{x} \in \RR^2}{\norm{\vb{x}}_p \le 1}$ 的几何轮廓从顶点落在坐标轴上的菱形平滑过渡为标准欧氏圆，最终趋近于正方形（见~\figref{fig:la:lp-balls}）。正是 $L_1$ 单位球在坐标轴上的尖角几何，使得 $L_1$ 正则化（如 Lasso 回归）倾向于产生稀疏解。
+
+\begin{table}[H]
+  \centering
+  \caption{常用向量范数及其定义与几何含义}\label{tab:la:vector-norms}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{范数名称} & \textbf{数学公式} & \textbf{几何与统计含义} \\
+    \midrule
+    $L_1$ 范数 & $\norm{\vb{x}}_1 = \sum_{i=1}^n \abs{x_i}$ & 曼哈顿范数，促进稀疏性 \\
+    $L_2$ 范数 & $\norm{\vb{x}}_2 = \sqrt{\sum_{i=1}^n x_i^2}$ & 欧几里得长度，旋转不变 \\
+    $L_p$ 范数 & $\norm{\vb{x}}_p = (\sum_{i=1}^n \abs{x_i}^p)^{1/p}$ & 广义 $p$-范数（$p \ge 1$） \\
+    $L_\infty$ 范数 & $\norm{\vb{x}}_\infty = \max_{1 \le i \le n} \abs{x_i}$ & 最大分量范数（切比雪夫范数） \\
+    $L_0$“范数” & $\norm{\vb{x}}_0 = \abs{\setof{i}{x_i \neq 0}}$ & 非零分量个数（违背齐次性，非真范数） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\linewidth]{la_lp_balls.pdf}
+  \caption{二维空间中 $L_1, L_2, L_4, L_\infty$ 范数的单位球轮廓}\label{fig:la:lp-balls}
+\end{figure}
+
+对任意非零向量 $\vb{v} \in \RR^n$，将其除以自身欧氏长度得到归一化（单位化）向量 $\hat{\vb{v}} = \vb{v} / \norm{\vb{v}}_2$，它保留了 $\vb{v}$ 的方向而将长度规范为 $1$。在几何分解中，将向量 $\vb{a}$ 正交投影到非零向量 $\vb{b}$ 所张直线上的公式为
+\begin{equation}\label{eq:la:vec-proj}
+  \proj_{\vb{b}} \vb{a} = \frac{\vb{a}^T \vb{b}}{\vb{b}^T \vb{b}} \vb{b},
+\end{equation}
+容易验证残差向量 $\vb{a} - \proj_{\vb{b}}\vb{a}$ 与 $\vb{b}$ 正交：$\vb{b}^T (\vb{a} - \proj_{\vb{b}}\vb{a}) = 0$。
+
+向量范数自然诱导空间上的距离 $d(\vb{a}, \vb{b}) = \norm{\vb{a} - \vb{b}}$。在数据分析与统计建模中，除各 $L_p$ 距离外，还常使用衡量方向一致性的余弦相似度以及计入变量相关性与尺度差异的马氏距离（要求协方差矩阵 $\Sigma$ 对称正定），各项公式归纳于~\tabref{tab:la:distances}。
+
+\begin{table}[H]
+  \centering
+  \caption{常见距离度量与相似度公式}\label{tab:la:distances}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{概念} & \textbf{公式} \\
+    \midrule
+    欧氏距离（Euclidean Distance） & $\norm{\vb{a} - \vb{b}}_2 = \sqrt{\sum_{i=1}^n (a_i - b_i)^2}$ \\
+    曼哈顿距离（Manhattan Distance） & $\norm{\vb{a} - \vb{b}}_1 = \sum_{i=1}^n \abs{a_i - b_i}$ \\
+    闵可夫斯基距离（Minkowski Distance） & $\norm{\vb{a} - \vb{b}}_p = \left(\sum_{i=1}^n \abs{a_i - b_i}^p\right)^{1/p}$ \\
+    切比雪夫距离（Chebyshev Distance） & $\norm{\vb{a} - \vb{b}}_\infty = \max_i \abs{a_i - b_i}$ \\
+    余弦相似度（Cosine Similarity） & $\dfrac{\vb{a}^T \vb{b}}{\norm{\vb{a}}_2 \norm{\vb{b}}_2}$（$\vb{a}, \vb{b} \neq \vb{0}$） \\
+    马氏距离（Mahalanobis Distance） & $\sqrt{(\vb{a} - \vb{b})^T \Sigma^{-1} (\vb{a} - \vb{b})}$（$\Sigma \succ 0$） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{矩阵运算与克罗内克积}\label{sec:la:matrix-ops}
+
+\subsection{线性运算、矩阵乘法与转置共轭}
+
+同尺寸矩阵的加法与数乘同样按分量定义：$(A + B)_{ij} = A_{ij} + B_{ij}$，$(\lambda A)_{ij} = \lambda A_{ij}$。矩阵乘法则体现了线性变换的复合结构：若 $A \in \RR^{m \times n}$，$B \in \RR^{n \times p}$，则乘积 $AB \in \RR^{m \times p}$ 的第 $(i, j)$ 元素为左矩阵第 $i$ 行与右矩阵第 $j$ 列的点积：
+\begin{equation}\label{eq:la:matmul}
+  (AB)_{ij} = \sum_{k=1}^n A_{ik} B_{kj}.
+\end{equation}
+在列向量约定下，$AB\vb{x} = A(B\vb{x})$ 对应先施加线性变换 $B$、再施加线性变换 $A$。除了逐元素点积视角外，矩阵乘法还有另外三种富有洞察力的等价视角：按列视角中 $AB$ 的第 $j$ 列是 $A$ 各列的线性组合（系数为 $B$ 的第 $j$ 列）；按行视角中 $AB$ 的第 $i$ 行是 $B$ 各行的线性组合；按外积展开视角中 $AB = \sum_{k=1}^n \vb{a}_k \vb{b}_k^T$（$\vb{a}_k$ 为 $A$ 的第 $k$ 列，$\vb{b}_k^T$ 为 $B$ 的第 $k$ 行），它直接将乘积拆解为 $n$ 个秩一矩阵之和。
+
+矩阵乘法满足结合律 $(AB)C = A(BC)$、左右分配律 $A(B+C) = AB + AC$ 与 $(A+B)C = AC + BC$，以及数乘相容性 $\lambda(AB) = (\lambda A)B = A(\lambda B)$。然而，与实数乘法存在两项根本差异：其一，矩阵乘法一般不满足交换律，即通常 $AB \neq BA$（甚至一侧有定义而另一侧无定义）；其二，消去律一般不成立，非零矩阵之积可能为零矩阵（称为零因子），故由 $AB = AC$ 不能推出 $B = C$，除非 $A$ 左可逆。
+
+矩阵的转置（Transpose）定义为 $(A^T)_{ij} = A_{ji}$，满足 $(A^T)^T = A$ 与反序律 $(AB)^T = B^T A^T$。对于复矩阵 $A \in \CC^{m \times n}$，记逐元素复共轭矩阵为 $\overline{A}_{ij} = \overline{a_{ij}}$，定义共轭转置（Conjugate Transpose / Hermitian Transpose）为
+\[
+  A^H = A^* = \overline{A}^T,
+\]
+它同样满足反序律 $(AB)^H = B^H A^H$，是复数域上内积、酉矩阵与埃尔米特矩阵的核心运算。
+
+\subsection{矩阵的迹及其循环不变性}
+
+\begin{definition}{矩阵的迹}\label{def:la:trace}
+  设 $A \in \FF^{n \times n}$ 为方阵，其主对角线元素之和称为 $A$ 的迹（Trace），记作
+  \begin{equation}\label{eq:la:trace}
+    \tr(A) = \sum_{i=1}^n A_{ii}.
+  \end{equation}
+\end{definition}
+
+迹算子是线性的，满足 $\tr(\alpha A + \beta B) = \alpha \tr(A) + \beta \tr(B)$ 且 $\tr(A^T) = \tr(A)$。它在矩阵微积分与量子力学中最常被运用的性质是循环不变性。
+
+\begin{proposition}{迹的循环不变性}\label{prop:la:trace-cyclic}
+  对任意尺寸兼容使得乘积为方阵的矩阵 $A \in \FF^{m \times n}$ 与 $B \in \FF^{n \times m}$，有
+  \begin{equation}\label{eq:la:trace-cyclic}
+    \tr(AB) = \tr(BA).
+  \end{equation}
+  推广至多个兼容矩阵，迹在循环置换下保持不变：$\tr(ABC) = \tr(BCA) = \tr(CAB)$。
+\end{proposition}
+\begin{proof}
+  直接按矩阵乘法~\eqref{eq:la:matmul}~与迹的定义展开，交换有限双重求和次序即得：
+  \[
+    \tr(AB) = \sum_{i=1}^m (AB)_{ii} = \sum_{i=1}^m \sum_{k=1}^n A_{ik} B_{ki}
+    = \sum_{k=1}^n \sum_{i=1}^m B_{ki} A_{ik} = \sum_{k=1}^n (BA)_{kk} = \tr(BA).
+  \]
+  三矩阵情形将 $AB$ 视作整体并重复应用式~\eqref{eq:la:trace-cyclic}~即证。
+\end{proof}
+
+需要警惕的是，循环不变性并不允许任意交换乘积中矩阵的相对次序；对于三个以上矩阵，一般 $\tr(ABC) \neq \tr(ACB)$。
+
+\subsection{克罗内克积、向量化与分块矩阵}
+
+在处理矩阵方程（如西尔维斯特方程 $AX + XB = C$）、多元高斯分布与矩阵微积分时，将矩阵运算转化为向量线性变换的利器是克罗内克积与列优先向量化。
+
+\begin{definition}{克罗内克积与列优先向量化}\label{def:la:kron-vec}
+  设 $A \in \FF^{m \times n}$，$B \in \FF^{p \times q}$，定义二者的克罗内克积（Kronecker Product）$A \otimes B \in \FF^{(mp) \times (nq)}$ 为如下分块矩阵：
+  \begin{equation}\label{eq:la:kron}
+    A \otimes B = \begin{pmatrix}
+      a_{11} B & \cdots & a_{1n} B \\
+      \vdots & \ddots & \vdots \\
+      a_{m1} B & \cdots & a_{mn} B
+    \end{pmatrix}.
+  \end{equation}
+  将矩阵 $X = [\vb{x}_1, \vb{x}_2, \dots, \vb{x}_n] \in \FF^{m \times n}$ 按列依次首尾拼接为单个长列向量，称为列优先向量化（Vectorization）：
+  \[
+    \vecop(X) = \begin{pmatrix} \vb{x}_1 \\ \vb{x}_2 \\ \vdots \\ \vb{x}_n \end{pmatrix} \in \FF^{mn}.
+  \]
+\end{definition}
+
+例如对二阶矩阵
+\[
+  X = \begin{pmatrix} a & b \\ c & d \end{pmatrix},
+\]
+其列优先向量化结果为 $\vecop(X) = (a, c, b, d)^T$。克罗内克积满足混合乘积律 $(A \otimes B)(C \otimes D) = (AC) \otimes (BD)$（当维度兼容时）与转置律 $(A \otimes B)^T = A^T \otimes B^T$，并与向量化通过下述经典恒等式紧密相连。
+
+\begin{proposition}{向量化与克罗内克积恒等式}\label{prop:la:vec-kron}
+  对任意维度兼容的矩阵 $A \in \FF^{m \times p}$、$X \in \FF^{p \times q}$ 与 $B \in \FF^{q \times n}$，在列优先向量化约定下恒有
+  \begin{equation}\label{eq:la:vec-kron}
+    \vecop(AXB) = (B^T \otimes A)\,\vecop(X).
+  \end{equation}
+\end{proposition}
+\begin{proof}
+  将 $X$ 按列分块为 $X = [\vb{x}_1, \dots, \vb{x}_q]$，并将 $B$ 的第 $j$ 列记作 $\vb{b}_j = (b_{1j}, \dots, b_{qj})^T$（$1 \le j \le n$）。由矩阵乘法的列组合视角，$AXB$ 的第 $j$ 列为
+  \[
+    (AXB)_{:, j} = A(X \vb{b}_j) = A \sum_{k=1}^q b_{kj} \vb{x}_k = \sum_{k=1}^q (b_{kj} A) \vb{x}_k.
+  \]
+  另一方面，$(B^T)_{jk} = b_{kj}$，故按克罗内克积的定义~\eqref{eq:la:kron}，$B^T \otimes A$ 的第 $j$ 个块行恰好为 $[b_{1j} A, \, b_{2j} A, \, \dots, \, b_{qj} A]$。将该块行右乘长列向量 $\vecop(X) = (\vb{x}_1^T, \dots, \vb{x}_q^T)^T$，所得第 $j$ 个长度为 $m$ 的子向量恰为 $\sum_{k=1}^q (b_{kj} A)\vb{x}_k$。由于所有 $j = 1, \dots, n$ 均逐块一致，式~\eqref{eq:la:vec-kron}~得证。
+\end{proof}
+
+类似地，将大型矩阵划分为若干尺寸兼容的子矩阵即得到分块矩阵（Block Matrix），例如
+\[
+  M = \begin{pmatrix} A & B \\ C & D \end{pmatrix}.
+\]
+只要相邻矩阵的列分块与行分块尺寸匹配，分块矩阵的乘法、转置和求逆均按形式与标量元素一致的规则进行（唯一须注意子块乘法不可交换）。分块思想在舒尔补（定义~\ref{def:la:schur-comp}）与 Cholesky 分解证明（定理~\ref{thm:la:cholesky}）中将发挥关键作用。
+
+\section{常见特殊矩阵}\label{sec:la:special-matrices}
+
+具有特定对称性、正交性、稀疏性或代数约束的矩阵在理论推导与工程计算中反复出现~\cite{horn-johnson-matrix}。为便于检索与对比，我们将常见特殊矩阵按“结构与对称类”及“代数性质与统计结构类”分别归纳于~\tabref{tab:la:special-matrices-1}~与~\tabref{tab:la:special-matrices-2}。
+
+\begin{table}[H]
+  \centering
+  \caption{常见特殊矩阵分类（一）：基本形状、对称性与正交结构}\label{tab:la:special-matrices-1}
+  \begin{tabular}{llp{0.46\linewidth}}
+    \toprule
+    \textbf{中文名称} & \textbf{英文名称} & \textbf{定义或核心性质} \\
+    \midrule
+    方阵 / 矩形矩阵 & Square / Rectangular Matrix & 行数等于列数（$m = n$）或不等于列数（$m \neq n$） \\
+    零矩阵 & Zero Matrix & 所有元素均为 $0$ \\
+    单位矩阵 & Identity Matrix & 方阵且 $I_{ij} = \delta_{ij}$ \\
+    对角 / 数量矩阵 & Diagonal / Scalar Matrix & 非主对角元素全为 $0$；数量矩阵满足 $A = \lambda I$ \\
+    上 / 下三角矩阵 & Upper / Lower Triangular & 主对角线以下（或以上）元素全为 $0$ \\
+    对称矩阵 & Symmetric Matrix & 实方阵满足 $A^T = A$ \\
+    反对称矩阵 & Skew-Symmetric Matrix & 实方阵满足 $A^T = -A$（主对角线必全为 $0$） \\
+    埃尔米特矩阵 & Hermitian Matrix & 复方阵满足 $A^H = A$ \\
+    反埃尔米特矩阵 & Skew-Hermitian Matrix & 复方阵满足 $A^H = -A$ \\
+    正交矩阵 & Orthogonal Matrix & 实方阵满足 $Q^T Q = Q Q^T = I$ \\
+    酉矩阵 & Unitary Matrix & 复方阵满足 $U^H U = U U^H = I$ \\
+    正规矩阵 & Normal Matrix & 满足 $A A^H = A^H A$（包含实对称、正交与埃尔米特阵） \\
+    旋转矩阵 & Rotation Matrix & 满足 $R^T R = I$ 且 $\det(R) = 1$ \\
+    反射矩阵 & Reflection Matrix & 正交且行列式为 $-1$，表示几何镜像反射 \\
+    置换矩阵 & Permutation Matrix & 每行每列恰含一个 $1$、其余为 $0$，用于交换行或列 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{常见特殊矩阵分类（二）：代数约束、稀疏结构与统计矩阵}\label{tab:la:special-matrices-2}
+  \begin{tabular}{llp{0.46\linewidth}}
+    \toprule
+    \textbf{中文名称} & \textbf{英文名称} & \textbf{定义或核心性质} \\
+    \midrule
+    奇异 / 非奇异矩阵 & Singular / Nonsingular & 方阵不可逆（$\det A = 0$）或可逆（$\det A \neq 0$） \\
+    稀疏 / 稠密矩阵 & Sparse / Dense Matrix & 绝大多数元素为 $0$，或大部分元素非零 \\
+    带状矩阵 & Banded Matrix & 非零元素集中在主对角线附近的窄带内 \\
+    投影 / 幂等矩阵 & Projection / Idempotent & 满足 $P^2 = P$（若同时对称则为正交投影矩阵） \\
+    幂零矩阵 & Nilpotent Matrix & 存在正整数 $k \ge 1$ 使 $A^k = 0$ \\
+    对合矩阵 & Involutory Matrix & 满足 $A^2 = I$（即自身为其逆矩阵） \\
+    托普利茨矩阵 & Toeplitz Matrix & 每条平行于主对角线的对角线元素相等（$A_{ij} = c_{i-j}$） \\
+    汉克尔矩阵 & Hankel Matrix & 每条平行于反对角线的对角线元素相等（$A_{ij} = c_{i+j}$） \\
+    范德蒙德矩阵 & Vandermonde Matrix & $V_{ij} = x_i^{j-1}$，用于多项式插值 \\
+    格拉姆矩阵 & Gram Matrix & $G_{ij} = \inner{\vb{v}_i}{\vb{v}_j}$，恒对称半正定 \\
+    随机矩阵 & Stochastic Matrix & 元素非负，且每行（或每列）元素之和为 $1$ \\
+    协方差矩阵 & Covariance Matrix & 描述随机向量各分量间协方差的对称半正定矩阵 \\
+    正定矩阵 & Positive Definite Matrix & 对称且对任意非零 $\vb{x}$ 恒有 $\vb{x}^T A \vb{x} > 0$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}

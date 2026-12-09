@@ -1,0 +1,39 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+\documentclass[lang=cn,10pt,green,newtx,thmcnt=chapter,chinesefont=portable,bibend=biber,bibstyle=ieee,citestyle=numeric-comp]{vividbook}
+
+\definecolor{customcolor}{RGB}{245, 250, 246}
+\colorlet{coverlinecolor}{customcolor}
+
+\input{styles/mathmacros}
+\addbibresource{references/library.bib}
+
+\title{数学笔记}
+\subtitle{Foundations of Modern Mathematics}
+\author{Yao Jie}
+\date{2026 年修订版}
+\version{第一版}
+\extrainfo{集合论 · 线性代数 · 微积分与数学分析 · 概率论 · 数理统计 · 随机过程与随机微积分}
+
+\setcounter{tocdepth}{1}
+
+\begin{document}
+
+\maketitle
+
+\frontmatter
+\tableofcontents
+
+\mainmatter
+\input{parts/01-set-theory/main}
+\input{parts/02-linear-algebra/main}
+\input{parts/03-calculus/main}
+\input{parts/04-probability-theory/main}
+\input{parts/05-mathematical-statistics/main}
+\input{parts/06-stochastic-processes/main}
+
+\stopcontents[parts]
+\backmatter
+\printbibliography[heading=bibintoc, title={参考文献}]
+
+\end{document}

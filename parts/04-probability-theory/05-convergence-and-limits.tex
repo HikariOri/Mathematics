@@ -1,0 +1,309 @@
+\chapter{极限定理与概率不等式}\label{ch:prob:limits}
+
+当独立随机试验重复进行成千上万次时，微观个体的不可预测性会在宏观汇总中涌现出惊人的确定性与普适形态——样本均值向总体均值收敛（大数定律），标准化涨落向正态分布坍缩（中心极限定理）。本章首先严格区分随机变量序列的四种收敛模式，随后利用特征函数与集中不等式证明经典极限定理，并系统建立从矩界到指数集中界的概率不等式工具箱~\cite{durrett-probability,billingsley-pm,ross-probability}。
+
+\section{随机变量序列的收敛模式}\label{sec:prob:convergence}
+
+\subsection{四种主要收敛模式及其蕴含关系}
+
+由于随机变量是样本空间上的可测函数，讨论序列 $\{X_n\}_{n=1}^\infty$ 趋近于 $X$ 存在多种严格程度不同的数学刻画。
+
+\begin{definition}{随机变量序列的四种收敛}\label{def:prob:convergence}
+  设 $\{X_n\}_{n=1}^\infty$ 与 $X$ 为实值随机变量（前三种模式要求定义在同一概率空间 $(\Omega, \mathcal{F}, \PP)$ 上）：
+  \begin{enumerate}
+    \item 几乎必然收敛（Almost Sure Convergence），记作 $X_n \xrightarrow{\mathrm{a.s.}} X$，若
+    \begin{equation}\label{eq:prob:conv-as}
+      \prob{\setof{\omega \in \Omega}{\lim_{n \to \infty} X_n(\omega) = X(\omega)}} = 1;
+    \end{equation}
+    \item $L^p$ 收敛（$p \ge 1$；特别地 $p = 2$ 时称为均方收敛），记作 $X_n \xrightarrow{L^p} X$，若
+    \begin{equation}\label{eq:prob:conv-lp}
+      \lim_{n \to \infty} \expect{\abs{X_n - X}^p} = 0;
+    \end{equation}
+    \item 依概率收敛（Convergence in Probability），记作 $X_n \xrightarrow{P} X$，若对任意 $\varepsilon > 0$，均有
+    \begin{equation}\label{eq:prob:conv-prob}
+      \lim_{n \to \infty} \prob{\abs{X_n - X} \ge \varepsilon} = 0;
+    \end{equation}
+    \item 依分布收敛（Convergence in Distribution 或弱收敛），记作 $X_n \xrightarrow{d} X$，若在 $F_X$ 的每一个连续点 $x \in \RR$ 处均有
+    \begin{equation}\label{eq:prob:conv-dist}
+      \lim_{n \to \infty} F_{X_n}(x) = F_X(x).
+    \end{equation}
+  \end{enumerate}
+\end{definition}
+
+上述四种收敛模式满足如下严格的强弱层级关系：
+\begin{equation}\label{eq:prob:conv-hierarchy}
+  X_n \xrightarrow{\mathrm{a.s.}} X \implies X_n \xrightarrow{P} X \implies X_n \xrightarrow{d} X, \qquad
+  X_n \xrightarrow{L^p} X \implies X_n \xrightarrow{P} X \quad (p \ge 1),
+\end{equation}
+且由李雅普诺夫不等式（本质为琴生不等式），若 $p > q \ge 1$，则 $L^p$ 收敛蕴含 $L^q$ 收敛。
+
+\begin{proposition}{收敛模式间的基本蕴含证明}\label{prop:prob:conv-implications}
+  几乎必然收敛与 $L^p$ 收敛（$p \ge 1$）均蕴含依概率收敛，且依概率收敛蕴含依分布收敛。
+\end{proposition}
+\begin{proof}
+  首先设 $X_n \xrightarrow{\mathrm{a.s.}} X$。任取 $\varepsilon > 0$，令 $B_m = \bigcup_{n=m}^\infty \{|X_n - X| \ge \varepsilon\}$。显然 $B_1 \supseteq B_2 \supseteq \cdots$，且 $\bigcap_{m=1}^\infty B_m = \limsup_{n \to \infty}\{|X_n - X| \ge \varepsilon\}$ 中的每个样本点均不满足 $X_n(\omega) \to X(\omega)$，故 $\prob{\bigcap_{m=1}^\infty B_m} = 0$。由概率测度的上连续性（定理~\ref{thm:prob:continuity}），
+  \[
+    0 \le \limsup_{n \to \infty} \prob{\abs{X_n - X} \ge \varepsilon} \le \lim_{m \to \infty} \prob{B_m} = \prob{\bigcap_{m=1}^\infty B_m} = 0,
+  \]
+  故 $X_n \xrightarrow{P} X$。其次，若 $X_n \xrightarrow{L^p} X$，由马尔可夫不等式（定理~\ref{thm:prob:markov-chebyshev}）立得
+  \[
+    \prob{\abs{X_n - X} \ge \varepsilon} = \prob{\abs{X_n - X}^p \ge \varepsilon^p} \le \frac{\expect{\abs{X_n - X}^p}}{\varepsilon^p} \to 0.
+  \]
+  最后，设 $X_n \xrightarrow{P} X$，$x$ 为 $F_X$ 的连续点。对任意 $\varepsilon > 0$，利用事件包含 $\{X_n \le x\} \subseteq \{X \le x + \varepsilon\} \cup \{|X_n - X| \ge \varepsilon\}$ 得 $F_{X_n}(x) \le F_X(x + \varepsilon) + \prob{|X_n - X| \ge \varepsilon}$；对称地，$F_X(x - \varepsilon) \le F_{X_n}(x) + \prob{|X_n - X| \ge \varepsilon}$。令 $n \to \infty$ 得 $F_X(x - \varepsilon) \le \liminf F_{X_n}(x) \le \limsup F_{X_n}(x) \le F_X(x + \varepsilon)$，再令 $\varepsilon \to 0^+$ 并利用 $F_X$ 在 $x$ 处连续即证 $F_{X_n}(x) \to F_X(x)$。
+\end{proof}
+
+需要警惕的是，几乎必然收敛与 $L^p$ 收敛互不蕴含，且除极限为确定常数 $c$ 时 $X_n \xrightarrow{d} c \iff X_n \xrightarrow{P} c$ 外，上述逆蕴含一般均不成立。各类关系的补充条件与经典反例归结于~\tabref{tab:prob:convergence}。
+
+\begin{table}[H]
+  \centering
+  \caption{随机变量序列收敛模式的蕴含关系与典型反例}\label{tab:prob:convergence}
+  \begin{tabular}{llp{7.2cm}}
+    \toprule
+    \textbf{收敛关系} & \textbf{是否成立} & \textbf{补充说明与典型反例} \\
+    \midrule
+    $\mathrm{a.s.} \implies P$ & 成立 & 由概率测度连续性保证；反之仅保证存在几乎必然收敛的子列 \\
+    $L^p \implies P$ & 成立 & 由马尔可夫不等式推出；逆向成立需附加一致可积性条件 \\
+    $\mathrm{a.s.} \iff L^2$ & 互不蕴含 & $X_n = n\ind{(0, 1/n)}$ 满足 $\mathrm{a.s.} \to 0$ 但 $L^2$ 发散；打字机序列 $L^2 \to 0$ 但处处不收敛 \\
+    $P \implies d$ & 成立 & 逆向一般不成立（如 $X_n = (-1)^n Z$）；仅当极限为常数 $c$ 时 $d \implies P$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{连续映射定理、斯卢茨基定理与勒维连续性定理}
+
+在渐近统计推断中，下面三条定理是将收敛性质沿复合函数、代数运算与特征函数传递的核心工具（严格测度论证明详见~\cite{durrett-probability,billingsley-pm}）。
+
+\begin{theorem}{连续映射定理（Continuous Mapping Theorem）}\label{thm:prob:cmt}
+  设函数 $g : \RR^d \to \RR^m$ 的不连续点集 $D_g$ 满足 $\prob{\vb{X} \in D_g} = 0$。若 $\vb{X}_n \to \vb{X}$ 按几乎必然、依概率或依分布收敛，则 $g(\vb{X}_n) \to g(\vb{X})$ 按相应的收敛模式成立。
+\end{theorem}
+
+\begin{theorem}{斯卢茨基定理（Slutsky's Theorem）}\label{thm:prob:slutsky}
+  设 $X_n \xrightarrow{d} X$ 且 $Y_n \xrightarrow{P} c$（$c \in \RR$ 为确定常数），则
+  \begin{equation}\label{eq:prob:slutsky}
+    X_n + Y_n \xrightarrow{d} X + c, \qquad X_n Y_n \xrightarrow{d} c X, \qquad \frac{X_n}{Y_n} \xrightarrow{d} \frac{X}{c} \quad (c \neq 0).
+  \end{equation}
+\end{theorem}
+
+\begin{theorem}{勒维连续性定理（Lévy's Continuity Theorem）}\label{thm:prob:levy-cont}
+  随机变量序列 $X_n \xrightarrow{d} X$ 当且仅当对所有 $t \in \RR$ 均有特征函数逐点收敛：$\lim_{n \to \infty} \varphi_{X_n}(t) = \varphi_X(t)$。更一般地，若极限 $\varphi(t) = \lim_{n \to \infty} \varphi_{X_n}(t)$ 对一切 $t \in \RR$ 存在且在 $t = 0$ 处连续，则 $\varphi(t)$ 必为某个随机变量 $X$ 的特征函数，且 $X_n \xrightarrow{d} X$。
+\end{theorem}
+
+\section{大数定律与中心极限定理}\label{sec:prob:limit-theorems}
+
+设 $X_1, X_2, \dots \iid F$，其样本均值记为 $\overline{X}_n = \frac{1}{n}\sum_{i=1}^n X_i$。
+
+\subsection{弱大数定律与强大数定律}
+
+大数定律（Law of Large Numbers）为概率的频率解释提供了严密的数学保证：随着独立重复试验次数趋于无穷，样本算术平均稳定地收敛于总体数学期望。
+
+\begin{theorem}{弱大数定律（WLLN）}\label{thm:prob:lln}
+  设 $X_1, X_2, \dots \iid F$，具有有限期望 $\mu = \expect{X_1}$（即 $\expect{|X_1|} < +\infty$），则样本均值依概率收敛于总体均值：
+  \begin{equation}\label{eq:prob:wlln}
+    \overline{X}_n = \frac{1}{n}\sum_{i=1}^n X_i \xrightarrow{P} \mu.
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  我们先在有限方差条件 $\sigma^2 = \variance{X_1} < +\infty$ 下给出切比雪夫证明。由期望线性性与独立随机变量的方差可加性，有 $\expect{\overline{X}_n} = \mu$ 与 $\variance{\overline{X}_n} = \frac{1}{n^2}\sum_{i=1}^n \sigma^2 = \frac{\sigma^2}{n}$。对任意 $\varepsilon > 0$，应用切比雪夫不等式（定理~\ref{thm:prob:markov-chebyshev}）得
+  \[
+    \prob{\abs{\overline{X}_n - \mu} \ge \varepsilon} \le \frac{\variance{\overline{X}_n}}{\varepsilon^2} = \frac{\sigma^2}{n\varepsilon^2} \xrightarrow{n \to \infty} 0,
+  \]
+  即证 $\overline{X}_n \xrightarrow{P} \mu$。
+
+  若仅假设 $\expect{|X_1|} < +\infty$ 而方差未必有限（辛钦弱大数定律），可利用特征函数证明：由命题~\ref{prop:prob:cf-properties}~的泰勒展开~\eqref{eq:prob:cf-taylor}（取 $n = 1$），有 $\varphi_{X_1}(u) = 1 + i\mu u + o(|u|)$（$u \to 0$）。对任意固定的 $t \in \RR$，样本均值的特征函数为
+  \[
+    \varphi_{\overline{X}_n}(t) = \Bigl(\varphi_{X_1}(t/n)\Bigr)^n = \left(1 + \frac{i\mu t}{n} + o\!\left(\frac{1}{n}\right)\right)^n \xrightarrow{n \to \infty} e^{i\mu t}.
+  \]
+  因为 $e^{i\mu t}$ 恰好是常随机变量 $\mu$ 的特征函数，由勒维连续性定理（定理~\ref{thm:prob:levy-cont}）得 $\overline{X}_n \xrightarrow{d} \mu$；由于极限为确定常数，这等价于 $\overline{X}_n \xrightarrow{P} \mu$。
+\end{proof}
+
+若将依概率收敛加强为几乎必然收敛（即以概率 $1$ 保证每一条样本轨道均趋于 $\mu$），则得到柯尔莫哥洛夫强大数定律。
+
+\begin{theorem}{柯尔莫哥洛夫强大数定律（SLLN）}\label{thm:prob:slln}
+  对独立同分布随机变量序列 $\{X_n\}_{n=1}^\infty$，样本均值几乎必然收敛于某个有限常数 $\mu$（即 $\overline{X}_n \xrightarrow{\mathrm{a.s.}} \mu$）当且仅当 $\expect{|X_1|} < +\infty$ 且 $\mu = \expect{X_1}$。
+\end{theorem}
+\begin{proof}
+  一般一阶矩条件下的完整证明可借助截断法与柯尔莫哥洛夫三级数定理完成（详见~\cite{durrett-probability}）。此处给出有限四阶矩 $\expect{X_1^4} < +\infty$ 条件下的简洁证明。不失一般性设 $\mu = 0$，令 $S_n = \sum_{i=1}^n X_i$。展开 $S_n^4 = \sum_{i,j,k,l} X_i X_j X_k X_l$ 并取期望：由独立性与零均值，凡含某个指标仅出现一次的项期望均为零，仅余形如 $\expect{X_i^4}$ 的 $n$ 项与形如 $\expect{X_i^2}\expect{X_j^2}$（$i \neq j$）的 $3 n(n - 1)$ 项，故
+  \[
+    \expect{S_n^4} = n\,\expect{X_1^4} + 3 n(n - 1)\bigl(\expect{X_1^2}\bigr)^2 \le C n^2,
+  \]
+  其中常数 $C = \expect{X_1^4} + 3(\expect{X_1^2})^2 < +\infty$。对任意 $\varepsilon > 0$，应用马尔可夫不等式得
+  \[
+    \sum_{n=1}^\infty \prob{\abs{\overline{X}_n} \ge \varepsilon} = \sum_{n=1}^\infty \prob{S_n^4 \ge n^4 \varepsilon^4} \le \sum_{n=1}^\infty \frac{\expect{S_n^4}}{n^4 \varepsilon^4} \le \frac{C}{\varepsilon^4} \sum_{n=1}^\infty \frac{1}{n^2} < +\infty.
+  \]
+  由第一波莱尔--坎泰利引理（引理~\ref{lem:prob:borel-cantelli}），对任意 $\varepsilon > 0$ 有 $\prob{|\overline{X}_n| \ge \varepsilon \text{ 无限次}} = 0$。沿有理数 $\varepsilon_k = 1/k$ 取可数并，即得 $\prob{\overline{X}_n \to 0} = 1$。
+\end{proof}
+
+\subsection{中心极限定理与 Delta 方法}
+
+大数定律指明了样本均值收敛的极限位置 $\mu$，而中心极限定理（Central Limit Theorem, CLT）进一步刻画了误差 $\overline{X}_n - \mu$ 以 $n^{-1/2}$ 速率收缩时的渐近分布形态——无论总体分布本身是离散的、偏态的还是多峰的，只要方差有限，大量独立微小扰动之和的标准化分布普适地趋近于标准正态分布。
+
+\begin{theorem}{林德伯格--勒维中心极限定理（Lindeberg--Lévy CLT）}\label{thm:prob:clt}
+  设 $X_1, X_2, \dots \iid F$，具有有限均值 $\mu = \expect{X_1}$ 与有限正方差 $\sigma^2 = \variance{X_1} \in (0, +\infty)$，则标准化样本均值依分布收敛于标准正态分布：
+  \begin{keyeq}
+    \begin{equation}\label{eq:prob:clt}
+      \frac{\sqrt{n}\,(\overline{X}_n - \mu)}{\sigma} = \frac{\sum_{i=1}^n X_i - n\mu}{\sigma\sqrt{n}} \xrightarrow{d} \mathcal{N}(0, 1).
+    \end{equation}
+  \end{keyeq}
+\end{theorem}
+\begin{proof}
+  令标准化随机变量 $Y_i = (X_i - \mu)/\sigma$，则 $Y_1, Y_2, \dots$ 独立同分布，满足 $\expect{Y_1} = 0$ 与 $\expect{Y_1^2} = 1$，且待求统计量为 $S_n = \frac{1}{\sqrt{n}}\sum_{i=1}^n Y_i$。由特征函数的独立乘积与尺度性质（命题~\ref{prop:prob:cf-properties}），对任意固定 $t \in \RR$ 有
+  \[
+    \varphi_{S_n}(t) = \expect{\exp\!\left(i t \frac{Y_1 + \cdots + Y_n}{\sqrt{n}}\right)} = \prod_{k=1}^n \varphi_{Y_k}\!\left(\frac{t}{\sqrt{n}}\right) = \left[\varphi_{Y_1}\!\left(\frac{t}{\sqrt{n}}\right)\right]^n.
+  \]
+  由于 $\expect{Y_1^2} = 1 < +\infty$，由命题~\ref{prop:prob:cf-properties}~的二阶泰勒展开~\eqref{eq:prob:cf-taylor}，当 $u \to 0$ 时
+  \[
+    \varphi_{Y_1}(u) = 1 + i u\,\expect{Y_1} + \frac{(i u)^2}{2}\expect{Y_1^2} + o(u^2) = 1 - \frac{u^2}{2} + o(u^2).
+  \]
+  代入 $u = t / \sqrt{n}$（固定 $t$ 令 $n \to \infty$），得
+  \[
+    \varphi_{S_n}(t) = \left(1 - \frac{t^2}{2 n} + o\!\left(\frac{1}{n}\right)\right)^n.
+  \]
+  记 $z_n = -\frac{t^2}{2} + n \cdot o(1/n)$，则 $z_n \to -t^2 / 2$。应用复数列极限恒等式：若复数列 $z_n \to z \in \CC$，则 $(1 + z_n / n)^n \to e^z$，从而对一切 $t \in \RR$ 有
+  \[
+    \lim_{n \to \infty} \varphi_{S_n}(t) = \exp\!\left(-\frac{t^2}{2}\right).
+  \]
+  右端恰好是标准正态分布 $\mathcal{N}(0, 1)$ 的特征函数~\eqref{eq:prob:normal-mgf-cf}。由勒维连续性定理（定理~\ref{thm:prob:levy-cont}）即证 $S_n \xrightarrow{d} \mathcal{N}(0, 1)$。
+\end{proof}
+
+即使总体分布呈现强烈偏态（例如指数分布 $\operatorname{Exponential}(1)$），随着样本容量 $n$ 增大，标准化样本均值的经验分布依然迅速逼近标准正态钟形曲线，如~\figref{fig:prob:clt}~所示。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{prob_clt_convergence.pdf}
+  \caption{指数总体标准化样本均值向标准正态分布的中心极限定理收敛演示}\label{fig:prob:clt}
+\end{figure}
+
+\begin{corollary}{Delta 方法（Delta Method）}\label{cor:prob:delta-method}
+  设随机变量序列 $\{T_n\}$ 满足 $\sqrt{n}(T_n - \theta) \xrightarrow{d} \mathcal{N}(0, \sigma^2)$，且实函数 $g$ 在 $\theta$ 处可微，则
+  \begin{equation}\label{eq:prob:delta-method}
+    \sqrt{n}\bigl(g(T_n) - g(\theta)\bigr) \xrightarrow{d} \mathcal{N}\bigl(0, (g'(\theta))^2 \sigma^2\bigr).
+  \end{equation}
+\end{corollary}
+\begin{proof}
+  因 $T_n - \theta = \frac{1}{\sqrt{n}}\cdot \sqrt{n}(T_n - \theta) \xrightarrow{P} 0$，利用 $g$ 在 $\theta$ 处的可微性写成 $g(T_n) - g(\theta) = \bigl(g'(\theta) + R(T_n)\bigr)(T_n - \theta)$，其中当 $x \to \theta$ 时 $R(x) \to 0$。由连续映射定理知 $R(T_n) \xrightarrow{P} 0$，于是
+  \[
+    \sqrt{n}\bigl(g(T_n) - g(\theta)\bigr) = \bigl(g'(\theta) + R(T_n)\bigr) \cdot \sqrt{n}(T_n - \theta).
+  \]
+  应用斯卢茨基定理（定理~\ref{thm:prob:slutsky}）立得右端依分布收敛于 $g'(\theta)\cdot \mathcal{N}(0, \sigma^2) = \mathcal{N}\bigl(0, (g'(\theta))^2 \sigma^2\bigr)$。
+\end{proof}
+
+经典 CLT 沿着收敛速度、独立非同分布、无限方差与极值四个方向延伸出四块重要理论基石：
+\begin{itemize}
+  \item 贝里--埃森定理（Berry--Esseen Theorem）：若三阶绝对中心矩 $\rho = \expect{|X_1 - \mu|^3} < +\infty$，则标准化和的分布函数与标准正态分布的一致误差满足 $\sup_{x \in \RR} |F_{S_n}(x) - \Phi(x)| \le \frac{C \rho}{\sigma^3 \sqrt{n}}$（$C$ 为绝对常数），定量刻画了 $O(n^{-1/2})$ 的收敛速率。
+  \item 林德伯格--费勒中心极限定理（Lindeberg--Feller CLT）：将 CLT 推广至独立但不同分布的三角阵列，只要单个分量的极端方差贡献满足一致渐近可忽略的林德伯格条件即可保证渐近正态性。
+  \item 广义中心极限定理：当方差无限（如帕累托或柯西重尾分布）时，适当归一化的部分和不再收敛到正态分布，而收敛到 $\alpha$-稳定分布（$\alpha \in (0, 2]$，其中 $\alpha = 2$ 为正态分布，$\alpha = 1$ 包含柯西分布）。
+  \item 费希尔--蒂皮特--格涅坚科极值定理（Fisher--Tippett--Gnedenko Theorem）：若独立同分布样本最大值 $M_n = \max(X_1, \dots, X_n)$ 经线性规范化 $(M_n - b_n)/a_n$ 依分布收敛于某非退化分布，则该极限分布必属于广义极值分布族 GEV（式~\eqref{eq:prob:gev}）。
+\end{itemize}
+
+\section{概率不等式与集中界}\label{sec:prob:inequalities}
+
+与依赖 $n \to \infty$ 的渐近极限定理不同，概率不等式在有限样本容量 $n$ 下对尾概率与矩关系给出严格的非渐近上下界，是证明极限定理以及分析统计学习泛化误差的核心武器。
+
+\subsection{马尔可夫不等式与切比雪夫不等式}
+
+\begin{theorem}{马尔可夫不等式与切比雪夫不等式}\label{thm:prob:markov-chebyshev}
+  \begin{enumerate}
+    \item 马尔可夫不等式（Markov's Inequality）：设非负随机变量 $X \ge 0$ 具有有限期望，则对任意 $a > 0$，有
+    \begin{equation}\label{eq:prob:markov}
+      \prob{X \ge a} \le \frac{\expect{X}}{a}.
+    \end{equation}
+    \item 切比雪夫不等式（Chebyshev's Inequality）：设随机变量 $X$ 具有有限均值 $\mu$ 与有限方差 $\sigma^2 = \variance{X}$，则对任意 $\varepsilon > 0$，有
+    \begin{equation}\label{eq:prob:chebyshev}
+      \prob{\abs{X - \mu} \ge \varepsilon} \le \frac{\variance{X}}{\varepsilon^2}.
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  因 $X \ge 0$，在事件 $\{X \ge a\}$ 上有 $X \ge a$，而在其补集上有 $X \ge 0$，故逐点不等式 $X \ge a\,\ind{\{X \ge a\}}$ 恒成立。两边取数学期望并注意到 $\expect{\ind{A}} = \prob{A}$，得 $\expect{X} \ge a\,\prob{X \ge a}$，除以 $a > 0$ 即证式~\eqref{eq:prob:markov}。将马尔可夫不等式应用于非负随机变量 $(X - \mu)^2$ 与阈值 $\varepsilon^2 > 0$，立刻得到
+  \[
+    \prob{\abs{X - \mu} \ge \varepsilon} = \prob{(X - \mu)^2 \ge \varepsilon^2} \le \frac{\expect{(X - \mu)^2}}{\varepsilon^2} = \frac{\variance{X}}{\varepsilon^2}.
+  \]
+\end{proof}
+
+\subsection{矩不等式与琴生不等式}
+
+在概率空间 $L^p(\Omega, \mathcal{F}, \PP)$ 中，经典分析学中的积分不等式全部成立：
+\begin{itemize}
+  \item 柯西--施瓦茨不等式：$\bigl(\expect{XY}\bigr)^2 \le \expect{X^2}\expect{Y^2}$；
+  \item 赫尔德不等式（Hölder's Inequality）：对共轭指数 $p, q > 1$（$1/p + 1/q = 1$），$\expect{|XY|} \le \bigl(\expect{|X|^p}\bigr)^{1/p}\bigl(\expect{|Y|^q}\bigr)^{1/q}$；
+  \item 闵可夫斯基不等式（Minkowski's Inequality）：对 $p \ge 1$，$\bigl(\expect{|X + Y|^p}\bigr)^{1/p} \le \bigl(\expect{|X|^p}\bigr)^{1/p} + \bigl(\expect{|Y|^p}\bigr)^{1/p}$。
+\end{itemize}
+而与凸性直接关联的琴生不等式则是信息论、变分推断与鞅论中最频繁使用的不等式。
+
+\begin{theorem}{琴生不等式（Jensen's Inequality）}\label{thm:prob:jensen}
+  设 $\varphi : I \to \RR$ 为定义在区间 $I \subseteq \RR$ 上的凸函数，随机变量 $X$ 几乎必然取值于 $I$，且 $\expect{|X|} < +\infty$、$\expect{|\varphi(X)|} < +\infty$，则
+  \begin{equation}\label{eq:prob:jensen}
+    \varphi\bigl(\expect{X}\bigr) \le \expect{\varphi(X)}.
+  \end{equation}
+  若 $\varphi$ 严格凸，则等号成立当且仅当 $X$ 几乎必然等于常数 $\expect{X}$。若 $\varphi$ 为凹函数，不等号方向反转。
+\end{theorem}
+\begin{proof}
+  记 $\mu = \expect{X} \in I$。若 $\mu$ 为区间 $I$ 的端点，则由 $X \in I$ a.s. 必有 $X = \mu$ a.s.，式~\eqref{eq:prob:jensen}~显然取等。若 $\mu$ 为 $I$ 的内点，由凸函数的支撑线性质，存在次梯度斜率 $c \in \RR$（当 $\varphi$ 在 $\mu$ 可微时 $c = \varphi'(\mu)$），使得对一切 $x \in I$ 均有
+  \[
+    \varphi(x) \ge \varphi(\mu) + c(x - \mu).
+  \]
+  将 $x = X$ 代入并两边取数学期望，利用期望单调性与线性性即得
+  \[
+    \expect{\varphi(X)} \ge \varphi(\mu) + c\,\expect{X - \mu} = \varphi(\mu) = \varphi\bigl(\expect{X}\bigr).
+  \]
+  当 $\varphi$ 严格凸时，对一切 $x \neq \mu$ 有严格不等号 $\varphi(x) > \varphi(\mu) + c(x - \mu)$，故非负随机变量 $\varphi(X) - \varphi(\mu) - c(X - \mu)$ 的期望为零当且仅当 $\prob{X = \mu} = 1$。
+\end{proof}
+
+\subsection{切尔诺夫界与霍夫丁集中不等式}
+
+马尔可夫与切比雪夫不等式仅利用低阶矩信息，所得尾概率界仅按多项式速率 $O(a^{-1})$ 或 $O(\varepsilon^{-2})$ 衰减。当随机变量具有有限的矩生成函数或有界支撑时，通过将马尔可夫不等式施加于指数函数 $e^{t X}$ 上，可得到远为紧致的指数衰减上界。
+
+\begin{theorem}{切尔诺夫界（Chernoff Bound）}\label{thm:prob:chernoff}
+  设随机变量 $X$ 的矩生成函数 $M_X(t) = \expect{e^{t X}}$ 在某正区间内有限，则对任意实数 $a \in \RR$，均有
+  \begin{equation}\label{eq:prob:chernoff}
+    \prob{X \ge a} \le \inf_{t > 0} e^{-t a} M_X(t).
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  对任意 $t > 0$，函数 $x \mapsto e^{t x}$ 严格递增且恒正，因此事件 $\{X \ge a\}$ 等价于 $\{e^{t X} \ge e^{t a}\}$。对非负随机变量 $e^{t X}$ 应用马尔可夫不等式（定理~\ref{thm:prob:markov-chebyshev}）得
+  \[
+    \prob{X \ge a} = \prob{e^{t X} \ge e^{t a}} \le \frac{\expect{e^{t X}}}{e^{t a}} = e^{-t a} M_X(t).
+  \]
+  因上式对所有 $t > 0$ 一致成立，对右端关于 $t > 0$ 取下确界即证式~\eqref{eq:prob:chernoff}。
+\end{proof}
+
+将切尔诺夫界与有界随机变量的次高斯 MGF 上界相结合，即导出统计学习理论与随机算法分析中最著名的霍夫丁不等式。
+
+\begin{theorem}{霍夫丁不等式（Hoeffding's Inequality）}\label{thm:prob:hoeffding}
+  设 $X_1, \dots, X_n$ 为相互独立的随机变量，且几乎必然有界于 $a_i \le X_i \le b_i$（$i = 1, \dots, n$）。令 $S_n = \sum_{i=1}^n X_i$，则对任意 $t > 0$，有
+  \begin{equation}\label{eq:prob:hoeffding}
+    \prob{\abs{S_n - \expect{S_n}} \ge t} \le 2\exp\!\left(-\frac{2 t^2}{\sum_{i=1}^n (b_i - a_i)^2}\right).
+  \end{equation}
+  特别地，若 $X_i \in [0, 1]$，则样本均值 $\overline{X}_n$ 满足 $\prob{|\overline{X}_n - \expect{\overline{X}_n}| \ge \varepsilon} \le 2 e^{-2 n \varepsilon^2}$。
+\end{theorem}
+\begin{proof}
+  记中心化变量 $Y_i = X_i - \expect{X_i}$，则 $\expect{Y_i} = 0$ 且 $Y_i$ 落在长度为 $b_i - a_i$ 的有界区间内。首先利用霍夫丁引理（Hoeffding's Lemma）：对任意零均值且取值于 $[c, d]$ 的随机变量 $Y$，记 $\psi(s) = \ln \expect{e^{s Y}}$，计算二阶导数可知 $\psi''(s)$ 恰好是某倾斜分布下 $Y$ 的方差；而取值于 $[c, d]$ 的任意随机变量方差不超过 $(d - c)^2 / 4$，结合 $\psi(0) = \psi'(0) = 0$ 与泰勒展开得 $\psi(s) \le \frac{1}{8} s^2 (d - c)^2$，即
+  \[
+    \expect{e^{s Y_i}} \le \exp\!\left(\frac{s^2 (b_i - a_i)^2}{8}\right), \qquad \forall s \in \RR.
+  \]
+  由独立性与切尔诺夫界（定理~\ref{thm:prob:chernoff}），对任意 $s > 0$ 有
+  \[
+    \prob{S_n - \expect{S_n} \ge t} \le e^{-s t} \prod_{i=1}^n \expect{e^{s Y_i}} \le \exp\!\left(-s t + \frac{s^2}{8}\sum_{i=1}^n (b_i - a_i)^2\right).
+  \]
+  选取使右端指数最小的 $s^* = \frac{4 t}{\sum_{i=1}^n (b_i - a_i)^2} > 0$，代入即得单侧上界 $\exp\!\left(-\frac{2 t^2}{\sum_{i=1}^n (b_i - a_i)^2}\right)$。对 $-Y_i$ 重复相同论证得到另一侧上界，利用并集界相加即证式~\eqref{eq:prob:hoeffding}。
+\end{proof}
+
+\begin{remark}
+  在方差远小于支撑宽度平方时，可进一步使用结合方差信息的伯恩斯坦不等式（Bernstein's Inequality）；而当求和项不再独立但构成有界差分鞅时，霍夫丁不等式自然推广为阿祖马--霍夫丁不等式（Azuma--Hoeffding Inequality）。各类核心概率不等式的条件与衰减速率归纳于~\tabref{tab:prob:inequalities}。
+\end{remark}
+
+\begin{table}[H]
+  \centering
+  \caption{常见概率不等式与集中界对照}\label{tab:prob:inequalities}
+  \begin{tabular}{lllp{4.2cm}}
+    \toprule
+    \textbf{不等式} & \textbf{核心假设} & \textbf{数学形式} & \textbf{衰减速率与典型用途} \\
+    \midrule
+    马尔可夫 & $X \ge 0,\; a > 0$ & $\prob{X \ge a} \le \expect{X} / a$ & $O(a^{-1})$，仅需一阶矩 \\
+    切比雪夫 & $\variance{X} = \sigma^2 < +\infty$ & $\prob{|X - \mu| \ge \varepsilon} \le \sigma^2 / \varepsilon^2$ & $O(\varepsilon^{-2})$，证明 WLLN \\
+    琴生 & $\varphi$ 为凸函数 & $\varphi(\expect{X}) \le \expect{\varphi(X)}$ & 证明吉布斯不等式与 ELBO \\
+    切尔诺夫 & $M_X(t)$ 在 $t > 0$ 有限 & $\prob{X \ge a} \le \inf_{t > 0} e^{-t a} M_X(t)$ & 指数级尾部上界 \\
+    霍夫丁 & 独立且 $X_i \in [a_i, b_i]$ & $\prob{|S_n - \expect{S_n}| \ge t} \le 2 e^{-\frac{2 t^2}{\sum (b_i - a_i)^2}}$ & 次高斯指数集中、PAC 泛化界 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

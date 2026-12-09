@@ -1,0 +1,234 @@
+\chapter{矩阵微积分与优化理论}\label{ch:la:calculus-opt}
+
+如果说前五章刻画了静态的线性结构与矩阵分解，那么本章则将微积分引入向量与矩阵空间，建立处理高维非线性映射的局部线性化语言——矩阵微积分，并由此阐明现代连续优化算法的核心线性代数机制~\cite{petersen-matrix-cookbook,deisenroth-mml,boyd-vandenberghe-convex}。全文统一采用列向量约定、雅可比矩阵分子布局（Numerator Layout）以及基于弗罗贝尼乌斯内积的矩阵梯度定义。
+
+\section{向量与矩阵微积分}\label{sec:la:mat-calc}
+
+\subsection{梯度、雅可比矩阵与海森矩阵}
+
+依据输入与输出对象的阶数不同，多维函数的导数自然呈现为标量、向量、矩阵乃至高阶张量，具体分类如~\tabref{tab:la:deriv-types}~所示。
+
+\begin{table}[H]
+  \centering
+  \caption{标量、向量与矩阵函数的导数类型总览}\label{tab:la:deriv-types}
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{函数类型} & \textbf{输入} & \textbf{输出} & \textbf{一阶导数形态} \\
+    \midrule
+    $f : \RR \to \RR$ & 标量 & 标量 & 标量导数 $f'(x)$ \\
+    $f : \RR^n \to \RR$ & 向量 & 标量 & 梯度列向量 $\nabla_{\vb{x}} f \in \RR^n$ \\
+    $\vb{f} : \RR \to \RR^m$ & 标量 & 向量 & 切向量 $\dv{\vb{f}}{t} \in \RR^m$ \\
+    $\vb{f} : \RR^n \to \RR^m$ & 向量 & 向量 & 雅可比矩阵 $J_{\vb{f}} \in \RR^{m \times n}$ \\
+    $f : \RR^{m \times n} \to \RR$ & 矩阵 & 标量 & 梯度矩阵 $\nabla_X f \in \RR^{m \times n}$ \\
+    $F : \RR^n \to \RR^{m \times p}$ & 向量 & 矩阵 & 三阶导数张量 \\
+    $F : \RR^{m \times n} \to \RR^{p \times q}$ & 矩阵 & 矩阵 & 四阶导数张量（或向量化后的 $(pq) \times (mn)$ 雅可比阵） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+对可微标量场 $f : \RR^n \to \RR$，梯度（Gradient）定义为由全部一阶偏导排成的列向量：
+\[
+  \nabla_{\vb{x}} f(\vb{x}) = \begin{pmatrix} \pdv{f}{x_1} \\ \vdots \\ \pdv{f}{x_n} \end{pmatrix} \in \RR^n.
+\]
+在标准欧氏内积下，一阶全微分为 $\dif f = (\nabla_{\vb{x}} f)^T \dif \vb{x}$；由柯西–施瓦茨不等式可知，非零梯度垂直于函数等值面，并指向局部增长速率最快的方向。
+
+对可微向量值映射 $\vb{f} : \RR^n \to \RR^m$，雅可比矩阵（Jacobian Matrix）汇集了全部偏导数：
+\[
+  J_{\vb{f}}(\vb{x}) = \begin{pmatrix}
+    \pdv{f_1}{x_1} & \cdots & \pdv{f_1}{x_n} \\
+    \vdots & \ddots & \vdots \\
+    \pdv{f_m}{x_1} & \cdots & \pdv{f_m}{x_n}
+  \end{pmatrix} \in \RR^{m \times n},
+\]
+它给出了非线性映射在 $\vb{x}$ 附近的最佳局部线性近似：$\vb{f}(\vb{x} + \Delta\vb{x}) = \vb{f}(\vb{x}) + J_{\vb{f}}(\vb{x})\Delta\vb{x} + o(\norm{\Delta\vb{x}}_2)$。当 $m = n$ 时，雅可比行列式 $\det(J_{\vb{f}})$ 刻画局部有向体积伸缩倍率，对应多元微积分换元因子 $\dif \vb{y} = \abs{\det(J_{\vb{f}})}\dif \vb{x}$，这正是概率密度变量变换与归一化流（Normalizing Flow）的核心公式。
+
+对二阶可微标量函数 $f : \RR^n \to \RR$，其二阶偏导数构成海森矩阵（Hessian Matrix）$H_f(\vb{x}) = \nabla^2 f(\vb{x}) \in \RR^{n \times n}$，分量为 $(H_f)_{ij} = \frac{\partial^2 f}{\partial x_i \partial x_j}$。当二阶偏导连续时，由施瓦茨混合偏导对称定理，$H_f$ 必为实对称矩阵，从而可通过二阶泰勒展开刻画函数的局部曲率：
+\begin{equation}\label{eq:la:taylor2}
+  f(\vb{x} + \Delta\vb{x}) = f(\vb{x}) + \nabla f(\vb{x})^T \Delta\vb{x} + \frac{1}{2}\Delta\vb{x}^T H_f(\vb{x}) \Delta\vb{x} + o(\norm{\Delta\vb{x}}_2^2).
+\end{equation}
+
+\subsection{Fréchet 导数、链式法则与常用向量求导}
+
+在一般赋范矩阵空间上，导数最统一且无歧义的定义是 Fréchet 导数：若存在有界线性算子 $DF(X)$ 使得对任意微小扰动 $E$ 满足
+\[
+  F(X + E) = F(X) + DF(X)[E] + o(\norm{E}),
+\]
+则称 $DF(X)$ 为 $F$ 在 $X$ 处的 Fréchet 导数，对应全微分记作 $\dif F = DF(X)[\dif X]$。例如，对矩阵平方映射 $F(X) = X^2$，展开 $(X + E)^2 = X^2 + XE + EX + E^2$，立得 $DF(X)[E] = XE + EX$；由于矩阵乘法一般不交换，绝不可误写作 $2XE$。
+
+对于复合映射 $\vb{y} = \vb{f}(\vb{x})$ 与 $\vb{z} = \vb{g}(\vb{y})$，链式法则直接对应雅可比矩阵的乘积 $J_{\vb{z}, \vb{x}} = J_{\vb{z}, \vb{y}} J_{\vb{y}, \vb{x}}$。特别地，当最终输出为标量损失 $L(\vb{y})$ 时，利用 $\dif L = (\nabla_{\vb{y}} L)^T \dif\vb{y} = (\nabla_{\vb{y}} L)^T J_{\vb{y}, \vb{x}} \dif\vb{x} = (J_{\vb{y}, \vb{x}}^T \nabla_{\vb{y}} L)^T \dif\vb{x}$，即得深度学习反向传播的核心递推式：
+\begin{equation}\label{eq:la:backprop}
+  \nabla_{\vb{x}} L = J_{\vb{y}, \vb{x}}^T \nabla_{\vb{y}} L.
+\end{equation}
+
+常见向量函数的梯度与雅可比矩阵归纳于~\tabref{tab:la:vector-calculus}（其中 $A, \vb{a}, \vb{b}$ 均为与 $\vb{x}$ 无关的常量）。此外，对非零向量的单位化映射 $\vb{y} = \vb{x} / \norm{\vb{x}}_2$，直接求微分可得其雅可比矩阵为
+\[
+  J_{\vb{y}}(\vb{x}) = \frac{1}{\norm{\vb{x}}_2} I - \frac{\vb{x}\vb{x}^T}{\norm{\vb{x}}_2^3}
+  = \frac{1}{\norm{\vb{x}}_2}\bigl(I - \vb{y}\vb{y}^T\bigr),
+\]
+其几何含义恰是将微小扰动正交投影到垂直于 $\vb{y}$ 的单位球切平面上并按半径倒数缩放。
+
+\begin{table}[H]
+  \centering
+  \caption{常用向量函数的梯度与雅可比矩阵（列向量与分子布局约定）}\label{tab:la:vector-calculus}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{函数表达式} & \textbf{梯度 $\nabla_{\vb{x}} f$ 或雅可比矩阵 $J$} \\
+    \midrule
+    $\vb{a}^T \vb{x}$ & $\vb{a}$ \\
+    $A\vb{x} + \vb{b}$ & $J = A$ \\
+    $\vb{x}^T \vb{x}$ & $2\vb{x}$ \\
+    $\norm{\vb{x}}_2$（$\vb{x} \neq \vb{0}$） & $\vb{x} / \norm{\vb{x}}_2$ \\
+    $\vb{x}^T A \vb{x}$（一般方阵 $A$） & $(A + A^T)\vb{x}$ \\
+    $\frac{1}{2}\vb{x}^T A \vb{x}$（$A = A^T$） & $A\vb{x}$ \\
+    $\norm{A\vb{x} - \vb{b}}_2^2$ & $2 A^T (A\vb{x} - \vb{b})$ \\
+    $\frac{1}{2}\norm{A\vb{x} - \vb{b}}_2^2$ & $A^T (A\vb{x} - \vb{b})$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{矩阵梯度、迹技巧与核心矩阵微分}
+
+对标量值矩阵函数 $f : \RR^{m \times n} \to \RR$，其矩阵梯度 $\nabla_X f \in \RR^{m \times n}$ 按分量定义为 $(\nabla_X f)_{ij} = \pdv{f}{X_{ij}}$。与逐分量求偏导的繁琐展开相比，利用弗罗贝尼乌斯内积 $\inner{A}{B}_F = \tr(A^T B)$，将一阶全微分改写为标准内积形态，便能一步直接读出矩阵梯度：
+\begin{keyeq}
+  \begin{equation}\label{eq:la:mat-grad-def}
+    \dif f = \sum_{i,j} \pdv{f}{X_{ij}} \dif X_{ij} = \tr\bigl((\nabla_X f)^T \dif X\bigr) = \inner{\nabla_X f}{\dif X}_F.
+  \end{equation}
+\end{keyeq}
+配合迹的线性性与循环不变性（命题~\ref{prop:la:trace-cyclic}），这套方法常被称为“迹技巧（Trace Trick）”。
+
+\begin{example}[利用迹技巧求矩阵最小二乘梯度]\label{ex:la:trace-trick}
+  设 $f(X) = \norm{AX - B}_F^2 = \tr\bigl((AX - B)^T (AX - B)\bigr)$。对两端取微分并利用 $\tr(M^T) = \tr(M)$ 与循环不变性：
+  \begin{align*}
+    \dif f &= \tr\bigl((\dif X)^T A^T (AX - B)\bigr) + \tr\bigl((AX - B)^T A \dif X\bigr) \\
+           &= 2\tr\bigl((AX - B)^T A \dif X\bigr) = \tr\Bigl(\bigl[2 A^T (AX - B)\bigr]^T \dif X\Bigr).
+  \end{align*}
+  对照式~\eqref{eq:la:mat-grad-def}~立即读出 $\nabla_X f = 2 A^T (AX - B)$，整个推导无须任何分量指标。
+\end{example}
+
+在多元高斯极大似然估计、信息几何与半正定优化中，最核心的矩阵微分公式涉及逆矩阵与对数行列式~\cite{petersen-matrix-cookbook}。
+
+\begin{proposition}{逆矩阵与对数行列式的微分及梯度公式}\label{prop:la:logdet-diff}
+  设 $X \in \RR^{n \times n}$ 为可逆方阵（对数行列式公式假设 $\det(X) > 0$）。则有
+  \begin{keyeq}
+    \begin{equation}\label{eq:la:logdet-diff}
+      \dif(X^{-1}) = -X^{-1}(\dif X) X^{-1}, \qquad
+      \dif\log\det(X) = \tr(X^{-1}\dif X), \qquad
+      \nabla_X \log\det(X) = X^{-T}.
+    \end{equation}
+  \end{keyeq}
+\end{proposition}
+\begin{proof}
+  对恒等式 $X X^{-1} = I_n$ 两端取全微分，应用乘积法则得 $(\dif X) X^{-1} + X\,\dif(X^{-1}) = 0$，移项并左乘 $X^{-1}$ 立得 $\dif(X^{-1}) = -X^{-1}(\dif X) X^{-1}$。
+
+  对于对数行列式，先证明在单位矩阵处的一阶展开：对任意方阵 $E$ 与微小实数 $\varepsilon$，由莱布尼茨展开式~\eqref{eq:la:det}~可见，$\det(I_n + \varepsilon E)$ 中 $\varepsilon$ 的一次项仅来源于主对角线乘积 $\prod_{i=1}^n (1 + \varepsilon E_{ii}) = 1 + \varepsilon \sum_{i=1}^n E_{ii} + O(\varepsilon^2)$（任何非恒等置换至少选取两个非对角元，贡献 $O(\varepsilon^2)$），故
+  \[
+    \det(I_n + \varepsilon E) = 1 + \varepsilon \tr(E) + O(\varepsilon^2).
+  \]
+  由此对可逆矩阵 $X$ 及扰动 $\varepsilon H$ 计算行列式：
+  \[
+    \det(X + \varepsilon H) = \det(X)\det(I_n + \varepsilon X^{-1} H) = \det(X)\bigl(1 + \varepsilon \tr(X^{-1} H) + O(\varepsilon^2)\bigr),
+  \]
+  即雅可比行列式微分公式 $\dif\det(X) = \det(X)\tr(X^{-1}\dif X)$。再由复合微分法则得
+  \[
+    \dif\log\det(X) = \frac{\dif\det(X)}{\det(X)} = \tr(X^{-1}\dif X) = \tr\bigl((X^{-T})^T \dif X\bigr).
+  \]
+  对照式~\eqref{eq:la:mat-grad-def}~即读出 $\nabla_X \log\det(X) = X^{-T}$。
+\end{proof}
+
+其余高频使用的矩阵梯度与矩阵微分公式整理于~\tabref{tab:la:matrix-calculus}~以便速查。
+
+\begin{table}[H]
+  \centering
+  \caption{常用矩阵梯度与矩阵微分速查表（参考~\cite{petersen-matrix-cookbook}，除 $X, Y$ 外均为常量）}\label{tab:la:matrix-calculus}
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{标量函数 $f(X)$} & \textbf{矩阵梯度 $\nabla_X f$} & \textbf{矩阵表达式} & \textbf{微分 $\dif$} \\
+    \midrule
+    $\tr(X)$ & $I$ & $X + Y$ & $\dif X + \dif Y$ \\
+    $\tr(AX)$ & $A^T$ & $XY$ & $(\dif X)Y + X\dif Y$ \\
+    $\tr(A^T X)$ & $A$ & $X^T$ & $(\dif X)^T$ \\
+    $\tr(AXB)$ & $A^T B^T$ & $X^{-1}$ & $-X^{-1}(\dif X)X^{-1}$ \\
+    $\tr(X^T X) = \norm{X}_F^2$ & $2X$ & $\tr(X)$ & $\tr(\dif X)$ \\
+    $\tr(X^2)$ & $2X^T$ & $\det(X)$ & $\det(X)\tr(X^{-1}\dif X)$ \\
+    $\tr(X^T A X)$ & $(A + A^T)X$ & $\log\det(X)$ & $\tr(X^{-1}\dif X)$ \\
+    $\tr(X A X^T)$ & $X(A + A^T)$ & $X^2$ & $(\dif X)X + X\dif X$ \\
+    $\tr(X^T A X B)$ & $AXB + A^T X B^T$ & $X^k$（$k \in \NN^+$） & $\sum_{i=0}^{k-1} X^i (\dif X) X^{k-1-i}$ \\
+    $\norm{AX - B}_F^2$ & $2A^T(AX - B)$ & $\det(X)$（梯度） & $\adj(X)^T = \det(X)X^{-T}$ \\
+    $\norm{XA - B}_F^2$ & $2(XA - B)A^T$ & $\log\det(X)$（梯度） & $X^{-T}$ \\
+    $\tr(X^{-1})$ & $-(X^{-2})^T$ & $AXB$（向量化雅可比） & $\pdv{\vecop(AXB)}{\vecop(X)} = B^T \otimes A$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+借助命题~\ref{prop:la:vec-kron}，对矩阵线性映射 $Y = AXB$ 立得其向量化雅可比矩阵为 $B^T \otimes A$。在实际的大规模科学计算与深度学习框架（如自动微分系统）中，由于参数维数高达数百万乃至数千亿，显式存储完整雅可比或海森矩阵是不可能的；现代自动微分转而沿着计算图传播三种无矩阵算子：
+\begin{itemize}
+  \item 雅可比–向量积（JVP）：计算 $J\vb{v}$，对应前向模式自动微分（Forward-Mode AD），一次遍历求得输入沿方向 $\vb{v}$ 的输出方向导数，适合输入维数远小于输出维数的映射；
+  \item 向量–雅可比积（VJP）：计算 $\vb{v}^T J$（即 $J^T \vb{v}$），对应反向模式自动微分（Reverse-Mode AD，亦即反向传播），一次反向遍历即求得标量损失对全部参数的梯度，适合输出维数极小的机器学习训练；
+  \item 海森–向量积（HVP）：通过一次前向与一次反向复合自动微分直接计算 $H\vb{v} = \nabla\bigl((\nabla f)^T \vb{v}\bigr)$，以与单次梯度相仿的开销驱动共轭梯度牛顿法等大规模二阶优化。
+\end{itemize}
+
+\section{线性代数视角下的优化理论}\label{sec:la:optimization}
+
+\subsection{凸性、二阶极值判别与一二阶算法}
+
+在无约束光滑优化 $\min_{\vb{x} \in \RR^n} f(\vb{x})$ 中，一阶必要条件要求极小点为驻点 $\nabla f(\vb{x}^*) = \vb{0}$。将二阶泰勒展开~\eqref{eq:la:taylor2}~应用于驻点处，立见海森矩阵的定性主导了局部几何形态：若 $H_f(\vb{x}^*) \succ 0$，则 $\vb{x}^*$ 为严格局部极小点；若 $H_f(\vb{x}^*) \prec 0$，则为严格局部极大点；若 $H_f(\vb{x}^*)$ 不定，则同时存在上升与下降方向，必为鞍点；若 $H_f(\vb{x}^*)$ 半定但奇异，则二阶判别法失效，须考察更高阶展开。
+
+在开凸集 $D \subseteq \RR^n$ 上，二阶连续可微函数 $f$ 为凸函数当且仅当海森矩阵处处半正定，即 $\forall \vb{x} \in D,\; \nabla^2 f(\vb{x}) \succeq 0$；若处处严格正定则 $f$ 严格凸~\cite{boyd-vandenberghe-convex}。对于凸函数，任意局部极小点自动是全局极小点。以最核心的二次凸函数 $f(\vb{x}) = \frac{1}{2}\vb{x}^T A \vb{x} + \vb{b}^T \vb{x} + c$（$A = A^T$）为例，其梯度为 $A\vb{x} + \vb{b}$，海森矩阵恒为 $A$；当 $A \succ 0$ 时存在唯一全局极小点 $\vb{x}^* = -A^{-1}\vb{b}$。
+
+梯度下降法（Gradient Descent）沿负梯度方向迭代更新：
+\[
+  \vb{x}_{k+1} = \vb{x}_k - \alpha \nabla f(\vb{x}_k), \qquad \alpha > 0.
+\]
+将其作用于正定二次目标 $f(\vb{x}) = \frac{1}{2}(\vb{x} - \vb{x}^*)^T A (\vb{x} - \vb{x}^*)$（$A \succ 0$，特征值 $\lambda_{\max} = \lambda_1 \ge \dots \ge \lambda_n = \lambda_{\min} > 0$），记误差 $\vb{e}_k = \vb{x}_k - \vb{x}^*$，则 $\vb{e}_{k+1} = (I - \alpha A)\vb{e}_k$。由谱定理~\ref{thm:la:spectral}，迭代对任意初值收敛于 $\vb{x}^*$ 当且仅当 $\rho(I - \alpha A) = \max_i \abs{1 - \alpha \lambda_i} < 1$，解得步长充要条件为
+\begin{equation}\label{eq:la:gd-step}
+  0 < \alpha < \frac{2}{\lambda_{\max}(A)}.
+\end{equation}
+进一步，使最坏方向收缩因子 $\max\{\abs{1 - \alpha \lambda_{\min}}, \abs{1 - \alpha \lambda_{\max}}\}$ 最小化的最优固定步长为 $\alpha^* = \frac{2}{\lambda_{\max} + \lambda_{\min}}$，对应最优收缩率为
+\[
+  \rho_{\mathrm{opt}} = \frac{\lambda_{\max} - \lambda_{\min}}{\lambda_{\max} + \lambda_{\min}} = \frac{\kappa_2(A) - 1}{\kappa_2(A) + 1}.
+\]
+可见当海森矩阵高度病态（$\kappa_2(A) \gg 1$）时，等值线呈极度狭长的椭球，梯度下降将沿窄谷剧烈“之字形”震荡、收敛极慢。
+
+牛顿法（Newton's Method）利用二阶曲率信息校正下降方向：在当前点求解线性系统 $H_f(\vb{x}_k)\Delta\vb{x}_k = -\nabla f(\vb{x}_k)$ 并更新 $\vb{x}_{k+1} = \vb{x}_k + \Delta\vb{x}_k$。对正定二次函数，牛顿法一步直达全局极小点；对一般强凸光滑函数，在极小点附近具有局部二次收敛速度。然而牛顿法每次迭代需计算并分解 $n \times n$ 海森矩阵，且在非凸区域海森不定会丧失下降保证，因此工程中衍生出一系列以不同线性代数近似为核心的现代优化算法，归纳于~\tabref{tab:la:opt-algos}。
+
+\begin{table}[H]
+  \centering
+  \caption{常见连续优化算法及其核心线性代数工具}\label{tab:la:opt-algos}
+  \begin{tabular}{lp{0.62\linewidth}}
+    \toprule
+    \textbf{优化算法} & \textbf{核心线性代数机制与特征} \\
+    \midrule
+    梯度下降（GD） & 仅依赖一阶梯度 $\nabla f$，单步 $O(n)$，收敛率受制于条件数 $\kappa(H)$ \\
+    牛顿法（Newton） & 求解海森系统 $H_f \Delta\vb{x} = -\nabla f$，局部二次收敛 \\
+    高斯–牛顿法（Gauss--Newton） & 针对非线性最小二乘，用半正定矩阵 $J^T J$ 近似海森矩阵 \\
+    Levenberg--Marquardt & 引入阻尼项 $(J^T J + \lambda I)$，在梯度下降与高斯–牛顿间平滑插值 \\
+    拟牛顿法（BFGS / L-BFGS） & 利用割线方程对海森逆作秩二正定更新（L-BFGS 仅存最近数对向量） \\
+    非线性共轭梯度（NCG） & 构造近似共轭搜索方向，兼顾内存效率与加速收敛 \\
+    信赖域法（Trust Region） & 在球域 $\norm{\Delta\vb{x}}_2 \le \Delta_k$ 内极小化局部二次模型，天然处理不定海森 \\
+    二次规划 / 半正定规划（QP / SDP） & 在线性约束或勒夫纳锥约束 $X \succeq 0$ 下极小化目标函数 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{拉格朗日乘子与 KKT 最优性条件}
+
+对于包含等式与不等式约束的一般非线性规划问题
+\begin{equation}\label{eq:la:constrained-opt}
+  \min_{\vb{x} \in \RR^n} f(\vb{x})
+  \qquad \text{s.t.} \qquad
+  g_i(\vb{x}) \le 0 \; (i = 1, \dots, m), \quad h_j(\vb{x}) = 0 \; (j = 1, \dots, p),
+\end{equation}
+引入对偶乘子向量 $\vb{\lambda} \in \RR^m$ 与 $\vb{\nu} \in \RR^p$，构造拉格朗日函数
+\[
+  \mathcal{L}(\vb{x}, \vb{\lambda}, \vb{\nu}) = f(\vb{x}) + \sum_{i=1}^m \lambda_i g_i(\vb{x}) + \sum_{j=1}^p \nu_j h_j(\vb{x}).
+\]
+当仅有等式约束时，在约束雅可比矩阵 $J_{\vb{h}}(\vb{x}^*)$ 行满秩（线性无关约束资格 LICQ）下，目标函数梯度必须正交于约束流形的切空间，亦即落入约束梯度的张成空间内，从而存在乘子 $\vb{\nu}^*$ 使 $\nabla_{\vb{x}} f(\vb{x}^*) + J_{\vb{h}}(\vb{x}^*)^T \vb{\nu}^* = \vb{0}$。
+
+存在不等式约束时，卡罗需–库恩–塔克（Karush--Kuhn--Tucker, KKT）条件将最优性完整刻画为四组条件：
+\begin{enumerate}
+  \item 驻点条件（Stationarity）：$\nabla_{\vb{x}} \mathcal{L}(\vb{x}^*, \vb{\lambda}^*, \vb{\nu}^*) = \vb{0}$；
+  \item 原始可行性（Primal Feasibility）：$g_i(\vb{x}^*) \le 0$（$i = 1, \dots, m$）且 $h_j(\vb{x}^*) = 0$（$j = 1, \dots, p$）；
+  \item 对偶可行性（Dual Feasibility）：$\lambda_i^* \ge 0$（$i = 1, \dots, m$）；
+  \item 互补松弛性（Complementary Slackness）：$\lambda_i^* g_i(\vb{x}^*) = 0$（$i = 1, \dots, m$）。
+\end{enumerate}
+互补松弛性直观表达了约束的“开关机制”：若第 $i$ 个不等式约束严格非活跃（$g_i(\vb{x}^*) < 0$），则该约束未起阻挡作用，必有 $\lambda_i^* = 0$；仅当约束在边界处活跃（$g_i(\vb{x}^*) = 0$）时，才允许对应非负乘子提供法向支撑力。在适当约束资格（如凸问题中的 Slater 条件）下，KKT 条件是局部最优的必要条件；当目标函数 $f$ 与不等式约束 $g_i$ 均为凸函数且等式约束 $h_j$ 为仿射函数时，KKT 条件同时构成全局最优的充分必要条件~\cite{boyd-vandenberghe-convex}。
